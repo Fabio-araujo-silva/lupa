@@ -16,8 +16,10 @@ export default async function handler(req, res) {
   try {
     const a = await app();
     const url = new URL(req.url, 'http://x');
-    if (url.pathname === '/api/mini') {
-      await a.miniaturas.servir(req, res, Number(url.searchParams.get('id')));
+    // /mini/<id>.jpg chega aqui pela reescrita do vercel.json, com o endereço original
+    const mini = url.pathname.match(/^\/mini\/(\d+)\.jpg$/);
+    if (mini || url.pathname === '/api/mini') {
+      await a.miniaturas.servir(req, res, Number(mini ? mini[1] : url.searchParams.get('id')));
       return;
     }
     let corpo = {};
