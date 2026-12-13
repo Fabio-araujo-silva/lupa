@@ -4,6 +4,8 @@ Ofertas do Savegnago, do Atacadão e do Tenda em São Carlos, conferidas contra 
 guardado aqui mesmo. Para cada oferta a Lupa diz se o desconto é de verdade, se o "de" foi inflado, se é o
 preço de sempre, se a embalagem encolheu (reduflação) e se o mesmo produto sai mais barato em outro mercado.
 
+No ar em **https://lupa-fabio-araujo.vercel.app** (ver "Na nuvem", abaixo). Também roda inteira no PC.
+
 ## Rodar
 
 ```
@@ -13,14 +15,14 @@ npm start          # http://127.0.0.1:4141
 
 Ou dê dois cliques em `iniciar.bat`.
 
-Com o servidor ligado, a coleta roda uma vez por dia, a partir das 6h. Uma coleta completa dos três
-mercados leva uns 30 minutos. O histórico só se forma se o servidor ficar ligado: dá para pô-lo no
+Com o servidor ligado, a coleta roda uma vez por dia, a partir das 6h, em pedaços que continuam de onde
+pararam (se o PC desligar no meio, ela retoma). Uma coleta completa dos três mercados leva uns 30 minutos. O histórico só se forma se o servidor ficar ligado: dá para pô-lo no
 Agendador de Tarefas do Windows ("ao fazer logon", rodando o `iniciar.bat`), mas isso não vem configurado.
 
 - `node coletar.js`: coleta uma vez e sai.
-- `npm run demo`: abre com 120 dias de histórico **simulado** (banco separado, faixa "SIMULADO" na tela).
+- `npm run demo`: abre com 120 dias de histórico **simulado** (banco separado em `dados/pg-demo`, faixa "SIMULADO" na tela).
   Use `LUPA_PORTA=4142` para rodar ao lado do servidor real.
-- `npm test`: os testes (53).
+- `npm test`: os testes (57).
 
 ## Como o veredito sai
 
@@ -54,6 +56,10 @@ passar a usar esta credencial, cobrando a conversa na conta do Console.
 
 `LUPA_IA=off` desliga a IA de vez.
 
+No site público a IA só atende quem entrou com o Google (o login da vitrine fabio-araujo), com um limite de
+buscas novas por pessoa por dia (`LUPA_IA_LIMITE`, 20). Buscas que alguém já fez saem do banco para todos,
+de graça, com ou sem login.
+
 ## Desempenho
 
 Meta: 60 quadros por segundo nesta máquina (i3-1005G1, Chrome com a aceleração de hardware desligada).
@@ -67,8 +73,21 @@ Meta: 60 quadros por segundo nesta máquina (i3-1005G1, Chrome com a aceleraçã
 
 ## Dados
 
-- `dados/lupa.db`: o banco (SQLite). Cópias de segurança em `dados/backup/`.
-- Na primeira vez, o histórico do `mercado-otimizador` (se existir ao lado) é importado.
+O banco é Postgres. No PC, sem `DATABASE_URL`, é o Postgres embutido (PGlite) em `dados/pg`, sem instalar
+nada; com `DATABASE_URL`, é o Postgres dessa URL (o Neon, no site público).
+
+- `node scripts/migrar-sqlite.js [arquivo]`: copia um banco antigo em SQLite (`dados/lupa.db`, de antes da
+  mudança para Postgres) para o banco atual. Pode rodar de novo: o que já está lá não é duplicado.
+
+## Na nuvem (Vercel + Neon)
+
+- A tela é a pasta `web/`, servida como site estático. A API inteira é uma função (`api/[...rota].js`) que
+  usa as mesmas rotas do servidor do PC (`src/app.js`).
+- A coleta é a função `api/cron/coletar.js`. O agendador da Vercel a chama de manhã (`vercel.json`,
+  `crons`); cada chamada trabalha uns 4 minutos, guarda onde parou e chama a próxima até acabar. Uma
+  segunda hora no agendador cobre o dia em que a primeira falhar.
+- Só os e-mails em `LUPA_ADMINS` trocam a loja e mandam coletar.
+- Variáveis: ver `.env.example`. Push na `main` publica.
 
 ## Créditos do vidro
 
