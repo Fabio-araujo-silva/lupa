@@ -17,11 +17,16 @@ export function fonetica(s) {
     .replace(/\bh/g, '');
 }
 
-export function criarIndice(db, praca) {
-  const linhas = db.prepare(`SELECT v.fonte_id AS fonte, v.item_id AS item, f.mercado, i.nome_norm AS n, i.marca_norm AS m, i.cat_norm AS c,
-      v.preco, v.unit, v.unit_un AS un, v.ordem, v.em_oferta AS oferta, v.disponivel AS disp
+/** Índice da busca de uma praça: uma leitura só do banco, o resto em memória. */
+export async function criarIndice(db, praca) {
+  const todas = await db.prepare(`SELECT v.fonte_id AS fonte, v.item_id AS item, f.mercado, i.nome_norm AS n, i.marca_norm AS m, i.cat_norm AS c,
+      v.preco, v.unit, v.unit_un AS un, v.ordem, v.em_oferta AS oferta, v.disponivel AS disp,
+      i.nome, i.marca, i.categoria
     FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
     WHERE f.praca = ? AND f.ativa = 1`).all(praca);
+  const escrita = criarEscrita(todas);
+  // o índice fica só com o que a busca usa (os textos originais já viraram a "escrita")
+  const linhas = todas.map(({ nome, marca, categoria, ...l }) => l);
 
   const porCategoria = new Map(); // mercado|categoria -> quantos produtos
   const marcas = new Map(); // marca -> quantos produtos
@@ -46,14 +51,14 @@ export function criarIndice(db, praca) {
     const k = fonetica(w);
     if (!vocabFon.has(k) || vocab.get(vocabFon.get(k)) < n) vocabFon.set(k, w);
   }
-  return { linhas, porCategoria, marcas, marcasFon, vocab, vocabFon, escrita: criarEscrita(db, praca), praca, feitoEm: Date.now() };
+  return { linhas, porCategoria, marcas, marcasFon, vocab, vocabFon, escrita, praca, feitoEm: Date.now() };
 }
 
 /**
  * Como as coisas se escrevem de verdade. O índice trabalha sem acento e em minúsculas;
  * os textos que a tela mostra ("outras marcas de achocolatado em pó") saem daqui.
  */
-function criarEscrita(db, praca) {
+function criarEscrita(linhas) {
   const votos = { palavras: new Map(), marcas: new Map() };
   const votar = (mapa, chave, forma) => {
     if (!chave || !forma) return;
@@ -62,9 +67,6 @@ function criarEscrita(db, praca) {
     m.set(forma, (m.get(forma) || 0) + 1);
   };
   const categorias = new Map(); // mercado|categoria -> último nível, como o site escreve
-  const linhas = db.prepare(`SELECT f.mercado, i.nome, i.marca, i.marca_norm AS m, i.categoria, i.cat_norm AS c
-    FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
-    WHERE f.praca = ? AND f.ativa = 1`).all(praca);
   for (const l of linhas) {
     for (const w of String(l.nome || '').toLowerCase().split(/[^\p{L}\p{N}]+/u)) {
       if (w.length < 3) continue;
