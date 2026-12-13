@@ -1,0 +1,103 @@
+// Extrai peso/volume/unidades do NOME do produto. É o que permite comparar R$/kg entre
+// embalagens e perceber quando a embalagem encolheu (reduflação).
+// Adaptado do parser do mercado-otimizador (mesmo dono), portado para JS puro.
+
+import { normalizar } from './texto.js';
+
+const PACK =
+  /(?:\bc\/\s*|\bcom\s+|\bpack\s+(?:c\/\s*)?|\bfardo\s*(?:com\s*)?|\bcaixa\s*(?:com\s*)?|\bcx\s*(?:com\s*)?|\bleve\s+|\bkit\s*(?:com\s*)?)(\d{1,3})\b(?!\s*(?:g|gr|kg|ml|l|lt)\b)/gi;
+const MEDIDA =
+  /(\d+(?:[.,]\d+)?)\s*(kg|kilo|quilo|kgs|g|gr|grs|gramas?|mg|l|lt|lts|litros?|ml|un|und|unid|unidades?|caps?|capsulas?|comp|comprimidos?|rolos?|folhas?|saches?)\b/gi;
+
+function numeroBr(s) {
+  s = s.trim();
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  return parseFloat(s);
+}
+
+function canonica(u) {
+  const x = u.toLowerCase();
+  if (/^(kg|kilo|quilo|kgs)$/.test(x)) return { un: 'g', fator: 1000 };
+  if (/^(g|gr|grs|grama|gramas)$/.test(x)) return { un: 'g', fator: 1 };
+  if (x === 'mg') return { un: 'g', fator: 0.001 };
+  if (/^(l|lt|lts|litro|litros)$/.test(x)) return { un: 'ml', fator: 1000 };
+  if (x === 'ml') return { un: 'ml', fator: 1 };
+  return { un: 'un', fator: 1 };
+}
+
+/** @returns {{valor:number, un:'g'|'ml'|'un', qtd:number, total:number, confianca:'alta'|'media'|'baixa'}} */
+export function extrairGramatura(nome) {
+  const texto = normalizar(nome).replace(/(\d),(\d)/g, '$1.$2');
+  // "leve 770g pague 620g": o que vai na embalagem é o "leve"
+  const leve = texto.match(/leve\s+(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\b/);
+
+  let qtd = 1;
+  let m;
+  PACK.lastIndex = 0;
+  while ((m = PACK.exec(texto)) !== null) {
+    const n = parseInt(m[1], 10);
+    if (n >= 2 && n <= 144) qtd = n;
+  }
+
+  const cands = [];
+  MEDIDA.lastIndex = 0;
+  while ((m = MEDIDA.exec(texto)) !== null) {
+    const c = canonica(m[2]);
+    const valor = numeroBr(m[1]) * c.fator;
+    if (Number.isFinite(valor) && valor > 0) cands.push({ valor, un: c.un });
+  }
+
+  if (leve) {
+    const c = canonica(leve[2]);
+    const valor = numeroBr(leve[1]) * c.fator;
+    return { valor, un: c.un, qtd: 1, total: valor, confianca: 'alta' };
+  }
+
+  if (cands.length === 0) return { valor: 1, un: 'un', qtd, total: qtd, confianca: 'baixa' };
+
+  const pesoVol = cands.filter((c) => c.un !== 'un');
+  // com peso/volume, as "unidades" do nome viram multiplicador ("450g com 6 unidades" é um pack só)
+  const escolha = (pesoVol.length ? pesoVol : cands).sort((a, b) => b.valor - a.valor)[0];
+
+  // "6 x 350ml", "2x500g": o número depois do x tem de ser a medida.
+  // ("Shampoo 2x1 650ml" é um 2 em 1, não duas embalagens.)
+  const x = texto.match(/(\d{1,3})\s*x\s*\d+(?:\.\d+)?\s*(?:kg|kgs|g|gr|grs|mg|ml|l|lt|lts|litros?|gramas?|un|und|unid|unidades?)\b/);
+  if (x && qtd === 1) {
+    const n = parseInt(x[1], 10);
+    if (n >= 2 && n <= 144) qtd = n;
+  }
+  if (escolha.un === 'un') {
+    return { valor: escolha.valor, un: 'un', qtd: 1, total: escolha.valor, confianca: 'media' };
+  }
+  // "450g com 6 unidades" já traz o peso total; só multiplica quando o nome diz "6 x 350ml"
+  const multiplica = Boolean(x) || /\b(fardo|pack|caixa|cx)\b/.test(texto);
+  const total = multiplica ? escolha.valor * qtd : escolha.valor;
+  return { valor: escolha.valor, un: escolha.un, qtd: multiplica ? qtd : 1, total, confianca: 'alta' };
+}
+
+/** Preço por unidade de referência (kg, L ou unidade). */
+export function precoUnitario(preco, g) {
+  if (!g || !(g.total > 0) || g.confianca === 'baixa') return null;
+  if (g.un === 'g') return { valor: (preco / g.total) * 1000, un: 'kg' };
+  if (g.un === 'ml') return { valor: (preco / g.total) * 1000, un: 'L' };
+  if (g.total > 1) return { valor: preco / g.total, un: 'un' };
+  return null;
+}
+
+export function rotuloGramatura(total, un) {
+  if (un === 'g') return total >= 1000 ? `${+(total / 1000).toFixed(2)} kg`.replace('.', ',') : `${+total.toFixed(1)} g`.replace('.', ',');
+  if (un === 'ml') return total >= 1000 ? `${+(total / 1000).toFixed(2)} L`.replace('.', ',') : `${+total.toFixed(0)} ml`;
+  return `${total} un.`;
+}
+
+// "Família": o mesmo produto em tamanhos diferentes cai na mesma chave (marca + nome sem medidas).
+export function chaveFamilia(nome, marca) {
+  const semMedida = normalizar(nome)
+    .replace(/(\d),(\d)/g, '$1.$2')
+    .replace(/\b\d+(?:\.\d+)?\s*(kg|g|gr|ml|l|lt|un|und|unid|unidades?|rolos?|folhas?)\b/g, ' ')
+    .replace(/\b(leve|pague|gratis|embalagem|economica|promocional|pack|fardo|caixa|cx|com|c|x|lata|garrafa|pet|sache|sachet|pote|pacote|refil|vidro|unidade)\b/g, ' ')
+    .replace(/\b\d+\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return `${normalizar(marca)}|${semMedida}`;
+}
