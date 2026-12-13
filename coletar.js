@@ -3,6 +3,7 @@
 //   node coletar.js                 coleta o que ainda falta hoje
 //   node coletar.js --forcar        coleta de novo mesmo que já tenha coletado hoje
 //   node coletar.js --so=savegnago  só um mercado (savegnago, atacadao, tenda)
+// Com DATABASE_URL no .env, coleta direto no banco da nuvem.
 
 import { abrirBanco } from './src/banco.js';
 import { manterBanco } from './src/manutencao.js';
@@ -11,28 +12,36 @@ import { criarRotina } from './src/rotina.js';
 import { atualizarLojas, garantirPracaPadrao, pracaAtual, fontesAtivas } from './src/pracas.js';
 import { MERCADOS } from './src/mercados/index.js';
 
-const db = abrirBanco(config.banco);
-garantirPracaPadrao(db);
-manterBanco(db);
+const db = await abrirBanco(config.banco);
+await garantirPracaPadrao(db);
+await manterBanco(db);
 await atualizarLojas(db).catch(() => {});
 
 const so = config.args.find((a) => a.startsWith('--so='))?.slice(5).split(',') ?? null;
-let ultimaLinha = 0;
-const rotina = criarRotina(db, {
-  aoMudar: (p) => {
-    if (Date.now() - ultimaLinha < 15000 && p.status === 'coletando') return;
-    ultimaLinha = Date.now();
-    const pc = p.total ? Math.round((p.feito / p.total) * 100) : 0;
-    console.log(`[${new Date().toLocaleTimeString('pt-BR')}] ${MERCADOS[p.mercado].nome.padEnd(10)} ${String(pc).padStart(3)}%  ${p.etapa}  (${p.produtos} produtos${p.erros ? `, ${p.erros} falhas` : ''})`);
-  },
-});
+const rotina = criarRotina(db);
+const praca = await pracaAtual(db);
+const fontes = await fontesAtivas(db, praca.slug);
+console.log(`Praça: ${praca.nome}. Lojas: ${fontes.map((f) => `${MERCADOS[f.mercado].nome} (${f.nome})`).join(', ')}`);
 
-const praca = pracaAtual(db);
-console.log(`Praça: ${praca.nome}. Lojas: ${fontesAtivas(db, praca.slug).map((f) => `${MERCADOS[f.mercado].nome} (${f.nome})`).join(', ')}`);
-const res = await rotina.coletarAgora({ forcar: config.args.includes('--forcar'), so });
-if (!res.length) console.log('Nada a coletar: os preços de hoje já estão no banco.');
-for (const p of res) {
-  const min = ((p.fim - p.inicio) / 60000).toFixed(1);
-  console.log(`${MERCADOS[p.mercado].nome}: ${p.status} · ${p.produtos} produtos em ${p.feito} páginas, ${min} min${p.erros ? ` · ${p.erros} falhas (${p.ultimoErro})` : ''}${p.importados ? ` · ${p.importados} períodos antigos importados` : ''}`);
+// andamento a cada 15 s
+const relogio = setInterval(async () => {
+  const a = await rotina.coleta.andamento().catch(() => new Map());
+  for (const f of fontes) {
+    const p = a.get(f.id);
+    if (!p || p.status !== 'coletando') continue;
+    const pc = Math.round((p.feito / Math.max(1, p.total)) * 100);
+    console.log(`[${new Date().toLocaleTimeString('pt-BR')}] ${MERCADOS[f.mercado].nome.padEnd(10)} ${String(pc).padStart(3)}%  ${p.etapa || ''}  (${p.produtos} produtos${p.erros ? `, ${p.erros} falhas` : ''})`);
+  }
+}, 15_000);
+
+const inicio = Date.now();
+const r = await rotina.coletarAgora({ forcar: config.args.includes('--forcar'), so });
+clearInterval(relogio);
+const a = await rotina.coleta.andamento();
+for (const f of fontes) {
+  if (so && !so.includes(f.mercado)) continue;
+  const p = a.get(f.id);
+  console.log(`${MERCADOS[f.mercado].nome}: ${r.lojas[f.mercado] ?? '-'}${p ? ` · ${p.produtos} produtos · ${p.erros ? `${p.erros} falhas` : 'sem falhas'}` : ''}`);
 }
-db.close();
+console.log(`Levou ${((Date.now() - inicio) / 60000).toFixed(1)} min.`);
+await db.fechar();
