@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Monta o banco de DEMONSTRAÇÃO (dados/demo.db): produtos reais já coletados + 120 dias de
+// Monta o banco de DEMONSTRAÇÃO (dados/pg-demo): produtos reais já coletados + 120 dias de
 // histórico INVENTADO, com um caso de cada tipo de veredito. Serve para ver a tela cheia e
 // medir desempenho sem esperar meses de coleta. Os vereditos da demonstração não são reais;
 // o servidor avisa isso na tela quando roda com --demo.
@@ -8,18 +8,17 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { abrirBanco, transacao } from '../src/banco.js';
 import { criarColetor } from '../src/coletor.js';
 import { garantirPracaPadrao, fontesAtivas, PRACA_PADRAO } from '../src/pracas.js';
 import { hojeSP, somaDias } from '../src/tempo.js';
-import { RAIZ } from '../src/config.js';
+import { RAIZ, config } from '../src/config.js';
 
 const DIAS = 120;
 const POR_MERCADO = 420;
 const COMUNS = 170; // por mercado, quantos também são vendidos por outro
-const real = path.join(RAIZ, 'dados', 'lupa.db');
-const demo = path.join(RAIZ, 'dados', 'demo.db');
+const real = config.banco === path.join(RAIZ, 'dados', 'pg-demo') ? path.join(RAIZ, 'dados', 'pg') : process.env.DATABASE_URL || path.join(RAIZ, 'dados', 'pg');
+const demo = path.join(RAIZ, 'dados', 'pg-demo');
 const centavos = (v) => Math.max(0.49, Math.round(v * 100) / 100);
 // preço "de gôndola": termina em 9 (4,99 · 12,49 · 7,29)
 const gondola = (v) => centavos(Math.round(v * 10) / 10 - 0.01);
@@ -38,17 +37,17 @@ function sorteio(semente) {
 
 // ---------- catálogo ----------
 
-function catalogoReal() {
-  if (!fs.existsSync(real)) return null;
-  const o = new DatabaseSync(real, { readOnly: true });
-  const linhas = o.prepare(`SELECT i.mercado, i.id_externo AS idExterno, i.nome, i.marca, i.categoria, i.link, i.imagem, p.ean,
+async function catalogoReal() {
+  if (!/^postgres/.test(real) && !fs.existsSync(real)) return null;
+  const o = await abrirBanco(real);
+  const linhas = await o.prepare(`SELECT i.mercado, i.id_externo AS idExterno, i.nome, i.marca, i.categoria, i.link, i.imagem, p.ean,
       v.preco, v.preco_de AS precoDe, v.anunciada, v.selo, v.preco_atacado AS precoAtacado, v.qtd_atacado AS qtdAtacado
     FROM itens i JOIN produtos p ON p.id = i.produto_id
     JOIN vereditos v ON v.item_id = i.id JOIN fontes f ON f.id = v.fonte_id AND f.mercado = i.mercado
     WHERE v.disponivel = 1 AND v.preco BETWEEN 1.5 AND 180 AND i.imagem IS NOT NULL AND i.setor NOT IN ('casa', 'outros')
     ORDER BY i.mercado, i.id_externo`).all();
-  const lojas = o.prepare('SELECT * FROM lojas').all();
-  o.close();
+  const lojas = await o.prepare('SELECT * FROM lojas').all();
+  await o.fechar();
   if (linhas.length < 300) return null;
   const sorte = sorteio('catalogo');
   for (const l of linhas) l.r = sorte();
@@ -172,19 +171,18 @@ function nomeMaior(nome, fator) {
 
 // ---------- montagem ----------
 
-for (const f of [demo, `${demo}-wal`, `${demo}-shm`]) fs.rmSync(f, { force: true });
-fs.mkdirSync(path.dirname(demo), { recursive: true });
-const db = abrirBanco(demo);
-garantirPracaPadrao(db);
+fs.rmSync(demo, { recursive: true, force: true });
+const { itens, lojas } = (await catalogoReal()) ?? catalogoInventado();
+const db = await abrirBanco(demo);
+await garantirPracaPadrao(db);
 const coletor = criarColetor(db);
 const hoje = hojeSP();
-const fontes = fontesAtivas(db, PRACA_PADRAO.slug);
-const { itens, lojas } = catalogoReal() ?? catalogoInventado();
+const fontes = await fontesAtivas(db, PRACA_PADRAO.slug);
 
 if (lojas.length) {
   const colunas = Object.keys(lojas[0]);
-  const ins = db.prepare(`INSERT OR REPLACE INTO lojas (${colunas.join(', ')}) VALUES (${colunas.map(() => '?').join(', ')})`);
-  transacao(db, () => { for (const l of lojas) ins.run(...colunas.map((c) => l[c])); });
+  const ins = db.prepare(`INSERT INTO lojas (${colunas.join(', ')}) VALUES (${colunas.map(() => '?').join(', ')}) ON CONFLICT (id) DO NOTHING`);
+  await transacao(db, async () => { for (const l of lojas) await ins.run(...colunas.map((c) => l[c])); });
 }
 
 // o mesmo código de barras tem o mesmo roteiro-base em todos os mercados? Não: cada mercado faz a sua.
@@ -211,7 +209,7 @@ for (const it of itens) {
 const ids = new Map();
 for (let d = DIAS - 1; d >= 0; d--) {
   const dia = somaDias(hoje, -d);
-  transacao(db, () => {
+  await transacao(db, async () => {
     for (const p of planos) {
       const estado = p.preco(d);
       if (!estado) continue; // fora do catálogo neste dia
@@ -228,23 +226,23 @@ for (let d = DIAS - 1; d >= 0; d--) {
       const chave = `${p.it.mercado}:${p.it.idExterno}`;
       let id = ids.get(chave);
       // o cadastro só é regravado quando nasce, quando muda de nome e no último dia
-      if (id == null || d === 0 || (p.antigo && d === p.encolheuHa - 1)) { id = coletor.salvarItem(p.it.mercado, reg, dia); ids.set(chave, id); }
-      coletor.salvarPreco(p.fonte.id, id, reg, dia);
+      if (id == null || d === 0 || (p.antigo && d === p.encolheuHa - 1)) { id = (await coletor.salvarItem(p.it.mercado, reg, dia)).id; ids.set(chave, id); }
+      await coletor.salvarPreco(p.fonte.id, id, reg, dia);
     }
   });
 }
 
 const primeiro = somaDias(hoje, -(DIAS - 1));
 for (const f of fontes) {
-  db.prepare('UPDATE fontes SET primeira_coleta = ?, ultima_coleta = ?, ultima_completa = ? WHERE id = ?').run(primeiro, hoje, hoje, f.id);
-  db.prepare('INSERT OR REPLACE INTO meta (chave, valor) VALUES (?, ?)').run(`primeira_completa:${f.id}`, primeiro);
-  coletor.avaliarFonte({ ...f, primeira_coleta: primeiro, ultima_coleta: hoje, ultima_completa: hoje, primeira_completa_dia: primeiro }, hoje);
+  await db.prepare('UPDATE fontes SET primeira_coleta = ?, ultima_coleta = ?, ultima_completa = ? WHERE id = ?').run(primeiro, hoje, hoje, f.id);
+  await db.prepare('INSERT INTO meta (chave, valor) VALUES (?, ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor').run(`primeira_completa:${f.id}`, primeiro);
+  await coletor.avaliarFonte({ ...f, primeira_coleta: primeiro, ultima_coleta: hoje, ultima_completa: hoje, primeira_completa_dia: primeiro }, hoje);
 }
-db.prepare("INSERT OR REPLACE INTO meta (chave, valor) VALUES ('demo', '1')").run();
+await db.prepare("INSERT INTO meta (chave, valor) VALUES ('demo', '1') ON CONFLICT (chave) DO NOTHING").run();
 
-const resumo = db.prepare(`SELECT v.grupo, v.codigo, COUNT(*) AS n FROM vereditos v GROUP BY v.grupo, v.codigo ORDER BY n DESC`).all();
+const resumo = await db.prepare(`SELECT v.grupo, v.codigo, COUNT(*) AS n FROM vereditos v GROUP BY v.grupo, v.codigo ORDER BY n DESC`).all();
 console.log(`Demonstração pronta em ${path.relative(RAIZ, demo)}: ${planos.length} produtos, ${DIAS} dias de histórico simulado.`);
 console.log('Roteiros:', Object.entries(contagem).map(([k, n]) => `${k} ${n}`).join(' · '));
 console.log('Vereditos:', resumo.map((r) => `${r.codigo} ${r.n}`).join(' · '));
-console.log('Embalagens que encolheram:', db.prepare('SELECT COUNT(*) AS n FROM vereditos WHERE reduflacao IS NOT NULL').get().n);
-db.close();
+console.log('Embalagens que encolheram:', (await db.prepare('SELECT COUNT(*) AS n FROM vereditos WHERE reduflacao IS NOT NULL').get()).n);
+await db.fechar();
