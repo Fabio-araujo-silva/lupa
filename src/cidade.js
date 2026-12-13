@@ -56,7 +56,7 @@ export function comparar(a, grupo) {
  *        grava em lotes); sem isso, a praça inteira
  * @returns {number} quantos vereditos mudaram
  */
-export function cruzarMercados(db, praca, o = {}) {
+export async function cruzarMercados(db, praca, o = {}) {
   let linhas;
   const campos = `v.fonte_id AS fonte, v.item_id AS item, i.produto_id AS produto, f.mercado, v.preco, v.disponivel,
     i.gram_total AS gramTotal, i.gram_un AS gramUn,
@@ -64,12 +64,12 @@ export function cruzarMercados(db, praca, o = {}) {
   if (o.itens) {
     const ids = [...new Set(o.itens)].map(Number).filter(Number.isInteger);
     if (!ids.length) return 0;
-    // parte do produto (itens dele -> vereditos -> fonte); solto, o SQLite começava pelas fontes
-    linhas = db.prepare(`SELECT ${campos}
-      FROM itens i CROSS JOIN vereditos v INDEXED BY vereditos_item ON v.item_id = i.id CROSS JOIN fontes f ON f.id = v.fonte_id
-      WHERE i.produto_id IN (SELECT produto_id FROM itens WHERE id IN (${ids.join(',')})) AND f.praca = ? AND f.ativa = 1`).all(praca);
+    // parte do produto: itens dele -> vereditos -> fonte
+    linhas = await db.prepare(`SELECT ${campos}
+      FROM itens i JOIN vereditos v ON v.item_id = i.id JOIN fontes f ON f.id = v.fonte_id
+      WHERE i.produto_id IN (SELECT produto_id FROM itens WHERE id = ANY(?::int[])) AND f.praca = ? AND f.ativa = 1`).all(ids, praca);
   } else {
-    linhas = db.prepare(`SELECT ${campos}
+    linhas = await db.prepare(`SELECT ${campos}
       FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
       WHERE f.praca = ? AND f.ativa = 1`).all(praca);
   }
@@ -94,15 +94,26 @@ export function cruzarMercados(db, praca, o = {}) {
   }
   if (!mudancas.length) return 0;
 
-  const grava = db.prepare(`UPDATE vereditos SET cidade = ?, outro_preco = ?, outro_mercado = ?, outro_fonte = ?, outro_item = ?
-    WHERE fonte_id = ? AND item_id = ?`);
-  transacao(db, () => { for (const m of mudancas) grava.run(...m); });
+  // Uma instrução por pacote de 500 (e não uma por linha). Sempre na mesma ordem (loja, item): duas coletas
+  // gravando juntas travam as linhas na mesma sequência e não ficam esperando uma pela outra.
+  mudancas.sort((a, b) => a[5] - b[5] || a[6] - b[6]);
+  await transacao(db, async () => {
+    for (let i = 0; i < mudancas.length; i += 500) {
+      const parte = mudancas.slice(i, i + 500);
+      const col = (k) => parte.map((m) => m[k]);
+      await db.prepare(`UPDATE vereditos v SET cidade = x.cidade, outro_preco = x.preco, outro_mercado = x.mercado,
+          outro_fonte = x.fonte, outro_item = x.item
+        FROM unnest(?::int[], ?::float8[], ?::text[], ?::int[], ?::int[], ?::int[], ?::int[])
+          AS x (cidade, preco, mercado, fonte, item, fonte_id, item_id)
+        WHERE v.fonte_id = x.fonte_id AND v.item_id = x.item_id`).run(col(0), col(1), col(2), col(3), col(4), col(5), col(6));
+    }
+  });
   return mudancas.length;
 }
 
 /** Quantas ofertas da praça dá para comparar com outro mercado, e como se saem. */
-export function resumoDaCidade(db, praca) {
-  const r = db.prepare(`SELECT COALESCE(SUM(v.cidade = 1), 0) AS menor, COALESCE(SUM(v.cidade = -1), 0) AS outro
+export async function resumoDaCidade(db, praca) {
+  const r = await db.prepare(`SELECT COUNT(*) FILTER (WHERE v.cidade = 1) AS menor, COUNT(*) FILTER (WHERE v.cidade = -1) AS outro
     FROM vereditos v JOIN fontes f ON f.id = v.fonte_id
     WHERE f.praca = ? AND f.ativa = 1 AND v.em_oferta = 1`).get(praca);
   return { menor: r.menor, outro: r.outro, comparadas: r.menor + r.outro };
