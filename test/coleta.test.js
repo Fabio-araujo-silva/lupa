@@ -1,0 +1,116 @@
+// A coleta em pedaços: cada chamada faz o que der até o prazo e a próxima continua de onde parou.
+// Um mercado de mentira faz o papel do site (sem rede).
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { abrirBanco } from '../src/banco.js';
+import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
+import { criarColeta } from '../src/coleta.js';
+import { MERCADOS } from '../src/mercados/index.js';
+import { hojeSP } from '../src/tempo.js';
+
+let db, fonte, original;
+const lidas = []; // [tarefa, página] na ordem em que o "site" foi lido
+let falharUmaVez = true;
+let devagar = false;
+
+// catálogo de mentira: dois departamentos com 3 páginas de 2 produtos cada
+const pagina = (dep, n) => [1, 2].map((k) => ({
+  idExterno: `${dep}-${n}-${k}`, nome: `Produto ${dep} ${n}.${k} 500g`, marca: 'Marca', categoria: `Mercearia > ${dep}`,
+  preco: 10 + n + k / 10, disponivel: true,
+}));
+
+const falso = {
+  info: { slug: 'savegnago', nome: 'Savegnago' },
+  planejar: async () => [
+    { chave: 'dep:a', tipo: 'departamento', nome: 'Departamento A', dados: { dep: 'a' } },
+    { chave: 'dep:b', tipo: 'departamento', nome: 'Departamento B', dados: { dep: 'b' } },
+  ],
+  async executar(f, tarefa, cursor, { prazo, aoLote }) {
+    let n = cursor?.n ?? 1;
+    let paginas = 0;
+    while (n <= 3) {
+      if (tarefa.dados.dep === 'b' && n === 2 && falharUmaVez) { falharUmaVez = false; throw new Error('site fora do ar'); }
+      lidas.push([tarefa.dados.dep, n]);
+      await aoLote(pagina(tarefa.dados.dep, n));
+      paginas++;
+      n++;
+      // site lento: no modo "devagar" cada página gasta o tempo todo da chamada
+      if (devagar) while (Date.now() < prazo) await new Promise((r) => setTimeout(r, 5));
+      if (n <= 3 && Date.now() >= prazo) return { cursor: { n }, paginas, erros: 0 };
+    }
+    return { cursor: null, paginas, erros: 0 };
+  },
+};
+
+before(async () => {
+  db = await abrirBanco(':memory:');
+  const praca = await garantirPracaPadrao(db);
+  fonte = (await fontesAtivas(db, praca.slug)).find((f) => f.mercado === 'savegnago');
+  original = MERCADOS.savegnago.modulo;
+  MERCADOS.savegnago.modulo = falso;
+});
+
+after(async () => {
+  MERCADOS.savegnago.modulo = original;
+  await db.fechar();
+});
+
+test('prazo curto: lê uma página por chamada e continua de onde parou', async () => {
+  const coleta = criarColeta(db);
+  // site lento: cada chamada só dá conta de uma página e guarda o cursor
+  devagar = true;
+  const curto = () => Date.now() + 400;
+  let r = await coleta.trabalhar({ prazo: curto(), so: ['savegnago'] });
+  assert.equal(r.lojas.savegnago, 'continua');
+  assert.deepEqual(lidas, [['a', 1]]);
+  const a = (await coleta.andamento()).get(fonte.id);
+  assert.equal(a.status, 'coletando');
+  assert.equal(a.etapa, 'Departamento A');
+
+  let chamadas = 1;
+  while (r.falta && chamadas < 30) {
+    r = await coleta.trabalhar({ prazo: curto(), so: ['savegnago'] });
+    chamadas++;
+  }
+  // a conferência final precisa de folga no prazo: com prazo curto ela fica para a próxima
+  assert.equal(r.falta, true);
+  devagar = false;
+  assert.deepEqual(lidas.map((x) => x.join('')), ['a1', 'a2', 'a3', 'b1', 'b2', 'b3'], 'nenhuma página repetida nem pulada (a que falhou foi lida de novo)');
+
+  r = await coleta.trabalhar({ prazo: Date.now() + 120_000, so: ['savegnago'] });
+  assert.equal(r.lojas.savegnago, 'ok');
+  assert.equal(r.falta, false);
+  const f = await db.prepare('SELECT * FROM fontes WHERE id = ?').get(fonte.id);
+  assert.equal(f.ultima_coleta, hojeSP());
+  assert.equal(f.ultima_completa, hojeSP());
+  const n = (await db.prepare('SELECT COUNT(*) AS n FROM vereditos WHERE fonte_id = ?').get(fonte.id)).n;
+  assert.equal(n, 12, '2 departamentos x 3 páginas x 2 produtos');
+  const col = await db.prepare('SELECT * FROM coletas WHERE fonte_id = ? ORDER BY id DESC LIMIT 1').get(fonte.id);
+  assert.equal(col.status, 'ok');
+  assert.equal(col.produtos, 12);
+});
+
+test('depois de completa, a loja fica em dia; forçar começa de novo', async () => {
+  const coleta = criarColeta(db);
+  assert.equal(await coleta.pendente(), true, 'Atacadão e Tenda ainda não coletaram');
+  const r = await coleta.trabalhar({ prazo: Date.now() + 60_000, so: ['savegnago'] });
+  assert.equal(r.lojas.savegnago, 'em dia');
+  const antes = lidas.length;
+  const r2 = await coleta.trabalhar({ prazo: Date.now() + 120_000, so: ['savegnago'], forcar: true });
+  assert.equal(r2.lojas.savegnago, 'ok');
+  assert.equal(lidas.length - antes, 6, 'leu o catálogo inteiro de novo');
+});
+
+test('duas chamadas ao mesmo tempo: só uma lê o site', async () => {
+  const c1 = criarColeta(db);
+  const c2 = criarColeta(db);
+  const antes = lidas.length;
+  const [r1, r2] = await Promise.all([
+    c1.trabalhar({ prazo: Date.now() + 120_000, so: ['savegnago'], forcar: true }),
+    c2.trabalhar({ prazo: Date.now() + 120_000, so: ['savegnago'], forcar: true }),
+  ]);
+  const resultados = [r1.lojas.savegnago, r2.lojas.savegnago].sort();
+  assert.deepEqual(resultados, ['ocupada', 'ok']);
+  assert.equal(lidas.length - antes, 6, 'o catálogo foi lido uma vez só');
+});
