@@ -4,6 +4,7 @@
 // O Tenda só publica a foto grande: de 600 a 1500 px de lado, até 250 KB, para aparecer num
 // quadrado de 84 px. Decodificar isso durante a rolagem custa caro num computador sem placa de vídeo.
 // Aqui a foto é baixada uma vez, reduzida e guardada em dados/miniaturas; a tela pede /mini/<item>.jpg.
+// Na nuvem a pasta é a temporária da função, e quem guarda de verdade é o cache da Vercel (s-maxage).
 //
 // A biblioteca de imagens (sharp) é opcional: sem ela, a tela recebe o endereço original da foto.
 
@@ -86,7 +87,7 @@ export function criarMiniaturas(db, pasta) {
 
   /** Atende GET /mini/<item>.jpg. */
   async function servir(req, res, item) {
-    const l = Number.isInteger(item) ? lerItem.get(item) : null;
+    const l = Number.isInteger(item) ? await lerItem.get(item) : null;
     if (!l || !l.imagem) { res.writeHead(404).end(); return; }
     if (!serve(l.mercado, l.imagem)) { res.writeHead(302, { Location: l.imagem, 'Cache-Control': 'no-store' }).end(); return; }
     const arquivo = await garantir(l.imagem);
@@ -95,7 +96,7 @@ export function criarMiniaturas(db, pasta) {
     fs.stat(arquivo, (erro, st) => {
       if (erro) { res.writeHead(302, { Location: l.imagem, 'Cache-Control': 'no-store' }).end(); return; }
       // o endereço leva a marca da foto (?v=), então o navegador pode guardar para sempre
-      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': st.size, 'Cache-Control': 'public, max-age=31536000, immutable' });
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': st.size, 'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable' });
       fs.createReadStream(arquivo).pipe(res);
     });
   }
@@ -106,7 +107,7 @@ export function criarMiniaturas(db, pasta) {
    */
   async function aquecer() {
     if (!ativa) return 0;
-    const itens = db.prepare(`SELECT DISTINCT i.imagem FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
+    const itens = await db.prepare(`SELECT DISTINCT i.imagem FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
       WHERE f.ativa = 1 AND v.em_oferta = 1 AND f.mercado IN (${[...PESADOS].map(() => '?').join(', ')}) AND i.imagem LIKE 'https://%'`).all(...PESADOS);
     const faltam = itens.map((l) => l.imagem).filter((u) => !fs.existsSync(arquivoDe(u)));
     let feitas = 0;
