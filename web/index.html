@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/vidro.css">
   <link rel="stylesheet" href="/css/app.css">
+  <!-- login com Google pela vitrine (só o site público usa; sem internet a Lupa segue sem ele) -->
+  <script src="https://fabio-araujo.vercel.app/login.js" defer></script>
   <script type="module" src="/js/app.js"></script>
 </head>
 <body>
@@ -77,6 +79,10 @@
       <button class="botao-vidro so-icone" id="abre-ajustes" type="button" popovertarget="pop-ajustes" aria-label="Ajustes">
         <svg class="ic" aria-hidden="true"><use href="#i-ajustes"/></svg>
       </button>
+      <button class="botao-vidro conta" id="abre-conta" type="button" hidden>
+        <img class="conta-foto" id="conta-foto" alt="" width="22" height="22" referrerpolicy="no-referrer" hidden>
+        <span id="conta-rotulo">Entrar</span>
+      </button>
     </div>
 
     <div class="vidro filtros" data-refracao id="filtros">
@@ -133,6 +139,10 @@
   </div>
 
   <!-- ajustes -->
+  <div class="vidro pop" id="pop-conta" popover>
+    <div class="pop-corpo" id="conta-corpo"></div>
+  </div>
+
   <div class="vidro pop" id="pop-ajustes" popover>
     <div class="pop-corpo">
       <h2 class="pop-titulo">Vidro</h2>
