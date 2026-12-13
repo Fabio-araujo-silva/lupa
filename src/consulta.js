@@ -25,18 +25,18 @@ export function miniatura(url, lado = 160) {
 // As economias entram com teto (35% / 50%): diferença enorme entre mercados costuma ser embalagem trocada.
 const NOTA = `(v.ordem + CASE
     WHEN v.cidade = 1 THEN CASE WHEN v.grupo = 'conferindo'
-      THEN 1000 + MIN(1 - v.preco / v.outro_preco, 0.35) * 1000 - MIN(COALESCE(v.desc_anunciado, 0), 0.95) * 500
-      ELSE 60 + MIN(1 - v.preco / v.outro_preco, 0.35) * 200 END
+      THEN 1000 + LEAST(1 - v.preco / v.outro_preco, 0.35) * 1000 - LEAST(COALESCE(v.desc_anunciado, 0), 0.95) * 500
+      ELSE 60 + LEAST(1 - v.preco / v.outro_preco, 0.35) * 200 END
     WHEN v.cidade = -1 THEN CASE WHEN v.grupo = 'conferindo'
-      THEN -1000 - MIN(1 - v.outro_preco / v.preco, 0.5) * 1000
-      ELSE -120 - MIN(1 - v.outro_preco / v.preco, 0.5) * 400 END
+      THEN -1000 - LEAST(1 - v.outro_preco / v.preco, 0.5) * 1000
+      ELSE -120 - LEAST(1 - v.outro_preco / v.preco, 0.5) * 400 END
     ELSE 0 END)`;
 
 const ORDENS = {
   melhores: `${NOTA} DESC, v.preco ASC`,
   desconto: `COALESCE(CASE WHEN v.grupo IN ('real','parcial') THEN v.desc_real END, v.desc_anunciado, 0) DESC, v.ordem DESC`,
   preco: 'v.preco ASC',
-  recentes: 'v.inicio_preco DESC, v.ordem DESC',
+  recentes: 'v.inicio_preco DESC NULLS LAST, v.ordem DESC',
 };
 
 const CAMPOS = `v.fonte_id AS fonte, v.item_id AS item, f.mercado, i.nome, i.marca, i.imagem, i.link, i.setor, i.produto_id AS produto,
@@ -50,24 +50,40 @@ const CIDADES = { menor: 'v.cidade = 1', outro: 'v.cidade = -1' };
 
 /** @param opcoes.foto (mercado, item, url) => endereço local da miniatura, ou null para usar a foto do site */
 export function criarConsultas(db, { foto = () => null } = {}) {
-  const qSpark = db.prepare('SELECT desde, ate, preco FROM precos WHERE fonte_id = ? AND item_id = ? AND ate >= ? ORDER BY desde');
   // "O mesmo produto em outro mercado" parte do produto: itens dele -> vereditos desses itens -> fonte.
-  // A ordem é fixada à mão (CROSS JOIN): deixado solto, o SQLite começava pelas fontes e varria
-  // todos os vereditos de cada uma (medido: 8 ms por produto).
-  const DO_PRODUTO = 'FROM itens i CROSS JOIN vereditos v INDEXED BY vereditos_item ON v.item_id = i.id CROSS JOIN fontes f ON f.id = v.fonte_id';
+  const DO_PRODUTO = 'FROM itens i JOIN vereditos v ON v.item_id = i.id JOIN fontes f ON f.id = v.fonte_id';
+  const JANELA = 60;
 
-  /** Transforma uma linha do banco no cartão que a tela desenha. */
-  function cartao(l) {
-    const janela = 60;
-    const ini = somaDias(l.dia, -janela);
-    const base = diaNum(ini);
-    // mini-série para o gráfico do cartão: [dia relativo, preço] a cada mudança
-    const serie = [];
-    for (const p of qSpark.all(l.fonte, l.item, ini)) {
-      const a = Math.max(0, diaNum(p.desde) - base);
-      const b = Math.max(0, diaNum(p.ate) - base);
-      serie.push([a, b, r2(p.preco)]);
+  /**
+   * Mini-séries dos cartões (os últimos 60 dias de preço), numa consulta só para a página inteira.
+   * @returns {Promise<Map<string, Array>>} "fonte-item" -> períodos
+   */
+  async function series(linhas) {
+    const mapa = new Map();
+    if (!linhas.length) return mapa;
+    const ps = await db.prepare(`SELECT p.fonte_id AS fonte, p.item_id AS item, p.desde, p.ate, p.preco
+      FROM unnest(?::int[], ?::int[], ?::text[]) AS x (fonte, item, ini)
+      JOIN precos p ON p.fonte_id = x.fonte AND p.item_id = x.item AND p.ate >= x.ini
+      ORDER BY p.desde`).all(linhas.map((l) => l.fonte), linhas.map((l) => l.item), linhas.map((l) => somaDias(l.dia, -JANELA)));
+    for (const p of ps) {
+      const k = `${p.fonte}-${p.item}`;
+      if (!mapa.has(k)) mapa.set(k, []);
+      mapa.get(k).push(p);
     }
+    return mapa;
+  }
+
+  /** Transforma linhas do banco nos cartões que a tela desenha. */
+  async function cartoesDe(linhas) {
+    const s = await series(linhas);
+    return linhas.map((l) => cartao(l, s.get(`${l.fonte}-${l.item}`) || []));
+  }
+
+  function cartao(l, periodos) {
+    const janela = JANELA;
+    const base = diaNum(somaDias(l.dia, -janela));
+    // mini-série para o gráfico do cartão: [dia relativo, preço] a cada mudança
+    const serie = periodos.map((p) => [Math.max(0, diaNum(p.desde) - base), Math.max(0, diaNum(p.ate) - base), r2(p.preco)]);
     // o concorrente mais barato que vende o mesmo produto (já conferido que é a mesma embalagem)
     const outro = l.outroPreco != null ? { mercado: l.outroMercado, preco: r2(l.outroPreco), fonte: l.outroFonte, item: l.outroItem } : null;
     return {
@@ -102,88 +118,86 @@ export function criarConsultas(db, { foto = () => null } = {}) {
 
   const DE = 'FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id';
 
-  function ofertas(o) {
+  async function ofertas(o) {
     const tamanho = Math.min(Math.max(Number(o.tamanho) || 48, 1), 120);
     const pagina = Math.max(Number(o.pagina) || 1, 1);
     const { onde, args } = filtro(o);
     // Vendo só o que está mais barato em outro mercado, a pergunta é "onde a diferença é maior?"
     const melhores = !ORDENS[o.ordem] || o.ordem === 'melhores';
     const ordem = melhores && o.cidade === 'outro' ? '(1 - v.outro_preco / v.preco) DESC, v.preco DESC' : ORDENS[o.ordem] || ORDENS.melhores;
-    const linhas = db.prepare(`SELECT ${CAMPOS} ${DE} WHERE ${onde} ORDER BY ${ordem} LIMIT ? OFFSET ?`).all(...args, tamanho, (pagina - 1) * tamanho);
-    const total = db.prepare(`SELECT COUNT(*) AS n ${DE} WHERE ${onde}`).get(...args).n;
+    const [linhas, { n: total }] = await Promise.all([
+      db.prepare(`SELECT ${CAMPOS} ${DE} WHERE ${onde} ORDER BY ${ordem}, v.fonte_id, v.item_id LIMIT ? OFFSET ?`).all(...args, tamanho, (pagina - 1) * tamanho),
+      db.prepare(`SELECT COUNT(*) AS n ${DE} WHERE ${onde}`).get(...args),
+    ]);
+    const itens = await cartoesDe(linhas);
 
     // os números dos filtros só mudam com os filtros: as páginas seguintes da rolagem não recontam
-    if (pagina > 1) return { total, pagina, tamanho, temMais: pagina * tamanho < total, itens: linhas.map((l) => cartao(l)), contagem: null };
-    const conta = (coluna, ignorar) => {
+    if (pagina > 1) return { total, pagina, tamanho, temMais: pagina * tamanho < total, itens, contagem: null };
+    const conta = async (coluna, ignorar) => {
       const f = filtro(o, ignorar);
-      return Object.fromEntries(db.prepare(`SELECT ${coluna} AS k, COUNT(*) AS n ${DE} WHERE ${f.onde} GROUP BY ${coluna}`).all(...f.args).map((x) => [x.k, x.n]));
+      return Object.fromEntries((await db.prepare(`SELECT ${coluna} AS k, COUNT(*) AS n ${DE} WHERE ${f.onde} GROUP BY ${coluna}`).all(...f.args)).map((x) => [x.k, x.n]));
     };
     const semGrupo = { ...o, grupo: o.grupo === 'reduflacao' ? null : o.grupo };
-    const porGrupo = (() => {
-      const f = filtro(semGrupo, 'grupo');
-      return Object.fromEntries(db.prepare(`SELECT v.grupo AS k, COUNT(*) AS n ${DE} WHERE ${f.onde} GROUP BY v.grupo`).all(...f.args).map((x) => [x.k, x.n]));
-    })();
-    const reduflacao = (() => {
-      const f = filtro({ ...o, grupo: 'reduflacao' });
-      return db.prepare(`SELECT COUNT(*) AS n ${DE} WHERE ${f.onde}`).get(...f.args).n;
-    })();
-    const cidade = (() => {
-      const f = filtro(o, 'cidade');
-      const c = db.prepare(`SELECT COALESCE(SUM(v.cidade = 1), 0) AS menor, COALESCE(SUM(v.cidade = -1), 0) AS outro ${DE} WHERE ${f.onde}`).get(...f.args);
-      return { menor: c.menor, outro: c.outro };
-    })();
-    const contagem = { mercado: conta('f.mercado', 'mercado'), grupo: { ...porGrupo, reduflacao }, setor: conta('i.setor', 'setor'), cidade };
+    const fGrupo = filtro(semGrupo, 'grupo');
+    const fRedu = filtro({ ...o, grupo: 'reduflacao' });
+    const fCidade = filtro(o, 'cidade');
+    const [porMercado, porGrupo, reduflacao, cidade, porSetor] = await Promise.all([
+      conta('f.mercado', 'mercado'),
+      db.prepare(`SELECT v.grupo AS k, COUNT(*) AS n ${DE} WHERE ${fGrupo.onde} GROUP BY v.grupo`).all(...fGrupo.args)
+        .then((ls) => Object.fromEntries(ls.map((x) => [x.k, x.n]))),
+      db.prepare(`SELECT COUNT(*) AS n ${DE} WHERE ${fRedu.onde}`).get(...fRedu.args).then((r) => r.n),
+      db.prepare(`SELECT COUNT(*) FILTER (WHERE v.cidade = 1) AS menor, COUNT(*) FILTER (WHERE v.cidade = -1) AS outro ${DE} WHERE ${fCidade.onde}`)
+        .get(...fCidade.args).then((c) => ({ menor: c.menor, outro: c.outro })),
+      conta('i.setor', 'setor'),
+    ]);
+    const contagem = { mercado: porMercado, grupo: { ...porGrupo, reduflacao }, setor: porSetor, cidade };
 
-    return {
-      total, pagina, tamanho, temMais: pagina * tamanho < total,
-      itens: linhas.map((l) => cartao(l)),
-      contagem,
-    };
+    return { total, pagina, tamanho, temMais: pagina * tamanho < total, itens, contagem };
   }
 
   /** Cartões de uma lista de pares (fonte, item), na ordem dada. Usado pela busca. */
-  function cartoes(pares, praca) {
-    const q = db.prepare(`SELECT ${CAMPOS} ${DE} WHERE v.fonte_id = ? AND v.item_id = ?`);
-    const out = [];
-    for (const [fonte, item] of pares) {
-      const l = q.get(fonte, item);
-      if (l) out.push(cartao(l));
-    }
-    return out;
+  async function cartoes(pares) {
+    if (!pares.length) return [];
+    const linhas = await db.prepare(`SELECT ${CAMPOS} ${DE}
+      JOIN unnest(?::int[], ?::int[]) WITH ORDINALITY AS x (fonte, item, ordem) ON v.fonte_id = x.fonte AND v.item_id = x.item
+      ORDER BY x.ordem`).all(pares.map((p) => p[0]), pares.map((p) => p[1]));
+    return cartoesDe(linhas);
   }
 
-  function produto(fonteId, itemId, praca) {
-    const l = db.prepare(`SELECT ${CAMPOS}, i.categoria, i.familia, i.gram_total AS gramTotal, i.gram_un AS gramUn, i.visto_primeiro AS vistoPrimeiro,
+  async function produto(fonteId, itemId, praca) {
+    const l = await db.prepare(`SELECT ${CAMPOS}, i.categoria, i.familia, i.gram_total AS gramTotal, i.gram_un AS gramUn, i.visto_primeiro AS vistoPrimeiro,
         pr.ean, f.nome AS loja, f.primeira_coleta AS primeiraColeta, f.ultima_coleta AS ultimaColeta
       ${DE} JOIN produtos pr ON pr.id = i.produto_id WHERE v.fonte_id = ? AND v.item_id = ?`).get(fonteId, itemId);
     if (!l) return null;
     const qPeriodos = db.prepare(`SELECT desde, ate, preco, preco_de AS precoDe, anunciada, disponivel, origem
       FROM precos WHERE fonte_id = ? AND item_id = ? ORDER BY desde`);
     const limpa = (p) => ({ desde: p.desde, ate: p.ate, preco: r2(p.preco), precoDe: r2(p.precoDe), anunciada: Boolean(p.anunciada), disponivel: p.disponivel !== 0, antigo: p.origem === 'otimizador' });
-    const periodos = qPeriodos.all(fonteId, itemId);
-    const embalagens = db.prepare('SELECT dia, nome, gram_total AS total, gram_un AS un FROM embalagens WHERE item_id = ? ORDER BY dia').all(itemId);
+    const [periodos, embalagens, irmaos, tamanhosL] = await Promise.all([
+      qPeriodos.all(fonteId, itemId),
+      db.prepare('SELECT dia, nome, gram_total AS total, gram_un AS un FROM embalagens WHERE item_id = ? ORDER BY dia').all(itemId),
+      // o mesmo produto (mesmo código de barras) nos outros mercados da praça
+      db.prepare(`SELECT ${CAMPOS}, f.nome AS loja, i.gram_total AS gramTotal, i.gram_un AS gramUn ${DO_PRODUTO}
+        WHERE i.produto_id = ? AND f.praca = ? AND f.ativa = 1 AND NOT (v.fonte_id = ? AND v.item_id = ?)`).all(l.produto, praca, fonteId, itemId),
+      // outros tamanhos do mesmo produto, no mesmo mercado
+      db.prepare(`SELECT ${CAMPOS} ${DE} WHERE f.id = ? AND i.familia = ? AND i.id <> ? AND v.disponivel = 1 ORDER BY v.preco LIMIT 6`)
+        .all(fonteId, l.familia, itemId),
+    ]);
+    const periodosIrmaos = await Promise.all(irmaos.map((m) => qPeriodos.all(m.fonte, m.item)));
     const v = avaliar(periodos.filter((p) => p.ate >= somaDias(l.dia, -400)), l.dia);
-
-    // o mesmo produto (mesmo código de barras) nos outros mercados da praça
-    const irmaos = db.prepare(`SELECT ${CAMPOS}, f.nome AS loja, i.gram_total AS gramTotal, i.gram_un AS gramUn ${DO_PRODUTO}
-      WHERE i.produto_id = ? AND f.praca = ? AND f.ativa = 1 AND NOT (v.fonte_id = ? AND v.item_id = ?)`).all(l.produto, praca, fonteId, itemId);
-    const mercados = [{ ...l, atual: true }, ...irmaos].map((m) => ({
+    const mercados = [{ ...l, atual: true }, ...irmaos].map((m, k) => ({
       fonte: m.fonte, item: m.item, mercado: m.mercado, mercadoNome: MERCADOS[m.mercado].nome, loja: m.loja, atual: Boolean(m.atual),
       // mesmo código de barras, mas outra embalagem (caixa fechada, cadastro trocado): não entra na comparação
       comparavel: Boolean(m.atual) || comparavel(l, m), nome: m.nome,
       preco: r2(m.preco), precoDe: r2(m.precoDe), codigo: m.codigo, grupo: m.grupo, rotulo: ROTULOS[m.codigo], emOferta: Boolean(m.emOferta),
       disponivel: Boolean(m.disponivel), visto: m.visto, link: m.link, selo: m.selo,
       unit: m.unit ? { valor: r2(m.unit), un: m.unitUn } : null,
-      periodos: (m.atual ? periodos : qPeriodos.all(m.fonte, m.item)).map(limpa),
+      periodos: (m.atual ? periodos : periodosIrmaos[k - 1]).map(limpa),
     })).sort((a, b) => ORDEM.indexOf(a.mercado) - ORDEM.indexOf(b.mercado));
 
-    // outros tamanhos do mesmo produto, no mesmo mercado
-    const tamanhos = db.prepare(`SELECT ${CAMPOS} ${DE} WHERE f.id = ? AND i.familia = ? AND i.id != ? AND v.disponivel = 1 ORDER BY v.preco LIMIT 6`)
-      .all(fonteId, l.familia, itemId)
-      .map((t) => ({ fonte: t.fonte, item: t.item, nome: t.nome, preco: r2(t.preco), unit: t.unit ? { valor: r2(t.unit), un: t.unitUn } : null, emOferta: Boolean(t.emOferta) }));
+    const tamanhos = tamanhosL.map((t) => ({ fonte: t.fonte, item: t.item, nome: t.nome, preco: r2(t.preco), unit: t.unit ? { valor: r2(t.unit), un: t.unitUn } : null, emOferta: Boolean(t.emOferta) }));
 
     return {
-      ...cartao(l),
+      ...(await cartoesDe([l]))[0],
       categoria: l.categoria, ean: l.ean, loja: l.loja, mercadoNome: MERCADOS[l.mercado].nome,
       comoAnuncia: MERCADOS[l.mercado].comoAnuncia,
       primeiraColeta: l.primeiraColeta, ultimaColeta: l.ultimaColeta, vistoPrimeiro: l.vistoPrimeiro,
@@ -196,20 +210,24 @@ export function criarConsultas(db, { foto = () => null } = {}) {
     };
   }
 
-  function resumo(praca) {
-    const fontes = fontesAtivas(db, praca);
-    const porGrupo = Object.fromEntries(db.prepare(`SELECT v.grupo AS k, COUNT(*) AS n ${DE} WHERE f.praca = ? AND f.ativa = 1 AND v.em_oferta = 1 GROUP BY v.grupo`).all(praca).map((x) => [x.k, x.n]));
-    const produtos = db.prepare(`SELECT COUNT(*) AS n ${DE} WHERE f.praca = ? AND f.ativa = 1`).get(praca).n;
+  async function resumo(praca) {
+    const [fontes, grupos, { n: produtos }, cidade] = await Promise.all([
+      fontesAtivas(db, praca),
+      db.prepare(`SELECT v.grupo AS k, COUNT(*) AS n ${DE} WHERE f.praca = ? AND f.ativa = 1 AND v.em_oferta = 1 GROUP BY v.grupo`).all(praca),
+      db.prepare(`SELECT COUNT(*) AS n FROM vereditos v JOIN fontes f ON f.id = v.fonte_id WHERE f.praca = ? AND f.ativa = 1`).get(praca),
+      resumoDaCidade(db, praca),
+    ]);
+    const porGrupo = Object.fromEntries(grupos.map((x) => [x.k, x.n]));
     const inicio = fontes.map((f) => f.primeira_coleta).filter(Boolean).sort()[0] || null;
     const ultima = fontes.map((f) => f.ultima_coleta).filter(Boolean).sort().pop() || null;
     const ofertas = Object.values(porGrupo).reduce((a, b) => a + b, 0);
     return {
       produtos, ofertas, porGrupo, inicio, ultima,
-      cidade: resumoDaCidade(db, praca),
+      cidade,
       diasDeHistorico: inicio && ultima ? diaNum(ultima) - diaNum(inicio) + 1 : 0,
       fontes: fontes.map(descreverFonte),
     };
   }
 
-  return { ofertas, cartoes, produto, resumo, cartao };
+  return { ofertas, cartoes, cartoesDe, produto, resumo };
 }
