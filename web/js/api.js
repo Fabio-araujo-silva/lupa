@@ -1,12 +1,18 @@
-// Lupa: conversa com o servidor local.
+// Lupa: conversa com o servidor (o do PC ou a função da Vercel).
+// No site público, quem entrou com o Google manda o token da vitrine em cada pedido (FaLogin.fetch).
+
+const conta = () => (window.FaLogin && window.FaLogin.usuario() ? window.FaLogin : null);
 
 async function pedir(caminho, opcoes) {
   let r;
   try {
-    r = await fetch(caminho, opcoes);
+    const login = conta();
+    r = await (login ? login.fetch(caminho, opcoes) : fetch(caminho, opcoes));
   } catch (e) {
     if (e.name === 'AbortError') throw e;
-    throw Object.assign(new Error('O servidor da Lupa não respondeu. Ele ainda está ligado?'), { rede: true });
+    throw Object.assign(new Error(location.hostname === '127.0.0.1' || location.hostname === 'localhost'
+      ? 'O servidor da Lupa não respondeu. Ele ainda está ligado?'
+      : 'A Lupa não respondeu. Confira a internet e tente de novo.'), { rede: true });
   }
   let corpo = null;
   try { corpo = await r.json(); } catch { /* resposta sem JSON */ }
@@ -26,6 +32,14 @@ const enviar = (caminho, corpo) => pedir(caminho, {
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(corpo || {}),
 });
+
+/** Login com Google (pela vitrine fabio-araujo). null quando o script não carregou (PC sem internet). */
+export const login = {
+  disponivel: () => Boolean(window.FaLogin),
+  usuario: () => (window.FaLogin ? window.FaLogin.usuario() : null),
+  entrar: () => window.FaLogin?.entrar(),
+  sair: () => window.FaLogin?.sair(),
+};
 
 export const api = {
   estado: () => pedir('/api/estado'),
