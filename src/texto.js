@@ -1,0 +1,102 @@
+// Normalização de texto para casar nomes de produto: sem acento, minúsculo, sem pontuação.
+
+export function normalizar(s) {
+  return String(s ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9,.% ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const VAZIAS = new Set([
+  'de', 'da', 'do', 'das', 'dos', 'e', 'com', 'para', 'pra', 'em', 'no', 'na', 'a', 'o', 'os', 'as',
+  'um', 'uma', 'tipo', 'sabor', 'c', 'p', 'ao',
+]);
+
+export function palavras(s) {
+  return normalizar(s).replace(/[.,%]/g, ' ').split(' ').filter(Boolean);
+}
+
+export function tokens(s) {
+  return palavras(s).filter((t) => !VAZIAS.has(t));
+}
+
+// "preço": R$ 12,90
+export const brl = (v) =>
+  v == null ? '' : 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+export const pct = (f) => `${Math.round(Math.abs(f) * 100)}%`;
+
+// Distância de edição (Damerau-Levenshtein restrita) com corte: devolve max+1 se passar de max.
+export function distancia(a, b, max = 2) {
+  if (a === b) return 0;
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > max) return max + 1;
+  let ant2 = null;
+  let ant = Array.from({ length: lb + 1 }, (_, j) => j);
+  for (let i = 1; i <= la; i++) {
+    const cur = [i];
+    let menor = i;
+    for (let j = 1; j <= lb; j++) {
+      const custo = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(ant[j] + 1, cur[j - 1] + 1, ant[j - 1] + custo);
+      if (ant2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        v = Math.min(v, ant2[j - 2] + 1);
+      }
+      cur[j] = v;
+      if (v < menor) menor = v;
+    }
+    if (menor > max) return max + 1;
+    ant2 = ant;
+    ant = cur;
+  }
+  return ant[lb];
+}
+
+// A frase aparece no texto como palavras inteiras? (os dois já normalizados)
+export function contemFrase(texto, frase) {
+  if (!frase) return false;
+  const i = texto.indexOf(frase);
+  if (i < 0) return false;
+  let pos = i;
+  while (pos >= 0) {
+    const antes = pos === 0 || texto[pos - 1] === ' ';
+    const fim = pos + frase.length;
+    const depois = fim === texto.length || texto[fim] === ' ' || texto[fim] === 's';
+    if (antes && depois) return true;
+    pos = texto.indexOf(frase, pos + 1);
+  }
+  return false;
+}
+
+// Alguma palavra do texto começa com o token? ("nesc" casa "nescau")
+export function contemPrefixo(texto, token) {
+  if (texto.startsWith(token)) return true;
+  return texto.includes(' ' + token);
+}
+
+// Setor canônico a partir do nome do departamento de cada mercado.
+const SETORES = [
+  ['hortifruti', /horti|frutas|legumes|verduras/],
+  ['carnes', /carne|aves|peixe|acougue/],
+  ['frios', /frio|laticinio|congelad|rotisserie/],
+  ['padaria', /padaria|paes|bolos|matinais|cafeteria/],
+  ['bebidas', /bebida/],
+  ['limpeza', /limpeza|lavanderia/],
+  ['higiene', /higiene|perfumaria|beleza|bebe|drogaria|bem estar/],
+  ['pet', /pet/],
+  ['mercearia', /mercearia|bomboniere|suplemento|marca propria|food service|select/],
+  ['casa', /bazar|utilidade|descartave|eletr|papelaria|jardin|flores|automotivo|vestuario|esporte|brinde/],
+];
+export const NOME_SETOR = {
+  mercearia: 'Mercearia', bebidas: 'Bebidas', frios: 'Frios e congelados', carnes: 'Carnes',
+  hortifruti: 'Hortifrúti', padaria: 'Padaria', limpeza: 'Limpeza', higiene: 'Higiene e beleza',
+  pet: 'Pet', casa: 'Casa e bazar', outros: 'Outros',
+};
+export function setorDe(categoriaNorm) {
+  const topo = (categoriaNorm || '').split(' > ')[0];
+  for (const [slug, re] of SETORES) if (re.test(topo)) return slug;
+  return 'outros';
+}
