@@ -18,14 +18,24 @@ if (fs.existsSync(arquivoEnv)) {
 const args = process.argv.slice(2);
 export const DEMO = args.includes('--demo');
 
+export const NUVEM = Boolean(process.env.VERCEL);
+
+const lista = (v) => String(v || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+
 export const config = {
   porta: Number(process.env.LUPA_PORTA) || 4141,
-  banco: path.join(RAIZ, 'dados', DEMO ? 'demo.db' : 'lupa.db'),
+  // Postgres da Neon quando houver DATABASE_URL; senão um Postgres embutido numa pasta (só no PC)
+  banco: process.env.DATABASE_URL || path.join(RAIZ, 'dados', DEMO ? 'pg-demo' : 'pg'),
   web: path.join(RAIZ, 'web'),
   demo: DEMO,
-  // histórico antigo do mercado-otimizador, se existir ao lado desta pasta
-  otimizador: process.env.LUPA_OTIMIZADOR_DB || path.join(RAIZ, '..', 'mercado-otimizador', 'data', 'mercado.db'),
+  nuvem: NUVEM,
   iaModelo: process.env.LUPA_IA_MODELO || 'claude-opus-5-5',
   iaDesligada: process.env.LUPA_IA === 'off',
+  // site público: a busca com IA é só para quem entrou com o Google, com limite de buscas novas por dia
+  iaLimiteDia: Number(process.env.LUPA_IA_LIMITE) || 20,
+  // quem pode trocar loja, cidade e mandar coletar no site público (e-mail ou "sub" do Google)
+  admins: lista(process.env.LUPA_ADMINS),
+  origem: process.env.LUPA_ORIGEM || 'https://lupa-fabio-araujo.vercel.app',
+  segredoCron: process.env.CRON_SECRET || '',
   args,
 };
