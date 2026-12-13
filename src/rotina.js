@@ -1,62 +1,46 @@
-// A rotina diária: coletar as lojas da praça atual uma vez por dia e manter tudo avaliado.
+// A rotina diária no PC: coletar as lojas da praça uma vez por dia e manter tudo avaliado.
+// (Na nuvem quem chama a coleta é o agendador da Vercel: ver api/coletar.js.)
 
-import { criarColetor } from './coletor.js';
-import { importarOtimizador } from './importar.js';
-import { atualizarLojas, fontesAtivas, garantirPracaPadrao, pracaAtual, PRACA_PADRAO } from './pracas.js';
-import { hojeSP, horaSP } from './tempo.js';
-import { config } from './config.js';
+import { criarColeta } from './coleta.js';
+import { atualizarLojas, garantirPracaPadrao } from './pracas.js';
+import { dormir } from './http.js';
 
-const HORA_MINIMA = 6; // os sites viram os preços de madrugada; antes das 6h ainda é "ontem"
+const PEDACO = 10 * 60_000; // no PC não há limite de tempo; o pedaço só dá respiro para salvar o andamento
 
-export function criarRotina(db, { aoMudar, aoAtualizar } = {}) {
-  const coletor = criarColetor(db, {
-    aoMudar,
-    aoTerminar: (fonte, p) => {
-      // primeira coleta completa das lojas padrão de São Carlos: junta o histórico antigo
-      const padrao = PRACA_PADRAO.fontes.some((f) => f.mercado === fonte.mercado && f.ref === fonte.ref) && fonte.praca === PRACA_PADRAO.slug;
-      if (padrao && p.status === 'ok' && p.completa && !config.demo) {
-        try {
-          const n = importarOtimizador(db, fonte, config.otimizador);
-          if (n > 0) {
-            const f = db.prepare('SELECT * FROM fontes WHERE id = ?').get(fonte.id);
-            const primeira = db.prepare('SELECT valor FROM meta WHERE chave = ?').get(`primeira_completa:${fonte.id}`)?.valor;
-            coletor.avaliarFonte({ ...f, primeira_completa_dia: primeira }, f.ultima_coleta);
-            p.importados = n;
-          }
-        } catch (e) { p.avisoImportacao = e.message; }
-      }
-      aoAtualizar?.(fonte, p);
-    },
-  });
-
+export function criarRotina(db, { aoAtualizar } = {}) {
+  const coleta = criarColeta(db, { aoAtualizar });
+  let rodando = null;
   let relogio = null;
 
-  function pendentes() {
-    const praca = pracaAtual(db);
-    if (!praca) return [];
-    const hoje = hojeSP();
-    return fontesAtivas(db, praca.slug).filter((f) => f.ultima_coleta !== hoje && !coletor.coletando(f.id));
-  }
-
-  /** Coleta o que falta hoje (ou tudo, se `forcar`). Não espera terminar se `emSegundoPlano`. */
+  /** Coleta o que falta hoje (ou tudo de novo, se `forcar`). */
   function coletarAgora({ forcar = false, so = null } = {}) {
-    const praca = pracaAtual(db);
-    let fontes = forcar ? fontesAtivas(db, praca.slug).filter((f) => !coletor.coletando(f.id)) : pendentes();
-    if (so) fontes = fontes.filter((f) => so.includes(f.mercado));
-    if (!fontes.length) return Promise.resolve([]);
-    return coletor.coletarFontes(fontes);
+    if (rodando) return rodando;
+    rodando = (async () => {
+      let r = await coleta.trabalhar({ prazo: Date.now() + PEDACO, forcar, so });
+      while (r.falta) {
+        // outra janela (o coletar.js, por exemplo) está com a loja: espera em vez de insistir
+        if (Object.values(r.lojas).every((s) => s === 'ocupada' || s === 'em dia')) await dormir(30_000);
+        r = await coleta.trabalhar({ prazo: Date.now() + PEDACO, so });
+      }
+      return r;
+    })().finally(() => { rodando = null; });
+    return rodando;
   }
 
-  function iniciar() {
-    garantirPracaPadrao(db);
+  async function iniciar() {
+    await garantirPracaPadrao(db);
     atualizarLojas(db).catch(() => {});
-    const tique = () => {
-      if (horaSP() >= HORA_MINIMA || pendentes().some((f) => !f.ultima_coleta)) coletarAgora().catch(() => {});
+    const tique = async () => {
+      try { if (!rodando && (await coleta.pendente())) await coletarAgora(); } catch { /* tenta no próximo tique */ }
     };
     tique();
     relogio = setInterval(tique, 20 * 60 * 1000);
     relogio.unref?.();
   }
 
-  return { coletor, coletarAgora, iniciar, pendentes, parar: () => clearInterval(relogio) };
+  return {
+    coleta, coletor: coleta.coletor, coletarAgora, iniciar,
+    ocupado: () => Boolean(rodando),
+    parar: () => clearInterval(relogio),
+  };
 }
