@@ -1,0 +1,29 @@
+// Os mercados que a Lupa acompanha. Para somar outro: um módulo com `info`, `coletar` e
+// `buscarAoVivo`, e uma linha aqui.
+
+import * as savegnago from './savegnago.js';
+import * as atacadao from './atacadao.js';
+import * as tenda from './tenda.js';
+
+export const MERCADOS = {
+  savegnago: {
+    ...savegnago.info,
+    modulo: savegnago,
+    validade: 2, // dias que um preço continua valendo sem ser visto de novo
+    comoAnuncia: 'Mostra "de/por" no site. O preço muda de loja para loja.',
+  },
+  atacadao: {
+    ...atacadao.info,
+    modulo: atacadao,
+    validade: 2,
+    comoAnuncia: 'Não mostra preço "de": a oferta é um selo do site ou uma queda que a Lupa mesma flagrou.',
+  },
+  tenda: {
+    ...tenda.info,
+    modulo: tenda,
+    validade: 3, // a listagem do Tenda às vezes pula um produto de um dia para o outro
+    comoAnuncia: 'A oferta é o preço especial do app (Descontou!), que vale para qualquer cliente. Preço só no Cartão Tenda não conta como oferta.',
+  },
+};
+
+export const ORDEM = ['savegnago', 'atacadao', 'tenda'];
