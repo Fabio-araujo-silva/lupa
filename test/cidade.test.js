@@ -2,9 +2,6 @@
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { abrirBanco, lerMeta } from '../src/banco.js';
 import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
 import { criarColetor } from '../src/coletor.js';
@@ -71,55 +68,51 @@ test('comparar: produto sem estoque não é "menor da cidade", mas sabe onde tem
 
 const DIA = '2026-12-13';
 const AMANHA = '2026-12-14';
-let pasta, db, praca, fontes, coletor, consultas;
+let db, praca, fontes, coletor, consultas;
 const item = (id, nome, preco, extra = {}) => ({ idExterno: String(id), nome, marca: 'Marca', categoria: 'Mercearia > Matinais', preco, disponivel: true, ...extra });
 const veredito = (mercado, idExterno) => db.prepare(`SELECT v.cidade, v.outro_preco AS outroPreco, v.outro_mercado AS outroMercado, v.unit, v.unit_un AS unitUn, v.reduflacao
   FROM vereditos v JOIN itens i ON i.id = v.item_id WHERE i.mercado = ? AND i.id_externo = ?`).get(mercado, String(idExterno));
 
-before(() => {
-  pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'lupa-cidade-'));
-  db = abrirBanco(path.join(pasta, 'lupa.db'));
-  praca = garantirPracaPadrao(db);
-  fontes = Object.fromEntries(fontesAtivas(db, praca.slug).map((f) => [f.mercado, f]));
+before(async () => {
+  db = await abrirBanco(':memory:');
+  praca = await garantirPracaPadrao(db);
+  fontes = Object.fromEntries((await fontesAtivas(db, praca.slug)).map((f) => [f.mercado, f]));
   coletor = criarColetor(db);
   consultas = criarConsultas(db);
-  coletor.gravarLote(fontes.savegnago, [
+  await coletor.gravarLote(fontes.savegnago, [
     item(1, 'Café Torrado 500g', 18.9, { ean: '789000000001', anunciada: true, precoDe: 24.9 }),
     item(2, 'Biscoito Recheado 130g', 2.49, { ean: '789000000002', anunciada: true, precoDe: 3.29 }),
     item(3, 'Goma de Mascar 8g', 3.85, { ean: '789000000003', anunciada: true, precoDe: 4.5 }),
     item(4, 'Sabão em Pó 800g', 9.9, { ean: '789000000004', anunciada: true, precoDe: 12.9 }),
   ], DIA);
-  coletor.gravarLote(fontes.tenda, [
+  await coletor.gravarLote(fontes.tenda, [
     item(11, 'Café Torrado e Moído 500g', 16.5, { ean: '789000000001' }),
     item(12, 'Biscoito Recheado 130g', 2.99, { ean: '789000000002' }),
     item(13, 'Goma de Mascar Caixa com 21 unidades de 8g', 48.09, { ean: '789000000003' }),
   ], DIA);
-  coletor.gravarLote(fontes.atacadao, [
+  await coletor.gravarLote(fontes.atacadao, [
     item(21, 'Café Torrado 500g', 17.2, { ean: '789000000001' }),
   ], DIA);
 });
 
-after(() => {
-  db.close();
-  fs.rmSync(pasta, { recursive: true, force: true });
+after(() => db.fechar());
+
+test('a coleta já grava a comparação: quem é o menor da cidade e quem perde', async () => {
+  assert.deepEqual((await veredito('savegnago', 1)).cidade, MAIS_CARO);
+  assert.equal((await veredito('savegnago', 1)).outroMercado, 'tenda');
+  assert.equal((await veredito('savegnago', 1)).outroPreco, 16.5);
+  assert.equal((await veredito('tenda', 11)).cidade, MENOR);
+  assert.equal((await veredito('tenda', 11)).outroMercado, 'atacadao', 'o mais barato aponta o segundo colocado');
+  assert.equal((await veredito('atacadao', 21)).cidade, MAIS_CARO);
+  assert.equal((await veredito('savegnago', 2)).cidade, MENOR);
+  assert.equal((await veredito('tenda', 12)).cidade, MAIS_CARO);
+  assert.equal((await veredito('savegnago', 3)).cidade, null, 'unidade x caixa fechada não se compara');
+  assert.equal((await veredito('savegnago', 4)).cidade, null, 'só um mercado vende');
+  assert.deepEqual(await resumoDaCidade(db, praca.slug), { menor: 1, outro: 1, comparadas: 2 }, 'só conta o que está em oferta');
 });
 
-test('a coleta já grava a comparação: quem é o menor da cidade e quem perde', () => {
-  assert.deepEqual({ ...veredito('savegnago', 1) }.cidade, MAIS_CARO);
-  assert.equal(veredito('savegnago', 1).outroMercado, 'tenda');
-  assert.equal(veredito('savegnago', 1).outroPreco, 16.5);
-  assert.equal(veredito('tenda', 11).cidade, MENOR);
-  assert.equal(veredito('tenda', 11).outroMercado, 'atacadao', 'o mais barato aponta o segundo colocado');
-  assert.equal(veredito('atacadao', 21).cidade, MAIS_CARO);
-  assert.equal(veredito('savegnago', 2).cidade, MENOR);
-  assert.equal(veredito('tenda', 12).cidade, MAIS_CARO);
-  assert.equal(veredito('savegnago', 3).cidade, null, 'unidade x caixa fechada não se compara');
-  assert.equal(veredito('savegnago', 4).cidade, null, 'só um mercado vende');
-  assert.deepEqual(resumoDaCidade(db, praca.slug), { menor: 1, outro: 1, comparadas: 2 }, 'só conta o que está em oferta');
-});
-
-test('a lista filtra, conta e ordena pela comparação', () => {
-  const tudo = consultas.ofertas({ praca: praca.slug });
+test('a lista filtra, conta e ordena pela comparação', async () => {
+  const tudo = await consultas.ofertas({ praca: praca.slug });
   assert.equal(tudo.total, 4);
   assert.deepEqual(tudo.contagem.cidade, { menor: 1, outro: 1 });
   // sem histórico, a ordem é: menor da cidade, sem comparação (pelo desconto anunciado), mais caro que o vizinho
@@ -131,18 +124,18 @@ test('a lista filtra, conta e ordena pela comparação', () => {
   assert.equal(cafe.cidade, MAIS_CARO);
   assert.deepEqual({ mercado: cafe.outro.mercado, preco: cafe.outro.preco }, { mercado: 'tenda', preco: 16.5 });
 
-  const menor = consultas.ofertas({ praca: praca.slug, cidade: 'menor' });
+  const menor = await consultas.ofertas({ praca: praca.slug, cidade: 'menor' });
   assert.deepEqual(menor.itens.map((c) => c.nome), ['Biscoito Recheado 130g']);
   assert.deepEqual(menor.contagem.cidade, { menor: 1, outro: 1 }, 'o próprio filtro não muda os números dele');
-  const outro = consultas.ofertas({ praca: praca.slug, cidade: 'outro' });
+  const outro = await consultas.ofertas({ praca: praca.slug, cidade: 'outro' });
   assert.deepEqual(outro.itens.map((c) => c.nome), ['Café Torrado 500g']);
-  assert.equal(consultas.ofertas({ praca: praca.slug, cidade: 'bobagem' }).total, 4, 'valor desconhecido é ignorado');
-  assert.deepEqual(consultas.resumo(praca.slug).cidade, { menor: 1, outro: 1, comparadas: 2 });
+  assert.equal((await consultas.ofertas({ praca: praca.slug, cidade: 'bobagem' })).total, 4, 'valor desconhecido é ignorado');
+  assert.deepEqual((await consultas.resumo(praca.slug)).cidade, { menor: 1, outro: 1, comparadas: 2 });
 });
 
-test('a ficha separa o que é o mesmo produto do que é outra embalagem', () => {
-  const goma = consultas.ofertas({ praca: praca.slug }).itens.find((c) => c.nome.startsWith('Goma'));
-  const ficha = consultas.produto(goma.fonte, goma.item, praca.slug);
+test('a ficha separa o que é o mesmo produto do que é outra embalagem', async () => {
+  const goma = (await consultas.ofertas({ praca: praca.slug })).itens.find((c) => c.nome.startsWith('Goma'));
+  const ficha = await consultas.produto(goma.fonte, goma.item, praca.slug);
   const caixa = ficha.mercados.find((m) => m.mercado === 'tenda');
   assert.equal(caixa.comparavel, false);
   assert.equal(caixa.nome, 'Goma de Mascar Caixa com 21 unidades de 8g');
@@ -150,63 +143,63 @@ test('a ficha separa o que é o mesmo produto do que é outra embalagem', () => 
   assert.equal(ficha.outro, null);
 });
 
-test('preço novo num mercado muda o resultado dos outros na hora', () => {
+test('preço novo num mercado muda o resultado dos outros na hora', async () => {
   // no dia seguinte o Tenda sobe o café: o Atacadão vira o menor da cidade
-  coletor.gravarLote(fontes.tenda, [item(11, 'Café Torrado e Moído 500g', 19.9, { ean: '789000000001' })], AMANHA);
-  assert.equal(veredito('atacadao', 21).cidade, MENOR);
-  assert.equal(veredito('atacadao', 21).outroMercado, 'savegnago');
-  assert.equal(veredito('savegnago', 1).cidade, MAIS_CARO);
-  assert.equal(veredito('savegnago', 1).outroMercado, 'atacadao');
-  assert.equal(veredito('savegnago', 1).outroPreco, 17.2);
-  assert.equal(veredito('tenda', 11).cidade, MAIS_CARO);
+  await coletor.gravarLote(fontes.tenda, [item(11, 'Café Torrado e Moído 500g', 19.9, { ean: '789000000001' })], AMANHA);
+  assert.equal((await veredito('atacadao', 21)).cidade, MENOR);
+  assert.equal((await veredito('atacadao', 21)).outroMercado, 'savegnago');
+  assert.equal((await veredito('savegnago', 1)).cidade, MAIS_CARO);
+  assert.equal((await veredito('savegnago', 1)).outroMercado, 'atacadao');
+  assert.equal((await veredito('savegnago', 1)).outroPreco, 17.2);
+  assert.equal((await veredito('tenda', 11)).cidade, MAIS_CARO);
   // e o que não foi tocado continua como estava
-  assert.equal(veredito('savegnago', 2).cidade, MENOR);
+  assert.equal((await veredito('savegnago', 2)).cidade, MENOR);
 });
 
-test('loja desligada sai da comparação; refazer sem mudança não regrava nada', () => {
-  assert.equal(cruzarMercados(db, praca.slug), 0, 'nada mudou desde a última vez');
-  db.prepare('UPDATE fontes SET ativa = 0 WHERE id = ?').run(fontes.tenda.id);
-  assert.ok(cruzarMercados(db, praca.slug) > 0);
-  assert.equal(veredito('savegnago', 2).cidade, null, 'o biscoito só existia no Tenda além do Savegnago');
-  assert.equal(veredito('savegnago', 1).outroMercado, 'atacadao');
-  db.prepare('UPDATE fontes SET ativa = 1 WHERE id = ?').run(fontes.tenda.id);
-  cruzarMercados(db, praca.slug);
-  assert.equal(veredito('savegnago', 2).cidade, MENOR);
+test('loja desligada sai da comparação; refazer sem mudança não regrava nada', async () => {
+  assert.equal(await cruzarMercados(db, praca.slug), 0, 'nada mudou desde a última vez');
+  await db.prepare('UPDATE fontes SET ativa = 0 WHERE id = ?').run(fontes.tenda.id);
+  assert.ok(await cruzarMercados(db, praca.slug) > 0);
+  assert.equal((await veredito('savegnago', 2)).cidade, null, 'o biscoito só existia no Tenda além do Savegnago');
+  assert.equal((await veredito('savegnago', 1)).outroMercado, 'atacadao');
+  await db.prepare('UPDATE fontes SET ativa = 1 WHERE id = ?').run(fontes.tenda.id);
+  await cruzarMercados(db, praca.slug);
+  assert.equal((await veredito('savegnago', 2)).cidade, MENOR);
 });
 
 // ---------- releitura das gramaturas ----------
 
-test('corrigir o leitor de gramatura não vira "a embalagem encolheu"', () => {
-  coletor.gravarLote(fontes.tenda, [item(30, 'Shampoo Darling 2x1 650ml', 10.99, { ean: '789000000030' })], DIA);
-  const id = db.prepare("SELECT id FROM itens WHERE mercado = 'tenda' AND id_externo = '30'").get().id;
+test('corrigir o leitor de gramatura não vira "a embalagem encolheu"', async () => {
+  await coletor.gravarLote(fontes.tenda, [item(30, 'Shampoo Darling 2x1 650ml', 10.99, { ean: '789000000030' })], DIA);
+  const id = (await db.prepare("SELECT id FROM itens WHERE mercado = 'tenda' AND id_externo = '30'").get()).id;
   // simula o banco gravado pela versão antiga, que lia "2x1 650ml" como duas embalagens
-  db.prepare('UPDATE itens SET gram_total = 1300 WHERE id = ?').run(id);
-  db.prepare('UPDATE embalagens SET gram_total = 1300 WHERE item_id = ?').run(id);
-  db.prepare("UPDATE vereditos SET unit = 8.45, reduflacao = '{\"tipo\":\"mesmo\"}' WHERE item_id = ?").run(id);
-  db.prepare("DELETE FROM meta WHERE chave = 'gramatura_versao'").run();
+  await db.prepare('UPDATE itens SET gram_total = 1300 WHERE id = ?').run(id);
+  await db.prepare('UPDATE embalagens SET gram_total = 1300 WHERE item_id = ?').run(id);
+  await db.prepare("UPDATE vereditos SET unit = 8.45, reduflacao = '{\"tipo\":\"mesmo\"}' WHERE item_id = ?").run(id);
+  await db.prepare("DELETE FROM meta WHERE chave = 'gramatura_versao'").run();
 
-  const feito = manterBanco(db);
+  const feito = await manterBanco(db);
   assert.equal(feito.gramaturas, 1);
-  assert.equal(lerMeta(db, 'gramatura_versao'), VERSAO_GRAMATURA);
-  assert.equal(db.prepare('SELECT gram_total FROM itens WHERE id = ?').get(id).gram_total, 650);
-  assert.deepEqual(db.prepare('SELECT gram_total AS t FROM embalagens WHERE item_id = ?').all(id).map((e) => e.t), [650]);
-  const v = veredito('tenda', 30);
+  assert.equal(await lerMeta(db, 'gramatura_versao'), VERSAO_GRAMATURA);
+  assert.equal((await db.prepare('SELECT gram_total FROM itens WHERE id = ?').get(id)).gram_total, 650);
+  assert.deepEqual((await db.prepare('SELECT gram_total AS t FROM embalagens WHERE item_id = ?').all(id)).map((e) => e.t), [650]);
+  const v = await veredito('tenda', 30);
   assert.equal(Math.round(v.unit * 100) / 100, 16.91, 'R$ 10,99 por 650 ml = R$ 16,91 o litro');
   assert.equal(v.reduflacao, null);
 
   // a coleta do dia seguinte lê o mesmo nome e não registra troca de embalagem
-  coletor.gravarLote(fontes.tenda, [item(30, 'Shampoo Darling 2x1 650ml', 10.99, { ean: '789000000030' })], AMANHA);
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM embalagens WHERE item_id = ?').get(id).n, 1);
-  assert.equal(manterBanco(db).gramaturas, 0, 'na segunda vez não há o que reler');
+  await coletor.gravarLote(fontes.tenda, [item(30, 'Shampoo Darling 2x1 650ml', 10.99, { ean: '789000000030' })], AMANHA);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM embalagens WHERE item_id = ?').get(id)).n, 1);
+  assert.equal((await manterBanco(db)).gramaturas, 0, 'na segunda vez não há o que reler');
 });
 
-test('releitura: linhas do histórico de embalagens que ficaram iguais se juntam', () => {
-  coletor.gravarLote(fontes.savegnago, [item(40, 'Molho 3X1 Hellmanns 360g', 9.9, { ean: '789000000040' })], DIA);
-  const id = db.prepare("SELECT id FROM itens WHERE mercado = 'savegnago' AND id_externo = '40'").get().id;
+test('releitura: linhas do histórico de embalagens que ficaram iguais se juntam', async () => {
+  await coletor.gravarLote(fontes.savegnago, [item(40, 'Molho 3X1 Hellmanns 360g', 9.9, { ean: '789000000040' })], DIA);
+  const id = (await db.prepare("SELECT id FROM itens WHERE mercado = 'savegnago' AND id_externo = '40'").get()).id;
   // versão antiga: 1080 g; depois o site mudou o nome e ela leu 360 g, registrando uma "troca"
-  db.prepare('UPDATE embalagens SET gram_total = 1080 WHERE item_id = ?').run(id);
-  db.prepare("INSERT INTO embalagens (item_id, dia, nome, gram_total, gram_un) VALUES (?, ?, 'Molho Hellmanns 360g', 360, 'g')").run(id, AMANHA);
-  reprocessarGramaturas(db);
-  const linhas = db.prepare('SELECT dia, gram_total AS t FROM embalagens WHERE item_id = ? ORDER BY dia').all(id);
+  await db.prepare('UPDATE embalagens SET gram_total = 1080 WHERE item_id = ?').run(id);
+  await db.prepare("INSERT INTO embalagens (item_id, dia, nome, gram_total, gram_un) VALUES (?, ?, 'Molho Hellmanns 360g', 360, 'g')").run(id, AMANHA);
+  await reprocessarGramaturas(db);
+  const linhas = await db.prepare('SELECT dia, gram_total AS t FROM embalagens WHERE item_id = ? ORDER BY dia').all(id);
   assert.deepEqual(linhas.map((l) => [l.dia, l.t]), [[DIA, 360]], 'sobrou uma linha só, a mais antiga');
 });
