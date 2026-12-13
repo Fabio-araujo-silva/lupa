@@ -1,7 +1,7 @@
 // Lupa: a tela. Junta as peças: filtros, lista de ofertas, busca, ficha do produto.
 
 import { $, $$, h, por, icone, num, plural, aviso, rotulos, nomeMercado } from './util.js';
-import { api } from './api.js';
+import { api, login } from './api.js';
 import { criarFundo } from './fundo.js';
 import { iniciarVidro, segmentado } from './vidro.js';
 import { criarCartao } from './cartao.js';
@@ -259,8 +259,15 @@ function pintarCabecaBusca(r, visiveis, cidade) {
   const ia = r.modo === 'ia';
   const estadoIa = r.ia || st.dados.ia || {};
   let rodape;
+  let acao = null;
   if (ia) rodape = `Entendido pela IA${r.aoVivo ? ' · busquei agora nos sites dos mercados' : ''}.`;
-  else {
+  else if (r.recusada === 'login') {
+    rodape = 'Busca simples: corrige a digitação e reconhece marcas. Para a IA entender buscas como “coisa pra fazer brigadeiro”,';
+    acao = h('button', { type: 'button', class: 'acao', onclick: () => login.entrar() }, 'entre com o Google.');
+  } else if (r.recusada === 'limite') {
+    const u = r.usoIA || {};
+    rodape = `Busca simples: você já fez as ${u.limite || ''} buscas novas com IA de hoje (amanhã libera de novo). Buscas que alguém já fez continuam saindo pela IA.`;
+  } else {
     const motivo = estadoIa.motivo ? ` (${estadoIa.motivo})` : '';
     rodape = `Modo simples: a IA não está ligada${motivo}. Ele corrige a digitação e reconhece marcas, mas não entende descrições como “coisa pra fazer brigadeiro”.`;
   }
@@ -272,7 +279,7 @@ function pintarCabecaBusca(r, visiveis, cidade) {
       st.cidade ? ` · ${st.cidade === 'menor' ? 'menor preço da cidade' : 'mais barato em outro mercado'}` : ''),
     ordemEl,
     pastilhasCidade(cidade),
-    r.grupos.length || texto ? h('div', { class: 'entendi', 'data-modo': r.modo }, icone(ia ? 'faisca' : 'lupa'), h('p', null, texto || 'Busca pelas palavras digitadas.', h('small', null, rodape))) : null,
+    r.grupos.length || texto ? h('div', { class: 'entendi', 'data-modo': r.modo }, icone(ia ? 'faisca' : 'lupa'), h('p', null, texto || 'Busca pelas palavras digitadas.', h('small', null, rodape, acao))) : null,
   );
 }
 
@@ -546,11 +553,49 @@ const paineis = criarPaineis({
 function pintarIa() {
   const ia = st.dados.ia || {};
   const nota = $('#ia-nota');
+  const conta = st.dados.conta;
+  if (conta?.publico) {
+    nota.textContent = conta.usuario
+      ? `Ligada (${ia.modelo}). Cada busca nova faz uma chamada à IA para entender o que você quis dizer; as que alguém já fez saem do banco, de graça (${plural(ia.salvas || 0, 'busca guardada', 'buscas guardadas')}).`
+      : 'Entre com o Google para a IA entender o que você quis dizer. Sem entrar, a busca corrige a digitação e reconhece marcas, e as buscas que alguém já fez saem pela IA do mesmo jeito.';
+    return;
+  }
   if (ia.ligada === false) {
     nota.replaceChildren(`Desligada: ${ia.motivo || 'sem credencial'}. A busca funciona no modo simples. Para ligar, rode `, h('code', null, 'ant auth login'), ' ou ponha ', h('code', null, 'ANTHROPIC_API_KEY'), ' no arquivo ', h('code', null, '.env'), ' da Lupa e reinicie o servidor.');
   } else {
     nota.textContent = `${ia.ligada ? 'Ligada' : 'Pronta'} (${ia.modelo}). Cada busca nova faz uma chamada à IA para entender o que você quis dizer; as repetidas saem da memória local (${plural(ia.salvas || 0, 'busca guardada', 'buscas guardadas')}).`;
   }
+}
+
+function pintarConta(conta) {
+  const botao = $('#abre-conta');
+  const pop = $('#pop-conta');
+  botao.hidden = !conta?.publico || !login.disponivel();
+  if (botao.hidden) return;
+  const u = login.usuario();
+  const foto = $('#conta-foto');
+  botao.toggleAttribute('data-logado', Boolean(u));
+  $('#conta-icone').style.display = u && u.foto ? 'none' : '';
+  foto.hidden = !(u && u.foto);
+  if (u?.foto && foto.src !== u.foto) foto.src = u.foto;
+  if (!u) {
+    botao.removeAttribute('popovertarget');
+    botao.setAttribute('aria-label', 'Entrar com o Google para usar a busca com IA');
+    botao.onclick = () => login.entrar();
+    return;
+  }
+  botao.onclick = null;
+  botao.setAttribute('popovertarget', 'pop-conta');
+  botao.setAttribute('aria-label', `Conta: ${u.nome || u.email}`);
+  const ia = conta.ia || {};
+  por($('#conta-corpo'),
+    h('div', { class: 'conta-cabeca' },
+      u.foto ? h('img', { src: u.foto, alt: '', referrerpolicy: 'no-referrer' }) : null,
+      h('div', null, h('b', null, u.nome || 'Você'), h('small', null, u.email || ''))),
+    h('p', { class: 'pop-nota' }, ia.ilimitada
+      ? 'Dono da Lupa: busca com IA sem limite, e dá para trocar loja e mandar coletar.'
+      : `Buscas novas com IA hoje: ${ia.usados || 0} de ${ia.limite}. Buscas que alguém já fez não contam.`),
+    h('button', { type: 'button', class: 'botao', onclick: () => { login.sair(); pop.hidePopover?.(); location.reload(); } }, 'Sair'));
 }
 
 function receberEstado(dados) {
@@ -566,6 +611,7 @@ function receberEstado(dados) {
   if (st.mercado && !dados.fontes.some((f) => f.mercado === st.mercado)) st.mercado = '';
   paineis.atualizar();
   pintarIa();
+  pintarConta(dados.conta);
 }
 
 let relogio = 0;
