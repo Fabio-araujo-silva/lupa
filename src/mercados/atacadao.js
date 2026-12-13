@@ -2,7 +2,7 @@
 // está disponível na região. Ele quase não usa "de/por": a oferta aparece como coleção
 // promocional ("Boa do dia" etc.), e o preço de atacado por quantidade não vem nesta API.
 
-import { coletarCatalogo, mapearProduto, paginarBusca, regiaoDoCep } from './vtex.js';
+import { planejarCatalogo, executarCatalogo, mapearProduto, paginarBusca, regiaoDoCep } from './vtex.js';
 
 export const info = { slug: 'atacadao', nome: 'Atacadão', base: 'https://www.atacadao.com.br' };
 
@@ -21,10 +21,11 @@ export async function lojaDoCep(cep) {
 
 const params = (fonte) => ({ regionId: fonte.params?.regionId, hideUnavailableItems: 'true' });
 
-export async function coletar(fonte, { aoLote, aoProgresso }) {
-  const r = await coletarCatalogo({ base: BASE, params: params(fonte), mapear, aoLote, aoProgresso });
-  return { ...r, completa: r.falhas === 0 };
-}
+/** Tarefas da coleta do dia (ver src/coleta.js). */
+export const planejar = () => planejarCatalogo(BASE);
+
+export const executar = (fonte, tarefa, cursor, o) =>
+  executarCatalogo({ base: BASE, params: params(fonte), mapear }, tarefa, cursor, o);
 
 export async function buscarAoVivo(fonte, termo) {
   const out = [];
