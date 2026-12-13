@@ -104,51 +104,60 @@ export async function subcategorias(base, slugDepartamento, params) {
   return (f?.values || []).filter((v) => v.key === 'category-2').map((v) => ({ slug: v.value, total: v.quantity }));
 }
 
+// ---------- coleta em tarefas ----------
+//
+// A coleta do dia é dividida em tarefas que cabem numa chamada de função (src/coleta.js):
+// uma por departamento. Cada tarefa lê página por página e, se o prazo da chamada acaba no meio,
+// devolve onde parou (cursor) para a próxima chamada continuar dali.
+
+/** Tarefas do dia: uma por departamento do site. */
+export async function planejarCatalogo(base) {
+  return (await departamentos(base)).map((d) => ({ chave: `dep:${d.slug}`, tipo: 'departamento', nome: d.nome, dados: { slug: d.slug } }));
+}
+
 /**
- * Coleta o catálogo inteiro de uma loja VTEX, departamento por departamento.
- * Chama aoLote(registros) a cada página e aoProgresso({feito,total,etapa}).
+ * Faz uma tarefa (ou o que der dela até o prazo).
+ * @returns {Promise<{cursor:object|null, novas?:object[], paginas:number, erros:number}>} cursor null = terminou
  */
-export async function coletarCatalogo({ base, params, mapear, aoLote, aoProgresso }) {
-  const deps = await departamentos(base);
-  let paginasFeitas = 0;
-  let paginasTotal = deps.length; // estimativa inicial: 1 página por departamento
-  let falhas = 0;
-  const conhecidas = new Map(); // caminho -> páginas
-
-  const percorrer = async (caminho, etapa) => {
-    for await (const pg of paginarBusca(base, caminho, params)) {
-      if (!conhecidas.has(caminho)) {
-        conhecidas.set(caminho, pg.paginas);
-        paginasTotal += Math.max(0, pg.paginas - 1);
-      }
-      const regs = pg.produtos.map(mapear).filter(Boolean);
-      if (regs.length) aoLote(regs);
-      paginasFeitas++;
-      aoProgresso?.({ feito: paginasFeitas, total: Math.max(paginasTotal, paginasFeitas), etapa });
-    }
-  };
-
-  for (const dep of deps) {
-    try {
-      // primeira página diz o tamanho; se passar do limite de 5.000, divide por subcategoria
-      const primeira = await getJson(`${base}/api/io/_v/api/intelligent-search/product_search/category-1/${dep.slug}`, {
+export async function executarCatalogo({ base, params, mapear }, tarefa, cursor, { prazo, aoLote }) {
+  let caminho = cursor?.caminho;
+  if (!caminho) {
+    const { slug } = tarefa.dados;
+    if (tarefa.tipo === 'departamento') {
+      // a primeira página diz o tamanho; acima do limite de 5.000 da VTEX, divide por subcategoria
+      const primeira = await getJson(`${base}/api/io/_v/api/intelligent-search/product_search/category-1/${slug}`, {
         params: { page: 1, count: 1, locale: 'pt-BR', ...params },
       });
       const total = primeira.recordsFiltered ?? 0;
-      if (total === 0) { paginasTotal = Math.max(paginasTotal - 1, paginasFeitas); continue; }
+      if (total === 0) return { cursor: null, paginas: 1, erros: 0 };
       if (total > POR_PAGINA * MAX_PAGINAS) {
-        const subs = await subcategorias(base, dep.slug, params);
-        paginasTotal += subs.length - 1;
-        for (const s of subs) await percorrer(`category-1/${dep.slug}/category-2/${s.slug}`, dep.nome);
-      } else {
-        await percorrer(`category-1/${dep.slug}`, dep.nome);
+        const subs = await subcategorias(base, slug, params);
+        return {
+          cursor: null, paginas: 2, erros: 0,
+          novas: subs.map((s) => ({ chave: `sub:${slug}/${s.slug}`, tipo: 'subcategoria', nome: tarefa.nome, dados: { caminho: `category-1/${slug}/category-2/${s.slug}` } })),
+        };
       }
-    } catch (e) {
-      falhas++;
-      aoProgresso?.({ feito: paginasFeitas, total: paginasTotal, etapa: dep.nome, erro: e.message });
+      caminho = `category-1/${slug}`;
+    } else {
+      caminho = tarefa.dados.caminho;
     }
   }
-  return { departamentos: deps.length, paginas: paginasFeitas, falhas };
+
+  const url = `${base}/api/io/_v/api/intelligent-search/product_search/${caminho}`;
+  let pagina = cursor?.pagina ?? 1;
+  let lidas = 0;
+  while (pagina <= MAX_PAGINAS) {
+    const d = await getJson(url, { params: { page: pagina, count: POR_PAGINA, locale: 'pt-BR', ...params } });
+    const produtos = d.products || [];
+    const paginas = Math.min(Math.ceil((d.recordsFiltered ?? 0) / POR_PAGINA), MAX_PAGINAS);
+    const regs = produtos.map(mapear).filter(Boolean);
+    if (regs.length) await aoLote(regs);
+    lidas++;
+    if (produtos.length < POR_PAGINA || pagina >= paginas) return { cursor: null, paginas: lidas, erros: 0 };
+    pagina++;
+    if (Date.now() >= prazo) return { cursor: { caminho, pagina }, paginas: lidas, erros: 0 };
+  }
+  return { cursor: null, paginas: lidas, erros: 0 };
 }
 
 export const normCategoria = (c) => normalizar(c).replace(/ , /g, ' ');
