@@ -2,7 +2,7 @@
 // loja pelo regionId, então dá para ler o preço de qualquer loja sem login.
 
 import { getJson } from '../http.js';
-import { coletarCatalogo, mapearProduto, paginarBusca, regiaoDoCep, regiaoDoVendedor } from './vtex.js';
+import { planejarCatalogo, executarCatalogo, mapearProduto, paginarBusca, regiaoDoCep, regiaoDoVendedor } from './vtex.js';
 
 export const info = { slug: 'savegnago', nome: 'Savegnago', base: 'https://www.savegnago.com.br' };
 
@@ -54,10 +54,11 @@ export async function lojaDoCep(cep) {
 
 const params = (fonte) => ({ regionId: regiaoDoVendedor(fonte.ref) });
 
-export async function coletar(fonte, { aoLote, aoProgresso }) {
-  const r = await coletarCatalogo({ base: BASE, params: params(fonte), mapear, aoLote, aoProgresso });
-  return { ...r, completa: r.falhas === 0 };
-}
+/** Tarefas da coleta do dia (ver src/coleta.js). */
+export const planejar = () => planejarCatalogo(BASE);
+
+export const executar = (fonte, tarefa, cursor, o) =>
+  executarCatalogo({ base: BASE, params: params(fonte), mapear }, tarefa, cursor, o);
 
 export async function buscarAoVivo(fonte, termo) {
   const out = [];
