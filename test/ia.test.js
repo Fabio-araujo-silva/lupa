@@ -4,9 +4,10 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { DatabaseSync } from 'node:sqlite';
+import { abrirBanco } from '../src/banco.js';
 
 let servidor;
+let banco;
 let pedidos = [];
 let responder;
 
@@ -25,9 +26,13 @@ before(async () => {
   await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
   process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${servidor.address().port}`;
   process.env.ANTHROPIC_API_KEY = 'chave-de-teste';
+  banco = await abrirBanco(':memory:');
 });
 
-after(() => servidor.close());
+after(async () => {
+  servidor.close();
+  await banco.fechar();
+});
 
 const mensagem = (objeto, extra = {}) => ({
   status: 200,
@@ -40,10 +45,10 @@ const mensagem = (objeto, extra = {}) => ({
   },
 });
 
-function bancoVazio() {
-  const db = new DatabaseSync(':memory:');
-  db.exec('CREATE TABLE buscas_ia (consulta TEXT PRIMARY KEY, resposta TEXT NOT NULL, modelo TEXT, criada TEXT)');
-  return db;
+/** O mesmo Postgres embutido para todos os testes, sem nenhuma busca guardada. */
+async function bancoVazio() {
+  await banco.prepare('DELETE FROM buscas_ia').run();
+  return banco;
 }
 
 test('interpreta a busca, guarda no banco e não chama a API de novo', async () => {
@@ -53,7 +58,7 @@ test('interpreta a busca, guarda no banco e não chama a API de novo', async () 
     entendi: 'Nescau é achocolatado em pó: mostro o Nescau primeiro e depois as outras marcas.',
     grupos: [{ titulo: 'Achocolatado em pó', marca: 'Nescau', termos: ['achocolatado'], evitar: [] }],
   });
-  const db = bancoVazio();
+  const db = await bancoVazio();
   const ia = criarIA(db, { modelo: 'claude-opus-5-5' });
 
   const r = await ia.interpretar('Nescal');
@@ -80,27 +85,27 @@ test('interpreta a busca, guarda no banco e não chama a API de novo', async () 
   const de_novo = await ia.interpretar('  NESCAL ');
   assert.equal(de_novo.doCache, true);
   assert.equal(pedidos.length, 1);
-  assert.equal(ia.estado().ligada, true);
-  assert.equal(ia.estado().salvas, 1);
+  assert.equal((await ia.estado()).ligada, true);
+  assert.equal((await ia.estado()).salvas, 1);
 });
 
 test('recusa da IA ou resposta vazia: devolve null (a busca cai no modo simples)', async () => {
   const { criarIA } = await import('../src/ia.js');
-  const db = bancoVazio();
+  const db = await bancoVazio();
   const ia = criarIA(db, { modelo: 'claude-opus-5-5' });
 
   responder = () => ({ status: 200, json: { ...mensagem({}).json, content: [], stop_reason: 'refusal' } });
   assert.equal(await ia.interpretar('qualquer coisa'), null);
-  assert.equal(ia.estado().ligada, false);
+  assert.equal((await ia.estado()).ligada, false);
 
   responder = () => mensagem({ entendi: 'x', grupos: [] });
   assert.equal(await ia.interpretar('outra coisa'), null);
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM buscas_ia').get().n, 0, 'nada inútil fica guardado');
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM buscas_ia').get()).n, 0, 'nada inútil fica guardado');
 });
 
 test('chave inválida: devolve null e para de tentar por um tempo', async () => {
   const { criarIA } = await import('../src/ia.js');
-  const db = bancoVazio();
+  const db = await bancoVazio();
   const ia = criarIA(db, { modelo: 'claude-opus-5-5' });
   pedidos = [];
   responder = () => ({ status: 401, json: { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } } });
@@ -108,13 +113,13 @@ test('chave inválida: devolve null e para de tentar por um tempo', async () => 
   assert.equal(await ia.interpretar('arroz'), null);
   assert.equal(await ia.interpretar('feijao'), null);
   assert.equal(pedidos.length, 1, 'a segunda busca nem chega a chamar a API');
-  assert.equal(ia.estado().ligada, false);
-  assert.match(ia.estado().motivo, /credencial/);
+  assert.equal((await ia.estado()).ligada, false);
+  assert.match((await ia.estado()).motivo, /credencial/);
 });
 
 test('modelo sem fallback automático usa a API estável', async () => {
   const { criarIA } = await import('../src/ia.js');
-  const db = bancoVazio();
+  const db = await bancoVazio();
   const ia = criarIA(db, { modelo: 'claude-haiku-5-5' });
   pedidos = [];
   responder = () => mensagem({ entendi: 'Lã de aço.', grupos: [{ titulo: 'Lã de aço', marca: 'Bombril', termos: ['la de aco', 'esponja de aco'], evitar: [] }] });
@@ -128,9 +133,30 @@ test('modelo sem fallback automático usa a API estável', async () => {
 
 test('IA desligada no .env: não chama nada', async () => {
   const { criarIA } = await import('../src/ia.js');
-  const ia = criarIA(bancoVazio(), { modelo: 'claude-opus-5-5', desligada: true });
+  const ia = criarIA(await bancoVazio(), { modelo: 'claude-opus-5-5', desligada: true });
   pedidos = [];
   assert.equal(await ia.interpretar('arroz'), null);
   assert.equal(pedidos.length, 0);
-  assert.equal(ia.estado().ligada, false);
+  assert.equal((await ia.estado()).ligada, false);
+});
+
+test('site público: busca nova sem autorização não chama a API; a já guardada sai para todos', async () => {
+  const { criarIA } = await import('../src/ia.js');
+  const db = await bancoVazio();
+  const ia = criarIA(db, { modelo: 'claude-opus-5-5' });
+  pedidos = [];
+  responder = () => mensagem({ entendi: 'Lã de aço.', grupos: [{ titulo: 'Lã de aço', marca: 'Bombril', termos: ['la de aco'], evitar: [] }] });
+
+  assert.deepEqual(await ia.interpretar('bombril', { autorizar: async () => 'login' }), { recusada: 'login' });
+  assert.equal(pedidos.length, 0, 'sem login, nada é gasto');
+
+  let perguntas = 0;
+  const r = await ia.interpretar('bombril', { autorizar: async () => { perguntas++; return null; } });
+  assert.equal(r.modo, 'ia');
+  assert.equal(pedidos.length, 1);
+
+  const deNovo = await ia.interpretar('Bombril', { autorizar: async () => 'limite' });
+  assert.equal(deNovo.doCache, true, 'quem já estourou o limite ainda vê o que alguém já buscou');
+  assert.equal(pedidos.length, 1);
+  assert.equal(perguntas, 1, 'a autorização só é pedida quando vai gastar');
 });
