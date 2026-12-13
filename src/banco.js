@@ -141,9 +141,9 @@ async function motorPg(url) {
   pg.types.setTypeParser(1700, (v) => Number(v)); // numeric
   const pool = new pg.Pool({
     connectionString: url,
-    max: Number(process.env.LUPA_CONEXOES) || 4,
+    max: Number(process.env.LUPA_CONEXOES) || 3, // cada função da Vercel tem o próprio pool
     idleTimeoutMillis: 10_000,
-    ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false },
+    ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: true },
   });
   pool.on('error', () => { /* conexão ociosa caiu: o pool abre outra na próxima consulta */ });
   return {
