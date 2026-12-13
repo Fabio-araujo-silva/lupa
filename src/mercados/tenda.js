@@ -28,7 +28,6 @@ const MAX_PAGINAS = 500; // por listagem
 // "departamentos" que são só vitrines de produtos que já estão nos corredores de verdade
 const SEM_CORREDOR = new Set(['produtos-select', 'linha-food-service']);
 const MAX_ACOMPANHAR = 120;
-const MAX_FALHAS = 30;
 
 export async function listarLojas() {
   const d = await getJson(`${API}/public/branch/all`, { intervalo: INTERVALO });
@@ -98,104 +97,79 @@ async function pagina(categoriaId, n) {
   return getJson(`${API}/public/store/category/${categoriaId}/products`, { params: { page: n, order: 'relevance' }, intervalo: INTERVALO, vazioOk: true });
 }
 
+// ---------- coleta em tarefas (ver src/coleta.js) ----------
+
+/** Tarefas do dia: a vitrine de promoções, cada departamento e, por fim, a conferência um a um. */
+export async function planejar() {
+  const tarefas = [];
+  const vit = await getJson(`${API}/public/store/category/link/${VITRINE}`, { intervalo: INTERVALO });
+  if (vit?.id) tarefas.push({ chave: 'promocoes', tipo: 'listagem', nome: 'Promoções', dados: { id: vit.id, departamento: '', previstas: 25 } });
+
+  const d = await getJson(`${API}/public/store/departments`, { intervalo: INTERVALO });
+  const deps = (Array.isArray(d) ? d : []).map((c) => ({
+    chave: `dep:${c.id}`, tipo: 'listagem', nome: c.name,
+    dados: { id: c.id, departamento: SEM_CORREDOR.has(c.link) ? '' : c.name, previstas: Math.ceil((c.countProducts || 0) / POR_PAGINA) + 1 },
+  }));
+  // as vitrines ficam por último: quem já tem corredor de verdade não perde a categoria
+  deps.sort((a, b) => (a.dados.departamento ? 0 : 1) - (b.dados.departamento ? 0 : 1));
+  if (!deps.length) throw new Error('O Tenda não devolveu os departamentos.');
+  tarefas.push(...deps);
+  tarefas.push({ chave: 'acompanhar', tipo: 'acompanhar', nome: 'Fim de promoção', dados: {} });
+  return tarefas;
+}
+
 /**
- * @param {object} fonte {ref: id da filial}
+ * Faz uma tarefa (ou o que der dela até o prazo).
  * @param {object} o
- * @param {() => Array<{token:string}>} [o.acompanhar] chamada depois das listagens: produtos a rever um a um
+ * @param {number} o.prazo hora (ms) em que a chamada precisa parar
+ * @param {(regs:object[]) => Promise} o.aoLote
+ * @param {() => Promise<Array<{token:string}>>} [o.acompanhar] produtos a rever um a um
  */
-export async function coletar(fonte, { acompanhar, aoLote, aoProgresso }) {
-  let feito = 0;
-  let falhas = 0;
-  let nesta = 0; // páginas que ainda se espera ler na listagem em curso
-  let porVir = 700; // idem, nas listagens que ainda não começaram
-  const avisar = (etapa, erro) => aoProgresso?.({ feito, total: feito + nesta + porVir + 1, etapa, erro });
-
-  /** Lê uma listagem até a página vazia. Devolve true se leu tudo sem erro. */
-  async function listagem(id, etapa, departamento, previstas) {
-    let vazias = 0;
-    let errosSeguidos = 0;
-    let inteira = true;
-    nesta = previstas;
-    for (let n = 1; n <= MAX_PAGINAS; n++) {
-      if (falhas > MAX_FALHAS) { inteira = false; break; }
-      let produtos = null;
-      let erro = null;
-      try { produtos = (await pagina(id, n))?.products || []; } catch (e) { erro = e.message; }
-      feito++;
-      nesta = Math.max(nesta - 1, 0);
-      if (!produtos) {
-        falhas++;
-        inteira = false;
-        avisar(etapa, erro);
-        if (++errosSeguidos >= 3) break;
-        continue;
+export async function executar(fonte, tarefa, cursor, { prazo, aoLote, acompanhar }) {
+  if (tarefa.tipo === 'acompanhar') {
+    const lista = cursor?.lista ?? ((await acompanhar?.()) || []).slice(0, MAX_ACOMPANHAR).map((x) => x.token);
+    let i = cursor?.i ?? 0;
+    let erros = 0;
+    while (i < lista.length) {
+      try {
+        const p = await getJson(`${API}/public/store/product/${encodeURIComponent(lista[i])}`, { intervalo: INTERVALO, tentativas: 2 });
+        const reg = mapear(p, fonte.ref, '');
+        if (reg) await aoLote([reg]);
+      } catch (e) {
+        if (e.status !== 404 && e.status !== 400) erros++;
       }
-      errosSeguidos = 0;
-      if (!produtos.length) {
-        // passou do previsto e veio vazia: acabou. Antes disso, confirma com mais uma.
-        if (n > previstas || ++vazias >= 2) break;
-        avisar(etapa);
-        continue;
-      }
-      vazias = 0;
-      const regs = produtos.map((p) => mapear(p, fonte.ref, departamento)).filter(Boolean);
-      if (regs.length) aoLote(regs);
-      avisar(etapa);
+      i++;
+      if (Date.now() >= prazo && i < lista.length) return { cursor: { lista, i }, paginas: i - (cursor?.i ?? 0), erros };
     }
-    nesta = 0;
-    return inteira;
+    return { cursor: null, paginas: i - (cursor?.i ?? 0), erros };
   }
 
-  // departamentos primeiro: dão o tamanho do trabalho
-  let deps = [];
-  let catalogoCompleto = true;
-  try {
-    const d = await getJson(`${API}/public/store/departments`, { intervalo: INTERVALO });
-    deps = (Array.isArray(d) ? d : []).map((c) => ({
-      id: c.id,
-      nome: SEM_CORREDOR.has(c.link) ? '' : c.name,
-      rotulo: c.name,
-      paginas: Math.ceil((c.countProducts || 0) / POR_PAGINA) + 1,
-    }));
-    // as vitrines ficam por último: quem já tem corredor de verdade não perde a categoria
-    deps.sort((a, b) => (a.nome ? 0 : 1) - (b.nome ? 0 : 1));
-  } catch (e) { falhas++; catalogoCompleto = false; avisar('Departamentos', e.message); }
-  if (!deps.length) catalogoCompleto = false;
-  porVir = deps.reduce((s, d) => s + d.paginas, 0);
-
-  // 1) vitrine de promoções
-  let promocoesCompletas = false;
-  try {
-    const vit = await getJson(`${API}/public/store/category/link/${VITRINE}`, { intervalo: INTERVALO });
-    if (vit?.id) promocoesCompletas = await listagem(vit.id, 'Promoções', '', 25);
-  } catch (e) { falhas++; avisar('Promoções', e.message); }
-
-  // 2) catálogo, departamento a departamento
-  for (const dep of deps) {
-    porVir = Math.max(porVir - dep.paginas, 0);
-    if (falhas > MAX_FALHAS) { catalogoCompleto = false; break; }
-    if (!(await listagem(dep.id, dep.rotulo, dep.nome, dep.paginas))) catalogoCompleto = false;
-  }
-  porVir = 0;
-
-  // 3) quem estava em promoção e não apareceu hoje: confere um a um
-  const lista = falhas > MAX_FALHAS ? [] : (acompanhar?.() || []).slice(0, MAX_ACOMPANHAR);
-  nesta = lista.length;
-  for (const it of lista) {
-    if (falhas > MAX_FALHAS) break;
-    try {
-      const p = await getJson(`${API}/public/store/product/${encodeURIComponent(it.token)}`, { intervalo: INTERVALO, tentativas: 2 });
-      const reg = mapear(p, fonte.ref, '');
-      if (reg) aoLote([reg]);
-    } catch (e) {
-      if (e.status !== 404 && e.status !== 400) { falhas++; avisar('Fim de promoção', e.message); }
+  // listagem: lê até a página vazia
+  const { id, departamento, previstas } = tarefa.dados;
+  let { n = 1, vazias = 0, seguidos = 0 } = cursor || {};
+  let lidas = 0;
+  let erros = 0;
+  for (; n <= MAX_PAGINAS; n++) {
+    if (lidas > 0 && Date.now() >= prazo) return { cursor: { n, vazias, seguidos }, paginas: lidas, erros };
+    let produtos = null;
+    try { produtos = (await pagina(id, n))?.products || []; } catch { /* conta abaixo */ }
+    lidas++;
+    if (!produtos) {
+      erros++;
+      if (++seguidos >= 3) break;
+      continue;
     }
-    feito++;
-    nesta = Math.max(nesta - 1, 0);
-    avisar('Fim de promoção');
+    seguidos = 0;
+    if (!produtos.length) {
+      // passou do previsto e veio vazia: acabou. Antes disso, confirma com mais uma.
+      if (n > previstas || ++vazias >= 2) break;
+      continue;
+    }
+    vazias = 0;
+    const regs = produtos.map((p) => mapear(p, fonte.ref, departamento)).filter(Boolean);
+    if (regs.length) await aoLote(regs);
   }
-
-  return { paginas: feito, falhas, completa: catalogoCompleto && falhas === 0, promocoesCompletas };
+  return { cursor: null, paginas: lidas, erros };
 }
 
 export async function buscarAoVivo(fonte, termo) {
