@@ -1,0 +1,23 @@
+{
+  "name": "lupa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lupa: ofertas dos mercados de São Carlos conferidas contra o histórico de preços",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node servidor.js",
+    "coletar": "node coletar.js",
+    "demo": "node scripts/semear-demo.js && node servidor.js --demo",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "zod": "latest"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.35.6"
+  }
+}
