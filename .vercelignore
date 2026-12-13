@@ -1,0 +1,6 @@
+dados/
+test/
+.env
+.env.*
+*.log
+iniciar.bat
