@@ -3,6 +3,9 @@
 import { $, h, por, num, plural, diaCurto, quando, aviso, rotulos } from './util.js';
 import { api } from './api.js';
 
+// site público: só o dono troca loja e cidade ou manda coletar; os outros só olham
+const soOlhar = (est) => Boolean(est.conta?.publico && !est.conta.admin);
+
 const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function criarPaineis({ estado, aoMudar }) {
@@ -53,7 +56,8 @@ export function criarPaineis({ estado, aoMudar }) {
   async function montarPraca() {
     const est = estado();
     if (!est) return;
-    const demo = est.demo;
+    const visitante = soOlhar(est);
+    const demo = est.demo || visitante;
     const lista = h('div', { class: 'lojas' }, est.fontes.map((f) => linhaDaFonte(f, null, demo)));
     const faltam = Object.keys(rotulos.mercados).filter((m) => !est.fontes.some((f) => f.mercado === m));
     const filtro = h('input', { class: 'campo', type: 'search', placeholder: 'Procurar cidade', 'aria-label': 'Procurar cidade', disabled: demo });
@@ -64,7 +68,9 @@ export function criarPaineis({ estado, aoMudar }) {
       lista,
       faltam.length ? h('p', { class: 'pop-nota', style: { 'margin-top': '8px' } }, `Sem loja on-line aqui: ${faltam.map((m) => rotulos.mercados[m]).join(', ')}.`) : null,
       h('h2', { class: 'pop-titulo' }, 'Outra cidade'),
-      demo ? h('p', { class: 'pop-nota' }, 'Na demonstração a cidade e as lojas são fixas.') : h('p', { class: 'pop-nota' }, 'Ao trocar, a Lupa começa a coletar a cidade nova. A primeira coleta leva cerca de meia hora.'),
+      demo ? h('p', { class: 'pop-nota' }, visitante
+        ? 'A Lupa pública acompanha estas lojas de São Carlos. Quem quiser outra cidade pode rodar a Lupa no próprio computador (o código é aberto).'
+        : 'Na demonstração a cidade e as lojas são fixas.') : h('p', { class: 'pop-nota' }, 'Ao trocar, a Lupa começa a coletar a cidade nova. A primeira coleta leva cerca de meia hora.'),
       demo ? null : filtro, demo ? null : cidades,
     );
     if (demo) return;
@@ -112,7 +118,7 @@ export function criarPaineis({ estado, aoMudar }) {
     if (!est) return;
     const r = est.resumo;
     const botao = h('button', {
-      type: 'button', class: 'botao', disabled: est.demo || est.coletando,
+      type: 'button', class: 'botao', disabled: est.demo || est.coletando || soOlhar(est),
       onclick: async () => {
         botao.disabled = true;
         try {
@@ -128,7 +134,9 @@ export function criarPaineis({ estado, aoMudar }) {
       h('h2', { class: 'pop-titulo' }, 'Coleta de preços'),
       h('p', { class: 'pop-nota' }, est.demo
         ? 'Demonstração: os preços de hoje são reais, mas o histórico foi simulado para mostrar todos os tipos de veredito. Nada é coletado neste modo.'
-        : 'Uma vez por dia, enquanto este servidor estiver ligado, a Lupa visita os três sites e guarda o preço de cada produto. É desse histórico que saem os vereditos.'),
+        : est.conta?.publico
+          ? 'Todo dia de manhã a Lupa visita os três sites sozinha e guarda o preço de cada produto. É desse histórico que saem os vereditos.'
+          : 'Uma vez por dia, enquanto este servidor estiver ligado, a Lupa visita os três sites e guarda o preço de cada produto. É desse histórico que saem os vereditos.'),
       h('div', null, est.fontes.map((f) => {
         const sit = situacao(f, est);
         return h('div', { class: 'coleta-linha' },
@@ -140,7 +148,7 @@ export function criarPaineis({ estado, aoMudar }) {
       })),
       h('p', { class: 'pop-nota', style: { 'margin-top': '10px' } },
         `${num(r.produtos)} produtos acompanhados · ${plural(r.diasDeHistorico, 'dia', 'dias')} de histórico${r.inicio ? ` (desde ${diaCurto(r.inicio)})` : ''}.`),
-      est.demo ? null : botao,
+      est.demo || soOlhar(est) ? null : botao,
     );
   }
 
