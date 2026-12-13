@@ -1,0 +1,215 @@
+// Lupa: a ficha de um produto (linha do tempo, por que o veredito, outros mercados).
+
+import { $, h, por, icone, brl, pct, pctDesconto, plural, diaCurto, diaComAno, quando, nomeMercado } from './util.js';
+import { api } from './api.js';
+import { carimbo, mercadoEl, precoEl, unidade, fraseCidade } from './cartao.js';
+import { criarGrafico } from './grafico.js';
+
+export function criarFicha({ aoFechar, aoTrocar, estado }) {
+  const dlg = $('#ficha');
+  const corpo = $('#ficha-corpo');
+  let grafico = null;
+  let pedido = null;
+  let atual = null;
+  let calado = false;
+
+  const data = (d) => (d.slice(0, 4) === estado().hoje.slice(0, 4) ? diaCurto(d) : diaComAno(d));
+
+  dlg.addEventListener('close', () => {
+    pedido?.abort();
+    grafico?.destruir();
+    grafico = null;
+    atual = null;
+    document.documentElement.classList.remove('com-ficha');
+    if (!calado) aoFechar();
+    calado = false;
+  });
+  dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); }); // clique fora da caixa
+  $('#ficha-fechar').addEventListener('click', () => dlg.close());
+
+  function foto(img, lado) {
+    return h('div', { class: 'f-foto' }, img
+      ? h('img', { src: img, alt: '', width: lado, height: lado, decoding: 'async', referrerpolicy: 'no-referrer' })
+      : icone('etiqueta', 'sem-foto'));
+  }
+
+  // a comparação com os outros mercados, logo abaixo do veredito
+  function cidade(p) {
+    const f = fraseCidade(p, { longa: true });
+    if (!f) return null;
+    return h('p', { class: 'f-cidade', 'data-tom': f.tom }, icone(f.tom === 'bom' ? 'medalha' : 'troca'),
+      h('span', null, h('b', null, f.destaque), f.resto),
+      h('button', { type: 'button', onclick: () => aoTrocar(p.outro.fonte, p.outro.item) }, `Ver no ${nomeMercado(p.outro.mercado)}`));
+  }
+
+  function topo(p, completo) {
+    const de = p.precoDe && p.precoDe > p.preco + 0.004 ? h('s', { class: 'de num' }, brl(p.precoDe)) : null;
+    const extras = [];
+    if (completo) {
+      if (p.link) extras.push(h('a', { class: 'botao claro', href: p.link, target: '_blank', rel: 'noopener noreferrer' }, `Ver no site do ${p.mercadoNome}`, icone('seta')));
+      extras.push(h('span', null, p.disponivel ? `visto ${quando(p.visto, estado().hoje)}` : `sem estoque (visto ${quando(p.visto, estado().hoje)})`));
+      const un = unidade(p.unit);
+      if (un) extras.push(h('span', { class: 'num' }, un));
+      if (p.atacado) extras.push(h('span', { class: 'num' }, `${brl(p.atacado.preco)} levando ${p.atacado.qtd}`));
+      if (p.selo) extras.push(h('span', null, p.selo));
+    }
+    return h('header', { class: 'f-topo' },
+      foto(p.img, 128),
+      h('div', null,
+        h('div', { class: 'f-onde' }, mercadoEl(p.mercado), p.loja ? h('span', null, p.loja) : null),
+        h('h2', { class: 'f-nome', id: 'ficha-nome' }, p.nome),
+        h('div', { class: 'f-precos' }, precoEl(p.preco), de, carimbo(p, { grande: true })),
+        h('p', { class: 'f-veredito' }, p.resumo || '',
+          p.preliminar ? h('small', null, `Veredito preliminar: ${plural(p.diasHist, 'dia', 'dias')} de histórico. Fica firme com 14 dias.`) : null,
+          p.codigo === 'sem-historico' ? h('small', null, 'Para dizer se é oferta de verdade a Lupa compara com o preço que o produto costuma ter aqui. Com 5 dias de coleta sai um veredito preliminar; com 14, o firme.') : null),
+        cidade(p),
+        extras.length ? h('div', { class: 'f-acoes' }, extras) : null));
+  }
+
+  function reduflacao(r) {
+    if (!r) return null;
+    let texto;
+    if (r.tipo === 'substituto') {
+      texto = `Esta embalagem de ${r.para.rotulo} entrou no lugar da de ${r.de.rotulo} em ${data(r.dia)}. `
+        + `Ficou ${pct(r.variacao)} menor e, por ${r.para.un === 'ml' ? 'litro' : r.para.un === 'g' ? 'quilo' : 'unidade'}, ${pct(r.altaPorUnidade)} mais cara.`;
+    } else {
+      texto = `A embalagem encolheu ${pct(r.variacao)} em ${data(r.dia)}: de ${r.de.rotulo} para ${r.para.rotulo}.`;
+      // só pelo tamanho, sem contar mudança de preço: quanto a mesma quantia compra a menos
+      const alta = r.de.total > 0 && r.para.total > 0 ? r.de.total / r.para.total - 1 : 0;
+      if (alta > 0.004) texto += ` Pelo mesmo preço, ${r.para.un === 'ml' ? 'o litro' : r.para.un === 'g' ? 'o quilo' : 'a unidade'} sai ${pct(alta)} mais ${r.para.un === 'ml' || r.para.un === 'g' ? 'caro' : 'cara'}.`;
+    }
+    return h('div', { class: 'f-secao chamada' }, icone('encolheu'), h('p', null, h('b', null, 'Reduflação. '), texto,
+      r.nomeAntes ? h('small', null, `Antes: ${r.nomeAntes}`) : null));
+  }
+
+  function fatos(p) {
+    const f = p.fatos || {};
+    const linhas = [];
+    const fato = (dt, dd, sub) => linhas.push(h('div', null, h('dt', null, dt), h('dd', null, dd, sub ? h('small', null, sub) : null)));
+    if (p.ref != null && p.diasHist >= 5) fato('Preço de costume', brl(p.ref), 'o que valeu na maior parte dos últimos 90 dias');
+    if (p.descAnunciado != null && p.descAnunciado > 0.004) fato('Desconto anunciado', pctDesconto(p.descAnunciado), p.precoDe ? `“de” ${brl(p.precoDe)}` : null);
+    if (p.descReal != null && p.grupo !== 'conferindo') {
+      fato('Desconto de verdade', Math.abs(p.descReal) < 0.005 ? 'nenhum' : pctDesconto(p.descReal),
+        p.descReal < -0.005 ? 'mais caro que o de costume' : 'contra o preço de costume');
+    }
+    if (f.deNuncaCobrado && p.precoDe) fato('Preço “de”', 'nunca cobrado', `${brl(p.precoDe)} não aparece no histórico`);
+    if (f.precoAntesDaAlta != null) fato('Antes da alta', brl(f.precoAntesDaAlta));
+    if (f.inicioPreco) fato('Neste preço', `há ${plural(p.diasPreco, 'dia', 'dias')}`, `desde ${data(f.inicioPreco)}`);
+    if (f.inicioOferta && p.emOferta) fato('Em oferta', `há ${plural(p.diasOferta, 'dia', 'dias')}`, `desde ${data(f.inicioOferta)}`);
+    if (f.precoAnterior != null) fato('Preço anterior', brl(f.precoAnterior), f.inicioPrecoAnterior ? `desde ${data(f.inicioPrecoAnterior)}` : null);
+    if (p.menorEm > 0) fato('Menor preço em', plural(p.menorEm, 'dia', 'dias'));
+    if (p.diasHist < 1) fato('Acompanhado', 'desde hoje');
+    else fato('Acompanhado há', plural(p.diasHist, 'dia', 'dias'), p.vistoPrimeiro ? `visto pela primeira vez em ${data(p.vistoPrimeiro)}` : null);
+    return h('div', null, h('h3', null, 'Por que este veredito'), h('dl', { class: 'fatos' }, linhas));
+  }
+
+  function acontecimentos(p) {
+    const evs = p.eventos || [];
+    const item = (e) => h('li', { 'data-tipo': e.tipo }, h('time', { datetime: e.dia }, data(e.dia)), h('i', { class: 'marca-ev' }), h('span', null, e.texto));
+    const lista = h('ul', { class: 'eventos' }, evs.slice(0, 7).map(item));
+    const mais = evs.length > 7
+      ? h('button', { type: 'button', class: 'eventos-mais', onclick: () => { lista.append(...evs.slice(7).map(item)); mais.remove(); } }, `Mostrar os ${evs.length} acontecimentos`)
+      : null;
+    return h('div', null, h('h3', null, 'O que aconteceu'),
+      evs.length ? lista : h('p', { class: 'pop-nota' }, 'Nada ainda: o histórico deste produto começa agora.'), mais);
+  }
+
+  function outrosMercados(p) {
+    // primeiro o que dá para comparar, do mais barato ao mais caro
+    const outros = p.mercados.filter((m) => !m.atual)
+      .sort((a, b) => (b.comparavel - a.comparavel) || (b.disponivel - a.disponivel) || a.preco - b.preco);
+    const titulo = h('h3', null, 'O mesmo produto nos outros mercados');
+    if (!outros.length) {
+      return h('div', { class: 'f-secao' }, titulo, h('p', { class: 'pop-nota' }, p.ean
+        ? `Não achei este código de barras (${p.ean}) nos outros mercados acompanhados.`
+        : 'O site não informa o código de barras deste produto, então não dá para casar com os outros mercados.'));
+    }
+    return h('div', { class: 'f-secao' }, titulo, h('div', { class: 'comparar' }, outros.map((m) => {
+      const dif = m.preco - p.preco;
+      let nota;
+      // o código de barras é o mesmo, mas o site vende outra embalagem (caixa fechada, pacote): o preço não se compara
+      if (!m.comparavel) nota = `outra embalagem com o mesmo código de barras: ${m.nome}`;
+      else if (!m.disponivel) nota = 'sem estoque';
+      else nota = Math.abs(dif) < 0.005 ? 'mesmo preço' : `${brl(Math.abs(dif))} ${dif < 0 ? 'mais barato' : 'mais caro'}`;
+      return h('button', { type: 'button', class: `comparar-linha${m.comparavel ? '' : ' outra-embalagem'}`, onclick: () => aoTrocar(m.fonte, m.item) },
+        h('span', { class: 'quem' }, mercadoEl(m.mercado), h('small', null, [m.comparavel ? m.loja : null, nota].filter(Boolean).join(' · '))),
+        carimbo(m),
+        h('span', { class: 'valor' }, brl(m.preco)));
+    })));
+  }
+
+  function tamanhos(p) {
+    if (!p.tamanhos?.length) return null;
+    return h('div', { class: 'f-secao' }, h('h3', null, `Outros tamanhos no ${p.mercadoNome}`), h('div', { class: 'comparar' }, p.tamanhos.map((t) =>
+      h('button', { type: 'button', class: 'comparar-linha', onclick: () => aoTrocar(t.fonte, t.item) },
+        h('span', { class: 'quem' }, h('span', null, t.nome), h('small', null, [unidade(t.unit), t.emOferta ? 'em oferta' : null].filter(Boolean).join(' · '))),
+        h('span', null),
+        h('span', { class: 'valor' }, brl(t.preco))))));
+  }
+
+  function montar(p) {
+    grafico?.destruir();
+    // no gráfico entram só os mercados que vendem a mesma embalagem (uma caixa fechada achataria a escala)
+    const mercados = p.mercados.filter((m) => m.comparavel !== false);
+    // ele vai até o último dia em que algum mercado foi coletado
+    let ultimo = p.dia;
+    for (const m of mercados) for (const q of m.periodos) if (q.ate > ultimo) ultimo = q.ate;
+    grafico = criarGrafico({
+      mercados, hoje: ultimo, hojeReal: estado().hoje, ref: p.ref, preco: p.preco, precoDe: p.precoDe,
+      emOferta: p.emOferta, diasHist: p.diasHist, demo: estado().demo,
+      marcos: p.reduflacao?.dia ? [{ dia: p.reduflacao.dia, texto: p.reduflacao.tipo === 'substituto' ? 'embalagem trocada' : `encolheu ${pct(p.reduflacao.variacao)}` }] : [],
+    });
+    por(corpo, 
+      topo(p, true),
+      reduflacao(p.reduflacao),
+      grafico.el,
+      h('div', { class: 'f-secao f-duas' }, fatos(p), acontecimentos(p)),
+      outrosMercados(p),
+      tamanhos(p),
+      h('p', { class: 'f-rodape' },
+        h('b', null, `Como o ${p.mercadoNome} anuncia. `), p.comoAnuncia || '',
+        p.ean ? ` Código de barras: ${p.ean}.` : '',
+        p.categoria ? ` Categoria no site: ${p.categoria}.` : ''),
+    );
+    corpo.classList.remove('trocando');
+    corpo.scrollTop = 0;
+  }
+
+  function esqueleto(previa) {
+    por(corpo, 
+      previa ? topo(previa, false) : h('div', { class: 'esqueleto', style: { height: '148px' } }),
+      h('div', { class: 'f-secao esqueleto', style: { height: '300px' } }),
+      h('div', { class: 'f-secao esqueleto', style: { height: '160px' } }),
+    );
+  }
+
+  async function abrir(fonte, item, previa) {
+    pedido?.abort();
+    pedido = new AbortController();
+    const chave = `${fonte}-${item}`;
+    atual = chave;
+    if (!dlg.open) {
+      esqueleto(previa);
+      dlg.showModal();
+      document.documentElement.classList.add('com-ficha');
+    } else corpo.classList.add('trocando');
+    try {
+      const p = await api.produto(fonte, item, pedido.signal);
+      if (atual === chave) montar(p);
+    } catch (e) {
+      if (e.name === 'AbortError' || atual !== chave) return;
+      corpo.classList.remove('trocando');
+      por(corpo, h('div', { class: 'vazio' }, h('h2', null, 'Não consegui abrir este produto'), h('p', null, e.message)));
+    }
+  }
+
+  return {
+    abrir,
+    get aberta() { return dlg.open; },
+    fechar({ avisar = true } = {}) {
+      if (!dlg.open) return;
+      calado = !avisar;
+      dlg.close();
+    },
+  };
+}
