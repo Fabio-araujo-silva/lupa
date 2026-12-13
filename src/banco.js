@@ -150,6 +150,21 @@ async function motorPg(url) {
     tipo: 'postgres',
     consultar: (sql, args) => pool.query(sql, args),
     exec: (sql) => pool.query(sql),
+    // duas funções da Vercel acordando juntas não podem criar as tabelas ao mesmo tempo
+    async esquema(sql) {
+      const c = await pool.connect();
+      try {
+        await c.query('BEGIN');
+        await c.query('SELECT pg_advisory_xact_lock(4141)');
+        await c.query(sql);
+        await c.query('COMMIT');
+      } catch (e) {
+        await c.query('ROLLBACK').catch(() => {});
+        throw e;
+      } finally {
+        c.release();
+      }
+    },
     async transacao(fn) {
       const c = await pool.connect();
       try {
@@ -178,6 +193,7 @@ async function motorPglite(pasta) {
     tipo: 'pglite',
     consultar: async (sql, args) => adaptar(await db.query(sql, args)),
     exec: (sql) => db.exec(sql),
+    esquema: (sql) => db.exec(sql),
     transacao: (fn) => db.transaction((tx) => fn({ consultar: async (sql, args) => adaptar(await tx.query(sql, args)) })),
     fechar: () => db.close(),
   };
@@ -219,7 +235,7 @@ export async function abrirBanco(alvo = null) {
     },
     fechar: () => motor.fechar(),
   };
-  await motor.exec(ESQUEMA);
+  await motor.esquema(ESQUEMA);
   return db;
 }
 
