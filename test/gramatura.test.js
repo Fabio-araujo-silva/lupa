@@ -1,0 +1,54 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { extrairGramatura, precoUnitario, chaveFamilia } from '../src/gramatura.js';
+import { normalizar, distancia, contemFrase, setorDe } from '../src/texto.js';
+
+const g = (nome) => { const r = extrairGramatura(nome); return [r.total, r.un]; };
+
+test('peso, volume e unidades saem do nome', () => {
+  assert.deepEqual(g('Achocolatado em Pó Nescau 370g'), [370, 'g']);
+  assert.deepEqual(g('Arroz Branco Namorado Tipo 1 5kg'), [5000, 'g']);
+  assert.deepEqual(g('Refrigerante Sabor Uva Fanta 2L'), [2000, 'ml']);
+  assert.deepEqual(g('Leite de Coco Sococo 200ml'), [200, 'ml']);
+  assert.deepEqual(g('Caixa de Variedades Lacta Favoritos 250,6g'), [250.6, 'g']);
+  assert.deepEqual(g('Chocolate Kit Kat Nestlé Ao Leite 41,5g'), [41.5, 'g']);
+  assert.deepEqual(g('Lã de Aço Bombril 8 unidades'), [8, 'un']);
+});
+
+test('packs multiplicam quando o nome diz "N x"', () => {
+  assert.deepEqual(g('Cerveja Budweiser 12 x 350ml'), [4200, 'ml']);
+  assert.deepEqual(g('Cerveja Pilsen Lata 350ml Pack com 12'), [4200, 'ml']);
+  assert.deepEqual(g('Chá Preto Leão 16g 10 Unidades'), [16, 'g']);
+});
+
+test('"leve X pague Y" vale o que vai na embalagem', () => {
+  assert.deepEqual(g('Sabão em Pó Omo Leve 1,6kg Pague 1,4kg'), [1600, 'g']);
+});
+
+test('sem medida no nome: confiança baixa e sem preço por quilo', () => {
+  const r = extrairGramatura('Abacaxi Pérola');
+  assert.equal(r.confianca, 'baixa');
+  assert.equal(precoUnitario(5, r), null);
+});
+
+test('preço por quilo e por litro', () => {
+  assert.deepEqual(precoUnitario(7.4, extrairGramatura('Biscoito 370g')), { valor: 20, un: 'kg' });
+  assert.deepEqual(precoUnitario(8, extrairGramatura('Suco 2L')), { valor: 4, un: 'L' });
+});
+
+test('família junta tamanhos diferentes do mesmo produto', () => {
+  assert.equal(chaveFamilia('Chocolate Ao Leite Lacta 90g', 'Lacta'), chaveFamilia('Chocolate ao Leite Lacta 80 g', 'LACTA'));
+  assert.notEqual(chaveFamilia('Chocolate Ao Leite Lacta 90g', 'Lacta'), chaveFamilia('Chocolate Branco Lacta 90g', 'Lacta'));
+});
+
+test('texto: normalização, distância e frase inteira', () => {
+  assert.equal(normalizar('Lã de Aço  BOMBRIL®'), 'la de aco bombril');
+  assert.equal(distancia('nescal', 'nescau'), 1);
+  assert.equal(distancia('bombril', 'bombril'), 0);
+  assert.ok(distancia('nescal', 'toddy') > 2);
+  assert.ok(contemFrase('achocolatado em po nescau 370g', 'achocolatado'));
+  assert.ok(contemFrase('biscoitos recheados', 'biscoito'));
+  assert.ok(!contemFrase('leite condensado', 'leit'));
+  assert.equal(setorDe('mercearia > cafes'), 'mercearia');
+  assert.equal(setorDe('higiene e perfumaria > sabonetes'), 'higiene');
+});
