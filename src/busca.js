@@ -1,0 +1,286 @@
+// Busca de produtos. A interpretação do que a pessoa quis dizer vem de fora (IA ou modo
+// simples) no formato { grupos: [{ titulo, marca, termos, evitar }] }; aqui ela vira uma lista
+// ordenada: primeiro a marca pedida, depois o mesmo tipo de produto em outras marcas.
+
+import { normalizar, tokens, distancia, contemFrase, contemPrefixo } from './texto.js';
+
+const MAX_POR_GRUPO = 96;
+
+// Chave fonética bem simples do português: aproxima "nescal" de "nescau", "toddy" de "todi".
+export function fonetica(s) {
+  return normalizar(s)
+    .replace(/ph/g, 'f').replace(/th/g, 't').replace(/sh|ch/g, 'x').replace(/lh/g, 'li').replace(/nh/g, 'ni')
+    .replace(/y/g, 'i').replace(/w/g, 'u').replace(/k/g, 'c').replace(/qu(?=[ei])/g, 'c').replace(/q/g, 'c')
+    .replace(/c(?=[ei])/g, 's').replace(/z/g, 's').replace(/ss/g, 's')
+    .replace(/(.)\1+/g, '$1')
+    .replace(/l(?=[^aeiou ]|$| )/g, 'u').replace(/m(?=$| )/g, 'n')
+    .replace(/\bh/g, '');
+}
+
+export function criarIndice(db, praca) {
+  const linhas = db.prepare(`SELECT v.fonte_id AS fonte, v.item_id AS item, f.mercado, i.nome_norm AS n, i.marca_norm AS m, i.cat_norm AS c,
+      v.preco, v.unit, v.unit_un AS un, v.ordem, v.em_oferta AS oferta, v.disponivel AS disp
+    FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
+    WHERE f.praca = ? AND f.ativa = 1`).all(praca);
+
+  const porCategoria = new Map(); // mercado|categoria -> quantos produtos
+  const marcas = new Map(); // marca -> quantos produtos
+  const vocab = new Map(); // palavra -> quantas vezes aparece
+  for (const l of linhas) {
+    l.c = l.c || '';
+    l.k = `${l.mercado}|${l.c}`;
+    // só categorias finas servem para "votar" (o Tenda só tem o departamento)
+    l.fina = l.c.includes(' > ');
+    porCategoria.set(l.k, (porCategoria.get(l.k) || 0) + 1);
+    if (l.m) marcas.set(l.m, (marcas.get(l.m) || 0) + 1);
+    for (const t of l.n.split(' ')) if (t.length > 2) vocab.set(t, (vocab.get(t) || 0) + 1);
+  }
+  const marcasFon = new Map();
+  for (const [m, n] of marcas) {
+    const k = fonetica(m);
+    if (!marcasFon.has(k) || marcas.get(marcasFon.get(k)) < n) marcasFon.set(k, m);
+  }
+  const vocabFon = new Map(); // chave fonética -> palavra mais comum com esse som
+  for (const [w, n] of vocab) {
+    if (n < 2) continue;
+    const k = fonetica(w);
+    if (!vocabFon.has(k) || vocab.get(vocabFon.get(k)) < n) vocabFon.set(k, w);
+  }
+  return { linhas, porCategoria, marcas, marcasFon, vocab, vocabFon, escrita: criarEscrita(db, praca), praca, feitoEm: Date.now() };
+}
+
+/**
+ * Como as coisas se escrevem de verdade. O índice trabalha sem acento e em minúsculas;
+ * os textos que a tela mostra ("outras marcas de achocolatado em pó") saem daqui.
+ */
+function criarEscrita(db, praca) {
+  const votos = { palavras: new Map(), marcas: new Map() };
+  const votar = (mapa, chave, forma) => {
+    if (!chave || !forma) return;
+    let m = mapa.get(chave);
+    if (!m) mapa.set(chave, (m = new Map()));
+    m.set(forma, (m.get(forma) || 0) + 1);
+  };
+  const categorias = new Map(); // mercado|categoria -> último nível, como o site escreve
+  const linhas = db.prepare(`SELECT f.mercado, i.nome, i.marca, i.marca_norm AS m, i.categoria, i.cat_norm AS c
+    FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
+    WHERE f.praca = ? AND f.ativa = 1`).all(praca);
+  for (const l of linhas) {
+    for (const w of String(l.nome || '').toLowerCase().split(/[^\p{L}\p{N}]+/u)) {
+      if (w.length < 3) continue;
+      const n = normalizar(w);
+      if (n !== w) votar(votos.palavras, n, w); // só guarda o que perdeu acento
+    }
+    if (l.m && l.marca) votar(votos.marcas, l.m, l.marca.trim());
+    const k = `${l.mercado}|${l.c || ''}`;
+    if (l.categoria && !categorias.has(k)) categorias.set(k, l.categoria.split(' > ').pop().trim());
+  }
+  const maisVotada = (m) => [...m].sort((a, b) => b[1] - a[1])[0][0];
+  const palavras = new Map();
+  for (const [n, m] of votos.palavras) palavras.set(n, maisVotada(m));
+  const marcas = new Map();
+  for (const [n, m] of votos.marcas) {
+    let forma = maisVotada(m);
+    // "NESCAU" -> "Nescau" (siglas curtas ficam como estão)
+    if (forma.length > 3 && forma === forma.toUpperCase()) forma = forma.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase());
+    marcas.set(n, forma);
+  }
+  return { palavras, marcas, categorias };
+}
+
+// ---------- como um produto casa com um termo ----------
+
+function pontosDoTermo(l, termo, toks) {
+  if (contemFrase(l.n, termo)) return l.n.startsWith(termo) ? 1 : 0.9;
+  if (toks.length > 1 && toks.every((t) => contemPrefixo(l.n, t))) return 0.7;
+  return 0;
+}
+
+function temMarca(l, marca) {
+  if (!marca) return false;
+  return l.m === marca || contemFrase(l.n, marca) || (l.m && (l.m.startsWith(marca + ' ') || l.m.endsWith(' ' + marca)));
+}
+
+/** Aplica um grupo da interpretação ao índice e devolve os produtos em ordem. */
+export function casarGrupo(indice, grupo, { mercado } = {}) {
+  const marca = normalizar(grupo.marca || '');
+  const termos = (grupo.termos || []).map(normalizar).filter(Boolean).map((t) => ({ t, toks: tokens(t) }));
+  const evitar = (grupo.evitar || []).map(normalizar).filter(Boolean);
+  const ruim = (l) => evitar.some((e) => contemFrase(l.n, e));
+
+  // 1) quem casa direto com o tipo de produto
+  const diretos = new Map();
+  const votos = new Map();
+  for (const l of indice.linhas) {
+    let p = 0;
+    for (const { t, toks } of termos) { const x = pontosDoTermo(l, t, toks); if (x > p) p = x; }
+    if (p > 0 && !ruim(l)) {
+      diretos.set(l, p);
+      if (l.fina) votos.set(l.k, (votos.get(l.k) || 0) + 1);
+    }
+  }
+  // 2) categorias em que a maioria casa: os demais produtos delas são do mesmo tipo
+  const dominantes = new Set();
+  for (const [k, n] of votos) if (n >= 3 && n / indice.porCategoria.get(k) >= 0.5) dominantes.add(k);
+
+  const saida = [];
+  for (const l of indice.linhas) {
+    if (mercado && l.mercado !== mercado) continue;
+    const direto = diretos.get(l) || 0;
+    const porCategoria = !direto && l.fina && dominantes.has(l.k) && !ruim(l);
+    const ehTipo = direto > 0 || porCategoria;
+    const ehMarca = temMarca(l, marca);
+    let faixa;
+    if (!termos.length) faixa = ehMarca ? 1 : 0; // a pessoa só deu a marca
+    else if (ehTipo && ehMarca) faixa = 1;
+    else if (ehTipo) faixa = marca ? 2 : 1;
+    else if (ehMarca) faixa = 3;
+    else faixa = 0;
+    if (!faixa) continue;
+    // fora de categoria dominante, um acerto direto vale um pouco menos (ex.: "leite" em "doce de leite")
+    const forca = direto ? direto * (dominantes.size && l.fina && !dominantes.has(l.k) ? 0.8 : 1) : 0.5;
+    saida.push({ l, faixa, forca });
+  }
+  saida.sort((a, b) =>
+    a.faixa - b.faixa ||
+    (b.l.disp - a.l.disp) ||
+    Math.round(b.forca * 10) - Math.round(a.forca * 10) ||
+    a.l.preco - b.l.preco);
+  return {
+    total: saida.length,
+    daMarca: saida.filter((x) => x.faixa === 1 && marca).length,
+    itens: saida.slice(0, MAX_POR_GRUPO).map((x) => ({ fonte: x.l.fonte, item: x.l.item, faixa: x.faixa })),
+  };
+}
+
+// ---------- modo simples (sem IA) ----------
+
+function corrigir(indice, tok) {
+  if (indice.vocab.has(tok) || tok.length < 4 || /^\d/.test(tok)) return tok;
+  const som = indice.vocabFon.get(fonetica(tok));
+  if (som) return som;
+  const max = tok.length >= 7 ? 2 : 1;
+  let melhor = null;
+  for (const [w, n] of indice.vocab) {
+    if (n < 2 || Math.abs(w.length - tok.length) > max || w[0] !== tok[0]) continue;
+    const d = distancia(w, tok, max);
+    if (d > max) continue;
+    if (!melhor || d < melhor.d || (d === melhor.d && n > melhor.n)) melhor = { w, d, n };
+  }
+  return melhor ? melhor.w : tok;
+}
+
+function acharMarca(indice, texto) {
+  if (indice.marcas.has(texto)) return texto;
+  const fon = indice.marcasFon.get(fonetica(texto));
+  if (fon) return fon;
+  if (texto.length < 5) return null;
+  let melhor = null;
+  for (const [m, n] of indice.marcas) {
+    if (Math.abs(m.length - texto.length) > 1) continue;
+    const d = distancia(m, texto, 1);
+    if (d <= 1 && (!melhor || n > melhor.n)) melhor = { m, n };
+  }
+  return melhor?.m ?? null;
+}
+
+const LIGACAO = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'e', 'a', 'o', 'p', 'c', 'sem', 'tipo', 'sabor']);
+
+/**
+ * "O que essa marca é": a categoria em que ela pesa mais (fatia dos produtos da categoria),
+ * e as palavras com que os produtos dessa categoria costumam começar.
+ * Nescau -> achocolatado em pó (28% da prateleira), não cereais (15%).
+ */
+function tipoDaMarca(indice, marca) {
+  const conta = new Map();
+  for (const l of indice.linhas) if (l.m === marca && l.fina) conta.set(l.k, (conta.get(l.k) || 0) + 1);
+  let melhor = null;
+  for (const [k, n] of conta) {
+    const fatia = n / indice.porCategoria.get(k);
+    const nota = fatia * Math.min(n, 4); // 1 produto sozinho numa categoria pequena não decide
+    if (!melhor || nota > melhor.nota) melhor = { k, n, nota };
+  }
+  if (!melhor) return null;
+  // como os produtos dessa categoria começam: "achocolatado em po", "la de aco", "esponja"
+  const comecos = new Map();
+  let total = 0;
+  for (const l of indice.linhas) {
+    if (l.k !== melhor.k) continue;
+    total++;
+    const toks = l.n.split(' ');
+    const marcaToks = new Set((l.m || '').split(' '));
+    const cabeca = [];
+    for (const t of toks) {
+      if (marcaToks.has(t) || /\d/.test(t) || cabeca.length >= 3) break;
+      cabeca.push(t);
+    }
+    while (cabeca.length && LIGACAO.has(cabeca[cabeca.length - 1])) cabeca.pop();
+    if (!cabeca.length) continue;
+    // conta o começo inteiro e a primeira palavra (se ela disser algo sozinha)
+    const chaves = new Set([cabeca.join(' ')]);
+    if (cabeca[0].length >= 5) chaves.add(cabeca[0]);
+    for (const c of chaves) comecos.set(c, (comecos.get(c) || 0) + 1);
+  }
+  const ordenados = [...comecos].filter(([, n]) => n >= 2 && n / total >= 0.12).sort((x, y) => y[1] - x[1]);
+  // se "esponja" já entrou, "esponja multiuso" não acrescenta nada
+  const termos = [];
+  for (const [c] of ordenados) {
+    if (termos.some((t) => c.startsWith(t + ' ') || c === t)) continue;
+    termos.push(c);
+    if (termos.length >= 4) break;
+  }
+  const folha = indice.escrita?.categorias.get(melhor.k) || melhor.k.split('|')[1].split(' > ').pop();
+  return { folha: folha.toLowerCase(), termos };
+}
+
+/** Sem IA: corrige a digitação e, se for uma marca, descobre pelos próprios dados o que ela é. */
+export function interpretarSimples(indice, consulta) {
+  const toks = tokens(consulta).map((t) => corrigir(indice, t));
+  const texto = toks.join(' ');
+  if (!texto) return { modo: 'simples', entendi: '', grupos: [] };
+  const titulo = (t) => t.replace(/^./, (c) => c.toUpperCase());
+  // o índice não tem acento; para mostrar, cada palavra volta a ser escrita como nos produtos
+  const frase = (t) => t.split(' ').map((w) => indice.escrita?.palavras.get(w) || w).join(' ');
+  const nomeMarca = (m) => indice.escrita?.marcas.get(m) || titulo(m);
+
+  const marca = acharMarca(indice, texto);
+  if (marca) {
+    const tipo = tipoDaMarca(indice, marca);
+    if (tipo && tipo.termos.length) {
+      return {
+        modo: 'simples',
+        entendi: `Busca simples: ${nomeMarca(marca)} primeiro, depois outras marcas de ${tipo.folha}.`,
+        grupos: [{ titulo: titulo(tipo.folha), marca: nomeMarca(marca), termos: tipo.termos, evitar: [] }],
+      };
+    }
+    return { modo: 'simples', entendi: `Busca simples pela marca ${nomeMarca(marca)}.`, grupos: [{ titulo: nomeMarca(marca), marca: nomeMarca(marca), termos: [], evitar: [] }] };
+  }
+
+  // marca + tipo na mesma busca ("leite italac"): separa os dois
+  if (toks.length > 1) {
+    for (let i = 0; i < toks.length; i++) {
+      const m = indice.marcas.get(toks[i]) >= 3 ? toks[i] : null;
+      if (!m) continue;
+      const resto = toks.filter((_, j) => j !== i).join(' ');
+      return { modo: 'simples', entendi: `Busca simples: ${frase(resto)}, com ${nomeMarca(m)} primeiro.`, grupos: [{ titulo: titulo(frase(resto)), marca: nomeMarca(m), termos: [resto], evitar: [] }] };
+    }
+  }
+  const corrigiu = texto !== normalizar(consulta);
+  return {
+    modo: 'simples',
+    entendi: corrigiu ? `Busca simples por “${frase(texto)}”.` : 'Busca simples pelas palavras digitadas.',
+    grupos: [{ titulo: titulo(frase(texto)), marca: null, termos: [texto], evitar: [] }],
+  };
+}
+
+/** Junta interpretação + índice no resultado que a tela mostra (ainda sem os cartões). */
+export function resolver(indice, interpretacao, opcoes = {}) {
+  const vistos = new Set();
+  const grupos = [];
+  for (const g of interpretacao.grupos || []) {
+    const r = casarGrupo(indice, g, opcoes);
+    const itens = r.itens.filter((x) => { const k = `${x.fonte}-${x.item}`; if (vistos.has(k)) return false; vistos.add(k); return true; });
+    grupos.push({ titulo: g.titulo, marca: g.marca || null, total: r.total, daMarca: r.daMarca, itens });
+  }
+  return grupos;
+}
