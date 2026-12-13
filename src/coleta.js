@@ -1,0 +1,197 @@
+// A coleta do dia, em pedaços.
+//
+// Na nuvem cada chamada de função tem alguns minutos de vida, e ler os três sites inteiros leva uns
+// 15. Por isso a coleta de cada loja vira uma lista de tarefas no banco (um departamento, a vitrine de
+// promoções...). Cada chamada pega as tarefas pendentes, lê o que der até o prazo, guarda onde parou
+// e a próxima continua dali. A última tarefa de cada loja confere os preços (vereditos).
+//
+// No PC é o mesmo motor, só que a rotina chama de novo até acabar.
+//
+// Duas chamadas ao mesmo tempo não leem o mesmo site: cada loja tem uma trava com validade no banco.
+
+import { randomUUID } from 'node:crypto';
+import { MERCADOS } from './mercados/index.js';
+import { criarColetor } from './coletor.js';
+import { fontesAtivas, pracaAtual } from './pracas.js';
+import { lerMeta } from './banco.js';
+import { hojeSP, horaSP } from './tempo.js';
+
+const MAX_TENTATIVAS = 3;      // falhas seguidas antes de desistir de uma tarefa
+const MAX_COLETAS_DIA = 3;     // tentativas de coletar a mesma loja num dia
+export const HORA_MINIMA = 6;  // os sites viram os preços de madrugada; antes das 6h ainda é "ontem"
+const FIM = 1_000_000;         // ordem da tarefa final (conferir os preços)
+
+const json = (s) => (s ? JSON.parse(s) : null);
+
+export function criarColeta(db, { aoAtualizar } = {}) {
+  const coletor = criarColetor(db);
+  const dono = randomUUID();
+
+  // ---------- travas ----------
+
+  async function travar(nome, ms) {
+    const agora = Date.now();
+    const r = await db.prepare(`INSERT INTO travas (nome, dono, ate) VALUES (?, ?, ?)
+      ON CONFLICT (nome) DO UPDATE SET dono = excluded.dono, ate = excluded.ate
+      WHERE travas.ate < ? OR travas.dono = excluded.dono RETURNING dono`).get(nome, dono, agora + ms, agora);
+    return Boolean(r);
+  }
+  const soltar = (nome) => db.prepare('DELETE FROM travas WHERE nome = ? AND dono = ?').run(nome, dono);
+
+  // ---------- planejamento ----------
+
+  const contar = (fonte, dia) => db.prepare(`SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE estado = 'pendente') AS pendentes
+    FROM tarefas WHERE fonte_id = ? AND dia = ?`).get(fonte.id, dia);
+
+  /** O que fazer com a loja agora: 'trabalhar' (há tarefas), 'planejar' (começar o dia) ou null. */
+  async function situacao(fonte, dia, forcar) {
+    const t = await contar(fonte, dia);
+    if (t.pendentes) return 'trabalhar';
+    if (forcar) return 'planejar';
+    if (fonte.ultima_coleta === dia) return null;
+    if (!t.total) return horaSP() >= HORA_MINIMA || !fonte.ultima_coleta ? 'planejar' : null;
+    // terminou hoje sem valer (site fora, catálogo pela metade): tenta de novo, poucas vezes
+    const n = (await db.prepare('SELECT COUNT(*) AS n FROM coletas WHERE fonte_id = ? AND dia = ?').get(fonte.id, dia)).n;
+    return n < MAX_COLETAS_DIA ? 'planejar' : null;
+  }
+
+  async function planejar(fonte, dia) {
+    const lista = await MERCADOS[fonte.mercado].modulo.planejar(fonte);
+    const antes = (await db.prepare('SELECT COUNT(*) AS n FROM vereditos WHERE fonte_id = ?').get(fonte.id)).n;
+    await db.transacao(async () => {
+      await db.prepare('DELETE FROM tarefas WHERE fonte_id = ? AND dia = ?').run(fonte.id, dia);
+      const ins = db.prepare(`INSERT INTO tarefas (fonte_id, dia, chave, ordem, tipo, nome, dados) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT DO NOTHING`);
+      for (const [i, t] of lista.entries()) await ins.run(fonte.id, dia, t.chave, i, t.tipo, t.nome, JSON.stringify(t.dados ?? null));
+      await ins.run(fonte.id, dia, 'avaliar', FIM, 'avaliar', 'Conferindo os preços', null);
+      await db.prepare(`INSERT INTO coletas (fonte_id, dia, inicio, status, completa, antes) VALUES (?, ?, ?, 'coletando', 1, ?)`)
+        .run(fonte.id, dia, new Date().toISOString(), antes);
+    });
+  }
+
+  // ---------- trabalho ----------
+
+  async function fazerTarefa(fonte, dia, t, prazo) {
+    const mod = MERCADOS[fonte.mercado].modulo;
+    const onde = [fonte.id, dia, t.chave];
+    try {
+      const r = await mod.executar(fonte, { ...t, dados: json(t.dados) }, json(t.cursor), {
+        prazo,
+        aoLote: (regs) => coletor.gravarLote(fonte, regs, dia),
+        acompanhar: () => coletor.pendentesDoTenda(fonte, dia),
+      });
+      await db.transacao(async () => {
+        const ins = db.prepare(`INSERT INTO tarefas (fonte_id, dia, chave, ordem, tipo, nome, dados) VALUES (?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT DO NOTHING`);
+        for (const n of r.novas || []) await ins.run(fonte.id, dia, n.chave, t.ordem, n.tipo, n.nome, JSON.stringify(n.dados ?? null));
+        await db.prepare(`UPDATE tarefas SET cursor = ?, estado = ?, tentativas = 0, paginas = paginas + ?, erros = erros + ?
+          WHERE fonte_id = ? AND dia = ? AND chave = ?`)
+          .run(r.cursor ? JSON.stringify(r.cursor) : null, r.cursor ? 'pendente' : 'feita', r.paginas || 0, r.erros || 0, ...onde);
+      });
+    } catch (e) {
+      const desiste = t.tentativas + 1 >= MAX_TENTATIVAS;
+      await db.prepare(`UPDATE tarefas SET tentativas = tentativas + 1, estado = ?, detalhe = ?
+        WHERE fonte_id = ? AND dia = ? AND chave = ?`).run(desiste ? 'falhou' : 'pendente', String(e.message).slice(0, 300), ...onde);
+    }
+  }
+
+  /** Última tarefa da loja: decide se a coleta valeu e refaz os vereditos. */
+  async function concluir(fonte, dia) {
+    const col = await db.prepare(`SELECT * FROM coletas WHERE fonte_id = ? AND dia = ? ORDER BY id DESC LIMIT 1`).get(fonte.id, dia);
+    const vistos = (await db.prepare('SELECT COUNT(*) AS n FROM precos WHERE fonte_id = ? AND ate = ?').get(fonte.id, dia)).n;
+    const t = await db.prepare(`SELECT COALESCE(SUM(paginas), 0) AS paginas, COALESCE(SUM(erros), 0) AS erros,
+        COUNT(*) FILTER (WHERE estado = 'falhou') AS falhas, MAX(detalhe) FILTER (WHERE estado = 'falhou') AS detalhe
+      FROM tarefas WHERE fonte_id = ? AND dia = ?`).get(fonte.id, dia);
+    const antes = col?.antes ?? 0;
+
+    // só vale como "coleta do dia" se veio uma parte razoável do catálogo
+    const valeu = vistos > 0 && (antes === 0 || vistos >= antes * 0.6);
+    const completou = valeu && t.falhas === 0 && t.erros === 0;
+    if (valeu) {
+      await db.prepare(`UPDATE fontes SET primeira_coleta = COALESCE(primeira_coleta, ?1), ultima_coleta = ?1,
+        ultima_completa = CASE WHEN ?2 = 1 THEN ?1 ELSE ultima_completa END WHERE id = ?3`).run(dia, completou ? 1 : 0, fonte.id);
+      if (completou) {
+        await db.prepare('INSERT INTO meta (chave, valor) VALUES (?, ?) ON CONFLICT (chave) DO NOTHING').run(`primeira_completa:${fonte.id}`, dia);
+      }
+    }
+    const f = await db.prepare('SELECT * FROM fontes WHERE id = ?').get(fonte.id);
+    const primeira = await lerMeta(db, `primeira_completa:${fonte.id}`);
+    await coletor.avaliarFonte({ ...fonte, ...f, params: fonte.params, primeira_completa_dia: primeira }, valeu ? dia : f.ultima_coleta || dia);
+    const status = valeu ? (completou ? 'ok' : 'parcial') : 'falhou';
+    if (col) {
+      await db.prepare('UPDATE coletas SET fim = ?, status = ?, completa = ?, paginas = ?, produtos = ?, erros = ?, detalhe = ? WHERE id = ?')
+        .run(new Date().toISOString(), status, completou ? 1 : 0, t.paginas, vistos, t.erros + t.falhas, t.detalhe, col.id);
+    }
+    return status;
+  }
+
+  async function trabalharFonte(fonte, dia, prazo, forcar) {
+    const trava = `coleta:${fonte.id}`;
+    if (!(await travar(trava, Math.max(prazo - Date.now(), 0) + 60_000))) return 'ocupada';
+    try {
+      const s = await situacao(fonte, dia, forcar);
+      if (!s) return 'em dia';
+      if (s === 'planejar') await planejar(fonte, dia);
+      for (;;) {
+        if (Date.now() >= prazo) return 'continua';
+        const t = await db.prepare(`SELECT * FROM tarefas WHERE fonte_id = ? AND dia = ? AND estado = 'pendente'
+          ORDER BY ordem, chave LIMIT 1`).get(fonte.id, dia);
+        if (!t) return 'em dia';
+        if (t.tipo === 'avaliar') {
+          // a conferência só começa com tempo de sobra; senão fica para a próxima chamada
+          if (prazo - Date.now() < 45_000) return 'continua';
+          const status = await concluir(fonte, dia);
+          await db.prepare(`UPDATE tarefas SET estado = 'feita', detalhe = ? WHERE fonte_id = ? AND dia = ? AND chave = 'avaliar'`)
+            .run(status, fonte.id, dia);
+          aoAtualizar?.(fonte, status);
+          return status;
+        }
+        await fazerTarefa(fonte, dia, t, prazo);
+        aoAtualizar?.(fonte, 'coletando');
+      }
+    } finally {
+      await soltar(trava);
+    }
+  }
+
+  /**
+   * Trabalha na coleta de hoje até o prazo. Os mercados andam ao mesmo tempo (sites diferentes).
+   * @param {{prazo?:number, forcar?:boolean, so?:string[]|null}} [o]
+   * @returns {Promise<{falta:boolean, lojas:object}>} falta = ainda há tarefa para a próxima chamada
+   */
+  async function trabalhar({ prazo = Date.now() + 240_000, forcar = false, so = null } = {}) {
+    const praca = await pracaAtual(db);
+    if (!praca) return { falta: false, lojas: {} };
+    const dia = hojeSP();
+    let fontes = await fontesAtivas(db, praca.slug);
+    if (so) fontes = fontes.filter((f) => so.includes(f.mercado));
+    const res = await Promise.all(fontes.map((f) => trabalharFonte(f, dia, prazo, forcar).catch((e) => `erro: ${e.message}`)));
+    const lojas = Object.fromEntries(fontes.map((f, i) => [f.mercado, res[i]]));
+    return { falta: res.some((r) => r === 'continua' || r === 'ocupada'), lojas };
+  }
+
+  /** Há coleta por fazer hoje (para a rotina decidir se chama de novo). */
+  async function pendente() {
+    const praca = await pracaAtual(db);
+    if (!praca) return false;
+    const dia = hojeSP();
+    for (const f of await fontesAtivas(db, praca.slug)) if (await situacao(f, dia, false)) return true;
+    return false;
+  }
+
+  /** Andamento de hoje, por loja, para a tela. */
+  async function andamento() {
+    const dia = hojeSP();
+    const linhas = await db.prepare(`SELECT t.fonte_id,
+        COUNT(*) AS total, COUNT(*) FILTER (WHERE t.estado <> 'pendente') AS feito,
+        COALESCE(SUM(t.erros), 0) + COUNT(*) FILTER (WHERE t.estado = 'falhou') AS erros,
+        (SELECT nome FROM tarefas x WHERE x.fonte_id = t.fonte_id AND x.dia = t.dia AND x.estado = 'pendente' ORDER BY ordem, chave LIMIT 1) AS etapa,
+        (SELECT status FROM coletas c WHERE c.fonte_id = t.fonte_id AND c.dia = t.dia ORDER BY id DESC LIMIT 1) AS status,
+        (SELECT completa FROM coletas c WHERE c.fonte_id = t.fonte_id AND c.dia = t.dia ORDER BY id DESC LIMIT 1) AS completa,
+        (SELECT COUNT(*) FROM precos p WHERE p.fonte_id = t.fonte_id AND p.ate = t.dia) AS produtos
+      FROM tarefas t WHERE t.dia = ? GROUP BY t.fonte_id, t.dia`).all(dia);
+    return new Map(linhas.map((l) => [l.fonte_id, { ...l, completa: Boolean(l.completa) }]));
+  }
+
+  return { coletor, trabalhar, pendente, andamento };
+}
