@@ -1,0 +1,149 @@
+/* Lupa: base. Cores por papel; os mercados usam sempre a mesma cor (a cor segue o mercado). */
+
+:root {
+  color-scheme: light;
+
+  /* tinta */
+  --tinta: #0e1526;
+  --tinta-2: #465066;
+  --tinta-3: #667085;
+  --fio: rgba(14, 21, 38, 0.10);
+  --fio-forte: rgba(14, 21, 38, 0.18);
+  --papel: #ffffff;
+  --acento: #1f5fd0;
+
+  /* mercados (paleta categórica validada: azul, laranja, água) */
+  --savegnago: #257de0;
+  --atacadao: #f47230;
+  --tenda: #00b894;
+
+  /* veredito (paleta de estado: sempre com ícone e rótulo, nunca só a cor) */
+  --bom: #0aac23;
+  --bom-tinta: #006c10;
+  --bom-fundo: #e3f6e6;
+  --aviso: #fbb315;
+  --aviso-tinta: #6b4200;
+  --aviso-fundo: #fff1cf;
+  --critico: #dc3c3d;
+  --critico-tinta: #a11d1f;
+  --critico-fundo: #fde5e5;
+  --neutro-tinta: #465066;
+  --neutro-fundo: #edf0f5;
+
+  /* gráfico */
+  --grade: #e7e7e7;
+  --eixo: #c2c2c2;
+  --apagado: #98a2b3;
+
+  /* forma e movimento */
+  --raio: 20px;
+  --raio-p: 12px;
+  --mola: cubic-bezier(0.175, 0.885, 0.32, 2.2); /* o "bouncy" do padrão de Lucas Romero */
+  --mola-suave: cubic-bezier(0.3, 1.36, 0.5, 1);
+  --saida: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* alturas da faixa flutuante (usadas para o respiro do conteúdo) */
+  --topo-margem: 12px;
+  --barra-alt: 52px;
+  --filtros-alt: 42px;
+  --topo-total: calc(var(--topo-margem) + var(--barra-alt) + 8px + var(--filtros-alt));
+
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--tinta);
+  -webkit-text-size-adjust: 100%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: #e9eef8; scroll-padding-top: calc(var(--topo-total) + 24px); scrollbar-gutter: stable; }
+html.com-ficha { overflow: hidden; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  /* Sem âncora de rolagem automática na página inteira. Quem mantém a pessoa no mesmo ponto quando as
+     colunas mudam é a lista em janela (js/janela.js). Desligar só na lista não serve: o navegador passa
+     a ancorar no rodapé "carregando mais…" e a página pula uma página inteira quando chegam mais ofertas
+     (medido: 8.400 px a mais numa rolagem de 22.000). */
+  overflow-anchor: none;
+}
+
+h1, h2, h3, p, figure, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+img, svg, canvas { display: block; }
+table { border-collapse: collapse; }
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.so-leitor {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pular {
+  position: fixed; top: 8px; left: 8px; z-index: 100;
+  padding: 8px 12px; border-radius: 10px;
+  background: var(--papel); color: var(--tinta);
+  transform: translateY(-200%);
+}
+.pular:focus { transform: none; }
+
+/* ícones de traço */
+.ic {
+  width: 18px; height: 18px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ic-p { width: 14px; height: 14px; }
+
+/* papel de parede: desenhado uma vez num canvas fixo (js/fundo.js). Fica parado; quem se mexe é o conteúdo. */
+.fundo {
+  position: fixed; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  will-change: transform; /* camada própria: nunca é repintado junto com o conteúdo */
+}
+
+/* o conteúdo "dissolve" no papel de parede antes de passar por baixo da barra (js/fundo.js desenha) */
+.borda-topo {
+  position: fixed; top: 0; left: 0; z-index: 20;
+  width: 100%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ponto {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: var(--apagado);
+}
+.ponto[data-mercado="savegnago"] { background: var(--savegnago); }
+.ponto[data-mercado="atacadao"] { background: var(--atacadao); }
+.ponto[data-mercado="tenda"] { background: var(--tenda); }
+
+.num { font-variant-numeric: tabular-nums; }
+
+.sem-js { position: relative; z-index: 5; margin: 160px auto; max-width: 420px; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
