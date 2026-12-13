@@ -7,8 +7,9 @@ import { dormir } from './http.js';
 
 const PEDACO = 10 * 60_000; // no PC não há limite de tempo; o pedaço só dá respiro para salvar o andamento
 
-export function criarRotina(db, { aoAtualizar } = {}) {
-  const coleta = criarColeta(db, { aoAtualizar });
+/** @param {{coleta?: object, aoAtualizar?: Function}} [o] coleta: um motor já criado (o da API), para os dois andarem juntos */
+export function criarRotina(db, { coleta = null, aoAtualizar } = {}) {
+  coleta ??= criarColeta(db, { aoAtualizar });
   let rodando = null;
   let relogio = null;
 
