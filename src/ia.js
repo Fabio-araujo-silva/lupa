@@ -68,20 +68,29 @@ export function criarIA(db, { modelo, desligada = false }) {
   }
 
   /**
-   * @returns {Promise<{modo:'ia', entendi:string, grupos:Array, doCache:boolean} | null>} null = usar o modo simples
+   * Busca já entendida antes sai do banco, de graça. Busca nova chama o Claude, se `autorizar` deixar.
+   * @param {object} [o]
+   * @param {() => Promise<string|null>} [o.autorizar] antes de gastar: null = pode; texto = motivo de não poder
+   * @returns {Promise<{modo:'ia', entendi:string, grupos:Array, doCache:boolean} | {recusada:string} | null>}
+   *   null = usar o modo simples; recusada = idem, mas a tela explica por quê (entrar com o Google, limite do dia)
    */
-  function interpretar(consulta) {
+  async function interpretar(consulta, { autorizar } = {}) {
     const chave = normalizar(consulta).slice(0, 120);
-    if (!chave) return Promise.resolve(null);
-    const salvo = ler.get(chave);
-    if (salvo) return Promise.resolve({ modo: 'ia', ...JSON.parse(salvo.resposta), doCache: true });
-    if (desligada) return Promise.resolve(null);
-    if (bloqueio && Date.now() < bloqueio.ate) return Promise.resolve(null);
+    if (!chave) return null;
+    const salvo = await ler.get(chave);
+    if (salvo) return { modo: 'ia', ...JSON.parse(salvo.resposta), doCache: true };
+    if (desligada) return null;
+    if (bloqueio && Date.now() < bloqueio.ate) return null;
     // a mesma busca pedida duas vezes ao mesmo tempo (Enter repetido, duas abas) vira uma chamada só
     let pedido = emCurso.get(chave);
     if (!pedido) {
-      pedido = perguntar(consulta, chave).finally(() => emCurso.delete(chave));
-      emCurso.set(chave, pedido);
+      const motivo = autorizar ? await autorizar() : null;
+      if (motivo) return { recusada: motivo };
+      pedido = emCurso.get(chave); // alguém pode ter começado enquanto a autorização era conferida
+      if (!pedido) {
+        pedido = perguntar(consulta, chave).finally(() => emCurso.delete(chave));
+        emCurso.set(chave, pedido);
+      }
     }
     return pedido;
   }
@@ -114,7 +123,7 @@ export function criarIA(db, { modelo, desligada = false }) {
       }
       const limpo = limpar(resposta.parsed_output);
       if (!limpo.grupos.length) return null;
-      guardar.run(chave, JSON.stringify(limpo), resposta.model, new Date().toISOString());
+      await guardar.run(chave, JSON.stringify(limpo), resposta.model, new Date().toISOString());
       bloqueio = null;
       return { modo: 'ia', ...limpo, doCache: false };
     } catch (e) {
@@ -131,8 +140,8 @@ export function criarIA(db, { modelo, desligada = false }) {
     }
   }
 
-  function estado() {
-    const salvas = db.prepare('SELECT COUNT(*) AS n FROM buscas_ia').get().n;
+  async function estado() {
+    const salvas = (await db.prepare('SELECT COUNT(*) AS n FROM buscas_ia').get()).n;
     if (desligada) return { ligada: false, motivo: 'desligada no .env (LUPA_IA=off)', modelo, salvas };
     if (bloqueio && Date.now() < bloqueio.ate) return { ligada: false, motivo: bloqueio.motivo, modelo, salvas };
     return { ligada: ultima ? ultima.ok : null, motivo: ultima && !ultima.ok ? ultima.motivo : null, modelo, salvas };
