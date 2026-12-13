@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "node scripts/conferir-build.js",
+  "outputDirectory": "web",
+  "regions": ["gru1"],
+  "functions": {
+    "api/[...rota].js": { "maxDuration": 60 },
+    "api/cron/coletar.js": { "maxDuration": 300 }
+  },
+  "rewrites": [
+    { "source": "/mini/:id(\\d+)\\.jpg", "destination": "/api/mini?id=:id" }
+  ],
+  "crons": [
+    { "path": "/api/cron/coletar", "schedule": "5 9 * * *" },
+    { "path": "/api/cron/coletar", "schedule": "35 14 * * *" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
