@@ -187,6 +187,11 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   };
 
   const rotas = {
+    // para o monitor da vitrine: o banco responde e diz quando foi a última coleta de cada mercado
+    'GET /api/saude': async () => {
+      const fontes = await fontesAtivas(db, (await pracaAtual(db)).slug);
+      return { ok: true, hoje: hojeSP(), coletas: Object.fromEntries(fontes.map((f) => [f.mercado, f.ultima_coleta ?? null])) };
+    },
     'GET /api/estado': (p, c, u) => estado(u),
     'GET /api/ofertas': async (p) => consultas.ofertas({
       praca: (await pracaAtual(db)).slug, mercado: p.get('mercado'), grupo: p.get('grupo'), setor: p.get('setor'),
@@ -237,7 +242,9 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       const u = await quem(req);
       return [200, await rota(url.searchParams, corpo, u)];
     } catch (e) {
-      return [e.status || 500, { erro: e.status ? e.message : 'Erro interno.', detalhe: e.status ? undefined : String(e.message || e) }];
+      if (!e.status) console.error(e);
+      // no site público o detalhe do erro interno fica só no log
+      return [e.status || 500, { erro: e.status ? e.message : 'Erro interno.', detalhe: e.status || publico ? undefined : String(e.message || e) }];
     }
   }
 
