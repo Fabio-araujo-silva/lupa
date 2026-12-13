@@ -102,6 +102,9 @@ CREATE TABLE IF NOT EXISTS tarefas (
   PRIMARY KEY (fonte_id, dia, chave)
 );
 
+-- buscas novas com IA por pessoa e dia (o site público tem limite diário)
+CREATE TABLE IF NOT EXISTS uso_ia (usuario TEXT NOT NULL, dia TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (usuario, dia));
+
 -- quem está coletando cada loja agora (para duas chamadas não lerem o mesmo site ao mesmo tempo)
 CREATE TABLE IF NOT EXISTS travas (nome TEXT PRIMARY KEY, dono TEXT NOT NULL, ate BIGINT NOT NULL);
 
