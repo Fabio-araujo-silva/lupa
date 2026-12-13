@@ -1,4 +1,4 @@
-// Os mercados que a Lupa acompanha. Para somar outro: um módulo com `info`, `coletar` e
+// Os mercados que a Lupa acompanha. Para somar outro: um módulo com `info`, `planejar`, `executar` e
 // `buscarAoVivo`, e uma linha aqui.
 
 import * as savegnago from './savegnago.js';
