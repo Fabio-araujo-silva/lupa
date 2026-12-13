@@ -22,12 +22,12 @@ const mesma = (a, b) => (a.total == null && b.total == null)
  * Sem isto, uma correção no leitor apareceria na próxima coleta como "a embalagem encolheu": o tamanho
  * guardado (errado) seria comparado com o novo (certo). O histórico de embalagens guarda o nome da época,
  * então cada linha pode ser relida do próprio nome.
- * @returns {number} produtos cujo tamanho mudou
+ * @returns {Promise<number>} produtos cujo tamanho mudou
  */
-export function reprocessarGramaturas(db) {
+export async function reprocessarGramaturas(db) {
   let mudados = 0;
-  transacao(db, () => {
-    const embs = db.prepare('SELECT item_id AS item, dia, nome, gram_total AS total, gram_un AS un FROM embalagens ORDER BY item_id, dia').all();
+  await transacao(db, async () => {
+    const embs = await db.prepare('SELECT item_id AS item, dia, nome, gram_total AS total, gram_un AS un FROM embalagens ORDER BY item_id, dia').all();
     const atualiza = db.prepare('UPDATE embalagens SET gram_total = ?, gram_un = ? WHERE item_id = ? AND dia = ?');
     const apaga = db.prepare('DELETE FROM embalagens WHERE item_id = ? AND dia = ?');
     let anterior = null; // última linha mantida do mesmo produto
@@ -35,12 +35,12 @@ export function reprocessarGramaturas(db) {
       if (anterior && anterior.item !== e.item) anterior = null;
       const g = ler(e.nome);
       // linha sem tamanho legível, ou igual à anterior: não é uma mudança de embalagem
-      if (g.total == null || (anterior && mesma(anterior, g))) { apaga.run(e.item, e.dia); continue; }
-      if (!mesma(g, e)) atualiza.run(g.total, g.un, e.item, e.dia);
+      if (g.total == null || (anterior && mesma(anterior, g))) { await apaga.run(e.item, e.dia); continue; }
+      if (!mesma(g, e)) await atualiza.run(g.total, g.un, e.item, e.dia);
       anterior = { item: e.item, ...g };
     }
 
-    const itens = db.prepare('SELECT id, nome, gram_total AS total, gram_un AS un FROM itens').all();
+    const itens = await db.prepare('SELECT id, nome, gram_total AS total, gram_un AS un FROM itens').all();
     const atualizaItem = db.prepare('UPDATE itens SET gram_total = ?, gram_un = ? WHERE id = ?');
     const vereditos = db.prepare('SELECT fonte_id AS fonte, preco FROM vereditos WHERE item_id = ?');
     // o preço por quilo sai do tamanho; o aviso de reduflação é refeito na próxima coleta
@@ -49,24 +49,30 @@ export function reprocessarGramaturas(db) {
       const g = ler(i.nome);
       if (mesma(g, i)) continue;
       mudados++;
-      atualizaItem.run(g.total, g.un, i.id);
-      for (const v of vereditos.all(i.id)) {
+      await atualizaItem.run(g.total, g.un, i.id);
+      for (const v of await vereditos.all(i.id)) {
         const u = g.total ? precoUnitario(v.preco, { total: g.total, un: g.un, confianca: 'alta' }) : null;
-        atualizaVeredito.run(u?.valor ?? null, u?.un ?? null, v.fonte, i.id);
+        await atualizaVeredito.run(u?.valor ?? null, u?.un ?? null, v.fonte, i.id);
       }
     }
   });
   return mudados;
 }
 
-/** Deixa o banco no formato que esta versão espera. Chamado uma vez, logo depois de abrir. */
-export function manterBanco(db) {
+// Sobe quando a regra da comparação entre mercados (src/cidade.js) muda.
+export const VERSAO_CRUZAMENTO = '1';
+
+/** Deixa o banco no formato que esta versão espera. Chamado logo depois de abrir; não faz nada se já está em dia. */
+export async function manterBanco(db) {
   const feito = { gramaturas: 0, cruzados: 0 };
-  if (lerMeta(db, 'gramatura_versao') !== VERSAO_GRAMATURA) {
-    feito.gramaturas = reprocessarGramaturas(db);
-    gravarMeta(db, 'gramatura_versao', VERSAO_GRAMATURA);
+  if ((await lerMeta(db, 'gramatura_versao')) !== VERSAO_GRAMATURA) {
+    feito.gramaturas = await reprocessarGramaturas(db);
+    await gravarMeta(db, 'gramatura_versao', VERSAO_GRAMATURA);
   }
-  // a comparação entre mercados é barata de refazer e cobre os bancos criados antes de ela existir
-  for (const p of db.prepare('SELECT slug FROM pracas').all()) feito.cruzados += cruzarMercados(db, p.slug);
+  // a coleta mantém a comparação em dia; aqui só quando a regra muda (ou o banco é de antes dela)
+  if ((await lerMeta(db, 'cruzamento_versao')) !== VERSAO_CRUZAMENTO) {
+    for (const p of await db.prepare('SELECT slug FROM pracas').all()) feito.cruzados += await cruzarMercados(db, p.slug);
+    await gravarMeta(db, 'cruzamento_versao', VERSAO_CRUZAMENTO);
+  }
   return feito;
 }
