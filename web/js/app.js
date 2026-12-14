@@ -163,7 +163,8 @@ for (const botao of $$('[popovertarget]')) {
   const pop = document.getElementById(botao.getAttribute('popovertarget'));
   pop?.addEventListener('beforetoggle', (ev) => {
     if (ev.newState !== 'open') return;
-    const r = botao.getBoundingClientRect();
+    // ajustes e coleta moram no menu da foto quando há conta: abrem embaixo dela
+    const r = (botao.hidden ? $('#abre-conta') : botao).getBoundingClientRect();
     const largura = Math.min(380, window.innerWidth - 24);
     const esquerda = Math.max(12, Math.min(window.innerWidth - largura - 12, r.right - largura));
     pop.style.top = `${Math.round(r.bottom + 12)}px`;
@@ -520,8 +521,11 @@ function pintarConta(conta) {
   const botao = $('#abre-conta');
   const pop = $('#pop-conta');
   botao.hidden = !conta?.publico || !login.disponivel();
+  const u = botao.hidden ? null : login.usuario();
+  // com a foto no canto, os botões de ajustes e da coleta passam para o menu dela
+  $('#abre-ajustes').hidden = Boolean(u);
+  $('#abre-coleta').hidden = Boolean(u);
   if (botao.hidden) return;
-  const u = login.usuario();
   const foto = $('#conta-foto');
   botao.toggleAttribute('data-logado', Boolean(u));
   $('#conta-icone').style.display = u && u.foto ? 'none' : '';
@@ -537,6 +541,7 @@ function pintarConta(conta) {
   botao.setAttribute('popovertarget', 'pop-conta');
   botao.setAttribute('aria-label', `Conta: ${u.nome || u.email}`);
   const ia = conta.ia || {};
+  const abrir = (id) => () => { pop.hidePopover?.(); document.getElementById(id).showPopover?.(); };
   por($('#conta-corpo'),
     h('div', { class: 'conta-cabeca' },
       u.foto ? h('img', { src: u.foto, alt: '', referrerpolicy: 'no-referrer' }) : null,
@@ -544,6 +549,9 @@ function pintarConta(conta) {
     h('p', { class: 'pop-nota' }, ia.ilimitada
       ? 'Dono da Lupa: busca com IA sem limite, e dá para trocar loja e mandar coletar.'
       : `Buscas novas com IA hoje: ${ia.usados || 0} de ${ia.limite}. Buscas que alguém já fez não contam.`),
+    h('div', { class: 'conta-menu' },
+      h('button', { type: 'button', onclick: abrir('pop-ajustes') }, icone('ajustes'), 'Ajustes'),
+      h('button', { type: 'button', onclick: abrir('pop-coleta') }, icone('relogio'), 'Coleta de preços')),
     h('button', { type: 'button', class: 'botao', onclick: () => { login.sair(); pop.hidePopover?.(); location.reload(); } }, 'Sair'));
 }
 
