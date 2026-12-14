@@ -184,6 +184,8 @@ export function criarCartao(c, largura = 1) {
       largo ? selo(c, true) : null,
       h('h3', { class: 'nome' }, h('a', { class: 'abre', href: `?p=${c.id}`, 'data-fonte': c.fonte, 'data-item': c.item }, c.nome)),
       h('div', { class: 'precos' }, precoEl(c.preco), de, c.disponivel ? null : h('span', { class: 'de' }, 'sem estoque')),
+      // o preço por quilo (ou litro): é por ele que se compara carne, granel e embalagens de tamanhos diferentes
+      c.unit ? h('div', { class: 'por-un num' }, unidade(c.unit)) : null,
       largo ? porque(c) : null,
       historia,
       // no largo, a frase já conta a comparação entre mercados: o pé só fica com o que ela não disse

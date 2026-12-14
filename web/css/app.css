@@ -323,6 +323,8 @@ html[data-vidro="leve"] .cartao:hover {
 .cartao.largo .preco { font-size: 28px; }
 .preco small { font-size: 13px; font-weight: 600; margin-right: 2px; letter-spacing: 0; }
 .de { color: var(--tinta-3); font-size: 13px; }
+.por-un { font-size: 13px; line-height: 17px; font-weight: 600; color: var(--tinta-2); }
+.cartao.largo .porque { -webkit-line-clamp: 2; }
 
 .porque {
   margin-top: 6px;
