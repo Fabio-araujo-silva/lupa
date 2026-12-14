@@ -18,6 +18,7 @@ import { criarConsultas } from './consulta.js';
 import { criarColeta } from './coleta.js';
 import { criarIndice, interpretarSimples, resolver } from './busca.js';
 import { criarIA } from './ia.js';
+import { limparAnteriores, limparItens, montarCarrinho, repetirCarrinho } from './carrinho.js';
 import { criarMiniaturas } from './miniaturas.js';
 import { cruzarMercados } from './cidade.js';
 import { MERCADOS, ORDEM } from './mercados/index.js';
@@ -181,6 +182,62 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     };
   }
 
+  // ---------- o agente do carrinho ----------
+
+  /** Sem IA (desligada, sem login ou no limite): cada linha ou vírgula do pedido vira um item. */
+  function pedidoSimples(texto) {
+    const partes = String(texto || '').split(/[\n,;]+|\s+e\s+/).map((s) => s.trim()).filter((s) => normalizar(s).length >= 2).slice(0, 25);
+    const itens = partes.map((p, k) => {
+      const m = p.match(/^(\d{1,2})\s*(?:x\s*)?(.+)$/i);
+      const nome = (m ? m[2] : p).slice(0, 60);
+      return { id: `i${k}`, titulo: nome, emoji: '🛒', quantidade: m ? Number(m[1]) : 1, tamanho: null, marca: null, termos: [nome], evitar: [], parecidos: [] };
+    });
+    return { resumo: itens.length ? `${itens.length} ${itens.length === 1 ? 'item' : 'itens'} da sua lista.` : '', itens, perguntas: [], modo: 'simples' };
+  }
+
+  /** Cartão enxuto para o carrinho (sem a série do gráfico). */
+  const enxuto = (c) => ({
+    id: c.id, fonte: c.fonte, item: c.item, mercado: c.mercado, nome: c.nome, marca: c.marca, img: c.img, link: c.link,
+    preco: c.preco, precoDe: c.precoDe, unit: c.unit, grupo: c.grupo, rotulo: c.rotulo, emOferta: c.emOferta, descReal: c.descReal, absurdez: c.absurdez,
+  });
+
+  async function entenderPedido(texto, usuario) {
+    const limpo = String(texto || '').trim();
+    if (normalizar(limpo).length < 2) throw erro(400, 'Diga o que você quer comprar.');
+    const r = await ia.entenderPedido(limpo, { autorizar: autorizador(usuario) });
+    if (r && !r.recusada) return { ...r, modo: 'ia' };
+    return { ...pedidoSimples(limpo), recusada: r?.recusada || null };
+  }
+
+  async function montar(corpo) {
+    const itens = limparItens(corpo.itens);
+    if (!itens.length) throw erro(400, 'O carrinho está vazio.');
+    const ind = await pegarIndice();
+    const mercados = [...new Set(ind.linhas.map((l) => l.mercado))].sort((a, b) => ORDEM.indexOf(a) - ORDEM.indexOf(b));
+    const opcoes = { modo: corpo.modo, mercado: MERCADOS[corpo.mercado] ? corpo.mercado : null, mercados };
+    const anteriores = limparAnteriores(corpo.anteriores);
+    const r = anteriores.length ? repetirCarrinho(ind, itens, anteriores, opcoes) : montarCarrinho(ind, itens, opcoes);
+    // um pedido só ao banco para todos os cartões (escolhas e similares)
+    const pares = new Map();
+    for (const l of r.linhas) for (const x of [l.escolha, ...l.alternativas]) if (x) pares.set(`${x.fonte}-${x.item}`, [x.fonte, x.item]);
+    for (const m of r.mudancas || []) if (m.sugestao) pares.set(`${m.sugestao.fonte}-${m.sugestao.item}`, [m.sugestao.fonte, m.sugestao.item]);
+    const produtos = Object.fromEntries((await consultas.cartoes([...pares.values()])).map((c) => [c.id, enxuto(c)]));
+    return { ...r, mercados, produtos };
+  }
+
+  /** Token de uso único para o navegador falar direto com a transcrição da ElevenLabs (a chave fica aqui). */
+  async function tokenDeVoz(usuario) {
+    const chave = process.env.ELEVENLABS_API_KEY;
+    if (!chave) return { disponivel: false };
+    if (publico && !usuario?.sub) return { disponivel: false, motivo: 'login' };
+    const r = await fetch('https://api.elevenlabs.io/v1/single-use-token/realtime_scribe', {
+      method: 'POST', headers: { 'xi-api-key': chave }, signal: AbortSignal.timeout(10_000),
+    }).catch(() => null);
+    if (!r?.ok) return { disponivel: false, motivo: 'servico' };
+    const { token } = await r.json();
+    return { disponivel: Boolean(token), token };
+  }
+
   const soDono = (u) => {
     if (config.demo) throw erro(400, 'Na demonstração a loja é fixa.');
     if (!u?.admin) throw erro(403, 'Só o dono da Lupa pode mudar isso.');
@@ -216,6 +273,9 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       }));
       return { praca: praca.slug, lojas: lista, fontes: ativas.map(descreverFonte) };
     },
+    'POST /api/carrinho/entender': (p, corpo, u) => entenderPedido(corpo.texto, u),
+    'POST /api/carrinho/montar': (p, corpo) => montar(corpo),
+    'POST /api/voz/token': (p, c, u) => tokenDeVoz(u),
     'POST /api/praca': async (p, corpo, u) => {
       soDono(u);
       if (corpo.cidade) await escolherCidade(db, corpo.cidade);
@@ -255,7 +315,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
 export function lerCorpo(req) {
   return new Promise((resolve, reject) => {
     let dados = '';
-    req.on('data', (c) => { dados += c; if (dados.length > 20_000) { reject(erro(413, 'Corpo grande demais.')); req.destroy(); } });
+    req.on('data', (c) => { dados += c; if (dados.length > 80_000) { reject(erro(413, 'Corpo grande demais.')); req.destroy(); } });
     req.on('end', () => { try { resolve(dados ? JSON.parse(dados) : {}); } catch { reject(erro(400, 'JSON inválido.')); } });
     req.on('error', reject);
   });
