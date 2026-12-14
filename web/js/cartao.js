@@ -141,6 +141,8 @@ function selo(c, comTexto) {
 
 /** O desconto anunciado, em cima da foto. Riscado quando a Lupa sabe que é só cartaz. */
 function pilulaDesconto(c) {
+  // desconto absurdo: mostra o número conferido (contra o costume ou o concorrente), não o anunciado
+  if (c.absurdez) return h('span', { class: 'pilula absurda', title: `Desconto absurdo: ${pct(c.absurdez)} abaixo do que dá para conferir` }, icone('fogo'), pctDesconto(c.absurdez));
   if (c.descAnunciado == null || c.descAnunciado <= 0.004) return null;
   return h('span', { class: `pilula${c.grupo === 'falsa' ? ' riscada' : ''}`, 'data-grupo': c.grupo }, pctDesconto(c.descAnunciado));
 }
