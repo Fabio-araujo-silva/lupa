@@ -159,12 +159,10 @@ $('.marca').addEventListener('click', (ev) => {
 });
 
 // janelinhas: abrem logo abaixo do botão que as chamou
-for (const botao of $$('[popovertarget]')) {
-  const pop = document.getElementById(botao.getAttribute('popovertarget'));
+function ancorar(pop, botaoDe) {
   pop?.addEventListener('beforetoggle', (ev) => {
     if (ev.newState !== 'open') return;
-    // ajustes e coleta moram no menu da foto quando há conta: abrem embaixo dela
-    const r = (botao.hidden ? $('#abre-conta') : botao).getBoundingClientRect();
+    const r = botaoDe().getBoundingClientRect();
     const largura = Math.min(380, window.innerWidth - 24);
     const esquerda = Math.max(12, Math.min(window.innerWidth - largura - 12, r.right - largura));
     pop.style.top = `${Math.round(r.bottom + 12)}px`;
@@ -172,6 +170,10 @@ for (const botao of $$('[popovertarget]')) {
     pop.style.setProperty('--origem', `${Math.round(r.left + r.width / 2 - esquerda)}px -12px`);
   });
 }
+// ajustes e coleta moram no menu da foto quando há conta: aí abrem embaixo dela
+for (const botao of $$('[popovertarget]')) ancorar(document.getElementById(botao.getAttribute('popovertarget')), () => (botao.hidden ? $('#abre-conta') : botao));
+// o menu da conta: o botão da foto só ganha o popovertarget depois do login, então não entra no laço acima
+ancorar($('#pop-conta'), () => $('#abre-conta'));
 
 // ---------- cabeçalho, pastilhas e corredores ----------
 
