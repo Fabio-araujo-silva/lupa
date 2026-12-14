@@ -18,7 +18,7 @@ import { criarConsultas } from './consulta.js';
 import { criarColeta } from './coleta.js';
 import { criarIndice, interpretarSimples, resolver } from './busca.js';
 import { criarIA } from './ia.js';
-import { limparAnteriores, limparItens, montarCarrinho, repetirCarrinho } from './carrinho.js';
+import { candidatos, limparAnteriores, limparItens, montarCarrinho, repetirCarrinho } from './carrinho.js';
 import { criarMiniaturas } from './miniaturas.js';
 import { cruzarMercados } from './cidade.js';
 import { MERCADOS, ORDEM } from './mercados/index.js';
@@ -129,6 +129,53 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     };
   }
 
+  // ---------- o juiz da IA: o que o nome achou serve mesmo? ----------
+
+  const tentouAoVivo = new Set(); // "dia|busca|mercado" que já perguntou aos sites hoje
+  const marcas = (n) => Array.from({ length: n }, () => '?').join(', ');
+
+  /**
+   * Vereditos guardados valem para sempre; o que ainda não foi julgado vai para o Claude se `pode`.
+   * @param perguntas [{ chave, quer, substituto?, itens: [id do item] }]
+   * @returns {Promise<Map<string, Set<number>>>} por pergunta, os itens que NÃO servem
+   */
+  async function conferir(perguntas, pode) {
+    const nao = new Map(perguntas.map((p) => [p.chave, new Set()]));
+    const chaves = [...nao.keys()];
+    if (!chaves.length) return nao;
+    const julgados = new Map(chaves.map((k) => [k, new Set()]));
+    for (const r of await db.prepare(`SELECT pergunta, item_id, serve FROM vereditos_ia WHERE pergunta IN (${marcas(chaves.length)})`).all(...chaves)) {
+      julgados.get(r.pergunta)?.add(Number(r.item_id));
+      if (!Number(r.serve)) nao.get(r.pergunta)?.add(Number(r.item_id));
+    }
+    if (!pode) return nao;
+    const falta = perguntas.map((p) => ({ ...p, novos: [...new Set(p.itens)].filter((id) => !julgados.get(p.chave).has(id)).slice(0, 120) }))
+      .filter((p) => p.novos.length).slice(0, 12);
+    if (!falta.length) return nao;
+    const ids = [...new Set(falta.flatMap((p) => p.novos))];
+    const nomes = new Map((await db.prepare(`SELECT id, nome FROM itens WHERE id IN (${marcas(ids.length)})`).all(...ids)).map((r) => [Number(r.id), r.nome]));
+    for (const p of falta) p.novos = p.novos.filter((id) => nomes.get(id));
+    const lote = falta.filter((p) => p.novos.length);
+    const r = await ia.julgar(lote.map((p) => ({ quer: p.quer, substituto: p.substituto, nomes: p.novos.map((id) => nomes.get(id)) })));
+    if (!r) return nao;
+    const linhas = [];
+    const agora = new Date().toISOString();
+    lote.forEach((p, k) => {
+      if (!r[k]) return; // a IA pulou essa pergunta: fica para a próxima
+      p.novos.forEach((id, i) => {
+        const serve = r[k].has(i) ? 1 : 0;
+        if (!serve) nao.get(p.chave).add(id);
+        linhas.push(p.chave, id, serve, agora);
+      });
+    });
+    for (let i = 0; i < linhas.length; i += 4 * 500) {
+      const parte = linhas.slice(i, i + 4 * 500);
+      await db.prepare(`INSERT INTO vereditos_ia (pergunta, item_id, serve, criado) VALUES ${Array.from({ length: parte.length / 4 }, () => '(?, ?, ?, ?)').join(', ')}
+        ON CONFLICT (pergunta, item_id) DO UPDATE SET serve = excluded.serve, criado = excluded.criado`).run(...parte);
+    }
+    return nao;
+  }
+
   async function buscar(q, mercado, usuario) {
     const praca = await pracaAtual(db);
     const consulta = String(q || '').trim().slice(0, 120);
@@ -146,13 +193,35 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       if (!vazio(gs)) { grupos = gs; interp = { ...simples, modo: 'ia', entendi: interp.entendi }; }
     }
 
-    // nada no que já foi coletado: pergunta direto aos sites e guarda o que voltar
+    // o Claude confere o que o nome achou: miojo sabor picanha não é picanha
+    const pode = interp.modo === 'ia' && (!publico || Boolean(usuario?.sub));
+    const chaveDe = (g) => `busca:${normalizar(consulta)}|${normalizar(g.titulo)}`;
+    const peneirar = async (gs) => {
+      const nao = await conferir(gs.map((g) => ({
+        chave: chaveDe(g), itens: g.itens.map((x) => x.item),
+        quer: `a pessoa buscou «${consulta}». ${interp.entendi || ''} Grupo: ${g.titulo}${g.marca ? ` (marca ${g.marca})` : ''}.`,
+      })), pode);
+      return gs.map((g) => {
+        const fora = nao.get(chaveDe(g));
+        if (!fora?.size) return g;
+        const itens = g.itens.filter((x) => !fora.has(x.item));
+        return { ...g, itens, total: Math.max(itens.length, g.total - (g.itens.length - itens.length)) };
+      });
+    };
+    grupos = await peneirar(grupos);
+
+    // grupo vazio depois do juiz: pergunta direto aos sites, com a grafia que a IA corrigiu, e guarda o que
+    // voltar (uma vez por dia para cada busca; no máximo 15 s de espera)
     let aoVivo = false;
-    if (vazio(grupos) && !config.demo) {
-      const termos = [...new Set([consulta, ...(interp.grupos || []).flatMap((g) => [g.marca, g.termos?.[0]])].filter(Boolean).map((t) => normalizar(t)))].slice(0, 2);
+    const vazios = grupos.filter((g) => !g.itens.length);
+    const chaveVivo = `${hojeSP()}|${normalizar(consulta)}|${mercado || ''}`;
+    if (vazios.length && !config.demo && !tentouAoVivo.has(chaveVivo)) {
+      tentouAoVivo.add(chaveVivo);
+      const daIA = (interp.grupos || []).filter((g) => vazios.some((v) => v.titulo === g.titulo)).map((g) => g.termos?.[0] || g.marca);
+      const termos = [...new Set([...daIA, consulta].filter(Boolean).map((t) => normalizar(t)))].slice(0, 2);
       const dia = hojeSP();
       const fontes = (await fontesAtivas(db, praca.slug)).filter((f) => !mercado || f.mercado === mercado);
-      await Promise.all(fontes.map(async (f) => {
+      const perguntar = Promise.all(fontes.map(async (f) => {
         for (const termo of termos) {
           try {
             const regs = await MERCADOS[f.mercado].modulo.buscarAoVivo(f, termo);
@@ -160,10 +229,11 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
           } catch { /* um site fora do ar não derruba a busca */ }
         }
       }));
+      await Promise.race([perguntar, new Promise((ok) => setTimeout(ok, 15_000))]);
       if (aoVivo) {
         indice = null;
         ind = await pegarIndice();
-        grupos = resolver(ind, interp, { mercado });
+        grupos = await peneirar(resolver(ind, interp, { mercado }));
         if (vazio(grupos)) grupos = resolver(ind, interpretarSimples(ind, consulta), { mercado });
       }
     }
@@ -209,12 +279,27 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     return { ...pedidoSimples(limpo), recusada: r?.recusada || null };
   }
 
-  async function montar(corpo) {
+  async function montar(corpo, usuario) {
     const itens = limparItens(corpo.itens);
     if (!itens.length) throw erro(400, 'O carrinho está vazio.');
     const ind = await pegarIndice();
     const mercados = [...new Set(ind.linhas.map((l) => l.mercado))].sort((a, b) => ORDEM.indexOf(a) - ORDEM.indexOf(b));
-    const opcoes = { modo: corpo.modo, mercado: MERCADOS[corpo.mercado] ? corpo.mercado : null, mercados };
+    // o Claude confere os candidatos de cada item (e dos parecidos): o Mr. Músculo não entra no lugar da carne
+    // o item em si é julgado à risca; os parecidos (para a troca) aceitam substituto
+    const ids = (m) => [...m.values()].flat().map((l) => l.item);
+    const perguntas = itens.flatMap((it) => {
+      const chave = `${normalizar(it.titulo)}|${normalizar(it.marca || '')}`;
+      const quer = `item da lista de compras: ${it.titulo}${it.marca ? ` (a pessoa pediu a marca ${it.marca})` : ''}${it.tamanho ? `, ${it.tamanho}` : ''}.`;
+      return [
+        { id: it.id, tipo: 'item', chave: `item:${chave}`, quer, itens: ids(candidatos(ind, it)) },
+        ...(it.parecidos?.length ? [{ id: it.id, tipo: 'parecido', chave: `parecido:${chave}`, quer, substituto: true, itens: ids(candidatos(ind, { termos: it.parecidos, evitar: it.evitar, tamanho: it.tamanho })) }] : []),
+      ];
+    });
+    const nao = await conferir(perguntas, !publico || Boolean(usuario?.sub));
+    const juntar = (tipo) => new Map(perguntas.filter((p) => p.tipo === tipo).map((p) => [p.id, nao.get(p.chave)]));
+    const veto = juntar('item');
+    const vetoParecidos = juntar('parecido');
+    const opcoes = { modo: corpo.modo, mercado: MERCADOS[corpo.mercado] ? corpo.mercado : null, mercados, veto, vetoParecidos };
     const anteriores = limparAnteriores(corpo.anteriores);
     const r = anteriores.length ? repetirCarrinho(ind, itens, anteriores, opcoes) : montarCarrinho(ind, itens, opcoes);
     // um pedido só ao banco para todos os cartões (escolhas e similares)
@@ -274,7 +359,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       return { praca: praca.slug, lojas: lista, fontes: ativas.map(descreverFonte) };
     },
     'POST /api/carrinho/entender': (p, corpo, u) => entenderPedido(corpo.texto, u),
-    'POST /api/carrinho/montar': (p, corpo) => montar(corpo),
+    'POST /api/carrinho/montar': (p, corpo, u) => montar(corpo, u),
     'POST /api/voz/token': (p, c, u) => tokenDeVoz(u),
     'POST /api/praca': async (p, corpo, u) => {
       soDono(u);
