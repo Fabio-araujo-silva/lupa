@@ -49,7 +49,7 @@ export function criarGrafico(dados) {
 
   const primeiro = Math.min(...series.flatMap((sr) => sr.periodos.map((p) => p.a)));
   const total = fim - primeiro;
-  const opcoes = total > 100 ? ['30', '90', 'tudo'] : total > 35 ? ['30', 'tudo'] : [];
+  const opcoes = total > 420 ? ['30', '90', '365', 'tudo'] : total > 100 ? ['30', '90', 'tudo'] : total > 35 ? ['30', 'tudo'] : [];
   const diasRecentes = principal.periodos.reduce((n, p) => n + Math.max(0, p.b - Math.max(p.a, fim - 90)), 0);
   let faixa = opcoes.includes('90') && diasRecentes >= 3 ? '90' : 'tudo';
   let modo = 'grafico';
@@ -67,7 +67,7 @@ export function criarGrafico(dados) {
   if (opcoes.length) {
     seg = h('div', { class: 'seg pequena', role: 'radiogroup', 'aria-label': 'Período do gráfico' },
       h('span', { class: 'seg-gota', 'aria-hidden': 'true' }),
-      opcoes.map((o) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(o === faixa), 'data-valor': o }, o === 'tudo' ? 'Tudo' : `${o} dias`)));
+      opcoes.map((o) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(o === faixa), 'data-valor': o }, o === 'tudo' ? 'Tudo' : o === '365' ? '1 ano' : `${o} dias`)));
     segmentado(seg, (v) => {
       faixa = v;
       esconder();
