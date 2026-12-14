@@ -231,7 +231,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     if (!chave) return { disponivel: false };
     if (publico && !usuario?.sub) return { disponivel: false, motivo: 'login' };
     const r = await fetch('https://api.elevenlabs.io/v1/single-use-token/realtime_scribe', {
-      method: 'POST', headers: { 'xi-api-key': chave }, signal: AbortSignal.timeout(10_000),
+      method: 'POST', headers: { 'xi-api-key': chave }, body: '', signal: AbortSignal.timeout(10_000),
     }).catch(() => null);
     if (!r?.ok) return { disponivel: false, motivo: 'servico' };
     const { token } = await r.json();
