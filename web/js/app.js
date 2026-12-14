@@ -4,7 +4,7 @@ import { $, $$, h, por, icone, num, plural, aviso, rotulos, nomeMercado } from '
 import { api, login } from './api.js';
 import { criarFundo } from './fundo.js';
 import { iniciarVidro, segmentado } from './vidro.js';
-import { criarCartao } from './cartao.js';
+import { criarCartao, marcarLargos } from './cartao.js';
 import { criarJanela, barraFixa } from './janela.js';
 import { criarFicha } from './ficha.js';
 import { criarPaineis } from './lojas.js';
@@ -19,6 +19,7 @@ const st = {
   mercado: '', grupo: '', setor: '', cidade: '', ordem: 'melhores', q: '',
   pagina: 0, temMais: false, total: 0, carregando: false, serie: 0,
   busca: null,            // última resposta de /api/busca
+  ritmo: null,            // cartões largos da lista de ofertas: quantos passaram desde o último (vale entre páginas)
   cartoes: new Map(),     // id -> dados do cartão (para abrir a ficha com prévia)
 };
 
@@ -67,6 +68,7 @@ const segMercado = segmentado($('#seg-mercado'), (v) => {
 function sincronizarControles() {
   segMercado.escolher(st.mercado, { silencioso: true, animar: false });
   for (const b of $$('#chips-grupo .chip')) b.setAttribute('aria-pressed', String(b.dataset.grupo === st.grupo));
+  for (const b of $$('#chips-cidade .chip')) b.setAttribute('aria-pressed', String(b.dataset.cidade === st.cidade));
   // vendo o que está mais barato em outro mercado, "melhores" não faz sentido: sobem as maiores diferenças
   ordemSel.options[0].textContent = st.q ? 'Mais relevantes' : st.cidade === 'outro' ? 'Maior diferença primeiro' : 'Melhores primeiro';
   ordemSel.options[3].hidden = Boolean(st.q);
@@ -90,6 +92,13 @@ $('#chips-grupo').addEventListener('click', (ev) => {
   if (!b || b.disabled) return;
   st.grupo = st.grupo === b.dataset.grupo ? '' : b.dataset.grupo;
   aplicarFiltros({ soPintar: true }); // na busca, o filtro é aplicado no que já veio
+});
+
+$('#chips-cidade').addEventListener('click', (ev) => {
+  const b = ev.target.closest('.chip');
+  if (!b || b.disabled) return;
+  st.cidade = st.cidade === b.dataset.cidade ? '' : b.dataset.cidade;
+  aplicarFiltros({ soPintar: true });
 });
 
 ordemSel.addEventListener('change', () => {
@@ -164,12 +173,9 @@ for (const botao of $$('[popovertarget]')) {
 
 // ---------- cabeçalho, pastilhas e corredores ----------
 
-function pintarChips(contagem) {
-  for (const b of $$('#chips-grupo .chip')) {
-    const n = contagem?.[b.dataset.grupo] || 0;
-    b.querySelector('.n').textContent = n ? num(n) : '';
-    b.disabled = !n && st.grupo !== b.dataset.grupo;
-  }
+function pintarChips(contagem, cidade) {
+  for (const b of $$('#chips-grupo .chip')) b.disabled = !contagem?.[b.dataset.grupo] && st.grupo !== b.dataset.grupo;
+  for (const b of $$('#chips-cidade .chip')) b.disabled = !cidade?.[b.dataset.cidade] && st.cidade !== b.dataset.cidade;
 }
 
 function pintarSetores(contagem) {
@@ -181,72 +187,14 @@ function pintarSetores(contagem) {
   for (const [slug, nome] of Object.entries(rotulos.setores)) {
     const n = contagem[slug] || 0;
     if (!n && st.setor !== slug) continue;
-    nos.push(h('button', { type: 'button', class: 'setor', 'data-setor': slug, 'aria-pressed': String(st.setor === slug) }, nome, h('span', { class: 'n' }, num(n))));
+    nos.push(h('button', { type: 'button', class: 'setor', 'data-setor': slug, 'aria-pressed': String(st.setor === slug), title: plural(n, 'oferta', 'ofertas') }, nome));
   }
   setores.replaceChildren(...(nos.length > 1 || st.setor ? nos : []));
 }
 
-// Filtro pela comparação entre mercados: duas pastilhas que se excluem.
-function pastilhasCidade(contagem) {
-  const c = contagem || { menor: 0, outro: 0 };
-  if (!c.menor && !c.outro && !st.cidade) return null;
-  const mercados = st.dados.fontes.map((f) => nomeMercado(f.mercado));
-  const quais = mercados.length > 1 ? `${mercados.slice(0, -1).join(', ')} e ${mercados.at(-1)}` : mercados[0];
-  const pastilha = (valor, ic, texto, n, dica) => h('button', {
-    type: 'button', class: 'pastilha', 'data-cidade': valor, title: dica,
-    'aria-pressed': String(st.cidade === valor), disabled: !n && st.cidade !== valor,
-    onclick: () => {
-      st.cidade = st.cidade === valor ? '' : valor;
-      aplicarFiltros({ soPintar: true });
-    },
-  }, icone(ic), h('span', null, texto), h('b', { class: 'n' }, num(n)));
-  return h('div', { class: 'cidade-filtros', role: 'group', 'aria-label': 'Comparação com os outros mercados' },
-    h('span', { class: 'rotulo' }, 'O mesmo produto nos outros mercados:'),
-    pastilha('menor', 'medalha', 'Menor preço da cidade', c.menor, `Nenhum outro mercado acompanhado (${quais}) vende o mesmo código de barras por menos.`),
-    pastilha('outro', 'troca', 'Mais barato em outro mercado', c.outro, 'O mesmo código de barras custa menos em outro mercado acompanhado, hoje.'));
-}
-
-function notaDeHistorico() {
-  const r = st.dados.resumo;
-  if (st.dados.demo || r.diasDeHistorico >= 14 || !r.produtos) return null;
-  const c = r.cidade;
-  return h('div', { class: 'nota' }, icone('relogio'), h('p', null,
-    h('b', null, `A Lupa acompanha estes preços há ${plural(r.diasDeHistorico, 'dia', 'dias')}. `),
-    'O veredito de uma oferta sai da comparação com o preço que o produto costuma ter: preliminar com 5 dias de coleta, firme com 14. Até lá ela aparece como “Conferindo”.',
-    c?.comparadas ? [' ', h('b', null, 'O que já dá para conferir hoje'),
-      ` é o preço do mesmo produto nos outros mercados: ${plural(c.comparadas, 'oferta tem', 'ofertas têm')} com o que comparar.`] : null));
-}
-
-function exemplos() {
-  const ia = st.dados.ia?.ligada !== false;
-  const termos = ia ? ['nescal', 'bombril', 'coisa pra fazer brigadeiro'] : ['nescal', 'bombril', 'maizena'];
-  return h('p', { class: 'exemplos' }, 'Experimente buscar: ', termos.map((t) => h('button', { type: 'button', class: 'exemplo', onclick: () => buscar(t) }, t)));
-}
-
-function porMercado(contagem) {
-  const partes = [];
-  for (const [m, nome] of Object.entries(rotulos.mercados)) {
-    if (!st.dados.fontes.some((f) => f.mercado === m)) continue;
-    partes.push(h('span', { class: 'mercado' }, h('i', { class: 'ponto', 'data-mercado': m }), `${nome} `, h('b', null, num(contagem?.[m] || 0))));
-  }
-  return partes;
-}
-
-function pintarCabecaOfertas(r) {
-  const praca = st.dados.praca;
-  const filtros = [];
-  if (st.grupo) filtros.push(st.grupo === 'reduflacao' ? 'embalagem encolheu' : rotulos.grupos[st.grupo]?.toLowerCase());
-  if (st.cidade) filtros.push(st.cidade === 'menor' ? 'menor preço da cidade' : 'mais barato em outro mercado');
-  if (st.setor) filtros.push(rotulos.setores[st.setor]?.toLowerCase());
-  const oQue = st.grupo === 'reduflacao' ? plural(r.total, 'produto', 'produtos') : plural(r.total, 'oferta', 'ofertas');
-  por(cabeca, 
-    h('h1', null, st.mercado ? `Ofertas do ${nomeMercado(st.mercado)} em ${praca.nome}` : `Ofertas em ${praca.nome}`),
-    h('p', { class: 'sub' }, h('b', null, oQue), filtros.length ? ` · ${filtros.filter(Boolean).join(' · ')}` : ' anunciadas hoje'),
-    h('p', { class: 'sub mercados' }, porMercado(r.contagem.mercado)),
-    ordemEl,
-    h('div', { class: 'cabeca-linha' }, pastilhasCidade(r.contagem.cidade), exemplos()),
-    notaDeHistorico(),
-  );
+function pintarCabecaOfertas() {
+  cabeca.dataset.modo = 'ofertas';
+  por(cabeca, setores, ordemEl);
 }
 
 // o servidor já manda marca e título com a grafia certa; aqui só garante a inicial maiúscula
@@ -254,33 +202,20 @@ function tituloDe(t) {
   return String(t || '').replace(/^./, (c) => c.toUpperCase());
 }
 
-function pintarCabecaBusca(r, visiveis, cidade) {
-  const praca = st.dados.praca;
+function pintarCabecaBusca(r, visiveis) {
   const ia = r.modo === 'ia';
-  const estadoIa = r.ia || st.dados.ia || {};
-  let rodape;
-  let acao = null;
-  if (ia) rodape = `Entendido pela IA${r.aoVivo ? ' · busquei agora nos sites dos mercados' : ''}.`;
-  else if (r.recusada === 'login') {
-    rodape = 'Busca simples: corrige a digitação e reconhece marcas. Para a IA entender buscas como “coisa pra fazer brigadeiro”,';
-    acao = h('button', { type: 'button', class: 'acao', onclick: () => login.entrar() }, 'entre com o Google.');
-  } else if (r.recusada === 'limite') {
-    const u = r.usoIA || {};
-    rodape = `Busca simples: você já fez as ${u.limite || ''} buscas novas com IA de hoje (amanhã libera de novo). Buscas que alguém já fez continuam saindo pela IA.`;
-  } else {
-    const motivo = estadoIa.motivo ? ` (${estadoIa.motivo})` : '';
-    rodape = `Modo simples: a IA não está ligada${motivo}. Ele corrige a digitação e reconhece marcas, mas não entende descrições como “coisa pra fazer brigadeiro”.`;
-  }
   const texto = (r.entendi || '').replace(/^Busca simples:\s*/i, '').replace(/^./, (c) => c.toUpperCase());
-  por(cabeca, 
-    h('h1', null, `“${r.consulta}”`),
-    h('p', { class: 'sub' }, h('b', null, plural(visiveis, 'produto', 'produtos')), st.mercado ? ` no ${nomeMercado(st.mercado)}` : ` em ${praca.nome}`,
-      st.grupo ? ` · só ${st.grupo === 'reduflacao' ? 'embalagem que encolheu' : rotulos.grupos[st.grupo]?.toLowerCase()}` : ' · em oferta ou não',
-      st.cidade ? ` · ${st.cidade === 'menor' ? 'menor preço da cidade' : 'mais barato em outro mercado'}` : ''),
-    ordemEl,
-    pastilhasCidade(cidade),
-    r.grupos.length || texto ? h('div', { class: 'entendi', 'data-modo': r.modo }, icone(ia ? 'faisca' : 'lupa'), h('p', null, texto || 'Busca pelas palavras digitadas.', h('small', null, rodape, acao))) : null,
-  );
+  let extra = null;
+  if (r.recusada === 'login') {
+    extra = h('button', { type: 'button', class: 'acao-ia', onclick: () => login.entrar(), title: 'Sem entrar, a busca corrige a digitação e reconhece marcas' }, icone('faisca'), 'Entrar para buscar com IA');
+  } else if (r.recusada === 'limite') {
+    extra = h('span', { class: 'acao-ia', title: `Você já fez as ${r.usoIA?.limite || ''} buscas novas com IA de hoje. Amanhã libera de novo.` }, 'IA: limite de hoje');
+  }
+  cabeca.dataset.modo = 'busca';
+  por(cabeca,
+    h('div', { class: 'entendi', 'data-modo': r.modo, title: ia ? 'Entendido pela IA' : 'Busca simples' }, icone(ia ? 'faisca' : 'lupa'),
+      h('p', null, texto || `“${r.consulta}”`), h('span', { class: 'n' }, num(visiveis))),
+    extra, ordemEl);
 }
 
 // ---------- lista ----------
@@ -288,8 +223,8 @@ function pintarCabecaBusca(r, visiveis, cidade) {
 const guardar = (itens) => { for (const c of itens) st.cartoes.set(c.id, c); };
 
 // cartão de uma lista em janela: sabe a própria posição, porque nem todos estão na página ao mesmo tempo
-function cartaoEm(c, indice, total) {
-  const el = criarCartao(c);
+function cartaoEm(c, indice, total, largura) {
+  const el = criarCartao(c, largura);
   el.setAttribute('aria-posinset', String(indice + 1));
   el.setAttribute('aria-setsize', String(total || -1));
   return el;
@@ -314,8 +249,8 @@ async function carregarOfertas(serie) {
   if (serie !== st.serie) return;
   Object.assign(st, { pagina: 1, temMais: r.temMais, total: r.total });
   st.cartoes.clear();
-  pintarCabecaOfertas(r);
-  pintarChips(r.contagem.grupo);
+  pintarCabecaOfertas();
+  pintarChips(r.contagem.grupo, r.contagem.cidade);
   pintarSetores(r.contagem.setor);
   soltarJanelas();
   const grade = h('div', r.itens.length ? { class: 'grade janela', role: 'feed', 'aria-label': 'Ofertas', 'aria-busy': 'false' } : { class: 'grade' });
@@ -330,7 +265,8 @@ async function carregarOfertas(serie) {
     return;
   }
   guardar(r.itens);
-  janelas = [criarJanela(grade, { criar: (c, i) => cartaoEm(c, i, st.total) })];
+  st.ritmo = marcarLargos(r.itens);
+  janelas = [criarJanela(grade, { criar: (c, i, w) => cartaoEm(c, i, st.total, w), largura: (c) => (c.largo ? 2 : 1) })];
   janelas[0].definir(r.itens);
   pintarFim();
   // a primeira página pode já terminar dentro da folga: o observador não avisa de novo, então confere aqui
@@ -348,6 +284,7 @@ async function maisOfertas() {
     st.pagina++;
     st.temMais = r.temMais;
     guardar(r.itens);
+    st.ritmo = marcarLargos(r.itens, st.ritmo || undefined);
     janelas[0]?.acrescentar(r.itens);
   } catch (e) {
     if (e.name !== 'AbortError') st.temMais = false;
@@ -418,7 +355,7 @@ function pintarBusca() {
       else if (c.cidade === -1) cidade.outro++;
     }
   }
-  pintarChips(contagem);
+  pintarChips(contagem, cidade);
   pintarSetores(null);
   const ordenar = ORDENADORES[st.ordem];
 
@@ -437,10 +374,10 @@ function pintarBusca() {
       partes = [1, 2, 3].map((faixa) => ({ titulo: nomes[faixa], itens: itens.filter((c) => (c.faixa || 2) === faixa) })).filter((p) => p.itens.length);
     } else partes = [{ itens }];
     const filtrando = st.grupo || st.cidade;
-    const detalhe = g.total > g.itens.length && !filtrando ? `${num(itens.length)} de ${num(g.total)} produtos` : plural(itens.length, 'produto', 'produtos');
+    const detalhe = g.total > g.itens.length && !filtrando ? `${num(itens.length)} de ${num(g.total)}` : num(itens.length);
     blocos.push({ titulo: tituloDe(g.titulo), detalhe, partes });
   }
-  pintarCabecaBusca(r, visiveis, cidade);
+  pintarCabecaBusca(r, visiveis);
   pintarFim();
   soltarJanelas();
 
@@ -469,7 +406,8 @@ function pintarBusca() {
   lista.replaceChildren(...nos);
   janelas = listas.map(([grade, itens]) => {
     guardar(itens);
-    const j = criarJanela(grade, { criar: (c, i) => cartaoEm(c, i, itens.length) });
+    marcarLargos(itens);
+    const j = criarJanela(grade, { criar: (c, i, w) => cartaoEm(c, i, itens.length, w), largura: (c) => (c.largo ? 2 : 1) });
     j.definir(itens);
     return j;
   });

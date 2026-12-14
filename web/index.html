@@ -62,7 +62,7 @@
       <form class="busca" id="busca" role="search" autocomplete="off">
         <svg class="ic" aria-hidden="true"><use href="#i-lupa"/></svg>
         <input id="busca-campo" name="q" type="search" enterkeyhint="search" spellcheck="false"
-               placeholder="Busque do seu jeito: nescal, bombril, coisa pra fazer brigadeiro…"
+               placeholder="nescal, bombril, coisa pra brigadeiro…"
                aria-label="Buscar produto">
         <kbd class="tecla" aria-hidden="true">/</kbd>
         <button class="busca-limpar" id="busca-limpar" type="button" aria-label="Limpar a busca" hidden>
@@ -98,11 +98,15 @@
       </div>
       <span class="divisor" aria-hidden="true"></span>
       <div class="chips" id="chips-grupo" role="group" aria-label="Filtrar pelo veredito">
-        <button type="button" class="chip" data-grupo="real" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-certo"/></svg><span>De verdade</span><b class="n"></b></button>
-        <button type="button" class="chip" data-grupo="parcial" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-meio"/></svg><span>Desconto inflado</span><b class="n"></b></button>
-        <button type="button" class="chip" data-grupo="falsa" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-cartaz"/></svg><span>Só no cartaz</span><b class="n"></b></button>
-        <button type="button" class="chip" data-grupo="conferindo" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span>Conferindo</span><b class="n"></b></button>
-        <button type="button" class="chip" data-grupo="reduflacao" aria-pressed="false" title="Embalagem que encolheu (reduflação)"><svg class="ic" aria-hidden="true"><use href="#i-encolheu"/></svg><span>Encolheu</span><b class="n"></b></button>
+        <button type="button" class="chip" data-grupo="real" aria-pressed="false" title="Abaixo do preço de costume"><svg class="ic" aria-hidden="true"><use href="#i-certo"/></svg><span>De verdade</span></button>
+        <button type="button" class="chip" data-grupo="parcial" aria-pressed="false" title="O desconto real é bem menor que o anunciado"><svg class="ic" aria-hidden="true"><use href="#i-meio"/></svg><span>Inflado</span></button>
+        <button type="button" class="chip" data-grupo="falsa" aria-pressed="false" title="Anunciado como oferta, mas é o preço de sempre"><svg class="ic" aria-hidden="true"><use href="#i-cartaz"/></svg><span>Só no cartaz</span></button>
+        <button type="button" class="chip" data-grupo="reduflacao" aria-pressed="false" title="A embalagem encolheu (reduflação)"><svg class="ic" aria-hidden="true"><use href="#i-encolheu"/></svg><span>Encolheu</span></button>
+      </div>
+      <span class="divisor" aria-hidden="true"></span>
+      <div class="chips" id="chips-cidade" role="group" aria-label="O mesmo produto nos outros mercados">
+        <button type="button" class="chip" data-cidade="menor" aria-pressed="false" title="Nenhum outro mercado vende o mesmo código de barras por menos"><svg class="ic" aria-hidden="true"><use href="#i-medalha"/></svg><span>Menor da cidade</span></button>
+        <button type="button" class="chip" data-cidade="outro" aria-pressed="false" title="O mesmo código de barras custa menos em outro mercado"><svg class="ic" aria-hidden="true"><use href="#i-troca"/></svg><span>Mais barato fora</span></button>
       </div>
      </div>
     </div>

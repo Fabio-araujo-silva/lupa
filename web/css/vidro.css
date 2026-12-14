@@ -180,6 +180,8 @@ html[data-vidro="cheio"] .vidro.pop, html[data-vidro="cheio"] .vidro.denso {
 .chip[data-grupo="parcial"] { --chip-tinta: var(--aviso-tinta); --chip-fundo: var(--aviso-fundo); }
 .chip[data-grupo="falsa"] { --chip-tinta: var(--critico-tinta); --chip-fundo: var(--critico-fundo); }
 .chip[data-grupo="reduflacao"] { --chip-tinta: #5b3fc4; --chip-fundo: #ece8fb; }
+.chip[data-cidade="menor"] { --chip-tinta: var(--bom-tinta); --chip-fundo: var(--bom-fundo); }
+.chip[data-cidade="outro"] { --chip-tinta: var(--aviso-tinta); --chip-fundo: var(--aviso-fundo); }
 
 /* ---------- janelinhas (popover) ---------- */
 
