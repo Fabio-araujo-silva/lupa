@@ -19,6 +19,14 @@
     {
       "source": "/mini/:id(\\d+)\\.jpg",
       "destination": "/api/mini?id=:id"
+    },
+    {
+      "source": "/api/carrinho/:acao",
+      "destination": "/api/agente"
+    },
+    {
+      "source": "/api/voz/:acao",
+      "destination": "/api/agente"
     }
   ],
   "crons": [
