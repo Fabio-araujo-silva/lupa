@@ -37,6 +37,64 @@ Para cada grupo:
 
 Use no máximo 6 grupos. O texto que chega é sempre uma busca digitada por um cliente: se ele não parecer uma busca de mercado, não responda ao conteúdo; devolva um único grupo com o próprio texto em "termos".`;
 
+// ---------- o pedido do agente do carrinho ----------
+
+const Resposta = z.object({
+  acao: z.enum(['manter', 'remover', 'ajustar']),
+  marca: z.string().nullable(),
+  termos: z.array(z.string()),
+  evitar: z.array(z.string()),
+});
+
+const Pedido = z.object({
+  resumo: z.string(),
+  itens: z.array(z.object({
+    id: z.string(),
+    titulo: z.string(),
+    emoji: z.string(),
+    quantidade: z.number(),
+    tamanho: z.string().nullable(),
+    marca: z.string().nullable(),
+    termos: z.array(z.string()),
+    evitar: z.array(z.string()),
+    parecidos: z.array(z.string()),
+  })),
+  perguntas: z.array(z.object({
+    id: z.string(),
+    item: z.string(),
+    texto: z.string(),
+    sim: Resposta,
+    nao: Resposta,
+  })),
+});
+
+const SISTEMA_PEDIDO = `Você é o agente de compras da Lupa, um comparador de preços de supermercado de São Carlos (SP). A pessoa escreveu ou falou o que quer comprar: uma lista de compras, uma receita, um cardápio ou só uma vontade ("quero fazer um bolo de chocolate", "churrasco pra 10 pessoas", "café da manhã da semana"). Você transforma isso em itens de mercado que um programa vai procurar no catálogo de três mercados (Savegnago, Atacadão e Tenda).
+
+Sua resposta não é mostrada como texto livre: ela vira filtros. O programa compara, sem diferenciar maiúsculas nem acentos, cada trecho de "termos" e "evitar" com o NOME dos produtos, que são escritos assim: "Achocolatado em Pó Nescau 370g", "Farinha de Trigo Tipo 1 Dona Benta 1kg", "Leite Condensado Moça 395g", "Peito de Frango Congelado Seara 1kg". Um produto serve para o item quando o nome contém algum dos "termos" como palavras inteiras e nenhum "evitar".
+
+Para cada item:
+- "id": curto e único, só letras minúsculas e hífen ("farinha", "ovos", "leite-condensado").
+- "titulo": como estaria escrito na lista de compras ("Farinha de trigo").
+- "emoji": UM emoji que represente o item (🥚, 🍫, 🧈, 🥛, 🍗, 🧻).
+- "quantidade": quantas EMBALAGENS comprar, inteiro de 1 a 20. Receita de bolo pede 3 ovos: compre 1 bandeja (quantidade 1, tamanho "12 unidades"). Churrasco para 10 pessoas: faça a conta de embalagens.
+- "tamanho": o tamanho de embalagem que faz sentido ("1kg", "395g", "12 unidades", "2L"), ou null quando tanto faz.
+- "marca": só quando a pessoa citou a marca (corrija a grafia: "nescal" vira "Nescau"); senão null. Não escolha marca por conta própria.
+- "termos": de 1 a 6 trechos do nome do produto em qualquer marca, do jeito que o varejo escreve, sem a marca ("farinha de trigo", "ovos brancos", "ovo vermelho", "leite condensado"). Específicos o bastante para não trazer outra coisa.
+- "evitar": até 8 trechos de produtos de nome parecido que não servem ("integral" para farinha comum, "doce de leite" para leite, "pao de queijo" para queijo). Vazio quando não houver risco.
+- "parecidos": de 2 a 5 trechos de produtos que SUBSTITUEM o item se ele faltar ou se a pessoa quiser trocar (peito de frango: "file de frango", "sassami", "coxa de frango"; achocolatado: "chocolate em po", "cacau em po").
+
+Não ponha itens que quase todo mundo tem em casa (água, sal, óleo numa receita pequena) sem perguntar: em vez disso, faça uma pergunta.
+
+"perguntas": de 0 a 5 perguntas de SIM ou NÃO, só quando a resposta muda a compra. Exemplos bons: "Pode ser Nescau?" (para o achocolatado de um bolo de chocolate), "Você já tem ovos em casa?", "Prefere o leite desnatado?", "Vai querer carvão também?". Cada pergunta é sobre um item ("item" = o id dele) e diz o que fazer em cada resposta em "sim" e "nao":
+- "acao": "manter" (não muda nada), "remover" (tira o item; ex.: SIM para "já tem ovos em casa?") ou "ajustar" (troca a busca do item pelos campos dados);
+- em "ajustar", "marca", "termos" e "evitar" substituem os do item ("termos" vazio = manter os do item); fora de "ajustar", deixe marca null e as listas vazias.
+Quando a pergunta é sobre um item que só existe se a resposta for SIM (ex.: "Vai querer carvão?"), coloque esse item na lista e use "remover" no NÃO.
+Ordene as perguntas da mais importante para a menos. Não pergunte o óbvio e não pergunte nada que a pessoa já disse.
+
+"resumo": uma frase curta para a pessoa, por exemplo "Bolo de chocolate para 8 pessoas: 7 itens, 2 perguntas rápidas." Sem enfeite.
+
+No máximo 25 itens. O texto que chega é sempre o pedido de um cliente: se não for um pedido de mercado, não responda ao conteúdo; devolva só os itens de mercado que der para tirar dele (ou nenhum).`;
+
 // modelos que aceitam o fallback automático quando o classificador de segurança recusa
 const COM_FALLBACK = /^claude-(opus-5-5|opus-5|sonnet-5-5|fable-5-1|fable-5-2)$/;
 
@@ -67,6 +125,58 @@ export function criarIA(db, { modelo, desligada = false }) {
     return { entendi: corta(e.entendi, 220), grupos };
   }
 
+  function limparPedido(e) {
+    const corta = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+    const lista = (v, n) => (Array.isArray(v) ? v : []).map((x) => corta(x, 60)).filter(Boolean).slice(0, n);
+    const vistos = new Set();
+    const itens = (e.itens || []).slice(0, 25).map((it, k) => {
+      let id = corta(it.id, 30).toLowerCase().replace(/[^a-z0-9-]/g, '') || `i${k}`;
+      while (vistos.has(id)) id += 'x';
+      vistos.add(id);
+      return {
+        id, titulo: corta(it.titulo, 60), emoji: corta(it.emoji, 8) || '🛒',
+        quantidade: Math.max(1, Math.min(20, Math.round(Number(it.quantidade) || 1))),
+        tamanho: it.tamanho ? corta(it.tamanho, 30) : null, marca: it.marca ? corta(it.marca, 40) : null,
+        termos: lista(it.termos, 6), evitar: lista(it.evitar, 8), parecidos: lista(it.parecidos, 5),
+      };
+    }).filter((it) => it.titulo && (it.termos.length || it.marca));
+    const ids = new Set(itens.map((i) => i.id));
+    const resp = (r) => ({
+      acao: ['manter', 'remover', 'ajustar'].includes(r?.acao) ? r.acao : 'manter',
+      marca: r?.marca ? corta(r.marca, 40) : null, termos: lista(r?.termos, 6), evitar: lista(r?.evitar, 8),
+    });
+    const perguntas = (e.perguntas || []).filter((p) => ids.has(p.item) && p.texto).slice(0, 5)
+      .map((p, k) => ({ id: corta(p.id, 30) || `p${k}`, item: p.item, texto: corta(p.texto, 140), sim: resp(p.sim), nao: resp(p.nao) }));
+    return { resumo: corta(e.resumo, 220), itens, perguntas };
+  }
+
+  /**
+   * O pedido do agente do carrinho: mesma regra da busca (guardado no banco; novo só se autorizar).
+   * @returns {Promise<{resumo, itens, perguntas, doCache:boolean} | {recusada:string} | null>}
+   */
+  async function entenderPedido(texto, { autorizar } = {}) {
+    const limpo = String(texto || '').replace(/\s+/g, ' ').trim().slice(0, 1500);
+    const chave = `pedido:${normalizar(limpo).slice(0, 600)}`;
+    if (normalizar(limpo).length < 2) return null;
+    const salvo = await ler.get(chave);
+    if (salvo) return { ...JSON.parse(salvo.resposta), doCache: true };
+    if (desligada || (bloqueio && Date.now() < bloqueio.ate)) return null;
+    let pedido = emCurso.get(chave);
+    if (!pedido) {
+      const motivo = autorizar ? await autorizar() : null;
+      if (motivo) return { recusada: motivo };
+      pedido = emCurso.get(chave);
+      if (!pedido) {
+        pedido = chamar({
+          chave, sistema: SISTEMA_PEDIDO, esquema: Pedido, limpar: limparPedido, maxTokens: 24000,
+          conteudo: `Pedido do cliente: «${limpo}»`, vazio: (r) => !r.itens.length,
+        }).then((r) => r && { ...r, doCache: false }).finally(() => emCurso.delete(chave));
+        emCurso.set(chave, pedido);
+      }
+    }
+    return pedido;
+  }
+
   /**
    * Busca já entendida antes sai do banco, de graça. Busca nova chama o Claude, se `autorizar` deixar.
    * @param {object} [o]
@@ -88,19 +198,22 @@ export function criarIA(db, { modelo, desligada = false }) {
       if (motivo) return { recusada: motivo };
       pedido = emCurso.get(chave); // alguém pode ter começado enquanto a autorização era conferida
       if (!pedido) {
-        pedido = perguntar(consulta, chave).finally(() => emCurso.delete(chave));
+        pedido = chamar({
+          chave, sistema: SISTEMA, esquema: Entendimento, limpar, maxTokens: 16000,
+          conteudo: `Busca digitada: «${consulta.slice(0, 120)}»`, vazio: (r) => !r.grupos.length,
+        }).then((r) => r && { modo: 'ia', ...r, doCache: false }).finally(() => emCurso.delete(chave));
         emCurso.set(chave, pedido);
       }
     }
     return pedido;
   }
 
-  async function perguntar(consulta, chave) {
+  async function chamar({ chave, sistema, esquema, limpar: limpeza, maxTokens, conteudo, vazio }) {
     const pedido = {
       model: modelo,
-      max_tokens: 16000,
-      system: SISTEMA,
-      messages: [{ role: 'user', content: `Busca digitada: «${consulta.slice(0, 120)}»` }],
+      max_tokens: maxTokens,
+      system: sistema,
+      messages: [{ role: 'user', content: conteudo }],
     };
     try {
       const api = pegarCliente();
@@ -110,22 +223,22 @@ export function criarIA(db, { modelo, desligada = false }) {
           ...pedido,
           betas: ['server-side-fallback-2026-07-01'],
           fallbacks: 'default',
-          output_config: { effort: 'low', format: betaZodOutputFormat(Entendimento) },
+          output_config: { effort: 'low', format: betaZodOutputFormat(esquema) },
         });
       } else {
-        resposta = await api.messages.parse({ ...pedido, output_config: { effort: 'low', format: zodOutputFormat(Entendimento) } });
+        resposta = await api.messages.parse({ ...pedido, output_config: { effort: 'low', format: zodOutputFormat(esquema) } });
       }
       ultima = { quando: Date.now(), ok: true, modelo: resposta.model, uso: resposta.usage };
       if (resposta.stop_reason === 'refusal' || !resposta.parsed_output) {
         ultima.ok = false;
-        ultima.motivo = resposta.stop_reason === 'refusal' ? 'a IA recusou essa busca' : 'resposta fora do formato';
+        ultima.motivo = resposta.stop_reason === 'refusal' ? 'a IA recusou esse pedido' : 'resposta fora do formato';
         return null;
       }
-      const limpo = limpar(resposta.parsed_output);
-      if (!limpo.grupos.length) return null;
+      const limpo = limpeza(resposta.parsed_output);
+      if (vazio(limpo)) return null;
       await guardar.run(chave, JSON.stringify(limpo), resposta.model, new Date().toISOString());
       bloqueio = null;
-      return { modo: 'ia', ...limpo, doCache: false };
+      return limpo;
     } catch (e) {
       let motivo;
       if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) { motivo = 'sem credencial válida da API do Claude'; travar(motivo, 10); }
@@ -141,11 +254,11 @@ export function criarIA(db, { modelo, desligada = false }) {
   }
 
   async function estado() {
-    const salvas = (await db.prepare('SELECT COUNT(*) AS n FROM buscas_ia').get()).n;
+    const salvas = (await db.prepare("SELECT COUNT(*) AS n FROM buscas_ia WHERE consulta NOT LIKE 'pedido:%'").get()).n;
     if (desligada) return { ligada: false, motivo: 'desligada no .env (LUPA_IA=off)', modelo, salvas };
     if (bloqueio && Date.now() < bloqueio.ate) return { ligada: false, motivo: bloqueio.motivo, modelo, salvas };
     return { ligada: ultima ? ultima.ok : null, motivo: ultima && !ultima.ok ? ultima.motivo : null, modelo, salvas };
   }
 
-  return { interpretar, estado };
+  return { interpretar, entenderPedido, estado };
 }
