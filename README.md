@@ -32,6 +32,11 @@ Agendador de Tarefas do Windows ("ao fazer logon", rodando o `iniciar.bat`), mas
 - **Encolheu**: a embalagem diminuiu e o preço por kg/L subiu.
 - **Conferindo**: ainda não há histórico. O veredito preliminar sai com 5 dias de coleta e o firme com 14.
 
+Ninguém precisa fazer nada para o veredito mudar: a coleta diária grava o preço de cada dia e o veredito
+é recalculado a cada visita (`src/veredito.js`). A referência é a mediana no tempo dos últimos 90 dias
+(o preço que valeu na maior parte dos dias). Dois casos já saem como "Só no cartaz" antes dos 5 dias: o
+mesmo preço visto antes de a loja chamá-lo de oferta, e o preço "de" que subiu de um dia para o outro.
+
 **Comparação entre mercados** (útil já no primeiro dia): o mesmo código de barras nos outros mercados.
 Para não comparar coisas diferentes com o mesmo código, os preços só entram na comparação se a diferença
 for menor que 3 vezes e, quando as duas embalagens têm peso no nome, se o peso diferir no máximo 12%.
