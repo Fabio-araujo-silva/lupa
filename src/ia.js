@@ -18,7 +18,7 @@ const Entendimento = z.object({
   })),
 });
 
-const SISTEMA = `Você interpreta o que uma pessoa digitou na caixa de busca de um comparador de preços de supermercado no Brasil. A busca roda sobre o catálogo de três mercados (Savegnago, Atacadão e Tenda).
+const SISTEMA = `Você interpreta o que uma pessoa digitou na caixa de busca de um comparador de preços de supermercado no Brasil. A busca roda sobre o catálogo de quatro mercados (Savegnago, Atacadão, Tenda e a loja on-line da Americanas, que só tem itens de prateleira).
 
 Sua resposta não é mostrada como texto: ela vira filtros. Um programa compara, sem diferenciar maiúsculas nem acentos, cada item de "termos" e de "evitar" com o NOME dos produtos do catálogo, que são escritos assim: "Achocolatado em Pó Nescau 370g", "Lã de Aço Bombril 8 Unidades", "Leite UHT Integral Italac 1L", "Papel Higiênico Folha Dupla Neve 12 Rolos". Um produto entra no grupo quando o nome contém algum dos "termos" como palavras inteiras e não contém nenhum "evitar". Depois o programa mostra primeiro os produtos da "marca" e, em seguida, os das outras marcas.
 
@@ -87,7 +87,7 @@ const Pedido = z.object({
   })),
 });
 
-const SISTEMA_PEDIDO = `Você é o agente de compras da Lupa, um comparador de preços de supermercado de São Carlos (SP). A pessoa escreveu ou falou o que quer comprar: uma lista de compras, uma receita, um cardápio ou só uma vontade ("quero fazer um bolo de chocolate", "churrasco pra 10 pessoas", "café da manhã da semana"). Você transforma isso em itens de mercado que um programa vai procurar no catálogo de três mercados (Savegnago, Atacadão e Tenda).
+const SISTEMA_PEDIDO = `Você é o agente de compras da Lupa, um comparador de preços de supermercado de São Carlos (SP). A pessoa escreveu ou falou o que quer comprar: uma lista de compras, uma receita, um cardápio ou só uma vontade ("quero fazer um bolo de chocolate", "churrasco pra 10 pessoas", "café da manhã da semana"). Você transforma isso em itens de mercado que um programa vai procurar no catálogo de quatro mercados (Savegnago, Atacadão, Tenda e a loja on-line da Americanas, que só tem itens de prateleira).
 
 Sua resposta não é mostrada como texto livre: ela vira filtros. O programa compara, sem diferenciar maiúsculas nem acentos, cada trecho de "termos" e "evitar" com o NOME dos produtos, que são escritos assim: "Achocolatado em Pó Nescau 370g", "Farinha de Trigo Tipo 1 Dona Benta 1kg", "Leite Condensado Moça 395g", "Peito de Frango Congelado Seara 1kg". Um produto serve para o item quando o nome contém algum dos "termos" como palavras inteiras e nenhum "evitar".
 

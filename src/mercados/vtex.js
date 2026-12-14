@@ -33,12 +33,12 @@ function limparSelo(nome) {
 /**
  * Converte um produto da VTEX no registro que o coletor grava.
  * @param {object} p produto como vem da busca
- * @param {{base:string, seloDeColecao?:RegExp}} o
+ * @param {{base:string, seloDeColecao?:RegExp, vendedor?:(s:object)=>boolean}} o vendedor: só aceita a oferta de quem passar (marketplace)
  */
 export function mapearProduto(p, o) {
   const item = p.items?.[0];
   if (!item) return null;
-  const vend = item.sellers?.find((s) => s.sellerDefault) ?? item.sellers?.[0];
+  const vend = o.vendedor ? item.sellers?.find(o.vendedor) : item.sellers?.find((s) => s.sellerDefault) ?? item.sellers?.[0];
   const of = vend?.commertialOffer;
   const preco = of?.Price;
   if (!(preco > 0)) return null; // sem preço na região = não vendido nesta loja
@@ -62,7 +62,7 @@ export function mapearProduto(p, o) {
     nome: p.productName,
     marca: p.brand || null,
     categoria: caminho.join(' > '),
-    link: p.link ? o.base + p.link : null,
+    link: p.link ? (/^https?:\/\//.test(p.link) ? p.link : o.base + p.link) : null, // a busca antiga já manda o endereço completo
     imagem: img ? img.split('?')[0] : null,
     preco,
     precoDe,

@@ -4,6 +4,7 @@ import { MERCADOS, ORDEM } from './mercados/index.js';
 import * as savegnago from './mercados/savegnago.js';
 import * as atacadao from './mercados/atacadao.js';
 import * as tenda from './mercados/tenda.js';
+import * as americanas from './mercados/americanas.js';
 import { normalizar } from './texto.js';
 import { hojeSP, diffDias } from './tempo.js';
 import { transacao, lerMeta, gravarMeta } from './banco.js';
@@ -14,6 +15,7 @@ export const PRACA_PADRAO = {
     { mercado: 'savegnago', ref: 'savegnagoiosaocarlos29', nome: 'Loja 29', params: null },
     { mercado: 'atacadao', ref: 'atacadaobr735', nome: 'São Carlos', params: { regionId: 'v2.B54B8613461ADC25A3EC7601F088570A' } },
     { mercado: 'tenda', ref: '4', nome: 'Tenda São Carlos', params: null },
+    { mercado: 'americanas', ref: 'site', nome: 'Site (entrega)', params: { regionId: 'v2.CF6FF342E2EB355AC1232BCFBA03641E' } },
   ],
 };
 
@@ -53,6 +55,13 @@ export async function garantirPracaPadrao(db) {
     await db.prepare('INSERT INTO pracas (slug, nome, uf, cep, criada) VALUES (?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING')
       .run(p.slug, p.nome, p.uf, p.cep, hojeSP());
     for (const f of p.fontes) await definirFonte(db, p.slug, f.mercado, f.ref, f.nome, f.params);
+  } else {
+    // mercado que entrou depois (a Americanas, em 14/12): soma à praça que já existe, sem mexer nas outras
+    for (const f of p.fontes) {
+      if (!(await db.prepare('SELECT 1 FROM fontes WHERE praca = ? AND mercado = ?').get(p.slug, f.mercado))) {
+        await definirFonte(db, p.slug, f.mercado, f.ref, f.nome, f.params);
+      }
+    }
   }
   if (!(await lerMeta(db, 'praca_atual'))) await gravarMeta(db, 'praca_atual', p.slug);
   return pracaAtual(db);
@@ -135,6 +144,11 @@ export async function escolherCidade(db, cidade) {
         const a = await atacadao.lojaDoCep(cep);
         if (a) await definirFonte(db, slug, 'atacadao', a.ref, a.nome, { regionId: a.regionId });
       } catch { /* sem Atacadão online nessa cidade */ }
+      // Americanas: loja on-line; o CEP só diz o que entrega na cidade
+      try {
+        const regionId = await americanas.regiao(cep);
+        if (regionId) await definirFonte(db, slug, 'americanas', 'site', 'Site (entrega)', { regionId });
+      } catch { /* segue sem a Americanas */ }
     }
   }
   await gravarMeta(db, 'praca_atual', slug);

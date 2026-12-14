@@ -2,7 +2,7 @@
 // Coleta os preços de hoje pela linha de comando (o servidor faz o mesmo sozinho quando está ligado).
 //   node coletar.js                 coleta o que ainda falta hoje
 //   node coletar.js --forcar        coleta de novo mesmo que já tenha coletado hoje
-//   node coletar.js --so=savegnago  só um mercado (savegnago, atacadao, tenda)
+//   node coletar.js --so=savegnago  só um mercado (savegnago, atacadao, tenda, americanas)
 // Com DATABASE_URL no .env, coleta direto no banco da nuvem.
 
 import { abrirBanco } from './src/banco.js';

@@ -1,6 +1,6 @@
 # Lupa
 
-Ofertas do Savegnago, do Atacadão e do Tenda em São Carlos, conferidas contra o histórico de preços
+Ofertas do Savegnago, do Atacadão, do Tenda e da Americanas (loja on-line) em São Carlos, conferidas contra o histórico de preços
 guardado aqui mesmo. Para cada oferta a Lupa diz se o desconto é de verdade, se o "de" foi inflado, se é o
 preço de sempre, se a embalagem encolheu (reduflação) e se o mesmo produto sai mais barato em outro mercado.
 

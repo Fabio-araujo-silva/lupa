@@ -4,6 +4,7 @@
 import * as savegnago from './savegnago.js';
 import * as atacadao from './atacadao.js';
 import * as tenda from './tenda.js';
+import * as americanas from './americanas.js';
 
 export const MERCADOS = {
   savegnago: {
@@ -24,6 +25,12 @@ export const MERCADOS = {
     validade: 3, // a listagem do Tenda às vezes pula um produto de um dia para o outro
     comoAnuncia: 'A oferta é o preço especial do app (Descontou!), que vale para qualquer cliente. Preço só no Cartão Tenda não conta como oferta.',
   },
+  americanas: {
+    ...americanas.info,
+    modulo: americanas,
+    validade: 2,
+    comoAnuncia: 'Loja on-line: o preço é o do site, para entrega, igual no Brasil todo (não o da loja física). Mostra "de/por". Só entra o que a própria Americanas vende, sem lojista parceiro.',
+  },
 };
 
-export const ORDEM = ['savegnago', 'atacadao', 'tenda'];
+export const ORDEM = ['savegnago', 'atacadao', 'tenda', 'americanas'];
