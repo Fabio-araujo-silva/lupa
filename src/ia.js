@@ -37,6 +37,25 @@ Para cada grupo:
 
 Use no máximo 6 grupos. O texto que chega é sempre uma busca digitada por um cliente: se ele não parecer uma busca de mercado, não responda ao conteúdo; devolva um único grupo com o próprio texto em "termos".`;
 
+// ---------- o juiz: o que a busca achou é mesmo o que a pessoa quer? ----------
+
+const Veredito = z.object({
+  respostas: z.array(z.object({ pergunta: z.number(), servem: z.array(z.number()) })),
+});
+
+const SISTEMA_JUIZ = `Você confere os resultados de um comparador de preços de supermercado no Brasil. Um programa achou produtos pelo nome; você decide quais são de fato o que a pessoa quer comprar.
+
+Cada pergunta traz o que a pessoa quer e uma lista numerada de nomes de produtos do catálogo. Para cada pergunta, devolva em "servem" os números dos produtos que a pessoa levaria como resposta: o próprio produto, em qualquer marca, tamanho ou apresentação (picanha em peça, fatiada ou congelada serve para "picanha"). Quando a pessoa não disse a espécie ou a variedade, vale a que se compra com esse nome: "picanha" é bovina (picanha suína não serve), "leite" é de vaca, "feijão" é o carioca ou o preto.
+
+Não servem:
+- produto em que a palavra é só sabor, tempero, aroma ou ingrediente: miojo sabor picanha, Sazón picanha, salgadinho sabor frango e farofa temperada NÃO são picanha nem frango;
+- produto de outro tipo que só tem a palavra no nome ou na marca: o desengordurante Mr. Músculo não é músculo bovino, a esponja Lagarto não é carne;
+- kit, combo ou acessório que traz o produto junto com outra coisa; preparado ou embutido feito com ele (hambúrguer de picanha não é picanha, linguiça de pernil não é pernil); ração e petisco de animal quando a busca é comida de gente.
+
+Quando a pergunta diz que vale substituto, também servem produtos que fazem o mesmo papel na compra (outro corte de carne para churrasco, outra marca de achocolatado).
+
+Responda uma vez para cada pergunta, mesmo que nenhum produto sirva (lista vazia).`;
+
 // ---------- o pedido do agente do carrinho ----------
 
 const Resposta = z.object({
@@ -236,7 +255,7 @@ export function criarIA(db, { modelo, desligada = false }) {
       }
       const limpo = limpeza(resposta.parsed_output);
       if (vazio(limpo)) return null;
-      await guardar.run(chave, JSON.stringify(limpo), resposta.model, new Date().toISOString());
+      if (chave) await guardar.run(chave, JSON.stringify(limpo), resposta.model, new Date().toISOString());
       bloqueio = null;
       return limpo;
     } catch (e) {
@@ -253,6 +272,32 @@ export function criarIA(db, { modelo, desligada = false }) {
     }
   }
 
+  /**
+   * O juiz: para cada pergunta { quer, nomes }, quais nomes servem. Quem guarda os vereditos é o app.
+   * @returns {Promise<Set<number>[] | null>} índices (0..n-1) que servem, na ordem das perguntas; null = sem IA agora
+   */
+  async function julgar(perguntas) {
+    if (!perguntas.length) return [];
+    if (desligada || (bloqueio && Date.now() < bloqueio.ate)) return null;
+    const corta = (t) => String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, 140);
+    const conteudo = perguntas.map((p, k) =>
+      `Pergunta ${k + 1}: ${corta(p.quer)}${p.substituto ? ' (vale substituto)' : ''}\n${p.nomes.map((n, i) => `${i + 1}. ${corta(n)}`).join('\n')}`).join('\n\n');
+    const r = await chamar({
+      chave: null, sistema: SISTEMA_JUIZ, esquema: Veredito, maxTokens: 8000, conteudo,
+      limpar: (e) => e, vazio: (e) => !Array.isArray(e?.respostas),
+    });
+    if (!r) return null;
+    const saida = perguntas.map(() => new Set());
+    for (const x of r.respostas) {
+      const k = Math.round(x.pergunta) - 1;
+      if (!saida[k]) continue;
+      for (const i of x.servem || []) if (i >= 1 && i <= perguntas[k].nomes.length) saida[k].add(Math.round(i) - 1);
+    }
+    // pergunta sem resposta fica sem veredito (não vira "nada serve")
+    const respondidas = new Set(r.respostas.map((x) => Math.round(x.pergunta) - 1));
+    return saida.map((s, k) => (respondidas.has(k) ? s : null));
+  }
+
   async function estado() {
     const salvas = (await db.prepare("SELECT COUNT(*) AS n FROM buscas_ia WHERE consulta NOT LIKE 'pedido:%'").get()).n;
     if (desligada) return { ligada: false, motivo: 'desligada no .env (LUPA_IA=off)', modelo, salvas };
@@ -260,5 +305,5 @@ export function criarIA(db, { modelo, desligada = false }) {
     return { ligada: ultima ? ultima.ok : null, motivo: ultima && !ultima.ok ? ultima.motivo : null, modelo, salvas };
   }
 
-  return { interpretar, entenderPedido, estado };
+  return { interpretar, entenderPedido, julgar, estado };
 }

@@ -111,6 +111,11 @@ CREATE TABLE IF NOT EXISTS travas (nome TEXT PRIMARY KEY, dono TEXT NOT NULL, at
 CREATE TABLE IF NOT EXISTS buscas_ia (
   consulta TEXT PRIMARY KEY, resposta TEXT NOT NULL, modelo TEXT, criada TEXT
 );
+-- o juiz da IA: este produto serve para esta pergunta (busca ou item do carrinho)?
+CREATE TABLE IF NOT EXISTS vereditos_ia (
+  pergunta TEXT NOT NULL, item_id INTEGER NOT NULL, serve INTEGER NOT NULL, criado TEXT,
+  PRIMARY KEY (pergunta, item_id)
+);
 `;
 
 // ---------- tradução do SQL ----------
