@@ -49,6 +49,12 @@ achocolatados; "bombril" traz lã de aço. Cada busca nova faz uma chamada ao Cl
 (`claude-opus-5-5`, esforço baixo); o resultado fica guardado no banco, e repetir a busca não custa nada.
 Custo estimado: 3 a 4 centavos de real por busca nova. Para gastar menos, `LUPA_IA_MODELO=claude-haiku-5-5`.
 
+Depois, o Claude confere o que o nome achou (o "juiz", `julgar` em `src/ia.js`): miojo sabor picanha, Sazón
+picanha e hambúrguer de picanha não são picanha; o desengordurante Mr. Músculo não é músculo. Cada veredito
+fica na tabela `vereditos_ia` (pergunta + produto), então cada produto é julgado uma vez por busca; produto novo
+no catálogo é julgado na próxima busca. No agente do carrinho o item é julgado à risca e os parecidos, à parte,
+aceitando substituto. Grupo que fica vazio faz a Lupa perguntar direto aos sites, com a grafia que a IA corrigiu.
+
 Sem credencial, a busca funciona em modo simples: corrige digitação e reconhece marcas, mas não entende
 descrições como "coisa pra fazer brigadeiro". Para ligar a IA:
 
