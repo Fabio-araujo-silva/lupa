@@ -7,8 +7,8 @@ import { $, h, por, icone, brl, nomeMercado, aviso } from './util.js';
 import { api } from './api.js';
 import { ouvir, vozDisponivel } from './voz.js';
 import { cenaLendo, cenaCaixa, contar, explodir, svgCarrinho } from './agente-cena.js';
-import { compras, guardarCompra } from './historico.js';
-import { compartilharNoWhatsApp } from './compartilhar.js';
+import { compras, guardarCompra, esquecerCompra } from './historico.js';
+import { compartilharNoWhatsApp, textoDoCarrinho } from './compartilhar.js';
 
 const MINIMO_CAIXA = 4200;     // a cena do caixa dura pelo menos isso (é rápida no servidor, mas é a parte bonita)
 const MINIMO_REPETIR = 2600;
@@ -162,14 +162,28 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
       class: 'ag-exemplo', type: 'button', onclick: () => { campo.value = x; s.texto = x; continuar.disabled = false; campo.focus(); },
     }, x)));
 
-    const antigas = compras().slice(0, 4);
+    const antigas = compras().slice(0, 6);
     const repetir = antigas.length ? h('div', { class: 'ag-repetir' },
-      h('h3', null, icone('atualiza'), 'Repetir uma compra'),
-      h('div', { class: 'ag-compras' }, ...antigas.map((c) => h('button', { class: 'ag-compra', type: 'button', onclick: () => repetirCompra(c) },
-        h('span', { class: 'emojis' }, c.linhas.map((l) => l.emoji || '🛒').slice(0, 8).join('')),
-        h('span', { class: 't' }, c.titulo || c.pedido),
-        h('span', { class: 'd' }, `${dataCurta(c.quando)} · ${c.linhas.length} itens · `, h('span', { class: 'v' }, brl(c.total))),
-        h('span', { class: 'rep' }, 'Repetir com os preços de hoje', icone('seta')))))) : null;
+      h('h3', null, icone('atualiza'), 'Compras passadas'),
+      h('div', { class: 'ag-compras' }, ...antigas.map((c) => {
+        const caixa = h('div', { class: 'ag-compra-caixa' },
+          h('button', { class: 'ag-compra', type: 'button', onclick: () => repetirCompra(c) },
+            h('span', { class: 'emojis' }, c.linhas.map((l) => l.emoji || '🛒').slice(0, 8).join('')),
+            h('span', { class: 't' }, c.titulo || c.pedido),
+            h('span', { class: 'd' }, `${dataCurta(c.quando)} · ${c.linhas.length} itens · `, h('span', { class: 'v' }, brl(c.total))),
+            h('span', { class: 'rep' }, 'Repetir com os preços de hoje', icone('seta'))),
+          h('button', {
+            class: 'ag-apagar', type: 'button', 'aria-label': `Apagar a compra ${c.titulo || ''} de ${dataCurta(c.quando)}`, title: 'Apagar',
+            onclick: () => {
+              esquecerCompra(c.id);
+              const lista = caixa.parentElement;
+              caixa.remove();
+              if (!lista.children.length) lista.parentElement.remove();
+              aviso('Compra apagada.');
+            },
+          }, icone('fechar')));
+        return caixa;
+      }))) : null;
 
     const semLogin = !logado() ? h('p', { class: 'ag-nota' }, 'Sem entrar, cada linha vira um item. ',
       h('button', { class: 'lnk', type: 'button', onclick: entrar }, 'Entre com o Google'), ' para a IA entender receitas e fazer perguntas.') : null;
@@ -365,7 +379,6 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
       alternativas: l.alternativas.map((a) => ({ id: chave(a), tipo: a.tipo })),
     }));
     s.compraId ??= `c${Date.now().toString(36)}`;
-    guardar();
   }
 
   // ---------- 5. o carrinho ----------
@@ -409,16 +422,16 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
         h('div', { class: 'foto' }, l.emoji || '🛒'),
         h('div', { class: 'meio' }, h('div', { class: 'titulo' }, l.titulo), h('div', { class: 'nome', role: 'text' }, s.modo === 'qualquer' ? 'Não achei em nenhum mercado.' : 'Não achei neste mercado.')),
         h('div', null, l.alternativas.length ? h('button', { class: 'ag-secundario', type: 'button', onclick: () => abrirTroca(l) }, 'Ver parecidos') : null,
-          h('button', { class: 'ag-secundario', type: 'button', onclick: () => { s.linhas = s.linhas.filter((x) => x !== l); guardar(); etapaCarrinho({ empilhar: false, animar: false }); } }, 'Tirar')));
+          h('button', { class: 'ag-secundario', type: 'button', onclick: () => { s.linhas = s.linhas.filter((x) => x !== l); etapaCarrinho({ empilhar: false, animar: false }); } }, 'Tirar')));
     }
     const sub = h('div', { class: 'sub' }, brl(p.preco * l.qtd));
     const qtd = h('span', null, String(l.qtd));
     const mudar = (d) => {
       const n = Math.max(0, Math.min(99, l.qtd + d));
-      if (n === 0) { s.linhas = s.linhas.filter((x) => x !== l); guardar(); etapaCarrinho({ empilhar: false, animar: false }); return; }
+      if (n === 0) { s.linhas = s.linhas.filter((x) => x !== l); etapaCarrinho({ empilhar: false, animar: false }); return; }
       l.qtd = n; s.alterado = true; qtd.textContent = String(n); sub.textContent = brl(p.preco * n);
       sub.classList.remove('pulsa'); void sub.offsetWidth; sub.classList.add('pulsa');
-      atualizarTotais(); guardar();
+      atualizarTotais();
     };
     const oferta = p.absurdez ? h('span', { class: 'selo-o' }, `🔥 −${Math.round(p.absurdez * 100)}%`)
       : p.grupo === 'real' ? h('span', { class: 'selo-o' }, 'oferta de verdade') : null;
@@ -519,16 +532,33 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     add.addEventListener('click', adicionar);
     novo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') adicionar(); });
 
-    const zap = h('button', { class: 'ag-primario ag-zap', type: 'button' }, icone('zap'), 'Mandar no WhatsApp');
-    zap.addEventListener('click', async () => {
+    const dadosDoCupom = () => {
       const cc = contas();
       const linhas = s.linhas.map((l) => ({ ...l, p: s.produtos.get(l.escolha) })).filter((l) => l.p)
         .map((l) => ({ emoji: l.emoji, qtd: l.qtd, nome: l.p.nome, mercado: l.p.mercado, preco: l.p.preco }));
-      const r = await compartilharNoWhatsApp({
+      return {
         titulo: tituloDaCompra(), quando: new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }),
         modo: modoTxt, linhas, porMercado: cc.porMercado, total: cc.total, economia: cc.economia,
-      });
-      if (r === 'baixado') aviso('Imagem do carrinho baixada; o WhatsApp abriu com a lista.');
+      };
+    };
+    // mandou (ou copiou para mandar): conta como compra feita e vai para as compras passadas
+    const zap = h('button', { class: 'ag-primario ag-zap', type: 'button' }, icone('zap'), 'Mandar no WhatsApp');
+    zap.addEventListener('click', async () => {
+      const r = await compartilharNoWhatsApp(dadosDoCupom());
+      if (r === 'cancelado') return;
+      guardar();
+      aviso(r === 'baixado' ? 'Imagem baixada e WhatsApp aberto. A compra foi para as compras passadas.' : 'A compra foi para as compras passadas.');
+    });
+    const copiar = h('button', { class: 'ag-secundario', type: 'button' }, icone('copiar'), 'Copiar mensagem');
+    copiar.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(textoDoCarrinho(dadosDoCupom()));
+      } catch {
+        aviso('O navegador não deixou copiar.');
+        return;
+      }
+      guardar();
+      aviso('Mensagem copiada. A compra foi para as compras passadas.');
     });
 
     const etapa = mostrar([
@@ -537,7 +567,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
         h('div', { class: 'ag-adicionar' }, novo, add)),
       h('div', { class: 'ag-rodape-acoes' },
         h('button', { class: 'ag-secundario', type: 'button', onclick: () => { s.texto = ''; s.linhas = []; s.resp = null; s.compraId = null; s.anteriores = null; etapaPedido({ empilhar: false }); } }, 'Novo pedido'),
-        h('span', { class: 'espaco' }), zap),
+        h('span', { class: 'espaco' }), copiar, zap),
     ], { empilhar, nome: 'carrinho' });
     refs = { total, eco, ecoTxt, subs, etapa };
     ecoTxt.textContent = `Economia de ${brl(c.economia)} contra o mercado mais caro`;
@@ -568,7 +598,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
         s.alterado = true;
         // o produto que saiu vira uma alternativa (dá para voltar)
         l.alternativas = [{ id: antes, tipo: 'mesmo' }, ...l.alternativas.filter((x) => x.id !== a.id && x.id !== antes)].filter((x) => x.id);
-        fechar(); guardar();
+        fechar();
         etapaCarrinho({ empilhar: false, animar: false });
         const el = palco.querySelector(`.ag-linha[data-id="${CSS.escape(l.id)}"]`);
         el?.classList.add('vira');
@@ -657,7 +687,6 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
           await espera(250);
         } else await espera(250);
       }
-      guardar();
       const total = contas().total;
       const dif = total - antes;
       chat.append(h('div', { class: 'ag-msg' }, 'Fechado! Hoje o carrinho sai ', h('b', null, brl(total)),

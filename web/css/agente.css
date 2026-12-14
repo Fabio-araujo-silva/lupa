@@ -154,6 +154,16 @@
   padding: 12px 14px; border: 0; border-radius: 18px; background: rgba(255, 255, 255, 0.85);
   box-shadow: inset 0 0 0 1px var(--fio); transition: transform 0.35s var(--mola-suave), box-shadow 0.2s;
 }
+.ag-compra-caixa { position: relative; display: grid; }
+.ag-apagar {
+  position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: var(--tinta-3); background: transparent;
+  opacity: 0.55; transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+.ag-apagar .ic { width: 14px; height: 14px; }
+.ag-compra-caixa:hover .ag-apagar, .ag-apagar:focus-visible { opacity: 1; }
+.ag-apagar:hover { color: #c0392b; background: rgba(192, 57, 43, 0.1); }
+.ag-compra .t { padding-right: 24px; }
 .ag-compra:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--fio-forte), 0 10px 24px rgba(14, 21, 38, 0.08); }
 .ag-compra .emojis { font-size: 20px; letter-spacing: 2px; white-space: nowrap; overflow: hidden; }
 .ag-compra .t { font-weight: 650; font-size: 14px; color: var(--tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
