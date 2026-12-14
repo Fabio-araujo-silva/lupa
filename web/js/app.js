@@ -319,6 +319,7 @@ new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) maisOfe
 
 const ORDENADORES = {
   preco: (a, b) => a.preco - b.preco,
+  unidade: (a, b) => (a.unit?.valor ?? Infinity) - (b.unit?.valor ?? Infinity) || a.preco - b.preco,
   desconto: (a, b) => (b.descReal ?? b.descAnunciado ?? 0) - (a.descReal ?? a.descAnunciado ?? 0),
 };
 
