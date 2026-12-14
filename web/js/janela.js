@@ -17,7 +17,7 @@ import { h } from './util.js';
 
 const MARGEM = 1000; // px além da tela em que as fileiras já ficam prontas (15 quadros de folga a 4.000 px/s)
 const SOBRA = 700;   // px a mais antes de uma fileira ser retirada: evita pôr e tirar a mesma fileira à toa
-const LARGURA_MINIMA = 232; // só para o caso de o navegador não informar as colunas (igual ao CSS de .grade)
+const LARGURA_MINIMA = 196; // só para o caso de o navegador não informar as colunas (igual ao CSS de .grade)
 const POR_QUADRO = 1; // fileiras montadas por quadro fora da tela (e na primeira montagem), somando todas as listas
 
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -110,8 +110,8 @@ function fotografar(listas) {
   const fila = limitar(Math.floor((linha - alvo.topo + alvo.vao) / alvo.passo), 0, alvo.filas - 1);
   // enquanto a fileira em leitura for a do mesmo cartão, ele continua sendo a referência: assim, estreitar e
   // alargar a janela de volta devolve exatamente o ponto de partida
-  const mesmo = antes && antes.j === alvo.j && Math.floor(antes.item / alvo.colunas) === fila;
-  ancora = { j: alvo.j, item: mesmo ? antes.item : fila * alvo.colunas, y: alvo.topo + fila * alvo.passo };
+  const mesmo = antes && antes.j === alvo.j && alvo.j.filaDe(antes.item) === fila;
+  ancora = { j: alvo.j, item: mesmo ? antes.item : alvo.j.inicio(fila), y: alvo.topo + fila * alvo.passo };
 }
 
 /** A largura das listas mudou: refaz as colunas de todas e devolve a pessoa ao ponto em que estava. */
@@ -182,10 +182,14 @@ function desligar(j) {
 
 /**
  * @param grade  elemento .grade.janela (vazio e já na página); a janela cuida da altura e das fileiras dele
- * @param criar  (dado, indice) => elemento do cartão
+ * @param criar    (dado, indice, largura) => elemento do cartão
+ * @param largura  (dado) => quantas colunas o cartão quer ocupar (1 ou 2). Um cartão largo que não cabe no
+ *                 resto da fileira entra estreito: a fileira nunca fica com buraco.
  */
-export function criarJanela(grade, { criar }) {
+export function criarJanela(grade, { criar, largura: quer = () => 1 }) {
   let itens = [];
+  let inicios = []; // índice do primeiro cartão de cada fileira
+  let larguras = []; // colunas que cada cartão ocupa de fato
   let colunas = 0, passo = 0, vao = 0, altura = 0, largura = -1;
   const filas = new Map(); // índice da fileira -> elemento
   let vivo = true, topoAntes = null, sentido = 1;
@@ -217,7 +221,30 @@ export function criarJanela(grade, { criar }) {
     return true;
   }
 
-  const totalFilas = () => Math.ceil(itens.length / colunas);
+  function empacotar() {
+    inicios = [];
+    larguras = new Array(itens.length);
+    let livre = 0;
+    for (let k = 0; k < itens.length; k++) {
+      if (!livre) { inicios.push(k); livre = colunas; }
+      let w = Math.min(quer(itens[k]) || 1, colunas);
+      if (w > livre) w = 1;
+      larguras[k] = w;
+      livre -= w;
+    }
+  }
+
+  const totalFilas = () => inicios.length;
+
+  /** A fileira em que está o cartão de índice i (busca binária nos inícios). */
+  function filaDe(i) {
+    let a = 0, b = inicios.length - 1;
+    while (a < b) {
+      const m = (a + b + 1) >> 1;
+      if (inicios[m] <= i) a = m; else b = m - 1;
+    }
+    return a;
+  }
 
   function dimensionar() {
     const n = totalFilas();
@@ -225,10 +252,10 @@ export function criarJanela(grade, { criar }) {
     grade.style.height = n ? `${altura}px` : '';
   }
 
-  function encher(el, i, de = 0) {
-    const ini = i * colunas;
-    const ate = Math.min(itens.length, ini + colunas);
-    for (let k = ini + de; k < ate; k++) el.append(criar(itens[k], k));
+  function encher(el, i) {
+    const ini = inicios[i];
+    const ate = inicios[i + 1] ?? itens.length;
+    for (let k = ini; k < ate; k++) el.append(criar(itens[k], k, larguras[k]));
     el.dataset.n = String(ate - ini);
   }
 
@@ -300,6 +327,7 @@ export function criarJanela(grade, { criar }) {
   /** Mudou a largura. Se as colunas mudaram, esvazia e redimensiona (quem remonta é a agenda). */
   function reformar(m) {
     if (!adotar(m)) return false;
+    empacotar();
     esvaziar();
     dimensionar();
     topoAntes = null;
@@ -315,7 +343,9 @@ export function criarJanela(grade, { criar }) {
     /** Onde a lista estava na última leitura e como ela está dividida. */
     lugar: () => ({ topo: topoAntes, altura, passo, vao, colunas, filas: totalFilas() }),
     /** Distância do alto da lista até a fileira do cartão de índice i. */
-    topoDe: (i) => Math.floor(limitar(i, 0, itens.length - 1) / colunas) * passo,
+    topoDe: (i) => filaDe(limitar(i, 0, itens.length - 1)) * passo,
+    filaDe,
+    inicio: (f) => inicios[limitar(f, 0, inicios.length - 1)] ?? 0,
     destruir() {
       if (!vivo) return;
       vivo = false;
@@ -331,6 +361,7 @@ export function criarJanela(grade, { criar }) {
       itens = novos.slice();
       esvaziar();
       adotar(ler());
+      empacotar();
       dimensionar();
       topoAntes = null;
       entrando = true;
@@ -339,13 +370,16 @@ export function criarJanela(grade, { criar }) {
     /** Mais itens no fim (rolagem infinita). */
     acrescentar(mais) {
       if (!mais.length) return;
-      const antes = itens.length;
+      const ultima = inicios.length - 1;
       itens.push(...mais);
+      empacotar();
       dimensionar();
-      // a última fileira podia estar incompleta: completa em vez de refazer
-      const ultima = Math.floor(antes / colunas);
-      const el = antes % colunas ? filas.get(ultima) : null;
-      if (el) encher(el, ultima, antes % colunas);
+      // a última fileira podia estar incompleta: refaz só ela (as de cima não mudam)
+      const el = ultima >= 0 ? filas.get(ultima) : null;
+      if (el && el.childElementCount !== (inicios[ultima + 1] ?? itens.length) - inicios[ultima]) {
+        el.replaceChildren();
+        encher(el, ultima);
+      }
       agendar();
     },
     get tamanho() { return itens.length; },
