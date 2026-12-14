@@ -32,6 +32,14 @@ const NOTA = `(v.ordem + CASE
       ELSE -120 - LEAST(1 - v.outro_preco / v.preco, 0.5) * 400 END
     ELSE 0 END)`;
 
+// Desconto absurdo: o quanto a oferta está abaixo do que dá para conferir, o que for maior entre
+//   - o preço de costume do próprio mercado (só quando o veredito já é "de verdade") e
+//   - o mesmo produto (mesmo código de barras e embalagem) no concorrente mais barato da cidade.
+// O "de" anunciado pelo mercado não entra: é justamente o número em que a Lupa não confia.
+export const ABSURDO = 0.4;
+const ABSURDEZ = `GREATEST(CASE WHEN v.grupo = 'real' THEN v.desc_real END,
+  CASE WHEN v.cidade = 1 AND v.outro_preco > 0 THEN 1 - v.preco / v.outro_preco END)`;
+
 const ORDENS = {
   melhores: `${NOTA} DESC, v.preco ASC`,
   desconto: `COALESCE(CASE WHEN v.grupo IN ('real','parcial') THEN v.desc_real END, v.desc_anunciado, 0) DESC, v.ordem DESC`,
@@ -44,7 +52,8 @@ const CAMPOS = `v.fonte_id AS fonte, v.item_id AS item, f.mercado, i.nome, i.mar
   v.preco, v.preco_de AS precoDe, v.ref, v.desc_anunciado AS descAnunciado, v.desc_real AS descReal,
   v.dias_hist AS diasHist, v.dias_preco AS diasPreco, v.dias_oferta AS diasOferta, v.menor_em AS menorEm, v.inicio_preco AS inicioPreco,
   v.reduflacao, v.unit, v.unit_un AS unitUn, v.selo, v.preco_atacado AS precoAtacado, v.qtd_atacado AS qtdAtacado, v.resumo,
-  v.cidade, v.outro_preco AS outroPreco, v.outro_mercado AS outroMercado, v.outro_fonte AS outroFonte, v.outro_item AS outroItem`;
+  v.cidade, v.outro_preco AS outroPreco, v.outro_mercado AS outroMercado, v.outro_fonte AS outroFonte, v.outro_item AS outroItem,
+  ${ABSURDEZ} AS absurdez`;
 
 const CIDADES = { menor: 'v.cidade = 1', outro: 'v.cidade = -1' };
 
@@ -99,6 +108,7 @@ export function criarConsultas(db, { foto = () => null } = {}) {
       reduflacao: l.reduflacao ? JSON.parse(l.reduflacao) : null,
       resumo: l.resumo, serie, janela,
       cidade: l.cidade ?? null, menorDaCidade: l.cidade === 1, outro,
+      absurdez: l.absurdez >= ABSURDO ? r3(l.absurdez) : null,
     };
   }
 
@@ -106,6 +116,7 @@ export function criarConsultas(db, { foto = () => null } = {}) {
     const onde = ['f.praca = ?', 'f.ativa = 1'];
     const args = [o.praca];
     if (o.grupo === 'reduflacao') onde.push('v.reduflacao IS NOT NULL');
+    else if (o.grupo === 'absurdo') onde.push('v.em_oferta = 1', `${ABSURDEZ} >= ${ABSURDO}`);
     else {
       onde.push('v.em_oferta = 1');
       if (o.grupo && GRUPOS[o.grupo] && ignorar !== 'grupo') { onde.push('v.grupo = ?'); args.push(o.grupo); }
@@ -124,7 +135,8 @@ export function criarConsultas(db, { foto = () => null } = {}) {
     const { onde, args } = filtro(o);
     // Vendo só o que está mais barato em outro mercado, a pergunta é "onde a diferença é maior?"
     const melhores = !ORDENS[o.ordem] || o.ordem === 'melhores';
-    const ordem = melhores && o.cidade === 'outro' ? '(1 - v.outro_preco / v.preco) DESC, v.preco DESC' : ORDENS[o.ordem] || ORDENS.melhores;
+    const ordem = melhores && o.grupo === 'absurdo' ? `${ABSURDEZ} DESC, v.preco ASC`
+      : melhores && o.cidade === 'outro' ? '(1 - v.outro_preco / v.preco) DESC, v.preco DESC' : ORDENS[o.ordem] || ORDENS.melhores;
     const [linhas, { n: total }] = await Promise.all([
       db.prepare(`SELECT ${CAMPOS} ${DE} WHERE ${onde} ORDER BY ${ordem}, v.fonte_id, v.item_id LIMIT ? OFFSET ?`).all(...args, tamanho, (pagina - 1) * tamanho),
       db.prepare(`SELECT COUNT(*) AS n ${DE} WHERE ${onde}`).get(...args),
@@ -137,20 +149,22 @@ export function criarConsultas(db, { foto = () => null } = {}) {
       const f = filtro(o, ignorar);
       return Object.fromEntries((await db.prepare(`SELECT ${coluna} AS k, COUNT(*) AS n ${DE} WHERE ${f.onde} GROUP BY ${coluna}`).all(...f.args)).map((x) => [x.k, x.n]));
     };
-    const semGrupo = { ...o, grupo: o.grupo === 'reduflacao' ? null : o.grupo };
+    const semGrupo = { ...o, grupo: o.grupo === 'reduflacao' || o.grupo === 'absurdo' ? null : o.grupo };
     const fGrupo = filtro(semGrupo, 'grupo');
     const fRedu = filtro({ ...o, grupo: 'reduflacao' });
+    const fAbsurdo = filtro({ ...o, grupo: 'absurdo' });
     const fCidade = filtro(o, 'cidade');
-    const [porMercado, porGrupo, reduflacao, cidade, porSetor] = await Promise.all([
+    const [porMercado, porGrupo, reduflacao, absurdo, cidade, porSetor] = await Promise.all([
       conta('f.mercado', 'mercado'),
       db.prepare(`SELECT v.grupo AS k, COUNT(*) AS n ${DE} WHERE ${fGrupo.onde} GROUP BY v.grupo`).all(...fGrupo.args)
         .then((ls) => Object.fromEntries(ls.map((x) => [x.k, x.n]))),
       db.prepare(`SELECT COUNT(*) AS n ${DE} WHERE ${fRedu.onde}`).get(...fRedu.args).then((r) => r.n),
+      db.prepare(`SELECT COUNT(*) AS n ${DE} WHERE ${fAbsurdo.onde}`).get(...fAbsurdo.args).then((r) => r.n),
       db.prepare(`SELECT COUNT(*) FILTER (WHERE v.cidade = 1) AS menor, COUNT(*) FILTER (WHERE v.cidade = -1) AS outro ${DE} WHERE ${fCidade.onde}`)
         .get(...fCidade.args).then((c) => ({ menor: c.menor, outro: c.outro })),
       conta('i.setor', 'setor'),
     ]);
-    const contagem = { mercado: porMercado, grupo: { ...porGrupo, reduflacao }, setor: porSetor, cidade };
+    const contagem = { mercado: porMercado, grupo: { ...porGrupo, reduflacao, absurdo }, setor: porSetor, cidade };
 
     return { total, pagina, tamanho, temMais: pagina * tamanho < total, itens, contagem };
   }
