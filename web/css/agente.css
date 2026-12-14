@@ -379,6 +379,7 @@
 .ag-barra-m[data-mercado="savegnago"] .ag-trilho i { background: var(--savegnago); }
 .ag-barra-m[data-mercado="atacadao"] .ag-trilho i { background: var(--atacadao); }
 .ag-barra-m[data-mercado="tenda"] .ag-trilho i { background: var(--tenda); }
+.ag-barra-m[data-mercado="americanas"] .ag-trilho i { background: var(--americanas); }
 .ag-barra-m .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
 .ag-barra-m .v small { display: block; font-weight: 500; color: var(--critico-tinta); font-size: 11px; }
 .ag-barra-m.melhor .v { color: var(--bom-tinta); }

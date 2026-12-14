@@ -12,10 +12,11 @@
   --papel: #ffffff;
   --acento: #1f5fd0;
 
-  /* mercados (paleta categórica validada: azul, laranja, água) */
+  /* mercados (paleta categórica: azul, laranja, água, carmim) */
   --savegnago: #257de0;
   --atacadao: #f47230;
   --tenda: #00b894;
+  --americanas: #d6246e;
 
   /* veredito (paleta de estado: sempre com ícone e rótulo, nunca só a cor) */
   --bom: #0aac23;
@@ -134,6 +135,7 @@ table { border-collapse: collapse; }
 .ponto[data-mercado="savegnago"] { background: var(--savegnago); }
 .ponto[data-mercado="atacadao"] { background: var(--atacadao); }
 .ponto[data-mercado="tenda"] { background: var(--tenda); }
+.ponto[data-mercado="americanas"] { background: var(--americanas); }
 
 .num { font-variant-numeric: tabular-nums; }
 

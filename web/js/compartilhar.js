@@ -7,7 +7,7 @@ import { brl, nomeMercado } from './util.js';
 const L = 1080;            // largura da imagem
 const M = 64;              // margem do cupom
 const LINHA = 76;          // altura de cada item
-const CORES = { savegnago: '#257de0', atacadao: '#f47230', tenda: '#00b894' };
+const CORES = { savegnago: '#257de0', atacadao: '#f47230', tenda: '#00b894', americanas: '#d6246e' };
 const FONTE = '"Segoe UI", system-ui, -apple-system, Roboto, sans-serif';
 const EMOJI = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
 
