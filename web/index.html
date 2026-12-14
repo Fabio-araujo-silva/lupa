@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/vidro.css">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/agente.css">
   <!-- login com Google pela vitrine (só o site público usa; sem internet a Lupa segue sem ele) -->
   <script src="https://fabio-araujo.vercel.app/login.js" defer></script>
   <script type="module" src="/js/app.js"></script>
@@ -23,6 +24,9 @@
       <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
       <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
       <symbol id="i-seta" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="m3.5 20.5 1.4-4.2a8.5 8.5 0 1 1 3 3Z"/><path d="M9 8.8c.2 3.3 2.9 6 6.2 6.2l1.3-1.6-2.1-1.1-1 .9a4 4 0 0 1-2.6-2.6l.9-1-1.1-2.1Z"/></symbol>
+      <symbol id="i-fogo" viewBox="0 0 24 24"><path d="M12 3c.8 3.6 5.5 5.6 5.5 10.3a5.5 5.5 0 0 1-11 0c0-2.6 1.6-4 2.6-5.3.4 1.6 1.1 2.6 2.1 3.1-.1-3 -.6-5.4.8-8.1Z"/></symbol>
       <symbol id="i-baixo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="i-certo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.4 2.8 2.800L16.2 9.5"/></symbol>
       <symbol id="i-meio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></symbol>
@@ -102,6 +106,7 @@
         <button type="button" class="chip" data-grupo="parcial" aria-pressed="false" title="O desconto real é bem menor que o anunciado"><svg class="ic" aria-hidden="true"><use href="#i-meio"/></svg><span>Inflado</span></button>
         <button type="button" class="chip" data-grupo="falsa" aria-pressed="false" title="Anunciado como oferta, mas é o preço de sempre"><svg class="ic" aria-hidden="true"><use href="#i-cartaz"/></svg><span>Só no cartaz</span></button>
         <button type="button" class="chip" data-grupo="reduflacao" aria-pressed="false" title="A embalagem encolheu (reduflação)"><svg class="ic" aria-hidden="true"><use href="#i-encolheu"/></svg><span>Encolheu</span></button>
+        <button type="button" class="chip" data-grupo="absurdo" aria-pressed="false" title="Desconto absurdo: 40% ou mais abaixo do preço de costume ou do mesmo produto no concorrente"><svg class="ic" aria-hidden="true"><use href="#i-fogo"/></svg><span>Absurdo</span></button>
       </div>
       <span class="divisor" aria-hidden="true"></span>
       <div class="chips" id="chips-cidade" role="group" aria-label="O mesmo produto nos outros mercados">
@@ -179,6 +184,24 @@
         <svg class="ic" aria-hidden="true"><use href="#i-fechar"/></svg>
       </button>
       <div class="ficha-corpo" id="ficha-corpo"></div>
+    </div>
+  </dialog>
+
+  <!-- agente do carrinho -->
+  <button class="ag-botao" id="ag-botao" type="button" aria-haspopup="dialog" aria-label="Montar carrinho com IA"></button>
+  <dialog class="agente" id="agente" aria-label="Agente de compras">
+    <div class="ag-caixa">
+      <div class="ag-topo">
+        <button class="botao-vidro so-icone ag-voltar" id="ag-voltar" type="button" aria-label="Voltar" hidden>
+          <svg class="ic" aria-hidden="true" style="transform: rotate(-135deg)"><use href="#i-seta"/></svg>
+        </button>
+        <span class="ag-titulo">Agente de compras</span>
+        <span class="espaco"></span>
+        <button class="botao-vidro so-icone" id="ag-fechar" type="button" aria-label="Fechar">
+          <svg class="ic" aria-hidden="true"><use href="#i-fechar"/></svg>
+        </button>
+      </div>
+      <div class="ag-palco" id="ag-palco"></div>
     </div>
   </dialog>
 

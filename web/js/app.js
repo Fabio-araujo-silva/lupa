@@ -8,9 +8,10 @@ import { criarCartao, marcarLargos } from './cartao.js';
 import { criarJanela, barraFixa } from './janela.js';
 import { criarFicha } from './ficha.js';
 import { criarPaineis } from './lojas.js';
+import { criarAgente } from './agente.js';
 
 const TAMANHO = 48;
-const GRUPOS = ['real', 'parcial', 'falsa', 'conferindo', 'reduflacao'];
+const GRUPOS = ['real', 'parcial', 'falsa', 'conferindo', 'reduflacao', 'absurdo'];
 // o mesmo produto nos outros mercados: 'menor' = ninguém vende mais barato, 'outro' = há mais barato
 const CIDADES = ['menor', 'outro'];
 
@@ -194,7 +195,11 @@ function pintarSetores(contagem) {
 
 function pintarCabecaOfertas() {
   cabeca.dataset.modo = 'ofertas';
-  por(cabeca, setores, ordemEl);
+  // no filtro de desconto absurdo, um selo discreto (o meme do crédito social)
+  const selo = st.grupo === 'absurdo'
+    ? h('img', { class: 'selo-absurdo', src: '/img/desconto-absurdo.png', alt: '+30.000.000 de crédito social', title: 'Desconto absurdo', width: 300, height: 202, decoding: 'async' })
+    : null;
+  por(cabeca, setores, selo, ordemEl);
 }
 
 // o servidor já manda marca e título com a grafia certa; aqui só garante a inicial maiúscula
@@ -335,7 +340,7 @@ async function carregarBusca(serie) {
 }
 
 // Na busca os filtros valem sobre o que já veio do servidor (o veredito e a comparação entre mercados).
-const passaGrupo = (c) => !st.grupo || (st.grupo === 'reduflacao' ? Boolean(c.reduflacao) : c.emOferta && c.grupo === st.grupo);
+const passaGrupo = (c) => !st.grupo || (st.grupo === 'reduflacao' ? Boolean(c.reduflacao) : st.grupo === 'absurdo' ? c.emOferta && Boolean(c.absurdez) : c.emOferta && c.grupo === st.grupo);
 const passaCidade = (c) => !st.cidade || (st.cidade === 'menor' ? c.cidade === 1 : c.cidade === -1);
 
 function pintarBusca() {
@@ -446,6 +451,12 @@ const ficha = criarFicha({
     history.replaceState(history.state?.p ? { p: `${fonte}-${item}` } : null, '', endereco({ p: `${fonte}-${item}` }));
     ficha.abrir(fonte, item, null);
   },
+});
+
+criarAgente({
+  estado: () => st.dados,
+  abrirProduto: (fonte, item) => abrirProduto(`${fonte}-${item}`),
+  entrar: () => login.entrar(),
 });
 
 function abrirProduto(id, { empurrar = true } = {}) {
