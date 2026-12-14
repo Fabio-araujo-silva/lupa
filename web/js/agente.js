@@ -1,0 +1,672 @@
+// Lupa: o agente do carrinho. A pessoa fala ou escreve uma lista, uma receita ou uma vontade; a IA transforma
+// em itens e faz perguntas de sim ou não; a pessoa diz onde quer comprar; o servidor monta o carrinho mais barato.
+// Depois dá para trocar cada item por um similar, mudar quantidades, mandar a imagem no WhatsApp e, numa
+// próxima vez, repetir a compra vendo o que mudou de preço.
+
+import { $, h, por, icone, brl, nomeMercado, aviso } from './util.js';
+import { api } from './api.js';
+import { ouvir, vozDisponivel } from './voz.js';
+import { cenaLendo, cenaCaixa, contar, explodir, svgCarrinho } from './agente-cena.js';
+import { compras, guardarCompra } from './historico.js';
+import { compartilharNoWhatsApp } from './compartilhar.js';
+
+const MINIMO_CAIXA = 4200;     // a cena do caixa dura pelo menos isso (é rápida no servidor, mas é a parte bonita)
+const MINIMO_REPETIR = 2600;
+const EXEMPLOS = ['Bolo de chocolate pra 8 pessoas', 'Churrasco pra 10', 'Café da manhã da semana', 'Arroz, feijão, café, leite e papel higiênico'];
+const MODOS = { um: 'Tudo num mercado só', mercado: 'Num mercado que eu escolho', qualquer: 'Onde estiver mais barato' };
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const dataCurta = (iso) => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+
+function ilustracao(tipo) {
+  const svg = (conteudo) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    el.setAttribute('viewBox', '0 0 48 48');
+    el.setAttribute('aria-hidden', 'true');
+    for (const [tag, attrs] of conteudo) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) c.setAttribute(k, v);
+      el.append(c);
+    }
+    return el;
+  };
+  const predio = (x, w, cor) => [
+    ['rect', { x, y: 16, width: w, height: 24, rx: 3, fill: cor }],
+    ['rect', { x: x - 1, y: 12, width: w + 2, height: 6, rx: 2, fill: '#0e1526', opacity: 0.18 }],
+    ['rect', { x: x + w / 2 - 3, y: 30, width: 6, height: 10, rx: 1, fill: '#fff', opacity: 0.9 }],
+  ];
+  if (tipo === 'um') return svg([...predio(10, 28, '#1f5fd0'), ['path', { d: 'M24 4l2.5 5 5.5.8-4 3.9.9 5.5L24 16.6 19.1 19.2l.9-5.5-4-3.9 5.5-.8z', fill: '#fbb315' }]]);
+  if (tipo === 'mercado') return svg([...predio(10, 28, '#0b8f6a'), ['path', { d: 'M24 2c-4 0-7 3-7 7 0 5 7 11 7 11s7-6 7-11c0-4-3-7-7-7z', fill: '#dc3c3d' }], ['circle', { cx: 24, cy: 9, r: 2.6, fill: '#fff' }]]);
+  return svg([...predio(3, 13, '#257de0'), ...predio(17.5, 13, '#f47230'), ...predio(32, 13, '#00b894'), ['path', { d: 'M8 8h32', stroke: '#0aac23', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': '1 6' }]]);
+}
+
+/**
+ * @param {object} o
+ * @param {() => object} o.estado  o /api/estado da tela (mercados, conta)
+ * @param {(fonte:number, item:number) => void} o.abrirProduto
+ * @param {() => void} o.entrar     login com o Google
+ */
+export function criarAgente({ estado, abrirProduto, entrar }) {
+  const dialogo = $('#agente');
+  const palco = $('#ag-palco');
+  const voltar = $('#ag-voltar');
+  const botao = $('#ag-botao');
+
+  let cena = null;           // cena animada em curso (para parar quando sai da etapa)
+  let escuta = null;         // microfone ligado
+  let pilha = [];            // etapas anteriores (botão voltar)
+  let serie = 0;             // descarta respostas de pedidos abandonados
+
+  const s = {
+    texto: '', pedido: null, itens: [], modo: 'qualquer', mercado: null,
+    resp: null,              // resposta do /montar
+    linhas: [],              // [{ id, titulo, emoji, qtd, escolha: id|null, alternativas: [{id,tipo}] }]
+    produtos: new Map(),     // id -> cartão enxuto
+    compraId: null, origem: null, anteriores: null,
+  };
+
+  const mercadosDaPraca = () => (estado()?.fontes || []).map((f) => f.mercado).filter((m, i, a) => a.indexOf(m) === i);
+  const logado = () => !estado()?.conta?.publico || Boolean(estado()?.conta?.usuario);
+
+  // ---------- troca de etapas (a antiga sai para a esquerda, a nova entra pela direita) ----------
+
+  function mostrar(conteudo, { centro = false, empilhar = true, nome = '' } = {}) {
+    pararCena();
+    pararEscuta();
+    const velha = palco.querySelector('.ag-etapa:not(.saindo)');
+    const nova = h('section', { class: `ag-etapa${centro ? ' centro' : ''}`, 'data-etapa': nome }, conteudo);
+    if (velha) {
+      if (empilhar && velha.dataset.etapa && !/lendo|caixa/.test(velha.dataset.etapa)) pilha.push(velha.dataset.etapa);
+      velha.classList.add('saindo');
+      velha.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' })
+        .onfinish = () => velha.remove();
+    }
+    palco.append(nova);
+    nova.animate([{ opacity: 0, transform: 'translateX(32px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.3,1.36,0.5,1)', delay: velha ? 90 : 0, fill: 'backwards' });
+    voltar.hidden = !pilha.length || /lendo|caixa/.test(nome);
+    return nova;
+  }
+  function pararCena() { cena?.parar(); cena = null; }
+  function pararEscuta() { if (escuta) { escuta.parar(); escuta = null; } }
+
+  voltar.addEventListener('click', () => {
+    const anterior = pilha.pop();
+    voltar.hidden = !pilha.length;
+    if (anterior === 'pedido') etapaPedido({ empilhar: false });
+    else if (anterior === 'onde') etapaOnde({ empilhar: false });
+    else if (anterior === 'perguntas') etapaPerguntas({ empilhar: false });
+    else etapaPedido({ empilhar: false });
+  });
+
+  // ---------- abrir e fechar ----------
+
+  function abrir() {
+    if (dialogo.open) return;
+    pilha = [];
+    dialogo.showModal();
+    if (s.linhas.length && s.resp) etapaCarrinho({ empilhar: false, animar: false });
+    else etapaPedido({ empilhar: false });
+  }
+  botao.addEventListener('click', abrir);
+  $('#ag-fechar').addEventListener('click', () => dialogo.close());
+  dialogo.addEventListener('close', () => { pararCena(); pararEscuta(); serie++; });
+  dialogo.addEventListener('click', (ev) => { if (ev.target === dialogo) dialogo.close(); });
+  por(botao, svgCarrinho({ cheio: true, classe: 'ag-carrinho' }), h('span', { class: 'rot' }, 'Montar carrinho'), h('span', { class: 'ag-ia' }, 'IA'));
+
+  // ---------- 1. o pedido ----------
+
+  function etapaPedido({ empilhar = true } = {}) {
+    const campo = h('textarea', { id: 'ag-texto', placeholder: 'Ex.: quero fazer um bolo de chocolate, e preciso de café, leite e papel higiênico', 'aria-label': 'O que você quer comprar?' });
+    campo.value = s.texto;
+    const aoVivo = h('div', { class: 'ag-ao-vivo', 'aria-live': 'polite' });
+    const motor = h('span', { class: 'ag-mic-motor' });
+    const mic = h('button', { class: 'ag-mic', type: 'button', 'aria-label': 'Falar o pedido', title: 'Falar o pedido' }, icone('mic'));
+    const continuar = h('button', { class: 'ag-primario', type: 'button', disabled: !campo.value.trim() }, 'Continuar', icone('seta'));
+    campo.addEventListener('input', () => { s.texto = campo.value; continuar.disabled = !campo.value.trim(); });
+    campo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) continuar.click(); });
+
+    // microfone: o texto confirmado entra no campo; o trecho que ainda está mudando aparece embaixo, mais claro
+    let base = '';
+    mic.hidden = !vozDisponivel();
+    mic.addEventListener('click', async () => {
+      if (escuta) { mic.classList.remove('ouvindo'); const e = escuta; escuta = null; await e.parar(); return; }
+      base = campo.value.trim();
+      mic.classList.add('conectando');
+      try {
+        escuta = await ouvir({
+          aoTexto: (confirmado, parcial) => {
+            campo.value = [base, confirmado].filter(Boolean).join(base && confirmado ? ', ' : '');
+            s.texto = campo.value;
+            continuar.disabled = !campo.value.trim();
+            aoVivo.textContent = parcial;
+          },
+          aoNivel: (n) => mic.style.setProperty('--nivel', n.toFixed(2)),
+          aoComecar: (m) => {
+            mic.classList.remove('conectando'); mic.classList.add('ouvindo');
+            mic.setAttribute('aria-label', 'Parar de ouvir');
+            motor.textContent = m === 'elevenlabs' ? 'ElevenLabs' : 'ditado';
+          },
+          aoParar: (erro) => {
+            mic.classList.remove('ouvindo', 'conectando'); mic.setAttribute('aria-label', 'Falar o pedido');
+            aoVivo.textContent = ''; motor.textContent = ''; escuta = null;
+            if (erro) aviso(erro);
+          },
+        });
+      } catch (e) {
+        mic.classList.remove('conectando', 'ouvindo');
+        aviso(e.message);
+      }
+    });
+    continuar.addEventListener('click', () => entender(campo.value.trim()));
+
+    const exemplos = h('div', { class: 'ag-exemplos' }, ...EXEMPLOS.map((x) => h('button', {
+      class: 'ag-exemplo', type: 'button', onclick: () => { campo.value = x; s.texto = x; continuar.disabled = false; campo.focus(); },
+    }, x)));
+
+    const antigas = compras().slice(0, 4);
+    const repetir = antigas.length ? h('div', { class: 'ag-repetir' },
+      h('h3', null, icone('atualiza'), 'Repetir uma compra'),
+      h('div', { class: 'ag-compras' }, ...antigas.map((c) => h('button', { class: 'ag-compra', type: 'button', onclick: () => repetirCompra(c) },
+        h('span', { class: 'emojis' }, c.linhas.map((l) => l.emoji || '🛒').slice(0, 8).join('')),
+        h('span', { class: 't' }, c.titulo || c.pedido),
+        h('span', { class: 'd' }, `${dataCurta(c.quando)} · ${c.linhas.length} itens · `, h('span', { class: 'v' }, brl(c.total))),
+        h('span', { class: 'rep' }, 'Repetir com os preços de hoje', icone('seta')))))) : null;
+
+    const semLogin = !logado() ? h('p', { class: 'ag-nota' }, 'Sem entrar, cada linha vira um item. ',
+      h('button', { class: 'lnk', type: 'button', onclick: entrar }, 'Entre com o Google'), ' para a IA entender receitas e fazer perguntas.') : null;
+
+    mostrar([
+      h('h2', { class: 'ag-h' }, 'O que vamos comprar?'),
+      h('p', { class: 'ag-sub' }, 'Fale ou escreva uma lista, uma receita ou só o que você quer fazer. Eu acho tudo nos mercados da cidade.'),
+      h('div', { class: 'ag-entrada' }, campo, aoVivo, mic, motor),
+      exemplos, semLogin,
+      h('div', { class: 'ag-acoes' }, h('span', { class: 'espaco' }), continuar),
+      repetir,
+    ], { empilhar, nome: 'pedido' });
+    requestAnimationFrame(() => campo.focus());
+  }
+
+  // ---------- lendo (a IA entende o pedido) ----------
+
+  async function entender(texto) {
+    if (!texto) return;
+    const minha = ++serie;
+    s.texto = texto;
+    const c = cenaLendo(texto);
+    mostrar(c.el, { centro: true, nome: 'lendo' }); // mostrar() para a cena anterior; a nova só vale depois
+    cena = c;
+    try {
+      const r = await api.entender(texto);
+      if (minha !== serie) return;
+      await c.pronto();
+      if (minha !== serie) return;
+      if (!r.itens?.length) { aviso('Não achei itens de mercado nesse pedido. Tente de outro jeito.'); etapaPedido({ empilhar: false }); return; }
+      s.pedido = r;
+      s.itens = r.itens.map((i) => ({ ...i }));
+      s.respostas = new Map();
+      s.anteriores = null; s.origem = null; s.compraId = null;
+      if (r.recusada === 'limite') aviso('Você usou as buscas com IA de hoje: montei a lista item por item.');
+      etapaOnde();
+    } catch (e) {
+      if (minha !== serie) return;
+      aviso(e.message);
+      etapaPedido({ empilhar: false });
+    }
+  }
+
+  // ---------- 2. onde comprar ----------
+
+  function etapaOnde({ empilhar = true } = {}) {
+    const mercados = mercadosDaPraca();
+    const chips = h('div', { class: 'ag-itens-chips' }, ...s.itens.map((it, i) => h('span', { class: 'ag-item-chip', style: { 'animation-delay': `${i * 40}ms` } },
+      h('span', { class: 'e' }, it.emoji || '🛒'), it.titulo, it.quantidade > 1 ? h('span', { class: 'q' }, `×${it.quantidade}`) : null)));
+    const escolher = (modo, mercado = null) => {
+      s.modo = modo; s.mercado = mercado;
+      if (s.pedido?.perguntas?.length && !s.pedido.respondido) etapaPerguntas();
+      else montar();
+    };
+    const lista = h('div', { class: 'ag-onde' });
+    for (const modo of ['um', 'mercado', 'qualquer']) {
+      const d = {
+        um: 'Escolho o mercado em que o carrinho inteiro sai mais barato.',
+        mercado: 'Você diz qual; eu acho tudo lá.',
+        qualquer: 'Cada item no mercado mais barato. Mais economia, mais paradas.',
+      }[modo];
+      const op = h('button', { class: 'ag-opcao', type: 'button', 'aria-pressed': String(s.modo === modo && empilhar === false) },
+        h('span', { class: 'ilu' }, ilustracao(modo)),
+        h('span', null, h('div', { class: 't' }, MODOS[modo]), h('div', { class: 'd' }, d)),
+        h('span', { class: 'seta' }, icone('seta')));
+      if (modo === 'mercado') {
+        const quais = h('div', { class: 'ag-mercados-escolha', hidden: true }, ...mercados.map((m) => h('button', {
+          class: 'ag-mercado-btn', type: 'button', onclick: (ev) => { ev.stopPropagation(); escolher('mercado', m); },
+        }, h('i', { class: 'ponto', 'data-mercado': m }), nomeMercado(m))));
+        op.append(quais);
+        op.addEventListener('click', () => {
+          quais.hidden = !quais.hidden;
+          op.setAttribute('aria-pressed', String(!quais.hidden));
+          if (!quais.hidden) quais.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.3,1.36,0.5,1)' });
+        });
+      } else op.addEventListener('click', () => escolher(modo));
+      lista.append(op);
+    }
+    const nota = s.pedido?.modo === 'simples' && s.pedido?.recusada === 'login'
+      ? h('p', { class: 'ag-nota' }, 'Montei a lista item por item. ', h('button', { class: 'lnk', type: 'button', onclick: entrar }, 'Entre com o Google'), ' para a IA entender o pedido.')
+      : null;
+    mostrar([
+      h('h2', { class: 'ag-h' }, 'Onde você quer comprar?'),
+      h('p', { class: 'ag-sub' }, s.pedido?.resumo || `${s.itens.length} itens.`),
+      chips, lista, nota,
+    ], { empilhar, nome: 'onde' });
+  }
+
+  // ---------- 3. perguntas de sim ou não ----------
+
+  function aplicarResposta(p, sim) {
+    const r = sim ? p.sim : p.nao;
+    const it = s.itens.find((x) => x.id === p.item);
+    if (!it) return;
+    if (r.acao === 'remover') s.itens = s.itens.filter((x) => x.id !== p.item);
+    else if (r.acao === 'ajustar') {
+      if (r.marca) it.marca = r.marca;
+      if (r.termos?.length) it.termos = r.termos;
+      if (r.evitar?.length) it.evitar = [...new Set([...(it.evitar || []), ...r.evitar])];
+    }
+  }
+
+  function etapaPerguntas({ empilhar = true } = {}) {
+    // recomeça das respostas zeradas (voltar e responder de novo não acumula)
+    s.itens = s.pedido.itens.map((i) => ({ ...i }));
+    const perguntas = s.pedido.perguntas;
+    const pilhaCartas = h('div', { class: 'ag-perguntas' });
+    const pontos = h('div', { class: 'ag-pontos', 'aria-hidden': 'true' }, ...perguntas.map(() => h('i')));
+    const emojiDe = (p) => s.pedido.itens.find((i) => i.id === p.item)?.emoji || '🛒';
+    const tituloDe = (p) => s.pedido.itens.find((i) => i.id === p.item)?.titulo || '';
+    let atual = 0;
+    const cartas = perguntas.map((p, k) => {
+      const sim = h('button', { class: 'ag-sim', type: 'button' }, icone('certo'), 'Sim');
+      const nao = h('button', { class: 'ag-nao', type: 'button' }, icone('fechar'), 'Não');
+      const carta = h('div', { class: 'ag-carta', 'data-pos': String(Math.min(k, 3)), role: 'group', 'aria-label': p.texto },
+        h('div', { class: 'e', 'aria-hidden': 'true' }, emojiDe(p)),
+        h('div', { class: 'item' }, tituloDe(p)),
+        h('div', { class: 'q' }, p.texto),
+        h('div', { class: 'botoes' }, nao, sim));
+      sim.addEventListener('click', () => responder(true));
+      nao.addEventListener('click', () => responder(false));
+      return carta;
+    });
+    for (let k = cartas.length - 1; k >= 0; k--) pilhaCartas.append(cartas[k]);
+    const marcar = () => [...pontos.children].forEach((p, k) => { p.className = k < atual ? 'feito' : k === atual ? 'agora' : ''; });
+    marcar();
+
+    function responder(sim) {
+      const p = perguntas[atual];
+      if (!p) return;
+      aplicarResposta(p, sim);
+      const carta = cartas[atual];
+      carta.classList.add(sim ? 'sai-sim' : 'sai-nao');
+      carta.setAttribute('aria-hidden', 'true');
+      setTimeout(() => carta.remove(), 500);
+      atual++;
+      cartas.slice(atual).forEach((c, k) => c.setAttribute('data-pos', String(Math.min(k, 3))));
+      marcar();
+      if (atual >= perguntas.length) {
+        s.pedido.respondido = true;
+        setTimeout(() => montar(), 420);
+      } else cartas[atual].querySelector('.ag-sim').focus({ preventScroll: true });
+    }
+
+    const etapa = mostrar([
+      h('h2', { class: 'ag-h', style: { 'text-align': 'center' } }, 'Só umas perguntas rápidas'),
+      h('p', { class: 'ag-sub', style: { 'text-align': 'center' } }, `${perguntas.length} ${perguntas.length === 1 ? 'pergunta' : 'perguntas'} para acertar o carrinho.`),
+      pilhaCartas, pontos,
+      h('p', { class: 'ag-dica-teclas' }, 'Atalhos: S para sim, N para não'),
+    ], { empilhar, nome: 'perguntas' });
+    etapa.tabIndex = -1;
+    etapa.addEventListener('keydown', (ev) => {
+      if (ev.key === 's' || ev.key === 'S' || ev.key === 'ArrowRight') responder(true);
+      else if (ev.key === 'n' || ev.key === 'N' || ev.key === 'ArrowLeft') responder(false);
+    });
+    requestAnimationFrame(() => etapa.focus({ preventScroll: true }));
+  }
+
+  // ---------- 4. o caixa (o servidor monta) ----------
+
+  async function montar({ modo = s.modo, mercado = s.mercado, cenaCurta = false } = {}) {
+    const minha = ++serie;
+    s.modo = modo; s.mercado = mercado;
+    const mercados = mercado ? [mercado] : mercadosDaPraca();
+    const c = cenaCaixa(s.itens.map((i) => i.emoji || '🛒'), mercados);
+    mostrar(c.el, { centro: true, nome: 'caixa' });
+    cena = c;
+    const t0 = performance.now();
+    try {
+      const r = await api.montar({ itens: s.itens, modo, mercado, anteriores: s.anteriores || undefined });
+      const falta = (cenaCurta ? MINIMO_REPETIR : MINIMO_CAIXA) - (performance.now() - t0);
+      if (falta > 0) await espera(falta);
+      if (minha !== serie) return;
+      await c.pronto();
+      if (minha !== serie) return;
+      receber(r);
+      if (r.mudancas) etapaChat(r);
+      else etapaCarrinho();
+    } catch (e) {
+      if (minha !== serie) return;
+      aviso(e.message);
+      etapaOnde({ empilhar: false });
+    }
+  }
+
+  function receber(r) {
+    s.resp = r;
+    s.alterado = false;
+    for (const [id, p] of Object.entries(r.produtos)) s.produtos.set(id, p);
+    const chave = (x) => (x ? `${x.fonte}-${x.item}` : null);
+    s.linhas = r.linhas.map((l) => ({
+      id: l.id, titulo: l.titulo, emoji: l.emoji, qtd: l.qtd, escolha: chave(l.escolha),
+      alternativas: l.alternativas.map((a) => ({ id: chave(a), tipo: a.tipo })),
+    }));
+    s.compraId ??= `c${Date.now().toString(36)}`;
+    guardar();
+  }
+
+  // ---------- 5. o carrinho ----------
+
+  function contas() {
+    const porMercado = {};
+    let total = 0;
+    for (const l of s.linhas) {
+      const p = s.produtos.get(l.escolha);
+      if (!p) continue;
+      const v = p.preco * l.qtd;
+      total += v;
+      porMercado[p.mercado] = (porMercado[p.mercado] || 0) + v;
+    }
+    // quanto sairia o mesmo pedido no mercado mais caro que tem tudo (a economia de usar a Lupa)
+    const cheios = (s.resp?.porMercado || []).filter((m) => m.faltam === 0 && m.total > 0);
+    const pior = cheios.length ? Math.max(...cheios.map((m) => m.total)) : 0;
+    // só vale para o pedido como o servidor montou: mexeu em quantidade ou trocou item, a comparação não serve mais
+    const economia = !s.alterado && pior > total + 0.5 ? pior - total : 0;
+    return { total: Math.round(total * 100) / 100, porMercado, economia: Math.round(economia * 100) / 100 };
+  }
+
+  function guardar() {
+    const c = contas();
+    const linhas = s.linhas.filter((l) => s.produtos.get(l.escolha)).map((l) => {
+      const p = s.produtos.get(l.escolha);
+      return { id: l.id, titulo: l.titulo, emoji: l.emoji, qtd: l.qtd, fonte: p.fonte, item: p.item, nome: p.nome, preco: p.preco, mercado: p.mercado };
+    });
+    if (!linhas.length) return;
+    guardarCompra({
+      id: s.compraId, quando: new Date().toISOString(), pedido: s.texto, titulo: tituloDaCompra(),
+      modo: s.modo, mercado: s.mercado, itens: s.itens, linhas, total: c.total,
+    });
+  }
+  const tituloDaCompra = () => (s.pedido?.resumo || s.texto || 'Compra').split(':')[0].slice(0, 60);
+
+  function linhaEl(l, i) {
+    const p = s.produtos.get(l.escolha);
+    if (!p) {
+      return h('div', { class: 'ag-linha falta', style: { '--i': i }, 'data-id': l.id },
+        h('div', { class: 'foto' }, l.emoji || '🛒'),
+        h('div', { class: 'meio' }, h('div', { class: 'titulo' }, l.titulo), h('div', { class: 'nome', role: 'text' }, s.modo === 'qualquer' ? 'Não achei em nenhum mercado.' : 'Não achei neste mercado.')),
+        h('div', null, l.alternativas.length ? h('button', { class: 'ag-secundario', type: 'button', onclick: () => abrirTroca(l) }, 'Ver parecidos') : null,
+          h('button', { class: 'ag-secundario', type: 'button', onclick: () => { s.linhas = s.linhas.filter((x) => x !== l); guardar(); etapaCarrinho({ empilhar: false, animar: false }); } }, 'Tirar')));
+    }
+    const sub = h('div', { class: 'sub' }, brl(p.preco * l.qtd));
+    const qtd = h('span', null, String(l.qtd));
+    const mudar = (d) => {
+      const n = Math.max(0, Math.min(99, l.qtd + d));
+      if (n === 0) { s.linhas = s.linhas.filter((x) => x !== l); guardar(); etapaCarrinho({ empilhar: false, animar: false }); return; }
+      l.qtd = n; s.alterado = true; qtd.textContent = String(n); sub.textContent = brl(p.preco * n);
+      sub.classList.remove('pulsa'); void sub.offsetWidth; sub.classList.add('pulsa');
+      atualizarTotais(); guardar();
+    };
+    const oferta = p.absurdez ? h('span', { class: 'selo-o' }, `🔥 −${Math.round(p.absurdez * 100)}%`)
+      : p.grupo === 'real' ? h('span', { class: 'selo-o' }, 'oferta de verdade') : null;
+    return h('div', { class: 'ag-linha', style: { '--i': i }, 'data-id': l.id },
+      h('div', { class: 'foto' }, p.img ? h('img', { src: p.img, alt: '', loading: 'lazy' }) : null, h('span', { class: 'e' }, l.emoji || '')),
+      h('div', { class: 'meio' },
+        h('div', { class: 'titulo' }, l.titulo),
+        h('button', { class: 'nome', type: 'button', title: 'Ver o histórico de preço', onclick: () => abrirProduto(p.fonte, p.item) }, p.nome),
+        h('div', { class: 'det' }, `${brl(p.preco)}${p.unit ? ` · ${brl(p.unit.valor)}/${p.unit.un}` : ''}`, oferta,
+          l.alternativas.length ? h('button', { class: 'trocar', type: 'button', onclick: () => abrirTroca(l) }, icone('troca'), 'Trocar') : null)),
+      h('div', { class: 'ag-qtd' }, h('button', { type: 'button', 'aria-label': 'Menos um', onclick: () => mudar(-1) }, '−'), qtd, h('button', { type: 'button', 'aria-label': 'Mais um', onclick: () => mudar(1) }, '+')),
+      sub);
+  }
+
+  let refs = null; // elementos do carrinho que mudam sem refazer tudo
+
+  function atualizarTotais() {
+    if (!refs) return;
+    const c = contas();
+    contar(refs.total, c.total, brl, 500);
+    refs.eco.hidden = !c.economia;
+    refs.ecoTxt.textContent = `Economia de ${brl(c.economia)} contra o mercado mais caro`;
+    for (const [m, el] of refs.subs) el.textContent = brl(c.porMercado[m] || 0);
+  }
+
+  function etapaCarrinho({ empilhar = true, animar = true } = {}) {
+    const c = contas();
+    const total = h('div', { class: 'v' }, brl(animar ? 0 : c.total));
+    total.dataset.v = animar ? 0 : c.total;
+    const ecoTxt = h('span');
+    const eco = h('div', { class: 'eco', hidden: !c.economia }, '💸', ecoTxt);
+    const modoTxt = s.modo === 'mercado' ? `Tudo no ${nomeMercado(s.mercado)}` : s.modo === 'um' && s.resp?.mercado ? `Tudo no ${nomeMercado(s.resp.mercado)}` : 'Cada item onde está mais barato';
+    const caixaTotal = h('div', { class: 'ag-total-caixa' },
+      h('div', null, h('div', { class: 'rot' }, `${s.linhas.length} itens`), total),
+      h('div', { class: 'modo' }, modoTxt), eco);
+
+    // trocar o modo refaz o carrinho com as mesmas quantidades
+    const seg = h('div', { class: 'ag-seg', role: 'group', 'aria-label': 'Onde comprar' },
+      ...[['um', 'Um mercado só'], ['qualquer', 'Mais barato de cada'], ...mercadosDaPraca().map((m) => [`m:${m}`, nomeMercado(m)])].map(([v, rot]) => {
+        const ativo = v === s.modo || (v === `m:${s.mercado}` && s.modo === 'mercado');
+        return h('button', { type: 'button', 'aria-pressed': String(ativo), onclick: () => {
+          if (ativo) return;
+          s.itens = s.itens.map((it) => ({ ...it, quantidade: s.linhas.find((l) => l.id === it.id)?.qtd ?? it.quantidade }))
+            .filter((it) => s.linhas.some((l) => l.id === it.id));
+          s.anteriores = null;
+          if (v.startsWith('m:')) montar({ modo: 'mercado', mercado: v.slice(2), cenaCurta: true });
+          else montar({ modo: v, mercado: null, cenaCurta: true });
+        } }, rot);
+      }));
+
+    // comparação dos mercados (quanto sairia o pedido inteiro em cada um)
+    const porM = s.resp?.porMercado || [];
+    const maior = Math.max(1, ...porM.map((m) => m.total));
+    const menorCheio = porM.filter((m) => m.faltam === 0).sort((a, b) => a.total - b.total)[0];
+    const comparar = h('div', { class: 'ag-comparar', 'aria-label': 'O pedido inteiro em cada mercado' }, h('div', { class: 'ag-comparar-t' }, 'O pedido inteiro em cada mercado'), ...porM.map((m) => {
+      const barra = h('i');
+      requestAnimationFrame(() => requestAnimationFrame(() => { barra.style.transform = `scaleX(${m.total / maior})`; }));
+      return h('div', { class: `ag-barra-m${m === menorCheio ? ' melhor' : ''}`, 'data-mercado': m.mercado },
+        h('span', { class: 'nome' }, h('i', { class: 'ponto', 'data-mercado': m.mercado }), nomeMercado(m.mercado)),
+        h('span', { class: 'ag-trilho' }, barra),
+        h('span', { class: 'v' }, brl(m.total), m.faltam ? h('small', null, `faltam ${m.faltam}`) : null));
+    }));
+
+    // itens agrupados por mercado
+    const grupos = new Map();
+    for (const l of s.linhas) {
+      const m = s.produtos.get(l.escolha)?.mercado || '_falta';
+      if (!grupos.has(m)) grupos.set(m, []);
+      grupos.get(m).push(l);
+    }
+    const subs = new Map();
+    let i = 0;
+    const blocos = [...grupos].sort(([a], [b]) => (a === '_falta') - (b === '_falta')).map(([m, ls]) => {
+      const sub = h('span', { class: 'sub' }, m === '_falta' ? '' : brl(c.porMercado[m] || 0));
+      if (m !== '_falta') subs.set(m, sub);
+      return h('div', { class: 'ag-grupo-m' },
+        h('h3', null, m === '_falta' ? '⚠️' : h('i', { class: 'ponto', 'data-mercado': m }), m === '_falta' ? 'Não achei' : nomeMercado(m), sub),
+        h('div', { class: 'ag-linhas' }, ...ls.map((l) => linhaEl(l, i++))));
+    });
+
+    // adicionar mais itens (passa pela IA e entra no mesmo carrinho)
+    const novo = h('input', { type: 'text', placeholder: 'Adicionar mais: "e um pacote de café"', 'aria-label': 'Adicionar itens' });
+    const add = h('button', { class: 'ag-secundario', type: 'button' }, '+ Adicionar');
+    const adicionar = async () => {
+      const t = novo.value.trim();
+      if (!t) return;
+      add.disabled = true; novo.disabled = true;
+      try {
+        const r = await api.entender(t);
+        const ids = new Set(s.itens.map((x) => x.id));
+        const extras = (r.itens || []).map((x) => { let id = x.id; while (ids.has(id)) id += '2'; ids.add(id); return { ...x, id }; });
+        if (!extras.length) { aviso('Não achei itens nisso.'); return; }
+        s.itens = [...s.itens.map((it) => ({ ...it, quantidade: s.linhas.find((l) => l.id === it.id)?.qtd ?? it.quantidade })), ...extras];
+        s.anteriores = null;
+        montar({ cenaCurta: true });
+      } catch (e) { aviso(e.message); } finally { add.disabled = false; novo.disabled = false; }
+    };
+    add.addEventListener('click', adicionar);
+    novo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') adicionar(); });
+
+    const zap = h('button', { class: 'ag-primario ag-zap', type: 'button' }, icone('zap'), 'Mandar no WhatsApp');
+    zap.addEventListener('click', async () => {
+      const cc = contas();
+      const linhas = s.linhas.map((l) => ({ ...l, p: s.produtos.get(l.escolha) })).filter((l) => l.p)
+        .map((l) => ({ emoji: l.emoji, qtd: l.qtd, nome: l.p.nome, mercado: l.p.mercado, preco: l.p.preco }));
+      const r = await compartilharNoWhatsApp({
+        titulo: tituloDaCompra(), quando: new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }),
+        modo: modoTxt, linhas, porMercado: cc.porMercado, total: cc.total, economia: cc.economia,
+      });
+      if (r === 'baixado') aviso('Imagem do carrinho baixada; o WhatsApp abriu com a lista.');
+    });
+
+    const etapa = mostrar([
+      h('div', { class: 'ag-carrinho' },
+        seg, caixaTotal, comparar, ...blocos,
+        h('div', { class: 'ag-adicionar' }, novo, add)),
+      h('div', { class: 'ag-rodape-acoes' },
+        h('button', { class: 'ag-secundario', type: 'button', onclick: () => { s.texto = ''; s.linhas = []; s.resp = null; s.compraId = null; s.anteriores = null; etapaPedido({ empilhar: false }); } }, 'Novo pedido'),
+        h('span', { class: 'espaco' }), zap),
+    ], { empilhar, nome: 'carrinho' });
+    refs = { total, eco, ecoTxt, subs, etapa };
+    ecoTxt.textContent = `Economia de ${brl(c.economia)} contra o mercado mais caro`;
+    if (animar) {
+      contar(total, c.total, brl, 1100);
+      setTimeout(() => explodir(caixaTotal, 18), 350);
+    }
+  }
+
+  // ---------- troca por similar ----------
+
+  function abrirTroca(l) {
+    const corpo = $('.ag-caixa', dialogo);
+    const fundo = h('div', { class: 'ag-folha-fundo' });
+    const atual = s.produtos.get(l.escolha);
+    const fechar = () => {
+      folha.classList.remove('aberta'); fundo.classList.remove('aberta');
+      setTimeout(() => { folha.remove(); fundo.remove(); }, 450);
+    };
+    fundo.addEventListener('click', fechar);
+    const opcoes = l.alternativas.map((a) => ({ ...a, p: s.produtos.get(a.id) })).filter((a) => a.p)
+      .sort((a, b) => (a.tipo === 'parecido') - (b.tipo === 'parecido') || a.p.preco - b.p.preco);
+    const lista = h('div', { class: 'lista' }, ...opcoes.map((a, i) => {
+      const dif = atual ? a.p.preco - atual.preco : 0;
+      return h('button', { class: 'ag-similar', type: 'button', style: { '--i': i }, onclick: () => {
+        const antes = l.escolha;
+        l.escolha = a.id;
+        s.alterado = true;
+        // o produto que saiu vira uma alternativa (dá para voltar)
+        l.alternativas = [{ id: antes, tipo: 'mesmo' }, ...l.alternativas.filter((x) => x.id !== a.id && x.id !== antes)].filter((x) => x.id);
+        fechar(); guardar();
+        etapaCarrinho({ empilhar: false, animar: false });
+        const el = palco.querySelector(`.ag-linha[data-id="${CSS.escape(l.id)}"]`);
+        el?.classList.add('vira');
+        atualizarTotais();
+      } },
+      a.p.img ? h('img', { src: a.p.img, alt: '', loading: 'lazy' }) : h('span'),
+      h('span', null, h('div', { class: 'n' }, a.p.nome),
+        h('div', { class: 'm' }, h('i', { class: 'ponto', 'data-mercado': a.p.mercado }), nomeMercado(a.p.mercado),
+          a.p.unit ? ` · ${brl(a.p.unit.valor)}/${a.p.unit.un}` : '', a.tipo === 'parecido' ? h('span', { class: 'tipo' }, 'parecido') : null)),
+      h('span', { class: 'p' }, brl(a.p.preco), atual && Math.abs(dif) >= 0.01 ? h('small', { class: dif > 0 ? 'mais' : 'menos' }, `${dif > 0 ? '+' : '−'}${brl(Math.abs(dif))}`) : null));
+    }));
+    const folha = h('div', { class: 'ag-folha', role: 'dialog', 'aria-label': `Trocar ${l.titulo}` },
+      h('div', { class: 'cab' }, h('h3', null, `${l.emoji || ''} Trocar ${l.titulo.toLowerCase()}`), h('span', { class: 'espaco' }),
+        h('button', { class: 'botao-vidro so-icone', type: 'button', 'aria-label': 'Fechar', onclick: fechar }, icone('fechar'))),
+      h('p', { class: 'aba' }, atual ? `Agora: ${atual.nome} · ${brl(atual.preco)}. Os "parecidos" são substitutos que a IA sugeriu.` : 'Substitutos que a IA sugeriu.'),
+      lista);
+    corpo.append(fundo, folha);
+    requestAnimationFrame(() => requestAnimationFrame(() => { fundo.classList.add('aberta'); folha.classList.add('aberta'); }));
+  }
+
+  // ---------- repetir uma compra (chat do que mudou) ----------
+
+  function repetirCompra(c) {
+    s.texto = c.pedido; s.itens = c.itens.map((i) => ({ ...i, quantidade: c.linhas.find((l) => l.id === i.id)?.qtd ?? i.quantidade }));
+    s.pedido = { resumo: c.titulo, itens: s.itens, perguntas: [], respondido: true };
+    s.origem = c; s.compraId = null;
+    s.anteriores = c.linhas.map((l) => ({ id: l.id, fonte: l.fonte, item: l.item, preco: l.preco, nome: l.nome, qtd: l.qtd }));
+    montar({ modo: c.modo || 'qualquer', mercado: c.mercado || null, cenaCurta: true });
+  }
+
+  function etapaChat(r) {
+    const chat = h('div', { class: 'ag-chat', 'aria-live': 'polite' });
+    const fim = h('div', { class: 'ag-acoes', hidden: true });
+    mostrar([h('h2', { class: 'ag-h' }, 'Conferi sua última compra'), chat, fim], { nome: 'chat' });
+    const origem = s.origem;
+    const produto = (x) => (x ? s.produtos.get(`${x.fonte}-${x.item}`) : null);
+    const linhaDe = (id) => s.linhas.find((l) => l.id === id);
+    const cartaoProd = (p) => (p ? h('div', { class: 'prod' }, p.img ? h('img', { src: p.img, alt: '' }) : null, h('span', null, `${p.nome} · ${brl(p.preco)} no ${nomeMercado(p.mercado)}`)) : null);
+
+    const msgs = [];
+    const antes = origem?.total || 0;
+    msgs.push({ texto: [`Da outra vez (${origem ? dataCurta(origem.quando) : '—'}) esse carrinho deu `, h('b', null, brl(antes)), '. Olhei os preços de hoje:'] });
+    for (const m of r.mudancas) {
+      const l = linhaDe(m.id);
+      const tit = `${l?.emoji || ''} ${l?.titulo || ''}`.trim();
+      if (m.tipo === 'mais-barato') {
+        const p = produto(m.sugestao);
+        msgs.push({
+          texto: [h('b', null, tit), `: você levou ${m.antes.nome}, que hoje está ${brl(m.antes.preco)}. Achei mais barato:`, cartaoProd(p),
+            m.economia ? h('span', { class: 'economia' }, `economia de ${brl(m.economia)}`) : null, ' Troco?'],
+          sim: 'Trocar', nao: 'Manter', aoSim: () => { if (l && p) { l.alternativas = [{ id: l.escolha, tipo: 'mesmo' }, ...l.alternativas.filter((a) => a.id !== p.id)]; l.escolha = p.id; } },
+        });
+      } else if (m.tipo === 'sumiu') {
+        const p = produto(m.sugestao);
+        msgs.push({
+          texto: [h('b', null, tit), `: ${m.antes.nome} não apareceu hoje. `, p ? ['Coloquei no lugar:', cartaoProd(p), ' Pode ser?'] : 'Não achei substituto.'],
+          sim: p ? 'Pode' : null, nao: 'Tirar item', aoNao: () => { s.linhas = s.linhas.filter((x) => x.id !== m.id); },
+        });
+      } else if (m.tipo === 'subiu') msgs.push({ texto: [h('b', null, tit), ` subiu: de ${brl(m.antes.preco)} para `, h('b', null, brl(m.agora)), '.'] });
+      else if (m.tipo === 'caiu') msgs.push({ texto: [h('b', null, tit), ` caiu: de ${brl(m.antes.preco)} para `, h('b', null, brl(m.agora)), ' 👍'] });
+      else if (m.tipo === 'oferta') msgs.push({ texto: ['🔥 ', h('b', null, tit), ` está em oferta hoje: ${brl(m.agora)}.`] });
+    }
+    if (!r.mudancas.length) msgs.push({ texto: 'Nada mudou: os mesmos produtos, com os mesmos preços.' });
+
+    (async () => {
+      for (const m of msgs) {
+        if (!dialogo.open) return;
+        const dig = h('div', { class: 'ag-digitando', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
+        chat.append(dig);
+        dig.scrollIntoView({ block: 'end', behavior: 'smooth' });
+        await espera(520 + Math.min(700, String(m.texto).length * 3));
+        dig.remove();
+        const bolha = h('div', { class: 'ag-msg' }, m.texto);
+        chat.append(bolha);
+        if (m.sim || m.nao) {
+          const botoes = h('div', { class: 'botoes' });
+          const escolha = await new Promise((ok) => {
+            if (m.sim) botoes.append(h('button', { class: 's', type: 'button', onclick: () => ok(true) }, m.sim));
+            if (m.nao) botoes.append(h('button', { class: 'n', type: 'button', onclick: () => ok(false) }, m.nao));
+            bolha.append(botoes);
+            bolha.scrollIntoView({ block: 'end', behavior: 'smooth' });
+          });
+          botoes.setAttribute('aria-disabled', 'true');
+          chat.append(h('div', { class: 'ag-msg eu' }, escolha ? m.sim : m.nao));
+          if (escolha) m.aoSim?.(); else m.aoNao?.();
+          await espera(250);
+        } else await espera(250);
+      }
+      guardar();
+      const total = contas().total;
+      const dif = total - antes;
+      chat.append(h('div', { class: 'ag-msg' }, 'Fechado! Hoje o carrinho sai ', h('b', null, brl(total)),
+        antes ? ` (${dif <= 0 ? `${brl(-dif)} a menos` : `${brl(dif)} a mais`} que da outra vez).` : '.'));
+      fim.hidden = false;
+      por(fim, h('span', { class: 'espaco' }), h('button', { class: 'ag-primario', type: 'button', onclick: () => { s.anteriores = null; etapaCarrinho(); } }, 'Ver carrinho', icone('seta')));
+      fim.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    })();
+  }
+
+  return { abrir };
+}
