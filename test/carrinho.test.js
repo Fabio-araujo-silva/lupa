@@ -117,6 +117,20 @@ test('o que a IA vetou não é escolhido nem oferecido na troca', () => {
   assert.ok(!r.porMercado.find((m) => m.mercado === 'savegnago').faltam); // a Maturatta cobre o Savegnago
 });
 
+test('produto escolhido na ficha fica no carrinho, mesmo mais caro; noutro mercado vale o parecido de lá', () => {
+  const ind = indice([
+    linha('savegnago', 'Picanha Maturatta 1,5kg', 109.9),
+    linha('tenda', 'Picanha Bovina 1,6kg', 99),
+  ]);
+  const maturatta = ind.linhas[0];
+  const itens = limparItens([{ id: 'p1', titulo: 'Picanha Maturatta 1,5kg', termos: ['picanha'], fixo: { fonte: maturatta.fonte, item: maturatta.item } }]);
+  assert.deepEqual(itens[0].fixo, { fonte: maturatta.fonte, item: maturatta.item });
+  const r = montarCarrinho(ind, itens, { modo: 'qualquer', mercados: MERCADOS });
+  assert.equal(nomeDe(ind, r.linhas[0]), 'Picanha Maturatta 1,5kg');
+  const noTenda = montarCarrinho(ind, itens, { modo: 'mercado', mercado: 'tenda', mercados: MERCADOS });
+  assert.equal(nomeDe(ind, noTenda.linhas[0]), 'Picanha Bovina 1,6kg');
+});
+
 test('limpa o que chega da tela', () => {
   const r = limparItens([{ id: 'a', titulo: '  Leite ', quantidade: 500, termos: ['leite integral', ''], marca: '' }, { titulo: 'sem termos' }]);
   assert.equal(r.length, 1);

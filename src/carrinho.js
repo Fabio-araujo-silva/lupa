@@ -102,6 +102,9 @@ export function candidatos(indice, item, veto = null) {
     }
     porMercado.set(m, ordenada.map((c) => c.l));
   }
+  // o produto que a pessoa escolheu na ficha vem primeiro no mercado dele
+  const fixa = item.fixo && porChave.get(`${item.fixo.fonte}-${item.fixo.item}`);
+  if (fixa) porMercado.set(fixa.mercado, [fixa, ...(porMercado.get(fixa.mercado) || []).filter((l) => l !== fixa)]);
   return porMercado;
 }
 
@@ -146,7 +149,9 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
     let escolha = null;
     if (escolhido) escolha = c.get(escolhido)?.[0] || null;
     else {
-      for (const lista of c.values()) if (lista[0] && (!escolha || lista[0].preco < escolha.preco)) escolha = lista[0];
+      // escolhido na ficha: fica ele, mesmo que outro mercado tenha um parecido mais barato
+      escolha = (it.fixo && [...c.values()].map((x) => x[0]).find((l) => l && l.fonte === it.fixo.fonte && l.item === it.fixo.item)) || null;
+      if (!escolha) for (const lista of c.values()) if (lista[0] && (!escolha || lista[0].preco < escolha.preco)) escolha = lista[0];
     }
     // similares para troca: os outros candidatos do item e depois os substitutos que a IA sugeriu ("parecidos")
     const doMercado = (mapa) => (escolhido ? (mapa.get(escolhido) || []) : [...mapa.values()].flat().sort((a, b) => a.preco - b.preco));
@@ -235,5 +240,6 @@ export function limparItens(itens) {
     evitar: lista(it?.evitar, 8),
     parecidos: lista(it?.parecidos, 5),
     emoji: it?.emoji ? corta(it.emoji, 8) : null,
+    fixo: Number(it?.fixo?.fonte) > 0 && Number(it?.fixo?.item) > 0 ? { fonte: Number(it.fixo.fonte), item: Number(it.fixo.item) } : null,
   })).filter((it) => it.titulo && (it.termos.length || it.marca));
 }
