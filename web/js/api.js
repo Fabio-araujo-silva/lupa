@@ -50,4 +50,8 @@ export const api = {
   lojas: (cidade) => pedir(`/api/lojas${consulta({ cidade })}`),
   praca: (corpo) => enviar('/api/praca', corpo),
   coletar: (corpo) => enviar('/api/coletar', corpo),
+  // agente do carrinho
+  entender: (texto) => enviar('/api/carrinho/entender', { texto }),
+  montar: (corpo) => enviar('/api/carrinho/montar', corpo),
+  tokenDeVoz: () => enviar('/api/voz/token'),
 };
