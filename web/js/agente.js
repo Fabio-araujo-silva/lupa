@@ -3,7 +3,7 @@
 // Depois dá para trocar cada item por um similar, mudar quantidades, mandar a imagem no WhatsApp e, numa
 // próxima vez, repetir a compra vendo o que mudou de preço.
 
-import { $, h, por, icone, brl, nomeMercado, aviso } from './util.js';
+import { $, h, por, icone, brl, nomeMercado, noMercado, aviso } from './util.js';
 import { api } from './api.js';
 import { ouvir, vozDisponivel } from './voz.js';
 import { cenaLendo, cenaCaixa, contar, explodir, svgCarrinho } from './agente-cena.js';
@@ -463,7 +463,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     total.dataset.v = animar ? 0 : c.total;
     const ecoTxt = h('span');
     const eco = h('div', { class: 'eco', hidden: !c.economia }, '💸', ecoTxt);
-    const modoTxt = s.modo === 'mercado' ? `Tudo no ${nomeMercado(s.mercado)}` : s.modo === 'um' && s.resp?.mercado ? `Tudo no ${nomeMercado(s.resp.mercado)}` : 'Cada item onde está mais barato';
+    const modoTxt = s.modo === 'mercado' ? `Tudo ${noMercado(s.mercado)}` : s.modo === 'um' && s.resp?.mercado ? `Tudo ${noMercado(s.resp.mercado)}` : 'Cada item onde está mais barato';
     const caixaTotal = h('div', { class: 'ag-total-caixa' },
       h('div', null, h('div', { class: 'rot' }, `${s.linhas.length} itens`), total),
       h('div', { class: 'modo' }, modoTxt), eco);
@@ -636,7 +636,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     const origem = s.origem;
     const produto = (x) => (x ? s.produtos.get(`${x.fonte}-${x.item}`) : null);
     const linhaDe = (id) => s.linhas.find((l) => l.id === id);
-    const cartaoProd = (p) => (p ? h('div', { class: 'prod' }, p.img ? h('img', { src: p.img, alt: '' }) : null, h('span', null, `${p.nome} · ${brl(p.preco)} no ${nomeMercado(p.mercado)}`)) : null);
+    const cartaoProd = (p) => (p ? h('div', { class: 'prod' }, p.img ? h('img', { src: p.img, alt: '' }) : null, h('span', null, `${p.nome} · ${brl(p.preco)} ${noMercado(p.mercado)}`)) : null);
 
     const msgs = [];
     const antes = origem?.total || 0;

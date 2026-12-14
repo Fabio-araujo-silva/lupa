@@ -1,6 +1,6 @@
 // Lupa: o cartão de um produto na lista e as peças que a ficha reaproveita.
 
-import { h, s, icone, brl, valor, pct, pctDesconto, nomeMercado, ICONE_GRUPO } from './util.js';
+import { h, s, icone, brl, valor, pct, pctDesconto, nomeMercado, noMercado, doMercado, maiuscula, ICONE_GRUPO } from './util.js';
 
 /** Carimbo do veredito: sempre ícone + texto (a cor nunca vai sozinha). */
 export function carimbo(c, { grande = false } = {}) {
@@ -85,15 +85,16 @@ export function miniGrafico(c) {
 export function fraseCidade(c, { longa = false } = {}) {
   const o = c.outro;
   if (!o) return null;
-  const onde = nomeMercado(o.mercado);
+  const no = noMercado(o.mercado);
+  const No = maiuscula(no);
   const dif = Math.abs(c.preco - o.preco);
-  if (!c.disponivel) return { tom: null, destaque: 'Sem estoque aqui.', resto: ` No ${onde} tem, por ${brl(o.preco)}.` };
+  if (!c.disponivel) return { tom: null, destaque: 'Sem estoque aqui.', resto: ` ${No} tem, por ${brl(o.preco)}.` };
   if (c.cidade === 1) {
-    if (dif < 0.005) return { tom: 'bom', destaque: 'Menor preço da cidade', resto: `, igual ao do ${onde}.` };
-    return { tom: 'bom', destaque: 'Menor preço da cidade.', resto: longa ? ` No ${onde} o mesmo produto custa ${brl(o.preco)}, ${brl(dif)} a mais.` : ` No ${onde} custa ${brl(o.preco)}.` };
+    if (dif < 0.005) return { tom: 'bom', destaque: 'Menor preço da cidade', resto: `, igual ao ${doMercado(o.mercado)}.` };
+    return { tom: 'bom', destaque: 'Menor preço da cidade.', resto: longa ? ` ${No} o mesmo produto custa ${brl(o.preco)}, ${brl(dif)} a mais.` : ` ${No} custa ${brl(o.preco)}.` };
   }
   if (c.cidade === -1) {
-    return { tom: 'aviso', destaque: `${brl(o.preco)} no ${onde}`, resto: longa ? `: o mesmo produto, ${brl(dif)} a menos (${pct(dif / c.preco)}).` : `: o mesmo produto, ${brl(dif)} a menos.` };
+    return { tom: 'aviso', destaque: `${brl(o.preco)} ${no}`, resto: longa ? `: o mesmo produto, ${brl(dif)} a menos (${pct(dif / c.preco)}).` : `: o mesmo produto, ${brl(dif)} a menos.` };
   }
   return null;
 }
@@ -152,10 +153,10 @@ function dica(c) {
   if (c.reduflacao) return h('span', { class: 'pista', 'data-tom': 'encolheu', title: 'A embalagem ficou menor' }, icone('encolheu'), `encolheu ${pct(c.reduflacao.variacao)}`);
   const o = c.outro;
   if (o && (c.cidade === -1 || !c.disponivel)) {
-    return h('span', { class: 'pista', 'data-tom': 'aviso', title: `O mesmo produto custa ${brl(o.preco)} no ${nomeMercado(o.mercado)}` }, icone('troca'), `${brl(o.preco)} no ${nomeMercado(o.mercado)}`);
+    return h('span', { class: 'pista', 'data-tom': 'aviso', title: `O mesmo produto custa ${brl(o.preco)} ${noMercado(o.mercado)}` }, icone('troca'), `${brl(o.preco)} ${noMercado(o.mercado)}`);
   }
   if (o && c.cidade === 1) {
-    const t = `Menor preço da cidade. No ${nomeMercado(o.mercado)}: ${brl(o.preco)}`;
+    const t = `Menor preço da cidade. ${maiuscula(noMercado(o.mercado))}: ${brl(o.preco)}`;
     return h('span', { class: 'pista so-icone', 'data-tom': 'bom', title: t, 'aria-label': t }, icone('medalha'));
   }
   if (c.atacado) return h('span', { class: 'pista', title: 'Preço por unidade levando a quantidade mínima' }, `${brl(c.atacado.preco)} levando ${c.atacado.qtd}`);

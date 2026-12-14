@@ -1,6 +1,6 @@
 // Lupa: a ficha de um produto (linha do tempo, por que o veredito, outros mercados).
 
-import { $, h, por, icone, brl, pct, pctDesconto, plural, diaCurto, diaComAno, quando, nomeMercado } from './util.js';
+import { $, h, por, icone, brl, pct, pctDesconto, plural, diaCurto, diaComAno, quando, nomeMercado, noMercado, doMercado, oMercado } from './util.js';
 import { api } from './api.js';
 import { carimbo, mercadoEl, precoEl, unidade, fraseCidade } from './cartao.js';
 import { criarGrafico } from './grafico.js';
@@ -39,7 +39,7 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
     if (!f) return null;
     return h('p', { class: 'f-cidade', 'data-tom': f.tom }, icone(f.tom === 'bom' ? 'medalha' : 'troca'),
       h('span', null, h('b', null, f.destaque), f.resto),
-      h('button', { type: 'button', onclick: () => aoTrocar(p.outro.fonte, p.outro.item) }, `Ver no ${nomeMercado(p.outro.mercado)}`));
+      h('button', { type: 'button', onclick: () => aoTrocar(p.outro.fonte, p.outro.item) }, `Ver ${noMercado(p.outro.mercado)}`));
   }
 
   function topo(p, completo) {
@@ -59,7 +59,7 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
         });
         extras.push(botao);
       }
-      if (p.link) extras.push(h('a', { class: 'botao claro', href: p.link, target: '_blank', rel: 'noopener noreferrer' }, `Ver no site do ${p.mercadoNome}`, icone('seta')));
+      if (p.link) extras.push(h('a', { class: 'botao claro', href: p.link, target: '_blank', rel: 'noopener noreferrer' }, `Ver no site ${doMercado(p.mercado)}`, icone('seta')));
       extras.push(h('span', null, p.disponivel ? `visto ${quando(p.visto, estado().hoje)}` : `sem estoque (visto ${quando(p.visto, estado().hoje)})`));
       const un = unidade(p.unit);
       if (un) extras.push(h('span', { class: 'num' }, un));
@@ -153,7 +153,7 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
 
   function tamanhos(p) {
     if (!p.tamanhos?.length) return null;
-    return h('div', { class: 'f-secao' }, h('h3', null, `Outros tamanhos no ${p.mercadoNome}`), h('div', { class: 'comparar' }, p.tamanhos.map((t) =>
+    return h('div', { class: 'f-secao' }, h('h3', null, `Outros tamanhos ${noMercado(p.mercado)}`), h('div', { class: 'comparar' }, p.tamanhos.map((t) =>
       h('button', { type: 'button', class: 'comparar-linha', onclick: () => aoTrocar(t.fonte, t.item) },
         h('span', { class: 'quem' }, h('span', null, t.nome), h('small', null, [unidade(t.unit), t.emOferta ? 'em oferta' : null].filter(Boolean).join(' · '))),
         h('span', null),
@@ -180,7 +180,7 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
       outrosMercados(p),
       tamanhos(p),
       h('p', { class: 'f-rodape' },
-        h('b', null, `Como o ${p.mercadoNome} anuncia. `), p.comoAnuncia || '',
+        h('b', null, `Como ${oMercado(p.mercado)} anuncia. `), p.comoAnuncia || '',
         p.ean ? ` Código de barras: ${p.ean}.` : '',
         p.categoria ? ` Categoria no site: ${p.categoria}.` : ''),
     );

@@ -1,6 +1,6 @@
 // Lupa: a tela. Junta as peças: filtros, lista de ofertas, busca, ficha do produto.
 
-import { $, $$, h, por, icone, num, plural, aviso, rotulos, nomeMercado } from './util.js';
+import { $, $$, h, por, icone, num, plural, aviso, rotulos, nomeMercado, noMercado } from './util.js';
 import { api, login } from './api.js';
 import { criarFundo } from './fundo.js';
 import { iniciarVidro, segmentado } from './vidro.js';
@@ -394,7 +394,7 @@ function pintarBusca() {
     const semFiltros = () => { Object.assign(st, { grupo: '', cidade: '' }); aplicarFiltros({ soPintar: true }); };
     lista.replaceChildren(h('div', { class: 'grade' }, todos.length
       ? vazio('Nada com esse filtro', `A busca achou ${plural(todos.length, 'produto', 'produtos')}, mas nenhum passa nos filtros escolhidos.`, [h('button', { type: 'button', class: 'botao', onclick: semFiltros }, 'Ver todos')])
-      : vazio(`Nada encontrado para “${r.consulta}”`, st.mercado ? `Nenhum produto assim no ${nomeMercado(st.mercado)}. Tente em toda a cidade.` : 'Tente outra palavra, a marca ou o tipo do produto.',
+      : vazio(`Nada encontrado para “${r.consulta}”`, st.mercado ? `Nenhum produto assim ${noMercado(st.mercado)}. Tente em toda a cidade.` : 'Tente outra palavra, a marca ou o tipo do produto.',
         st.mercado ? [h('button', { type: 'button', class: 'botao', onclick: () => { st.mercado = ''; aplicarFiltros(); } }, 'Buscar em toda a cidade')] : [])));
     return;
   }

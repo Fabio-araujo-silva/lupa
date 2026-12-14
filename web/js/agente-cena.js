@@ -1,7 +1,7 @@
 // Lupa: as cenas de espera do agente. Tudo anima com transform e opacity (Web Animations e CSS), então a
 // placa de vídeo compõe sem refazer a página e a cena segue a 60 fps mesmo com a rede trabalhando.
 
-import { h, s, nomeMercado } from './util.js';
+import { h, s, nomeMercado, doMercado } from './util.js';
 
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -118,7 +118,7 @@ export function cenaCaixa(emojis, mercados, { frases: textos } = {}) {
   const barra = h('div', { class: 'ag-barra' }, h('i'));
   const el = h('div', { class: 'ag-cena' }, loja, status, barra);
   const frases = revezar(status, textos || [
-    ...mercados.map((m) => `Procurando nas gôndolas do ${nomeMercado(m)}…`),
+    ...mercados.map((m) => `Procurando nas gôndolas ${doMercado(m)}…`),
     'Comparando o preço por quilo e por litro…', 'Conferindo o tamanho das embalagens…', 'Montando o carrinho mais barato…',
   ], 1500);
   const prog = progresso(barra);

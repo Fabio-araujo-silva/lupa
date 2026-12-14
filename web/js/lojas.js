@@ -1,6 +1,6 @@
 // Lupa: as duas janelinhas da barra: cidade e lojas, e a situação da coleta.
 
-import { $, h, por, num, plural, diaCurto, quando, aviso, rotulos } from './util.js';
+import { $, h, por, num, plural, diaCurto, quando, aviso, rotulos, doMercado } from './util.js';
 import { api } from './api.js';
 
 // site público: só o dono troca loja e cidade ou manda coletar; os outros só olham
@@ -36,7 +36,7 @@ export function criarPaineis({ estado, aoMudar }) {
       h('span', { class: 'mercado' }, h('i', { class: 'ponto', 'data-mercado': f.mercado }), f.mercadoNome),
       h('small', null, f.loja || ''));
     if (opcoes.length > 1) {
-      const sel = h('select', { 'aria-label': `Loja do ${f.mercadoNome}`, disabled: demo },
+      const sel = h('select', { 'aria-label': `Loja ${doMercado(f.mercado)}`, disabled: demo },
         opcoes.map((l) => {
           const o = h('option', { value: l.ref }, l.endereco ? `${l.nome} · ${l.endereco}` : l.nome);
           o.selected = l.ref === f.ref;
@@ -94,7 +94,7 @@ export function criarPaineis({ estado, aoMudar }) {
         },
       }, h('span', null, `${c.nome}${c.uf ? `, ${c.uf}` : ''}`),
       h('small', null, c.mercados.map((m) => h('i', { class: 'ponto', 'data-mercado': m, title: rotulos.mercados[m] || m, style: { 'margin-left': '4px' } })), ` ${plural(c.lojas, 'loja', 'lojas')}`)))
-        : [h('p', { class: 'pop-nota' }, 'Nenhuma cidade com esse nome entre as que os três mercados atendem.')]));
+        : [h('p', { class: 'pop-nota' }, 'Nenhuma cidade com esse nome entre as que os mercados atendem.')]));
     };
     filtro.addEventListener('input', desenhar);
     desenhar();

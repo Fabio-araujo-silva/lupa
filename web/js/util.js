@@ -54,6 +54,12 @@ export function limpar(el) {
 
 export const rotulos = { mercados: {}, grupos: {}, codigos: {}, setores: {} };
 export const nomeMercado = (m) => rotulos.mercados[m] || m;
+// "no Savegnago", mas "na Americanas"
+const FEMININOS = new Set(['americanas']);
+export const noMercado = (m) => `${FEMININOS.has(m) ? 'na' : 'no'} ${nomeMercado(m)}`;
+export const doMercado = (m) => `${FEMININOS.has(m) ? 'da' : 'do'} ${nomeMercado(m)}`;
+export const oMercado = (m) => `${FEMININOS.has(m) ? 'a' : 'o'} ${nomeMercado(m)}`;
+export const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export const ICONE_GRUPO = { real: 'certo', parcial: 'meio', falsa: 'cartaz', conferindo: 'relogio' };
 
