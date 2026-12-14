@@ -63,9 +63,9 @@ function distanciaTamanho(l, alvo) {
 
 /**
  * Os candidatos de um item, já em ordem de preferência, separados por mercado.
- * O melhor de cada mercado é o primeiro da lista.
+ * O melhor de cada mercado é o primeiro da lista. `veto`: ids de itens que a IA disse que não servem.
  */
-export function candidatos(indice, item) {
+export function candidatos(indice, item, veto = null) {
   const porChave = indice.porChave ??= new Map(indice.linhas.map((l) => [`${l.fonte}-${l.item}`, l]));
   const r = casarGrupo(indice, { marca: item.marca, termos: item.termos, evitar: item.evitar });
   const alvo = lerTamanho(item.tamanho);
@@ -74,7 +74,7 @@ export function candidatos(indice, item) {
   const porMercado = new Map();
   for (const x of r.itens) {
     const l = porChave.get(`${x.fonte}-${x.item}`);
-    if (!l || !l.disp || soComoIngrediente(l.n, termos)) continue;
+    if (!l || !l.disp || veto?.has(l.item) || soComoIngrediente(l.n, termos)) continue;
     const lista = porMercado.get(l.mercado) || [];
     if (lista.length < OLHAR) lista.push({ l, faixa: x.faixa });
     porMercado.set(l.mercado, lista);
@@ -115,10 +115,14 @@ const qtdDe = (item) => Math.max(1, Math.min(99, Math.round(Number(item.quantida
  * @param o.modo   'um' | 'mercado' | 'qualquer'
  * @param o.mercado o mercado escolhido, no modo 'mercado'
  * @param o.mercados os mercados da praça, na ordem da tela
+ * @param o.veto    por item do pedido (Map id -> Set de ids de itens), o que a IA julgou que não é o item;
+ *                 um Set sozinho vale para todos. Fica de fora da escolha e da troca
+ * @param o.vetoParecidos idem para os substitutos (julgados à parte: substituto vale, sabor e limpeza não)
  * @returns {{ modo, mercado, linhas, porMercado, total }} linhas com { escolha: {fonte,item,...}|null, alternativas: [...] }
  */
-export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = null, mercados = [] } = {}) {
-  const cands = itens.map((it) => candidatos(indice, it));
+export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = null, mercados = [], veto = null, vetoParecidos = veto } = {}) {
+  const vetoDe = (v, it) => (v instanceof Set ? v : v?.get(it.id) || null);
+  const cands = itens.map((it) => candidatos(indice, it, vetoDe(veto, it)));
 
   // quanto sairia cada mercado sozinho
   const porMercado = mercados.map((m) => {
@@ -151,7 +155,7 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
     // substituto fica no setor do item (carne troca por carne, nunca por produto de limpeza)
     const setores = new Set([...c.values()].flat().map((l) => setorDe(l.c)));
     const subst = it.parecidos?.length
-      ? doMercado(candidatos(indice, { termos: it.parecidos, evitar: it.evitar, tamanho: it.tamanho }))
+      ? doMercado(candidatos(indice, { termos: it.parecidos, evitar: it.evitar, tamanho: it.tamanho }, vetoDe(vetoParecidos, it)))
         .filter((l) => !vistos.has(l) && (!setores.size || setores.has(setorDe(l.c)))).slice(0, ALTERNATIVAS)
       : [];
     const alternativas = [...pool.map((l) => ({ l, tipo: 'mesmo' })), ...subst.map((l) => ({ l, tipo: 'parecido' }))];

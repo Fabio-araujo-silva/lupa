@@ -103,6 +103,20 @@ test('troca de carne: "músculo" não traz o desengordurante Mr. Músculo', () =
   assert.deepEqual(nomes.sort(), ['Lagarto Bovino Resfriado 1kg', 'Músculo Bovino Resfriado Peça 1kg']);
 });
 
+test('o que a IA vetou não é escolhido nem oferecido na troca', () => {
+  const ind = indice([
+    linha('tenda', 'Picanha Bovina 1,6kg', 99),
+    linha('savegnago', 'Macarrão Instantâneo Lámen Cremoso Picanha 88g', 1.99),
+    linha('savegnago', 'Picanha Maturatta 1,5kg', 120),
+  ]);
+  const miojo = ind.linhas[1];
+  const itens = [{ id: 'picanha', titulo: 'Picanha', quantidade: 1, termos: ['picanha'], evitar: [], parecidos: [] }];
+  const r = montarCarrinho(ind, itens, { modo: 'qualquer', mercados: MERCADOS, veto: new Set([miojo.item]) });
+  assert.equal(nomeDe(ind, r.linhas[0]), 'Picanha Bovina 1,6kg');
+  assert.ok(!r.linhas[0].alternativas.some((a) => a.item === miojo.item));
+  assert.ok(!r.porMercado.find((m) => m.mercado === 'savegnago').faltam); // a Maturatta cobre o Savegnago
+});
+
 test('limpa o que chega da tela', () => {
   const r = limparItens([{ id: 'a', titulo: '  Leite ', quantidade: 500, termos: ['leite integral', ''], marca: '' }, { titulo: 'sem termos' }]);
   assert.equal(r.length, 1);
