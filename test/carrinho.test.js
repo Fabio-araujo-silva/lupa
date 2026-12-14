@@ -6,7 +6,7 @@ import { normalizar } from '../src/texto.js';
 let n = 0;
 const linha = (mercado, nome, preco, extra = {}) => {
   n++;
-  return { fonte: { savegnago: 1, atacadao: 2, tenda: 3 }[mercado], item: n, mercado, n: normalizar(nome), m: normalizar(extra.marca || ''), k: 'x', fina: false, disp: 1, preco, unit: extra.unit ?? null, un: extra.un ?? null, oferta: extra.oferta ? 1 : 0, nome };
+  return { fonte: { savegnago: 1, atacadao: 2, tenda: 3 }[mercado], item: n, mercado, n: normalizar(nome), m: normalizar(extra.marca || ''), c: normalizar(extra.c || ''), k: 'x', fina: false, disp: 1, preco, unit: extra.unit ?? null, un: extra.un ?? null, oferta: extra.oferta ? 1 : 0, nome };
 };
 const indice = (linhas) => ({ linhas, porCategoria: new Map([['x', linhas.length]]) });
 const nomeDe = (ind, l) => (l.escolha ? ind.linhas.find((x) => x.fonte === l.escolha.fonte && x.item === l.escolha.item).nome : null);
@@ -85,6 +85,22 @@ test('repetir compra: mantém o produto de antes e sugere o mais barato', () => 
   assert.ok(tipos.includes('subiu'));
   assert.equal(r.mudancas[0].tipo, 'mais-barato');
   assert.equal(r.mudancas[0].economia, (12 - 5) * 2);
+});
+
+test('troca de carne: "músculo" não traz o desengordurante Mr. Músculo', () => {
+  const carne = { c: 'Carnes, Aves e Peixes', marca: 'Tenda' };
+  const ind = indice([
+    linha('tenda', 'Fraldinha Bovina Resfriada 1kg', 45, carne),
+    linha('tenda', 'Músculo Bovino Resfriado Peça 1kg', 30, carne),
+    linha('tenda', 'Desengordurante Mr Músculo Cozinha Refil Laranja 400ml', 9.99, { c: 'Limpeza', marca: 'Mr. Músculo' }),
+    linha('savegnago', 'Limpador MR. MÚSCULO Banheiro Total Refil 400ml', 9.49, { c: 'Limpeza > Limpadores', marca: 'Mr.Musculo' }),
+    linha('tenda', 'Esponja Lagarto Multiuso', 3, { c: 'Limpeza', marca: 'Scotch' }),
+    linha('tenda', 'Lagarto Bovino Resfriado 1kg', 38, carne),
+  ]);
+  const itens = [{ id: 'carne', titulo: 'Carne para churrasco', quantidade: 1, termos: ['fraldinha'], evitar: [], parecidos: ['musculo', 'lagarto'] }];
+  const r = montarCarrinho(ind, itens, { modo: 'qualquer', mercados: MERCADOS });
+  const nomes = r.linhas[0].alternativas.map((a) => ind.linhas.find((x) => x.fonte === a.fonte && x.item === a.item).nome);
+  assert.deepEqual(nomes.sort(), ['Lagarto Bovino Resfriado 1kg', 'Músculo Bovino Resfriado Peça 1kg']);
 });
 
 test('limpa o que chega da tela', () => {
