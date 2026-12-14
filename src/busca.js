@@ -2,7 +2,7 @@
 // simples) no formato { grupos: [{ titulo, marca, termos, evitar }] }; aqui ela vira uma lista
 // ordenada: primeiro a marca pedida, depois o mesmo tipo de produto em outras marcas.
 
-import { normalizar, tokens, distancia, contemFrase, contemPrefixo } from './texto.js';
+import { normalizar, tokens, palavras, distancia, contemFrase, contemPrefixo, setorDe } from './texto.js';
 
 const MAX_POR_GRUPO = 96;
 
@@ -93,9 +93,24 @@ function criarEscrita(linhas) {
 // ---------- como um produto casa com um termo ----------
 
 function pontosDoTermo(l, termo, toks) {
-  if (contemFrase(l.n, termo)) return l.n.startsWith(termo) ? 1 : 0.9;
+  if (contemFrase(l.n, termo)) {
+    if (soNaMarca(l, termo)) return 0;
+    return l.n.startsWith(termo) ? 1 : 0.9;
+  }
   if (toks.length > 1 && toks.every((t) => contemPrefixo(l.n, t))) return 0.7;
   return 0;
+}
+
+/**
+ * O termo só aparece no nome dentro da marca? Então não diz o que o produto é:
+ * "músculo" em "Desengordurante Mr. Músculo", "leite" em "Desodorante Leite de Rosas".
+ */
+export function soNaMarca(l, termo) {
+  if (!l.m || !l.m.includes(termo)) return false; // atalho: quase nenhum produto chega aqui
+  const marca = palavras(l.m).join(' ');
+  const nome = ` ${palavras(l.n).join(' ')} `;
+  if (!contemFrase(marca, termo) || !nome.includes(` ${marca} `)) return false;
+  return !contemFrase(nome.split(` ${marca} `).join(' ').trim(), termo);
 }
 
 function temMarca(l, marca) {
@@ -124,11 +139,26 @@ export function casarGrupo(indice, grupo, { mercado } = {}) {
   // 2) categorias em que a maioria casa: os demais produtos delas são do mesmo tipo
   const dominantes = new Set();
   for (const [k, n] of votos) if (n >= 3 && n / indice.porCategoria.get(k) >= 0.5) dominantes.add(k);
+  // e os setores delas, mercado a mercado (cada um arquiva diferente: linguiça é "frios" num e "carnes"
+  // noutro): acerto fora desses setores é coincidência de nome ("picanha" no miojo sabor picanha, "frango"
+  // na ração). Mercado sem categoria fina (o Tenda) não vota e não é cortado; setor desconhecido também não.
+  const setores = new Map();
+  for (const k of dominantes) {
+    const i = k.indexOf('|');
+    const m = k.slice(0, i);
+    if (!setores.has(m)) setores.set(m, new Set());
+    setores.get(m).add(setorDe(k.slice(i + 1)));
+  }
+  const setorDaLinha = (l) => (l.s ??= setorDe(l.c));
+  const foraDoSetor = (l) => {
+    const doMercado = setores.get(l.mercado);
+    return !!doMercado && !doMercado.has('outros') && setorDaLinha(l) !== 'outros' && !doMercado.has(setorDaLinha(l));
+  };
 
   const saida = [];
   for (const l of indice.linhas) {
     if (mercado && l.mercado !== mercado) continue;
-    const direto = diretos.get(l) || 0;
+    const direto = diretos.has(l) && !foraDoSetor(l) ? diretos.get(l) : 0;
     const porCategoria = !direto && l.fina && dominantes.has(l.k) && !ruim(l);
     const ehTipo = direto > 0 || porCategoria;
     const ehMarca = temMarca(l, marca);
