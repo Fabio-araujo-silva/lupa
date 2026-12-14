@@ -6,7 +6,7 @@
 // Funções puras sobre o índice da busca: quem transforma em cartões é o app.js.
 
 import { casarGrupo } from './busca.js';
-import { normalizar } from './texto.js';
+import { normalizar, setorDe } from './texto.js';
 
 export const MODOS = ['um', 'mercado', 'qualquer'];
 const OLHAR = 14;      // quantos candidatos do topo da busca entram na escolha
@@ -148,8 +148,11 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
     const doMercado = (mapa) => (escolhido ? (mapa.get(escolhido) || []) : [...mapa.values()].flat().sort((a, b) => a.preco - b.preco));
     const pool = doMercado(c).filter((l) => l !== escolha).slice(0, ALTERNATIVAS);
     const vistos = new Set([escolha, ...pool]);
+    // substituto fica no setor do item (carne troca por carne, nunca por produto de limpeza)
+    const setores = new Set([...c.values()].flat().map((l) => setorDe(l.c)));
     const subst = it.parecidos?.length
-      ? doMercado(candidatos(indice, { termos: it.parecidos, evitar: it.evitar, tamanho: it.tamanho })).filter((l) => !vistos.has(l)).slice(0, ALTERNATIVAS)
+      ? doMercado(candidatos(indice, { termos: it.parecidos, evitar: it.evitar, tamanho: it.tamanho }))
+        .filter((l) => !vistos.has(l) && (!setores.size || setores.has(setorDe(l.c)))).slice(0, ALTERNATIVAS)
       : [];
     const alternativas = [...pool.map((l) => ({ l, tipo: 'mesmo' })), ...subst.map((l) => ({ l, tipo: 'parecido' }))];
     const qtd = qtdDe(it);
