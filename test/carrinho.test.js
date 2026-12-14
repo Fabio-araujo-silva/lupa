@@ -1,0 +1,95 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { lerTamanho, montarCarrinho, repetirCarrinho, soComoIngrediente, limparItens } from '../src/carrinho.js';
+import { normalizar } from '../src/texto.js';
+
+let n = 0;
+const linha = (mercado, nome, preco, extra = {}) => {
+  n++;
+  return { fonte: { savegnago: 1, atacadao: 2, tenda: 3 }[mercado], item: n, mercado, n: normalizar(nome), m: normalizar(extra.marca || ''), k: 'x', fina: false, disp: 1, preco, unit: extra.unit ?? null, un: extra.un ?? null, oferta: extra.oferta ? 1 : 0, nome };
+};
+const indice = (linhas) => ({ linhas, porCategoria: new Map([['x', linhas.length]]) });
+const nomeDe = (ind, l) => (l.escolha ? ind.linhas.find((x) => x.fonte === l.escolha.fonte && x.item === l.escolha.item).nome : null);
+const MERCADOS = ['savegnago', 'atacadao', 'tenda'];
+
+test('tamanho pedido vira número comparável', () => {
+  assert.deepEqual(lerTamanho('1kg'), { v: 1, u: 'kg' });
+  assert.deepEqual(lerTamanho('500 g'), { v: 0.5, u: 'kg' });
+  assert.deepEqual(lerTamanho('2 litros'), { v: 2, u: 'L' });
+  assert.deepEqual(lerTamanho('12 unidades'), { v: 12, u: 'un' });
+  assert.equal(lerTamanho('tanto faz'), null);
+});
+
+test('"ovos" não casa com "macarrão com ovos"', () => {
+  assert.equal(soComoIngrediente(normalizar('Macarrão com Ovos Floriani 500g'), ['ovos']), true);
+  assert.equal(soComoIngrediente(normalizar('Ovos Brancos Grandes 12 unidades'), ['ovos']), false);
+  assert.equal(soComoIngrediente(normalizar('Biscoito Recheado sabor Chocolate'), ['chocolate']), true);
+});
+
+const ITENS = [
+  { id: 'ovos', titulo: 'Ovos', quantidade: 1, termos: ['ovos'], evitar: [], parecidos: [] },
+  { id: 'farinha', titulo: 'Farinha', quantidade: 2, termos: ['farinha de trigo'], evitar: [], parecidos: [] },
+];
+
+test('modo "qualquer": cada item onde está mais barato, sem cair no macarrão com ovos', () => {
+  const ind = indice([
+    linha('savegnago', 'Ovos Brancos 12 unidades', 12),
+    linha('atacadao', 'Macarrão com Ovos 500g', 3),
+    linha('tenda', 'Ovos Vermelhos 12 unidades', 10),
+    linha('savegnago', 'Farinha de Trigo 1kg', 5),
+    linha('atacadao', 'Farinha de Trigo 1kg', 4),
+  ]);
+  const r = montarCarrinho(ind, ITENS, { modo: 'qualquer', mercados: MERCADOS });
+  assert.equal(nomeDe(ind, r.linhas[0]), 'Ovos Vermelhos 12 unidades');
+  assert.equal(nomeDe(ind, r.linhas[1]), 'Farinha de Trigo 1kg');
+  assert.equal(r.total, 10 + 4 * 2);
+});
+
+test('modo "um": o mercado que tem tudo e sai mais barato', () => {
+  const ind = indice([
+    linha('savegnago', 'Ovos Brancos 12 unidades', 13),
+    linha('savegnago', 'Farinha de Trigo 1kg', 5),
+    linha('tenda', 'Ovos Brancos 12 unidades', 10),
+    linha('tenda', 'Farinha de Trigo 1kg', 6),
+    linha('atacadao', 'Farinha de Trigo 1kg', 1), // barato, mas não tem ovos
+  ]);
+  const r = montarCarrinho(ind, ITENS, { modo: 'um', mercados: MERCADOS });
+  assert.equal(r.mercado, 'tenda'); // 10 + 12 < 13 + 10; o Atacadão é mais barato mas não tem ovos
+  assert.ok(r.linhas.every((l) => l.escolha));
+});
+
+test('modo "um" desempata pelo total', () => {
+  const ind = indice([
+    linha('savegnago', 'Ovos Brancos 12 unidades', 12),
+    linha('savegnago', 'Farinha de Trigo 1kg', 5),
+    linha('tenda', 'Ovos Brancos 12 unidades', 9),
+    linha('tenda', 'Farinha de Trigo 1kg', 6),
+  ]);
+  const r = montarCarrinho(ind, ITENS, { modo: 'um', mercados: MERCADOS });
+  assert.equal(r.mercado, 'tenda');
+  assert.equal(r.total, 9 + 12);
+});
+
+test('repetir compra: mantém o produto de antes e sugere o mais barato', () => {
+  const ind = indice([
+    linha('savegnago', 'Peito de Frango Seara 1kg', 12),
+    linha('tenda', 'Peito de Frango Sadia 1kg', 5),
+  ]);
+  const seara = ind.linhas[0];
+  const itens = [{ id: 'frango', titulo: 'Peito de frango', quantidade: 1, termos: ['peito de frango'], evitar: [], parecidos: [] }];
+  const r = repetirCarrinho(ind, itens, [{ id: 'frango', fonte: seara.fonte, item: seara.item, preco: 10, nome: seara.nome, qtd: 2 }], { modo: 'qualquer', mercados: MERCADOS });
+  assert.equal(nomeDe(ind, r.linhas[0]), 'Peito de Frango Seara 1kg');
+  assert.equal(r.linhas[0].qtd, 2);
+  const tipos = r.mudancas.map((m) => m.tipo);
+  assert.ok(tipos.includes('mais-barato'));
+  assert.ok(tipos.includes('subiu'));
+  assert.equal(r.mudancas[0].tipo, 'mais-barato');
+  assert.equal(r.mudancas[0].economia, (12 - 5) * 2);
+});
+
+test('limpa o que chega da tela', () => {
+  const r = limparItens([{ id: 'a', titulo: '  Leite ', quantidade: 500, termos: ['leite integral', ''], marca: '' }, { titulo: 'sem termos' }]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].quantidade, 99);
+  assert.equal(r[0].titulo, 'Leite');
+});
