@@ -445,6 +445,8 @@ async function carregar() {
 
 const ficha = criarFicha({
   estado: () => st.dados,
+  aoAdicionar: (p) => agente.adicionarProduto(p),
+  aoVerCarrinho: () => { ficha.fechar?.(); agente.abrir(); },
   aoFechar: () => {
     if (history.state?.p) history.back();
     else gravarEndereco();
@@ -455,7 +457,7 @@ const ficha = criarFicha({
   },
 });
 
-criarAgente({
+const agente = criarAgente({
   estado: () => st.dados,
   abrirProduto: (fonte, item) => abrirProduto(`${fonte}-${item}`),
   entrar: () => login.entrar(),

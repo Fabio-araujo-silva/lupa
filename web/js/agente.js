@@ -697,5 +697,39 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     })();
   }
 
-  return { abrir };
+  // ---------- produto escolhido na ficha ----------
+
+  // "Picanha Bovina Fatiada 1,2kg" -> ["picanha bovina fatiada", "picanha bovina", "picanha"]: o mesmo produto
+  // nos outros mercados (para "um mercado só" e para a troca); o juiz da IA confere o que vier
+  function termosDoNome(nome) {
+    const ws = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/\d+([.,]\d+)?\s*(kg|g|gr|ml|l|lt|un|unid|unidades?)\b/g, ' ').replace(/[^a-z ]+/g, ' ')
+      .split(/\s+/).filter((w) => w.length > 1).slice(0, 3);
+    return [...new Set([ws.join(' '), ws.slice(0, 2).join(' '), ws[0]])].filter(Boolean);
+  }
+
+  /** Põe no carrinho o produto da ficha (ou soma mais um, se já está). Devolve quantos desse há no carrinho. */
+  function adicionarProduto(p) {
+    const chave = `${p.fonte}-${p.item}`;
+    s.produtos.set(chave, p);
+    let linha = s.linhas.find((l) => l.escolha === chave);
+    if (linha) {
+      linha.qtd = Math.min(99, linha.qtd + 1);
+    } else {
+      const ids = new Set(s.itens.map((x) => x.id));
+      let id = `p${p.item}`;
+      while (ids.has(id)) id += 'x';
+      const titulo = String(p.nome || 'Produto').slice(0, 60);
+      s.itens.push({ id, titulo, emoji: '🛒', quantidade: 1, tamanho: null, marca: null, termos: termosDoNome(p.nome), evitar: [], parecidos: [], fixo: { fonte: p.fonte, item: p.item } });
+      linha = { id, titulo, emoji: '🛒', qtd: 1, escolha: chave, alternativas: [] };
+      s.linhas.push(linha);
+    }
+    s.itens = s.itens.map((it) => ({ ...it, quantidade: s.linhas.find((l) => l.id === it.id)?.qtd ?? it.quantidade }));
+    s.resp ??= { porMercado: [], linhas: [] };
+    s.alterado = true;
+    s.anteriores = null;
+    return linha.qtd;
+  }
+
+  return { abrir, adicionarProduto };
 }

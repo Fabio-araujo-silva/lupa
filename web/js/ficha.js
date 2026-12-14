@@ -5,7 +5,7 @@ import { api } from './api.js';
 import { carimbo, mercadoEl, precoEl, unidade, fraseCidade } from './cartao.js';
 import { criarGrafico } from './grafico.js';
 
-export function criarFicha({ aoFechar, aoTrocar, estado }) {
+export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarrinho }) {
   const dlg = $('#ficha');
   const corpo = $('#ficha-corpo');
   let grafico = null;
@@ -46,6 +46,19 @@ export function criarFicha({ aoFechar, aoTrocar, estado }) {
     const de = p.precoDe && p.precoDe > p.preco + 0.004 ? h('s', { class: 'de num' }, brl(p.precoDe)) : null;
     const extras = [];
     if (completo) {
+      if (aoAdicionar) {
+        const botao = h('button', { class: 'botao', type: 'button' }, '+ Adicionar ao carrinho');
+        let quantos = 0;
+        botao.addEventListener('click', () => {
+          if (quantos) { aoVerCarrinho?.(); return; }
+          quantos = aoAdicionar(p);
+          por(botao, `✓ No carrinho · ver`);
+          const mais = h('button', { class: 'botao claro', type: 'button', title: 'Mais um', 'aria-label': 'Adicionar mais um' }, '+1');
+          mais.addEventListener('click', () => { quantos = aoAdicionar(p); mais.textContent = `+1 (${quantos})`; });
+          botao.after(mais);
+        });
+        extras.push(botao);
+      }
       if (p.link) extras.push(h('a', { class: 'botao claro', href: p.link, target: '_blank', rel: 'noopener noreferrer' }, `Ver no site do ${p.mercadoNome}`, icone('seta')));
       extras.push(h('span', null, p.disponivel ? `visto ${quando(p.visto, estado().hoje)}` : `sem estoque (visto ${quando(p.visto, estado().hoje)})`));
       const un = unidade(p.unit);
