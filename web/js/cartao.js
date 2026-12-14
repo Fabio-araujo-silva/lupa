@@ -1,6 +1,6 @@
 // Lupa: o cartão de um produto na lista e as peças que a ficha reaproveita.
 
-import { h, s, icone, brl, valor, pct, pctDesconto, plural, nomeMercado, ICONE_GRUPO } from './util.js';
+import { h, s, icone, brl, valor, pct, pctDesconto, nomeMercado, ICONE_GRUPO } from './util.js';
 
 /** Carimbo do veredito: sempre ícone + texto (a cor nunca vai sozinha). */
 export function carimbo(c, { grande = false } = {}) {
@@ -75,27 +75,7 @@ export function miniGrafico(c) {
   );
 }
 
-// ---------- linha "anunciado x real" ----------
-
-function descontos(c) {
-  const partes = [];
-  const anunciado = c.descAnunciado != null && c.descAnunciado > 0.004;
-  const temReal = c.descReal != null && c.grupo !== 'conferindo';
-  if (anunciado) {
-    partes.push(h('span', { class: `desc${c.grupo === 'falsa' ? ' riscado' : ''}` }, 'anunciado ', h('b', null, pctDesconto(c.descAnunciado))));
-  }
-  if (temReal && (anunciado || Math.abs(c.descReal) >= 0.03)) {
-    const tom = c.descReal >= 0.03 ? 'bom' : c.descReal <= -0.03 ? 'ruim' : null;
-    const txt = Math.abs(c.descReal) < 0.005 ? '0%' : pctDesconto(c.descReal);
-    partes.push(h('span', { class: 'desc', 'data-tom': tom }, anunciado ? 'real ' : 'contra o de costume ', h('b', null, txt)));
-  }
-  if (!partes.length && c.diasPreco > 1) partes.push(h('span', { class: 'desc' }, `neste preço há ${plural(c.diasPreco, 'dia', 'dias')}`));
-  return partes;
-}
-
 // ---------- o mesmo produto nos outros mercados ----------
-
-const DICA_CIDADE = 'Compara o mesmo código de barras nos mercados que a Lupa acompanha nesta cidade.';
 
 /**
  * A frase da comparação entre mercados: um destaque curto e o resto da explicação.
@@ -118,45 +98,93 @@ export function fraseCidade(c, { longa = false } = {}) {
   return null;
 }
 
-// Sem histórico, o motivo do veredito é só "acompanhando desde tal dia": aí a comparação entre mercados
-// é o que o cartão tem de mais útil a dizer, e ocupa o lugar do motivo.
-const cidadeNoMotivo = (c) => Boolean(c.outro) && (c.grupo === 'conferindo' || c.codigo === 'normal') && fraseCidade(c) != null;
+// ---------- tamanho do cartão ----------
 
-function motivo(c) {
-  const f = cidadeNoMotivo(c) ? fraseCidade(c) : null;
-  if (!f) return h('p', { class: 'porque' }, c.resumo || '');
-  return h('p', { class: 'porque', title: DICA_CIDADE }, h('b', { 'data-tom': f.tom }, f.destaque), f.resto);
+/**
+ * Quanto um cartão tem a dizer além de foto, nome e preço. Só quem tem uma história (veredito firme, embalagem
+ * que encolheu, diferença grande para outro mercado) ganha o cartão largo, com espaço para contá-la.
+ */
+export function pesoDestaque(c) {
+  if (!c.disponivel) return 0;
+  if (c.reduflacao) return 3;
+  if (c.grupo === 'real' && !c.preliminar && (c.descReal ?? 0) >= 0.15) return 3;
+  if ((c.grupo === 'falsa' || c.grupo === 'parcial') && !c.preliminar) return 2;
+  if (c.cidade === -1 && c.outro && c.outro.preco <= c.preco * 0.85) return 2;
+  if (c.cidade === 1 && c.outro && c.outro.preco >= c.preco * 1.3) return 1;
+  return 0;
 }
 
-// ---------- etiquetas do rodapé ----------
-
-function etiquetas(c) {
-  const out = [];
-  if (c.reduflacao) out.push(h('span', { class: 'etq encolheu', title: 'A embalagem ficou menor' }, `encolheu ${pct(c.reduflacao.variacao)}`));
-  if (c.outro && !cidadeNoMotivo(c)) {
-    if (c.cidade === 1) out.push(h('span', { class: 'etq cidade', title: DICA_CIDADE }, 'menor da cidade'));
-    else if (c.cidade === -1 || !c.disponivel) out.push(h('span', { class: 'etq perde', title: DICA_CIDADE }, `${brl(c.outro.preco)} no ${nomeMercado(c.outro.mercado)}`));
+/**
+ * Marca os cartões largos de uma lista, com ritmo: nunca dois largos muito perto um do outro.
+ * ritmo = { desde } guarda quantos cartões passaram desde o último largo (vale entre páginas).
+ */
+export function marcarLargos(itens, ritmo = { desde: 99 }) {
+  for (const c of itens) {
+    const p = pesoDestaque(c);
+    c.largo = p > 0 && ritmo.desde >= (p >= 3 ? 3 : 5);
+    ritmo.desde = c.largo ? 0 : ritmo.desde + 1;
   }
-  if (c.atacado) out.push(h('span', { class: 'etq', title: 'Preço por unidade levando a quantidade mínima' }, `${brl(c.atacado.preco)} levando ${c.atacado.qtd}`));
-  if (c.selo) out.push(h('span', { class: 'etq' }, c.selo));
-  return out.slice(0, 2);
+  return ritmo;
+}
+
+// ---------- peças pequenas ----------
+
+const VEREDITO_VISIVEL = new Set(['real', 'parcial', 'falsa']);
+
+/** O selo do veredito, só o ícone (no cartão largo, com o nome). Conferindo e "sem oferta" não ganham selo. */
+function selo(c, comTexto) {
+  if (!VEREDITO_VISIVEL.has(c.grupo)) return null;
+  const nome = c.rotulo + (c.preliminar ? ' (preliminar)' : '');
+  return h('span', { class: `selo${c.preliminar ? ' preliminar' : ''}`, 'data-grupo': c.grupo, title: nome, 'aria-label': comTexto ? null : nome },
+    icone(ICONE_GRUPO[c.grupo]), comTexto ? h('span', null, c.rotulo) : null);
+}
+
+/** O desconto anunciado, em cima da foto. Riscado quando a Lupa sabe que é só cartaz. */
+function pilulaDesconto(c) {
+  if (c.descAnunciado == null || c.descAnunciado <= 0.004) return null;
+  return h('span', { class: `pilula${c.grupo === 'falsa' ? ' riscada' : ''}`, 'data-grupo': c.grupo }, pctDesconto(c.descAnunciado));
+}
+
+/** Uma dica só, a mais útil: embalagem menor, comparação com os outros mercados ou preço de atacado. */
+function dica(c) {
+  if (c.reduflacao) return h('span', { class: 'pista', 'data-tom': 'encolheu', title: 'A embalagem ficou menor' }, icone('encolheu'), `encolheu ${pct(c.reduflacao.variacao)}`);
+  const o = c.outro;
+  if (o && (c.cidade === -1 || !c.disponivel)) {
+    return h('span', { class: 'pista', 'data-tom': 'aviso', title: `O mesmo produto custa ${brl(o.preco)} no ${nomeMercado(o.mercado)}` }, icone('troca'), `${brl(o.preco)} no ${nomeMercado(o.mercado)}`);
+  }
+  if (o && c.cidade === 1) {
+    const t = `Menor preço da cidade. No ${nomeMercado(o.mercado)}: ${brl(o.preco)}`;
+    return h('span', { class: 'pista so-icone', 'data-tom': 'bom', title: t, 'aria-label': t }, icone('medalha'));
+  }
+  if (c.atacado) return h('span', { class: 'pista', title: 'Preço por unidade levando a quantidade mínima' }, `${brl(c.atacado.preco)} levando ${c.atacado.qtd}`);
+  return null;
+}
+
+/** A frase do cartão largo: o porquê do veredito, ou a comparação entre mercados quando ainda não há veredito. */
+function porque(c) {
+  if (VEREDITO_VISIVEL.has(c.grupo) && c.resumo) return h('p', { class: 'porque' }, c.resumo);
+  const f = fraseCidade(c);
+  if (f) return h('p', { class: 'porque' }, h('b', { 'data-tom': f.tom }, f.destaque), f.resto);
+  return c.resumo ? h('p', { class: 'porque' }, c.resumo) : null;
 }
 
 /** O cartão. O link do nome cobre o cartão inteiro (uma única área de clique, um único foco). */
-export function criarCartao(c) {
+export function criarCartao(c, largura = 1) {
+  const largo = largura > 1;
   const de = c.precoDe && c.precoDe > c.preco + 0.004 ? h('s', { class: 'de num' }, brl(c.precoDe)) : null;
-  const foto = c.img
-    ? h('img', { src: c.img, alt: '', width: 84, height: 84, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' })
+  const img = c.img
+    ? h('img', { src: c.img, alt: '', width: 112, height: 112, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' })
     : icone('etiqueta', 'sem-foto');
-  const un = unidade(c.unit);
-  return h('article', { class: `cartao${c.disponivel ? '' : ' indisponivel'}`, 'data-id': c.id },
-    h('div', { class: 'cartao-topo' }, mercadoEl(c.mercado), carimbo(c)),
-    h('div', { class: 'foto' }, foto),
-    h('h3', { class: 'nome' }, h('a', { class: 'abre', href: `?p=${c.id}`, 'data-fonte': c.fonte, 'data-item': c.item }, c.nome)),
-    h('div', { class: 'precos' }, precoEl(c.preco), de, c.disponivel ? null : h('span', { class: 'de' }, 'sem estoque')),
-    h('div', { class: 'descontos' }, descontos(c)),
-    miniGrafico(c),
-    motivo(c),
-    h('div', { class: 'rodape' }, un ? h('span', { class: 'unit num' }, un) : null, h('span', { class: 'etqs' }, etiquetas(c))),
+  const historia = largo && c.serie?.length && c.janela - c.serie[0][0] >= 2 ? miniGrafico(c) : null;
+  return h('article', { class: `cartao${largo ? ' largo' : ''}${c.disponivel ? '' : ' indisponivel'}`, 'data-id': c.id },
+    h('div', { class: 'foto' }, img, pilulaDesconto(c), selo(c, false), h('span', { class: 'onde', title: nomeMercado(c.mercado) }, h('i', { class: 'ponto', 'data-mercado': c.mercado }), nomeMercado(c.mercado))),
+    h('div', { class: 'info' },
+      largo ? selo(c, true) : null,
+      h('h3', { class: 'nome' }, h('a', { class: 'abre', href: `?p=${c.id}`, 'data-fonte': c.fonte, 'data-item': c.item }, c.nome)),
+      h('div', { class: 'precos' }, precoEl(c.preco), de, c.disponivel ? null : h('span', { class: 'de' }, 'sem estoque')),
+      largo ? porque(c) : null,
+      historia,
+      // no largo, a frase já conta a comparação entre mercados: o pé só fica com o que ela não disse
+      h('div', { class: 'pe' }, largo && !VEREDITO_VISIVEL.has(c.grupo) && !c.reduflacao && !c.atacado ? null : dica(c))),
   );
 }
