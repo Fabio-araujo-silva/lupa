@@ -307,11 +307,11 @@ async function carregarOfertas(serie) {
   const grade = h('div', r.itens.length ? { class: 'grade janela', role: 'feed', 'aria-label': 'Ofertas', 'aria-busy': 'false' } : { class: 'grade' });
   lista.replaceChildren(grade);
   if (!r.itens.length) {
-    const coletando = st.dados.coletando || !st.dados.resumo.produtos;
+    const coletando = !resumo().produtos || st.dados.fontes.some((f) => f.tipo === tipoAtual() && f.coleta?.status === 'coletando');
     grade.append(st.grupo || st.setor || st.mercado || st.cidade
-      ? vazio('Nenhuma oferta com esses filtros', 'Tente outro mercado ou tire um filtro.', [h('button', { type: 'button', class: 'botao', onclick: limparFiltros }, 'Limpar filtros')])
+      ? vazio('Nenhuma oferta com esses filtros', diz('tenteOutra'), [h('button', { type: 'button', class: 'botao', onclick: limparFiltros }, 'Limpar filtros')])
       : vazio(coletando ? 'A primeira coleta está em andamento' : 'Nenhuma oferta por aqui ainda',
-        coletando ? 'A Lupa está visitando os sites dos mercados. As ofertas aparecem aqui conforme chegam; a coleta completa leva cerca de meia hora.' : 'Abra o anel de coleta, no alto, para buscar os preços de hoje.'));
+        coletando ? diz('visitando') : 'Abra o anel de coleta, no alto, para buscar os preços de hoje.'));
     pintarFim();
     return;
   }
