@@ -368,6 +368,12 @@ const REAIS = {
     costela-suina: Costelinha Suína Resfriado 500g
     bisteca: Bisteca Suína Congelada 700g Bandeja
     tender: Tender Bolinha 1,200Kg Sadia
+    lombo-salgado: Lombo Suíno Salgado Vog 500g
+    pernil-salgado: Pernil Suíno salgado 400g
+    pernil-temperado: Pernil Sem Osso Frimesa Congelado Temperado 1,900kg
+    pernil-sem-osso: Pernil Suíno Sem Osso Resfriado 500g
+    pernil-osso-temperado: Pernil Temperado c/ Osso Aurora 6.5kg (Aprox.)
+    pernil: Pernil Suíno com Osso 1,300Kg Congelado
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
