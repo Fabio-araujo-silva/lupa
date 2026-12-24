@@ -120,6 +120,12 @@ const REAIS = {
     leite-fermentado: Leite Fermentado Desnatado Light Yakult 40 6x80g
     leite-desnatado: Leite Longa Vida Nilza com Tampa Desnatado 1l
     leite: Leite Longa Vida Bulnez Integral com Tampa 1L
+    skyr: Iogurte Skyr Verde Campo Natural 160g
+    grego-vigor-zero: Iogurte Grego Vigor Zero Flocos 90g
+    grego-vigor: Iogurte Grego Calda Banoffee Vigor 90g
+    iogurte-grego: Iogurte Grego Carolina Tradicional 450g
+    iogurte-natural: Iogurte Natural Desnatado Batavo 170g
+    iogurte: Iogurte Líquido Zero Frutap Ameixa - 850g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
