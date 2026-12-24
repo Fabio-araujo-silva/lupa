@@ -406,7 +406,7 @@ export function interpretarSimples(indice, consulta) {
     };
   };
 
-  const marca = acharMarca(indice, texto);
+  const marca = acharMarca(indice, texto) ?? (ehNomeDeRemedio(indice, texto) ? texto : null);
   if (marca) {
     const remedio = deRemedio(marca);
     if (remedio) return remedio;
