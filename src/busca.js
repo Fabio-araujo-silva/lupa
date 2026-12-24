@@ -227,6 +227,8 @@ function comparador(ordenar, xs) {
     // o sabão em pó se compara por quilo e o líquido por litro: vêm primeiro os da medida mais comum
     const votos = Map.groupBy(xs.filter((x) => x.l.disp && !x.nivel && x.l.unit > 0), (x) => x.l.un);
     const [un, iguais = []] = [...votos].sort((a, b) => b[1].length - a[1].length)[0] ?? [];
+    // um décimo do preço dos outros é erro de cadastro: "Caixa 40x100g" vendida por pacote
+    const suspeito = (iguais.map((x) => x.l.unit).sort((a, b) => a - b)[iguais.length >> 1] ?? 0) / 10;
     const grau = ({ l }) => (l.unit > suspeito ? Number(l.un !== un) : 2);
     return (a, b) => a.nivel - b.nivel || grau(a) - grau(b) || a.l.unit - b.l.unit || preco(a, b);
   }
