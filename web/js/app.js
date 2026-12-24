@@ -388,6 +388,7 @@ async function carregarBusca(serie) {
   if (serie !== st.serie) return;
   st.busca = r;
   st.temMais = false;
+  pintarOrdem();
   if (r.ia) {
     st.dados.ia = r.ia;
     pintarIa();
