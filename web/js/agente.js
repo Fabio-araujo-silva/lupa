@@ -475,6 +475,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
   }
 
   function etapaCarrinho({ empilhar = true, animar = true } = {}) {
+    if (!s.linhas.length) { etapaPedido({ empilhar: false }); return; } // saiu o último item
     const c = contas();
     const total = h('div', { class: 'v' }, brl(animar ? 0 : c.total));
     total.dataset.v = animar ? 0 : c.total;
