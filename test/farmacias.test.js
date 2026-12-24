@@ -132,6 +132,16 @@ test('vitrine: na primeira coleta lê o catálogo todo; depois, preço de tudo e
   assert.equal(depois.length - 1, 3);
 });
 
+test('vitrine: o rodízio começa pelas categorias que estão há mais tempo sem leitura', () => {
+  const categorias = Array.from({ length: 14 }, (_, i) => ({ caminho: `c${i}`, nome: 'Medicamentos' }));
+  const daVez = (tentadas) => planejarVitrine({ primeira_coleta: '2026-12-24' }, categorias, new Map(Object.entries(tentadas).map(([c, dia]) => [`lista:${c}`, dia])))
+    .slice(1).map((t) => t.dados.caminho);
+  const todas = Object.fromEntries(categorias.map((c) => [c.caminho, '2026-12-24 feita']));
+  assert.deepEqual(daVez(todas), ['c0', 'c1'], 'empatadas: vale a ordem do catálogo');
+  assert.deepEqual(daVez({ ...todas, c0: '2026-12-25 feita', c1: '2026-12-25 feita' }), ['c2', 'c3']);
+  assert.deepEqual(daVez({ ...todas, c9: undefined, c12: '2026-12-24' }), ['c9', 'c12'], 'primeiro a que nunca teve vez, depois a que falhou');
+});
+
 test('vitrine: loja parada há mais de nove dias volta lendo o catálogo todo', () => {
   const categorias = Array.from({ length: 20 }, (_, i) => ({ caminho: `medicamentos/c${i}`, nome: 'Medicamentos' }));
   const parada = (dias) => planejarVitrine({ primeira_coleta: '2026-12-24', ultima_coleta: somaDias(hojeSP(), -dias) }, categorias);
