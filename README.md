@@ -80,6 +80,9 @@ fica na tabela `vereditos_ia` (pergunta + produto), então cada produto é julga
 no catálogo é julgado na próxima busca. No agente do carrinho o item é julgado à risca e os parecidos, à parte,
 aceitando substituto. Grupo que fica vazio faz a Lupa perguntar direto aos sites, com a grafia que a IA corrigiu.
 
+No modo farmácia as instruções são outras (`src/ia-farmacia.js`): remédio com receita só aparece quando pedido
+pelo nome; busca por sintoma ("dor de cabeça") traz só o que é de venda livre.
+
 Sem credencial, a busca funciona em modo simples: corrige digitação e reconhece marcas, mas não entende
 descrições como "coisa pra fazer brigadeiro". Para ligar a IA:
 
@@ -104,7 +107,7 @@ Meta: 60 quadros por segundo nesta máquina (i3-1005G1, Chrome com a aceleraçã
   e um vigia rebaixa o nível se os quadros caírem abaixo de 50 por segundo.
 - As listas são "em janela": só as fileiras perto da tela existem na página. Por isso o Ctrl+F do navegador
   não acha cartões fora da tela: para isso existe a busca.
-- As fotos do Tenda viram miniaturas locais de 168 px (`dados/miniaturas`, precisa do `sharp`, que é
+- As fotos pesadas (as do Tenda, por exemplo) viram miniaturas locais de 168 px (`dados/miniaturas`, precisa do `sharp`, que é
   opcional; sem ele as fotos vêm do site).
 
 ## Dados
