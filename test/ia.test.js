@@ -201,7 +201,7 @@ test('modelo sem fallback automático usa a API estável', async () => {
   const db = await bancoVazio();
   const ia = criarIA(db, { modelo: 'claude-haiku-5-5' });
   pedidos = [];
-  responder = () => mensagem({ entendi: 'Lã de aço.', grupos: [{ titulo: 'Lã de aço', marca: 'Bombril', termos: ['la de aco', 'esponja de aco'], evitar: [] }] });
+  responder = () => busca({ entendi: 'Lã de aço.', grupos: [{ titulo: 'Lã de aço', marca: 'Bombril', termos: ['la de aco', 'esponja de aco'], evitar: [] }] });
 
   const r = await ia.interpretar('bombril');
   assert.equal(r.grupos[0].termos.length, 2);
@@ -224,7 +224,7 @@ test('site público: busca nova sem autorização não chama a API; a já guarda
   const db = await bancoVazio();
   const ia = criarIA(db, { modelo: 'claude-opus-5-5' });
   pedidos = [];
-  responder = () => mensagem({ entendi: 'Lã de aço.', grupos: [{ titulo: 'Lã de aço', marca: 'Bombril', termos: ['la de aco'], evitar: [] }] });
+  responder = () => busca({ entendi: 'Lã de aço.', grupos: [{ titulo: 'Lã de aço', marca: 'Bombril', termos: ['la de aco'], evitar: [] }] });
 
   assert.deepEqual(await ia.interpretar('bombril', { autorizar: async () => 'login' }), { recusada: 'login' });
   assert.equal(pedidos.length, 0, 'sem login, nada é gasto');
