@@ -71,7 +71,7 @@ export function explodir(alvo, n = 22) {
  * Cena 1: a lupa passa pela lista que a pessoa escreveu, marcando as palavras (a IA está lendo).
  * @returns {{ el, pronto: () => Promise<void>, parar }}
  */
-export function cenaLendo(texto) {
+export function cenaLendo(texto, { textos = ['Lendo o seu pedido…', 'Separando os itens…', 'Pensando nas quantidades…', 'Vendo o que vale perguntar…', diz('traduzindo')], fim = 'Entendi!' } = {}) {
   const pedacos = String(texto).split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
   const linhas = (pedacos.length > 1 ? pedacos : String(texto).match(/.{1,30}(\s|$)/g) || [texto]).slice(0, 6);
   const faiscas = h('div', { class: 'ag-faiscas', 'aria-hidden': 'true' },
