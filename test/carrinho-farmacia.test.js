@@ -238,3 +238,15 @@ test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa qu
   assert.equal(r.nissei, 'Protetor Solar Facial Sunmax Sensitive Pocket FPS 50 25mL', 'lá a normal custa bem mais: fica a mais barata');
   assert.equal(montar(ind, pedir('protetor solar fps 50 25ml')).escolha, 'Protetor Solar Facial Sunmax Sensitive Pocket FPS 50 25mL', 'pediu a pequena, leva a pequena');
 });
+
+test('repetir a compra: a referência é o que a pessoa levou, não o que ela escreveu', async () => {
+  const ind = await indice(losartanas);
+  const it = pedir('Losartana');
+  const cem = ind.linhas.find((l) => /100mg/.test(l.nome));
+  const r = repetirCarrinho(ind, [it], [{ id: it.id, fonte: cem.fonte, item: cem.item, preco: 19.9, nome: cem.nome }], { modo: 'qualquer', mercados: LOJAS }).linhas[0];
+  assert.match(nomeDe(ind, r.escolha), /100mg/);
+  assert.ok(r.alternativas.every((x) => /100mg/i.test(nomeDe(ind, x))));
+  // o produto saiu do site: vale o nome guardado
+  const sumiu = repetirCarrinho(ind, [it], [{ id: it.id, fonte: 5, item: 999999, preco: 9, nome: 'Losartana Potássica 25mg Genérico Medley 30 Comprimidos' }], { modo: 'qualquer', mercados: LOJAS }).linhas[0];
+  assert.match(nomeDe(ind, sumiu.escolha), /25mg/);
+});
