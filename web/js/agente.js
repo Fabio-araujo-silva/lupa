@@ -699,9 +699,9 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
         } else await espera(250);
       }
       const total = contas().total;
-      const dif = total - antes;
+      const dif = Math.round((total - antes) * 100) / 100;
       chat.append(h('div', { class: 'ag-msg' }, 'Fechado! Hoje o carrinho sai ', h('b', null, brl(total)),
-        antes ? ` (${dif <= 0 ? `${brl(-dif)} a menos` : `${brl(dif)} a mais`} que da outra vez).` : '.'));
+        !antes ? '.' : dif ? ` (${brl(Math.abs(dif))} ${dif < 0 ? 'a menos' : 'a mais'} que da outra vez).` : ', o mesmo da outra vez.'));
       fim.hidden = false;
       por(fim, h('span', { class: 'espaco' }), h('button', { class: 'ag-primario', type: 'button', onclick: () => { s.anteriores = null; etapaCarrinho(); } }, 'Ver carrinho', icone('seta')));
       fim.scrollIntoView({ block: 'end', behavior: 'smooth' });
