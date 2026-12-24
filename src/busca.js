@@ -113,6 +113,9 @@ function contam(texto) {
   return ws.filter((w, i) => tokens(w).length > 0 || (ws[i - 1] === 'vitamina' && w.length === 1));
 }
 
+// "5 kg" e "2 litros": o número e a unidade são um pedaço só, escrito junto ou separado
+const MEDIDA = /(?<![\d.,])(\d+(?:[.,]\d+)?) ?(kgs?|kilos?|quilos?|g|grs?|gramas?|ml|l|lts?|litros?)(?![a-z])/g;
+const UNIDADE = { k: 'kg', q: 'kg', g: 'g', m: 'ml', l: 'l' };
 function lerTermo(termo, tipo) {
   if (tipo === 'farmacia') {
     const { nome, doses } = separarDose(termo);
