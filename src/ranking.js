@@ -85,3 +85,16 @@ function filtroDe(indice, comidas) {
   };
 }
 
+// ---------- a lista ----------
+
+/** Separa o mais barato de cada comida dos outros tamanhos e marcas dela. */
+function umDeCada(xs) {
+  const vistos = new Set();
+  const melhores = [], outros = [];
+  for (const x of xs) {
+    if (vistos.has(x.v.a.grupo)) outros.push(x);
+    else { vistos.add(x.v.a.grupo); melhores.push(x); }
+  }
+  return [melhores, outros];
+}
+
