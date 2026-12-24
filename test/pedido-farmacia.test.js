@@ -167,3 +167,16 @@ test('diclofenaco de sódio e de potássio são dois', async () => {
   assert.equal(um(ind, 'diclofenaco de sodio 50mg').nome, 'Diclofenaco de Sódio 50Mg 20Comprimidos');
   assert.deepEqual(um(ind, 'diclofenaco 50mg'), { titulo: 'diclofenaco 50mg', nome: 'Diclofenaco Potássico 50mg Genérico EMS 20 Comprimidos', confira: 'sal' }, 'sem dizer qual, a tela avisa');
 });
+
+test('só existe de liberação prolongada, ou em mais de uma forma: a tela avisa', async () => {
+  const ind = await indice([
+    nis('Tramal Retard 100mg 10 Comprimidos de Liberação Prolongada', 101.9), dsp('Cloridrato de Tramadol', 'Tramal Cloridrato de Tramadol 50mg 10 Cápsulas', 59.9),
+    nis('Concerta 36mg 30 Comprimidos de Liberação Prolongada', 330),
+    dsp('Cetoconazol', 'Shampoo Cetoconazol 20mg/ml Genérico 100ml', 12.89), dsp('Cetoconazol', 'Cetoconazol 20mg/g Genérico EMS 30g Creme', 15.9), dsp('Cetoconazol', 'Cetoconazol 200mg Genérico EMS 10 Comprimidos', 14.9),
+  ]);
+  assert.equal(um(ind, 'tramal 100mg').confira, 'liberacao');
+  assert.equal(um(ind, 'tramal retard 100mg').confira, null);
+  assert.equal(um(ind, 'concerta 36mg').confira, null, 'essa só existe assim: não há o que conferir');
+  assert.ok(['forma', 'dose'].includes(um(ind, 'cetoconazol').confira));
+  assert.deepEqual(um(ind, 'cetoconazol creme'), { titulo: 'cetoconazol creme', nome: 'Cetoconazol 20mg/g Genérico EMS 30g Creme', confira: null });
+});
