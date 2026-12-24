@@ -55,8 +55,12 @@ export function criarColeta(db, { aoAtualizar } = {}) {
     return n < MAX_COLETAS_DIA ? 'planejar' : null;
   }
 
+  /** Quando cada tarefa da loja foi tentada pela última vez (no mesmo dia, a que falhou conta como mais antiga). */
+  const tentadas = async (fonte) => new Map((await db.prepare(`SELECT chave, MAX(dia || CASE estado WHEN 'feita' THEN ' feita' ELSE '' END) AS vez
+    FROM tarefas WHERE fonte_id = ? AND (estado = 'feita' OR tentativas > 0) GROUP BY chave`).all(fonte.id)).map((t) => [t.chave, t.vez]));
+
   async function planejar(fonte, dia) {
-    const lista = await MERCADOS[fonte.mercado].modulo.planejar(fonte);
+    const lista = await MERCADOS[fonte.mercado].modulo.planejar(fonte, await tentadas(fonte));
     const antes = (await db.prepare('SELECT COUNT(*) AS n FROM vereditos WHERE fonte_id = ?').get(fonte.id)).n;
     await db.transacao(async () => {
       await db.prepare('DELETE FROM tarefas WHERE fonte_id = ? AND dia = ?').run(fonte.id, dia);
