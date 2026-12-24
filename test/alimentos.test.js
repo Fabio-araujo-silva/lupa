@@ -315,6 +315,10 @@ const REAIS = {
     coxa-sobrecoxa: Coxa Sobrecoxa Frango Copacol Congelada Com Osso 1kg
     sobrecoxa: Sobrecoxa congelada bandeja Seara 1kg
     coxa: Coxa de frango congelada Sadia 1kg
+    peito-frango: Filé de Peito de Frango Congelado Aurora 1kg
+    peito-com-osso: Peito de Frango com osso resfriado bandeja 600g
+    galinha: Galinha Congelada 3,38kg Big Frango
+    frango-inteiro: Frango inteiro caipira Nhô Bento Seara 2,2kg
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
