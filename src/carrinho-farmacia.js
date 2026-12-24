@@ -275,7 +275,8 @@ export function referencia(indice, item, veto = null) {
   const eleita = eleger(linhas, doseDe);
   if (eleita) so((l) => doseDe(l) === eleita);
   const prolongada = eleger(linhas, (l) => remedioDe(l).prolongada);
-  const duasLiberacoes = !lido.prolongada && linhas.some((l) => remedioDe(l).prolongada !== prolongada);
+  // "tramal 100mg": em comprimido só existe o Retard, e quem pediu talvez não saiba
+  const duasLiberacoes = !lido.prolongada && (linhas.some((l) => remedioDe(l).prolongada !== prolongada) || (prolongada && linhas.every((l) => SUFIXO.test(l.n))));
   so((l) => remedioDe(l).prolongada === prolongada);
 
   // 3) em que caixa
