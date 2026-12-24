@@ -359,7 +359,7 @@ async function maisOfertas() {
 }
 
 function pintarFim() {
-  if (st.q) fim.textContent = '';
+  if (st.q) fim.textContent = st.busca?.nota || '';
   else if (st.temMais) fim.textContent = 'Carregando mais ofertas…';
   else fim.textContent = st.total > TAMANHO ? `Fim da lista: ${plural(st.total, 'oferta', 'ofertas')}.` : '';
 }
