@@ -185,9 +185,9 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     const i = k.indexOf('|');
     const m = k.slice(0, i);
     if (!setores.has(m)) setores.set(m, new Set());
-    setores.get(m).add(setorDe(k.slice(i + 1)));
+    setores.get(m).add(setorDe(k.slice(i + 1), indice.tipo));
   }
-  const setorDaLinha = (l) => (l.s ??= setorDe(l.c));
+  const setorDaLinha = (l) => (l.s ??= setorDe(l.c, indice.tipo));
   const foraDoSetor = (l) => {
     const doMercado = setores.get(l.mercado);
     return !!doMercado && !doMercado.has('outros') && setorDaLinha(l) !== 'outros' && !doMercado.has(setorDaLinha(l));
