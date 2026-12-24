@@ -344,10 +344,14 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     },
     'GET /api/estado': (p, c, u) => estado(u),
     'GET /api/ofertas': async (p) => consultas.ofertas({
-      praca: (await pracaAtual(db)).slug, mercado: p.get('mercado'), grupo: p.get('grupo'), setor: p.get('setor'),
+      praca: (await pracaAtual(db)).slug, tipo: p.get('tipo'), mercado: p.get('mercado'), grupo: p.get('grupo'), setor: p.get('setor'),
       cidade: p.get('cidade'), ordem: p.get('ordem'), pagina: p.get('pagina'), tamanho: p.get('tamanho'),
     }),
-    'GET /api/busca': (p, c, u) => buscar(p.get('q'), MERCADOS[p.get('mercado')] ? p.get('mercado') : null, u),
+    'GET /api/busca': (p, c, u) => {
+      const mercado = MERCADOS[p.get('mercado')] ? p.get('mercado') : null;
+      const tipo = lerTipo(p.get('tipo') ?? tipoDe(mercado));
+      return buscar(p.get('q'), { tipo, mercado: mercado && tipoDe(mercado) === tipo ? mercado : null }, u);
+    },
     'GET /api/produto': async (p) => {
       const r = await consultas.produto(Number(p.get('fonte')), Number(p.get('item')), (await pracaAtual(db)).slug);
       if (!r) throw erro(404, 'Produto não encontrado.');
