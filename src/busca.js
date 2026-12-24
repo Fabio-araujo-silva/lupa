@@ -218,6 +218,12 @@ function comidasDitas(termo) {
   return comecam.length ? new Set(comecam.map(([, a]) => a)) : null;
 }
 
+/** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
+function comparador(ordenar, xs) {
+  const preco = (a, b) => a.l.preco - b.l.preco;
+  return (a, b) => Math.round(b.forca * 10) - Math.round(a.forca * 10) || preco(a, b);
+}
+
 // "Arroz para Cachorros", ração; já o vinho Gato Negro e o molho para cachorro-quente são de gente
 const PARA_BICHO = /\bracao\b|\b(?:para|p) (?:caes|cao|gatos?|cachorros?(?! quente)|pets?)\b/;
 const PEDE_BICHO = /\b(?:racao|caes|cao|gatos?|cachorros?|pets?|dogs?|cats?|filhotes?|animais|animal)\b/;
