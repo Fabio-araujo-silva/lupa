@@ -136,6 +136,8 @@ lataDe('nutren-kids', 'Complemento infantil', '436 8.7 - 13.1 -', 'nutren', /nut
 lataDe('nutren-senior', 'Nutren Senior', '416 34.9 44.4 10.2 -', 'nutren', /nutren senior/, { nao: /sopa/ });
 lataDe('nutren-protein', 'Nutren Protein', '375 41.3 - - -', 'nutren', /nutren protein/);
 lataDe('nutren-active', 'Nutren Active', '380 22.8 61 3.8 12', 'nutren', /nutren active/);
+lataDe('nutren-mulher', 'Nutren Mulher', '352 24.8 - - -', 'nutren', /nutren (?:mulher|beauty)/);
+lataDe('nutren-control', 'Nutren Control', '- 35.7 - - -', 'nutren', /nutren control/, { rica: true });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
