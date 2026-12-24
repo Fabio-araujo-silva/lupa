@@ -9,6 +9,7 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { normalizar } from './texto.js';
 import { BUSCA_FARMACIA, JUIZ_FARMACIA, PEDIDO_FARMACIA } from './ia-farmacia.js';
+import { CRITERIO } from './ia-criterio.js';
 
 /** Duas listas compridas que começam igual não são o mesmo pedido: do que passa de 600 letras fica a assinatura. */
 const resumir = (t) => (t.length <= 600 ? t : `${t.slice(0, 550)}#${createHash('sha256').update(t).digest('base64url')}`);
@@ -42,6 +43,8 @@ Para cada grupo:
 - "marca": a marca que a pessoa citou, na grafia correta ("Nescau"), ou null quando ela não citou marca. Não escolha uma marca por conta própria.
 - "termos": de 1 a 6 trechos que aparecem no nome dos produtos desse tipo em qualquer marca, do jeito que o varejo escreve, no singular e sem a marca ("achocolatado", "la de aco", "esponja de aco"). Prefira trechos específicos o bastante para não trazer outro produto: numa busca por leite, "leite integral", "leite desnatado" e "leite uht" funcionam melhor que "leite" sozinho, que também casaria com "doce de leite". Se a pessoa deu só a marca e ela vende coisas muito diferentes, use os termos do produto pelo qual a marca é mais conhecida.
 - "evitar": até 8 trechos de produtos de nome parecido que não são o que a pessoa quer ("condensado", "de coco", "chocolate ao leite" numa busca por leite). Deixe vazio quando não houver esse risco.
+
+${CRITERIO}
 
 "entendi": uma frase curta dizendo à pessoa como a busca foi lida, por exemplo "Nescau é achocolatado em pó: mostro o Nescau primeiro e depois as outras marcas." Sem enfeite e sem repetir a lista de termos.
 
