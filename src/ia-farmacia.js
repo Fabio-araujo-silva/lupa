@@ -2,7 +2,7 @@
 // são as regras: remédio é o princípio ativo com a dose e a forma, genérico vale tanto quanto a marca, e a
 // Lupa compara preço, não receita nada.
 
-const LOJAS = 'três farmácias (Drogaria São Paulo, Farmácia Rosário e Farmácias Nissei), que vendem remédios, vitaminas, curativos e aparelhos, higiene, produtos de pele e de cabelo e itens de bebê';
+const LOJAS = 'três farmácias (Drogaria São Paulo, Farmácia Rosário e Farmácia Nissei), que vendem remédios, vitaminas, curativos e aparelhos, higiene, produtos de pele e de cabelo e itens de bebê';
 
 export const BUSCA_FARMACIA = `Você interpreta o que uma pessoa digitou na caixa de busca de um comparador de preços de farmácia no Brasil. A busca roda sobre o catálogo de ${LOJAS}.
 
