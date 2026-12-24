@@ -299,6 +299,8 @@ function corrigir(indice, tok) {
 
 function acharMarca(indice, texto) {
   if (indice.marcas.has(texto)) return texto;
+  // palavra que já está nos nomes não é marca escrita errado: "creme" não é Cremer, nem "probiótico", Probiótica
+  if (indice.tipo === 'farmacia' && texto.split(' ').every((w) => indice.vocab.has(w))) return null;
   const fon = indice.marcasFon.get(fonetica(texto));
   if (fon) return fon;
   if (texto.length < 5) return null;
