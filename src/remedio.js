@@ -155,3 +155,24 @@ const FORMAS = [
 ];
 const PROLONGADA = /\blibera[a-z]* (?:prolongada|controlada|modificada|lenta|retardada)|\b(?:xr|sr|mr|retard|cr|od|er|lp|xl)\b|\b(?:la|ap) (?=\d)/;
 
+/**
+ * O remédio como o nome descreve.
+ * @returns {{doses:string[], cruas:string[], forma:string|null, prolongada:boolean, total:number|null, un:string|null}}
+ */
+export function lerRemedio(nome) {
+  const g = lerEmbalagem(nome);
+  const t = limpar(nome);
+  const certo = g.confianca !== 'baixa';
+  let forma = FORMAS.find(([, r]) => r.test(t))?.[0] ?? null;
+  // "Allegra Pediátrico Seringa 6mg/ml 150ml": a seringa é para dar o xarope
+  if (forma === 'injetavel' && certo && g.un === 'ml' && g.total >= 50 && !/\binj|\bampola/.test(t)) forma = 'liquido';
+  return {
+    doses: lerDoses(g.resto, certo && g.un !== 'un'),
+    cruas: lerDoses(g.resto, false, true),
+    forma,
+    prolongada: PROLONGADA.test(t),
+    total: certo ? g.total : null,
+    un: certo ? g.un : null,
+  };
+}
+
