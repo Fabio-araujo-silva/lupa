@@ -98,3 +98,6 @@ function umDeCada(xs) {
   return [melhores, outros];
 }
 
+/** O índice não tem acento; para mostrar, cada palavra volta a ser escrita como nos produtos. */
+const escrever = (indice, t) => t.split(' ').map((w) => certa(indice, w)).map((w) => indice.escrita?.palavras.get(w) || w).join(' ');
+
