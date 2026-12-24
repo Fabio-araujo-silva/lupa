@@ -196,6 +196,31 @@ export function referencia(indice, item, veto = null) {
   if (base) return doProduto(indice, item, base);
 
   const titulo = item.titulo || '';
+  const acao = lerVariantes(titulo).insulina[0];
+  if ((acao === 'nph' || acao === 'regular') && !HUMANAS.some((m) => normalizar(titulo).includes(m))) {
+    return { ...doPedido(indice, { ...item, termos: HUMANAS }, veto), termos: HUMANAS };
+  }
+  const escrito = doPedido(indice, item, veto);
+  if (!escrito.estrito || !DOSE_SOLTA.test(titulo)) return escrito;
+  // "concor 5", "puran t4 50", "vitamina d 2000": a unidade é a que existir naquele remédio
+  const ditas = new Set(procurar(indice, item, veto).flatMap(({ l }) => remedioDe(l).doses.map((d) => d.replace('/x', ''))));
+  const lidas = [];
+  for (const un of ['mg', 'mcg', 'ui', '%', 'g']) {
+    const com = (t) => t.replace(DOSE_SOLTA, `$1$2${un}`);
+    if (!ditas.has(separarDose(com(titulo)).doses[0]?.replace('/x', ''))) continue;
+    const termos = (item.termos || []).map(com);
+    const x = doPedido(indice, { ...item, titulo: com(titulo), termos }, veto);
+    if (x.achou && x.pedidas) lidas.push({ ...x, termos });
+  }
+  if (lidas.length) return lidas.length > 1 ? { ...lidas[0], confira: lidas[0].confira ?? 'dose' } : lidas[0];
+  // o número era outra coisa ("dorflex 36", "nicotina 7"): se há mais de uma dose, a pessoa precisa conferir
+  const sem = (t) => t.replace(DOSE_SOLTA, '$1').trim();
+  return { ...escrito, confira: escrito.confira ?? doPedido(indice, { ...item, titulo: sem(titulo), termos: (item.termos || []).map(sem) }, veto).confira };
+}
+
+/** A referência do que a pessoa escreveu. */
+function doPedido(indice, item, veto) {
+  const titulo = item.titulo || '';
   const n = normalizar(titulo);
   const lido = lerRemedio(titulo);
   const variantes = { ...lerVariantes(titulo), publico: publico(n) };
