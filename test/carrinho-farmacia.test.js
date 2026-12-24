@@ -58,3 +58,15 @@ test('respondeu que não é a de 50mg: vale a outra mais comum, ainda para confe
   assert.equal(r.confira, 'dose');
   assert.ok([r.drogariasp, r.rosario, r.nissei, ...r.trocas].every((n) => !n || !/50 ?mg/i.test(n)));
 });
+
+test('"pode ser o genérico": sem a marca, os genéricos disputam na mesma dose', async () => {
+  const ind = await indice([
+    p('drogariasp', DOR, 'Analgésico e Antitérmico Novalgina 1g Dipirona Adulto 10 comprimidos', 23.09),
+    p('drogariasp', DIPIRONA, 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos', 9.9),
+    p('drogariasp', DIPIRONA, 'Dipirona Monoidratada 500mg Genérico EMS 10 Comprimidos', 3.9),
+    p('rosario', DOR, 'Novalgina 1G 10Comprimidos', 22.67),
+  ]);
+  const termos = ['dipirona 1g', 'dipirona monoidratada 1g'];
+  assert.equal(montar(ind, pedir('Novalgina 1g', { marca: null, termos })).escolha, 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos');
+  assert.equal(montar(ind, pedir('Novalgina 1g', { marca: 'Novalgina', termos: ['novalgina 1g', ...termos] })).escolha, 'Novalgina 1G 10Comprimidos');
+});
