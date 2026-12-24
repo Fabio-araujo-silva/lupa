@@ -269,7 +269,9 @@ export function referencia(indice, item, veto = null) {
   const variasFormas = !pedida && comForma.filter((l) => jeito(l) === forma).length < comForma.length * 0.75;
   so((l) => jeito(l) === jeitoComum);
   const doseDe = (l) => dosesDe(indice, l)?.join('+');
-  const existem = new Set(linhas.map(doseDe).filter(Boolean));
+  // "nicotina" só está escrito no adesivo de 21 mg, mas há de 7 e de 14
+  const tudo = pelaSubstancia && !naMarca && forma ? daSubstancia(substancia).filter((l) => l.disp && formaDe(remedioDe(l)) === forma) : [];
+  const existem = new Set([...linhas, ...tudo].map(doseDe).filter(Boolean));
   const eleita = eleger(linhas, doseDe);
   if (eleita) so((l) => doseDe(l) === eleita);
   const prolongada = eleger(linhas, (l) => remedioDe(l).prolongada);
