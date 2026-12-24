@@ -97,3 +97,24 @@ test('pedido escrito sem IA: a dose fica no nome e a caixa vira o tamanho', asyn
   ]);
   assert.deepEqual(ler(await pedir('POST', '/api/carrinho/entender', { texto: '2 leite, 1,5kg de carne e arroz' })), [[2, 'leite', null], [1, '1,5kg de carne', null], [1, 'arroz', null]]);
 });
+
+// ---------- a busca por critério ----------
+
+const HOJE = '2026-12-24';
+const produto = (id, nome, preco, categoria, extra = {}) => ({ idExterno: String(id), nome, marca: null, categoria, preco, precoDe: null, anunciada: false, disponivel: true, link: 'l', imagem: null, ean: null, ...extra });
+async function gravarComida() {
+  const fontes = Object.fromEntries((await fontesAtivas(app.db, 'sao-carlos')).map((f) => [f.mercado, f]));
+  const { gravarLote } = app.coleta.coletor;
+  await gravarLote(fontes.savegnago, [
+    produto(101, 'Feijão Preto Vasconcelos 1kg', 5.99, 'Mercearia > Grãos > Feijão', { ean: '7890000000017' }), produto(102, 'Arroz Tipo 1 Camil 1kg', 6.9, 'Mercearia > Grãos > Arroz'),
+    produto(103, 'Filé de Peito de Frango Seara 1kg', 21.9, 'Carnes > Aves'), produto(104, 'Ovos Brancos Grandes com 30 Unidades', 16.9, 'Hortifruti > Ovos'),
+  ], HOJE);
+  await gravarLote(fontes.tenda, [
+    produto(201, 'Feijão Preto Vasconcelos 1kg', 6.99, 'Mercearia > Grãos', { ean: '7890000000017' }), produto(202, 'Arroz Tipo 1 Select 5kg', 16.89, 'Mercearia > Arroz'),
+    produto(203, 'Fígado de Frango Congelado Perdigão 1kg', 4.99, 'Carnes > Aves'), produto(204, 'Lentilha Kisabor 500g', 8.99, 'Mercearia > Grãos'), produto(205, 'Leite UHT Desnatado Italac 1L', 4.29, 'Bebidas > Leites'),
+    produto(206, 'Café Torrado e Moído Jaraguá 500g', 14.9, 'Mercearia > Café', { precoDe: 21.9, anunciada: true }), produto(207, 'Café Torrado e Moído União 500g', 13.9, 'Mercearia > Café'),
+  ], HOJE);
+}
+const buscar = (q, extra = '') => pedir('GET', `/api/busca?tipo=mercado&q=${encodeURIComponent(q)}${extra}`);
+const nomesDe = (g) => g.itens.map((c) => c.nome);
+
