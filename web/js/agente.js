@@ -208,7 +208,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       class: 'ag-exemplo', type: 'button', onclick: () => { campo.value = x; s.texto = x; continuar.disabled = false; campo.focus(); },
     }, x)));
 
-    const antigas = compras(s.tipo).slice(0, 6);
+    const aDedo = escolhidosADedo().length;
+    const antigas = aDedo ? [] : compras(s.tipo).slice(0, 6); // repetir uma compra trocaria o que já foi escolhido
     const repetir = antigas.length ? h('div', { class: 'ag-repetir' },
       h('h3', null, icone('atualiza'), 'Compras passadas'),
       h('div', { class: 'ag-compras' }, ...antigas.map((c) => {
