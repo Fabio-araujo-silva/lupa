@@ -449,8 +449,8 @@ export function segmentado(el, aoEscolher) {
     else if (ev.key === 'End') j = visiveis.length - 1;
     else return;
     ev.preventDefault();
-    botoes[j].focus();
-    marcar(botoes[j]);
+    visiveis[j].focus();
+    marcar(visiveis[j]);
   });
 
   for (const x of botoes) x.tabIndex = x === atual ? 0 : -1;
