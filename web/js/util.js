@@ -67,10 +67,12 @@ export const ICONE_GRUPO = { real: 'certo', parcial: 'meio', falsa: 'cartaz', co
 
 const fmt2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmt0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+const fmt1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 
 export const valor = (v) => (v == null ? '' : fmt2.format(v));
 export const brl = (v) => (v == null ? '' : `R$ ${fmt2.format(v)}`);
 export const num = (v) => fmt0.format(v ?? 0);
+export const num1 = (v) => fmt1.format(v ?? 0);
 export const pct = (f) => `${Math.round(Math.abs(f) * 100)}%`;
 /** Desconto (positivo = ficou mais barato) com sinal de preço: −12% ou +5%. */
 export const pctDesconto = (f) => (f >= 0 ? `−${pct(f)}` : `+${pct(f)}`);
