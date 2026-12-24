@@ -91,7 +91,7 @@ function combina(indice, ref, l) {
   }
   if (ref.infantil != null && INFANTIL.test(l.n) !== ref.infantil) return false;
   if (ref.prolongada != null && r.prolongada !== ref.prolongada) return false;
-  return !ref.forma || !r.forma || ref.forma === formaDe(r);
+  return naForma(r, ref.forma);
 }
 
 /** "A losartana é a de 50mg?" Não: a dose chega na lista do que evitar. */
