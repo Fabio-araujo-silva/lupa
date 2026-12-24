@@ -101,6 +101,14 @@ const REAIS = {
     albumina: Albumina Naturovos Natural 500g
     caseina: Caseína Micelar Probiótica Chocolate 900g
   `,
+  'leite e derivados': `
+    leite-proteico: Leite UHT 10g Proteina Italac Semidesnatado Zero Lactose 1L
+    creme-ricota-light: Creme Queijo Ricota Tirolez 200g Light
+    creme-ricota: Creme de Ricota Original Tirolez 200g
+    parmalat-fit-liquido: Iogurte Líquido 10G Protein Parmalat Fit Morango 850g
+    parmalat-fit: Iogurte 10G Proteínas Parmalat Fit Tradicional 120g
+    vigor-protein: Iogurte Grego Vigor Protein Cappuccino 100g
+  `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
 
