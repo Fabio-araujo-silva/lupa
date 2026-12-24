@@ -275,27 +275,40 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   }
 
   async function montar(corpo, usuario) {
-    const itens = limparItens(corpo.itens);
-    if (!itens.length) throw erro(400, 'O carrinho está vazio.');
-    const ind = await pegarIndice();
+    const limpos = limparItens(corpo.itens);
+    if (!limpos.length) throw erro(400, 'O carrinho está vazio.');
+    const tipo = lerTipo(corpo.tipo);
+    const ind = await pegarIndice(tipo);
+    const anteriores = limparAnteriores(corpo.anteriores);
+    let itens = preparar(ind, limpos, anteriores); // na farmácia: a dose, a forma e a caixa de que nada pode sair
     const mercados = [...new Set(ind.linhas.map((l) => l.mercado))].sort((a, b) => ORDEM.indexOf(a) - ORDEM.indexOf(b));
     // o Claude confere os candidatos de cada item (e dos parecidos): o Mr. Músculo não entra no lugar da carne
     // o item em si é julgado à risca; os parecidos (para a troca) aceitam substituto
     const ids = (m) => [...m.values()].flat().map((l) => l.item);
-    const perguntas = itens.flatMap((it) => {
+    const perguntar = (lista) => lista.flatMap((it) => {
+      const outro = substituto(it);
       const chave = `${normalizar(it.titulo)}|${normalizar(it.marca || '')}`;
       const quer = `item da lista de compras: ${it.titulo}${it.marca ? ` (a pessoa pediu a marca ${it.marca})` : ''}${it.tamanho ? `, ${it.tamanho}` : ''}.`;
       return [
-        { id: it.id, tipo: 'item', chave: `item:${chave}`, quer, itens: ids(candidatos(ind, it)) },
-        ...(it.parecidos?.length ? [{ id: it.id, tipo: 'parecido', chave: `parecido:${chave}`, quer, substituto: true, itens: ids(candidatos(ind, { termos: it.parecidos, evitar: it.evitar, tamanho: it.tamanho })) }] : []),
+        { id: it.id, papel: 'item', chave: `${prefixo(tipo)}item:${chave}`, quer, itens: ids(candidatos(ind, it)) },
+        ...(outro ? [{ id: it.id, papel: 'parecido', chave: `${prefixo(tipo)}parecido:${chave}`, quer, substituto: true, itens: ids(candidatos(ind, outro)) }] : []),
       ];
     });
-    const nao = await conferir(perguntas, !publico || Boolean(usuario?.sub));
-    const juntar = (tipo) => new Map(perguntas.filter((p) => p.tipo === tipo).map((p) => [p.id, nao.get(p.chave)]));
-    const veto = juntar('item');
-    const vetoParecidos = juntar('parecido');
-    const opcoes = { modo: corpo.modo, mercado: MERCADOS[corpo.mercado] ? corpo.mercado : null, mercados, veto, vetoParecidos };
-    const anteriores = limparAnteriores(corpo.anteriores);
+    const veto = new Map(), vetoParecidos = new Map();
+    const julgar = async (lista) => {
+      const perguntas = perguntar(lista);
+      const nao = await conferir(perguntas, !publico || Boolean(usuario?.sub), tipo);
+      for (const p of perguntas) (p.papel === 'item' ? veto : vetoParecidos).set(p.id, nao.get(p.chave));
+    };
+    await julgar(itens);
+    // o Claude recusou tudo que se supôs de um item (era outra apresentação): supõe de novo sem os recusados, uma vez
+    const vazios = tipo !== 'farmacia' ? [] : itens.filter((it) => it.ref.produto == null && veto.get(it.id)?.size && !candidatos(ind, it, veto.get(it.id)).size);
+    if (vazios.length) {
+      const refeitos = new Map(preparar(ind, vazios.map(({ ref, ...it }) => it), anteriores, veto).map((it) => [it.id, it]));
+      itens = itens.map((it) => refeitos.get(it.id) || it);
+      await julgar([...refeitos.values()]);
+    }
+    const opcoes = { modo: corpo.modo, mercado: mercados.includes(corpo.mercado) ? corpo.mercado : null, mercados, veto, vetoParecidos };
     const r = anteriores.length ? repetirCarrinho(ind, itens, anteriores, opcoes) : montarCarrinho(ind, itens, opcoes);
     // um pedido só ao banco para todos os cartões (escolhas e similares)
     const pares = new Map();
