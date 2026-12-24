@@ -189,3 +189,21 @@ test('vitrine: o token da página acompanha o pedido de preço; recusado, abre o
     servidor.close();
   }
 });
+
+const cartaoNissei = (id, nome) => `<div class="produto p-2" data-produto_id="${id}"><a href="/p-${id}" class="img-produt-style">
+  <img src="https://www.farmaciasnissei.com.br/media/icone/correto-vetor.svg">
+  <img class="imagem-produto" src="https://www.farmaciasnissei.com.br/media/produtos/Novo Projeto (${id}).webp"></a>
+  <span data-target="nome_produto" class="x">${nome}</span></div>`;
+
+test('Nissei: cada produto uma vez só, com a categoria do menu e a última página', () => {
+  const html = `<a href="/categorias/medicamentos/calmante">Calmante</a><a href="/categorias/medicamentos/anti-histaminico">Anti-histamínico</a>
+    ${cartaoNissei(1172, 'Loratadina 10mg 12 Comprimidos')}${cartaoNissei(1172, 'Loratadina 10mg 12 Comprimidos')}${cartaoNissei(9, 'Polaramine')}
+    <a id="next-page-top" href="?pagina=6"></a><a id="next-total-top" class="x" href="?pagina=5"></a><a data-pagina="1" href="?pagina=1">1</a><a data-pagina="2" href="?pagina=2">2</a>`;
+  const { produtos, ultima } = nissei.lerPagina(html, 'medicamentos/anti-histaminico');
+  assert.equal(ultima, 5, 'quem diz é o botão "fim": o de "próxima" aponta para uma página que não existe');
+  assert.equal(produtos.length, 2);
+  assert.deepEqual(produtos[0], {
+    idExterno: '1172', nome: 'Loratadina 10mg 12 Comprimidos', link: 'https://www.farmaciasnissei.com.br/p-1172',
+    imagem: 'https://www.farmaciasnissei.com.br/media/produtos/Novo%20Projeto%20(1172).webp', categoria: 'Medicamentos > Anti-histamínico',
+  });
+});
