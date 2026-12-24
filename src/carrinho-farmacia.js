@@ -8,3 +8,9 @@
 //   3. da apresentação mais comum na cidade, e aí a tela pede para conferir.
 // Só entra no item o que bate com a referência. Se uma farmácia não tem, o item fica sem produto lá, nunca com outro.
 
+import { casarGrupo, principiosDe, remedioDe, temMarca } from './busca.js';
+import { faixaComum } from './gramatura.js';
+import { comoTermo, nomeCurto } from './principios.js';
+import { lerRemedio, lerVariantes, separarDose, variantesBatem } from './remedio.js';
+import { normalizar, setorDe, soComoIngrediente } from './texto.js';
+
