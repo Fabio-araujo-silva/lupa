@@ -77,6 +77,12 @@ test('carrinho no modo farmácia: a dose não muda, a tela sabe o que conferir e
   assert.equal((await linha('Dipirona')).nome, 'Dipirona Monoidratada 500mg/ml Genérico EMS 20ml Gotas');
 });
 
+test('pedido enorme é cortado antes de ser lido', async () => {
+  const t0 = performance.now();
+  await pedir('POST', '/api/carrinho/entender', { tipo: 'farmacia', texto: `dipirona 500mg${'!'.repeat(80_000)}a` });
+  assert.ok(performance.now() - t0 < 1000, 'uma frase de 80 mil letras não pode prender o servidor');
+});
+
 test('pedido escrito sem IA: a dose fica no nome e a caixa vira o tamanho', async () => {
   const ler = (r) => r.itens.map((i) => [i.quantidade, i.titulo, i.tamanho]);
   assert.deepEqual(ler(await pedir('POST', '/api/carrinho/entender', { tipo: 'farmacia', texto: 'hidroclorotiazida 12,5mg, 30 comprimidos, 2 caixas de novalgina 1g e soro fisiológico 500ml' })), [
