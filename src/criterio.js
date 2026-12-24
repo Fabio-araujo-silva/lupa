@@ -100,3 +100,22 @@ function lerPedaco(t) {
   return palavras.length ? [{ palavras, texto: t }] : [];
 }
 
+/** "sem carne nem ovo" tira comidas; "sem lactose" tira o leite que não diz ser sem; "sem glúten" é o que o rótulo anuncia. */
+function lerNegado(t) {
+  const c = { fora: [], tira: [], exige: [], adjetivo: true };
+  const nomes = [];
+  for (const pedaco of t.split(/ (?:e|ou|nem|,) /)) {
+    const p = semMoldura(pedaco.replace(/^ ?(?:sem|nem|zero) /, ''));
+    if (!p) continue;
+    nomes.push(p);
+    if (p === 'lactose') c.lactose = true;
+    else {
+      for (const x of lerPedaco(p)) {
+        if (x.classes) c.fora.push(...(x.rotulo === 'carne' ? CARNES : x.classes));
+        else if (x.palavras) c.tira.push(x.palavras);
+      }
+    }
+  }
+  return nomes.length ? { ...c, texto: `sem ${nomes.join(' e ')}` } : null;
+}
+
