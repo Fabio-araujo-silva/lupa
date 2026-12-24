@@ -11,5 +11,6 @@ import { normalizar } from './texto.js';
 const NUTRIENTE = [
   ['proteina', /\b(?:prot(?:e|ei|i)nas?|proteic[oa]s?|protein)\b/g],
   ['fibra', /\bfibras?\b/g],
+  ['carboidrato', /\b(?:carboidratos?|carbos?)\b/g],
 ];
 
