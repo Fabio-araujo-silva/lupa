@@ -63,4 +63,12 @@ export const MERCADOS = {
   },
 };
 
-export const ORDEM = ['savegnago', 'atacadao', 'tenda', 'americanas'];
+export const ORDEM = ['savegnago', 'atacadao', 'tenda', 'americanas', 'drogariasp', 'rosario', 'nissei'];
+
+export const TIPOS = ['mercado', 'farmacia'];
+/** O tipo de uma rede (a desconhecida conta como mercado). */
+export const tipoDe = (mercado) => MERCADOS[mercado]?.tipo ?? 'mercado';
+/** As redes de um tipo, na ordem em que a tela mostra. */
+export const doTipo = (tipo) => ORDEM.filter((m) => tipoDe(m) === tipo);
+/** O que veio de fora (endereço, corpo do pedido) vira um tipo que existe. */
+export const lerTipo = (t) => (TIPOS.includes(t) ? t : 'mercado');
