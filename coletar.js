@@ -2,7 +2,8 @@
 // Coleta os preços de hoje pela linha de comando (o servidor faz o mesmo sozinho quando está ligado).
 //   node coletar.js                 coleta o que ainda falta hoje
 //   node coletar.js --forcar        coleta de novo mesmo que já tenha coletado hoje
-//   node coletar.js --so=savegnago  só um mercado (savegnago, atacadao, tenda, americanas)
+//   node coletar.js --so=savegnago  só estas lojas, separadas por vírgula (savegnago, atacadao, tenda, americanas,
+//                                   drogariasp, rosario, nissei)
 // Com DATABASE_URL no .env, coleta direto no banco da nuvem.
 
 import { abrirBanco } from './src/banco.js';
@@ -30,7 +31,7 @@ const relogio = setInterval(async () => {
     const p = a.get(f.id);
     if (!p || p.status !== 'coletando') continue;
     const pc = Math.round((p.feito / Math.max(1, p.total)) * 100);
-    console.log(`[${new Date().toLocaleTimeString('pt-BR')}] ${MERCADOS[f.mercado].nome.padEnd(10)} ${String(pc).padStart(3)}%  ${p.etapa || ''}  (${p.produtos} produtos${p.erros ? `, ${p.erros} falhas` : ''})`);
+    console.log(`[${new Date().toLocaleTimeString('pt-BR')}] ${MERCADOS[f.mercado].nome.padEnd(18)} ${String(pc).padStart(3)}%  ${p.etapa || ''}  (${p.produtos} produtos${p.erros ? `, ${p.erros} falhas` : ''})`);
   }
 }, 15_000);
 
