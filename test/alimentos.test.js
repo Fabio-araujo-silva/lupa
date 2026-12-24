@@ -392,3 +392,9 @@ for (const secao of Object.keys(REAIS)) {
   });
 }
 
+test('toda comida da tabela tem um exemplo aqui, e um só id', () => {
+  const comExemplo = new Set(lista.map(([, id]) => id));
+  assert.deepEqual([...new Set(ALIMENTOS.map((a) => a.id))].filter((id) => !comExemplo.has(id)), []);
+  assert.equal(comExemplo.size, lista.length);
+});
+
