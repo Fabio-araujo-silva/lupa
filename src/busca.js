@@ -485,7 +485,9 @@ export function interpretarSimples(indice, consulta) {
     };
   };
 
-  const marca = acharMarca(indice, texto) ?? (ehNomeDeRemedio(indice, texto) ? texto : null);
+  // "peixe" é comida, e não a marca de vinagre Peixe
+  const comida = indice.tipo !== 'farmacia' && comidasDitas(texto) !== null;
+  const marca = comida ? null : acharMarca(indice, texto) ?? (ehNomeDeRemedio(indice, texto) ? texto : null);
   if (marca) {
     const remedio = deRemedio(marca);
     if (remedio) return remedio;
