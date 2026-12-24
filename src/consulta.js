@@ -228,23 +228,27 @@ export function criarConsultas(db, { foto = () => null } = {}) {
     };
   }
 
-  async function resumo(praca) {
-    const [fontes, grupos, { n: produtos }, cidade] = await Promise.all([
+  /** Os números do topo, um conjunto para cada tipo de loja: { mercado: {...}, farmacia: {...} }. */
+  async function resumos(praca) {
+    const [fontes, grupos, produtos, ...cidade] = await Promise.all([
       fontesAtivas(db, praca),
-      db.prepare(`SELECT v.grupo AS k, COUNT(*) AS n ${DE} WHERE f.praca = ? AND f.ativa = 1 AND v.em_oferta = 1 GROUP BY v.grupo`).all(praca),
-      db.prepare(`SELECT COUNT(*) AS n FROM vereditos v JOIN fontes f ON f.id = v.fonte_id WHERE f.praca = ? AND f.ativa = 1`).get(praca),
-      resumoDaCidade(db, praca),
+      db.prepare(`SELECT f.mercado, v.grupo, COUNT(*) AS n ${DE} WHERE f.praca = ? AND f.ativa = 1 AND v.em_oferta = 1 GROUP BY f.mercado, v.grupo`).all(praca),
+      db.prepare(`SELECT f.mercado, COUNT(*) AS n FROM vereditos v JOIN fontes f ON f.id = v.fonte_id WHERE f.praca = ? AND f.ativa = 1 GROUP BY f.mercado`).all(praca),
+      ...TIPOS.map((t) => resumoDaCidade(db, praca, t)),
     ]);
-    const porGrupo = Object.fromEntries(grupos.map((x) => [x.k, x.n]));
-    const inicio = fontes.map((f) => f.primeira_coleta).filter(Boolean).sort()[0] || null;
-    const ultima = fontes.map((f) => f.ultima_coleta).filter(Boolean).sort().pop() || null;
-    const ofertas = Object.values(porGrupo).reduce((a, b) => a + b, 0);
-    return {
-      produtos, ofertas, porGrupo, inicio, ultima,
-      cidade,
-      diasDeHistorico: inicio && ultima ? diaNum(ultima) - diaNum(inicio) + 1 : 0,
-      fontes: fontes.map(descreverFonte),
-    };
+    const soma = (ls) => ls.reduce((a, x) => a + x.n, 0);
+    return Object.fromEntries(TIPOS.map((tipo, i) => {
+      const dele = (l) => tipoDe(l.mercado) === tipo;
+      const ofertas = grupos.filter(dele), lojas = fontes.filter(dele);
+      const porGrupo = {};
+      for (const g of ofertas) porGrupo[g.grupo] = (porGrupo[g.grupo] || 0) + g.n;
+      const inicio = lojas.map((f) => f.primeira_coleta).filter(Boolean).sort()[0] || null;
+      const ultima = lojas.map((f) => f.ultima_coleta).filter(Boolean).sort().pop() || null;
+      return [tipo, {
+        lojas: lojas.length, produtos: soma(produtos.filter(dele)), ofertas: soma(ofertas), porGrupo, inicio, ultima, cidade: cidade[i],
+        diasDeHistorico: inicio && ultima ? diaNum(ultima) - diaNum(inicio) + 1 : 0,
+      }];
+    }));
   }
 
   return { ofertas, cartoes, cartoesDe, produto, resumo };
