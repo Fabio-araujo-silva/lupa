@@ -183,7 +183,8 @@ function doProduto(indice, item, base) {
  * O que não pode mudar neste item.
  * @returns {{ estrito, doses, rotulo, incerta, forma, prolongada, variantes, tamanho, substancia, comercial, infantil, produto, confira, exige?, pedido?, termos?, parecidos? }}
  *   null em doses, forma, prolongada ou infantil = tanto faz; doses [] = o nome não diz, compara-se o rótulo.
- *   `confira`: 'dose' (a pessoa não disse e há mais de uma), 'liberacao' (existe a comum e a prolongada) ou null
+ *   `confira`, o que o carrinho supôs: 'remedio' (o pedido serve a vários), 'associado' (só existe junto com outra
+ *   substância), 'dose', 'sal' e 'forma' (a pessoa não disse e há mais de um), 'liberacao' (existe a comum e a prolongada) ou null
  */
 export function referencia(indice, item, veto = null) {
   const sumiu = (nome) => ({ nome, n: normalizar(nome), c: 'medicamentos', p: null, disp: 0 }); // a compra passada só guardou o nome
