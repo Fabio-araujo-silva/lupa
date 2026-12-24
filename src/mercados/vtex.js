@@ -53,7 +53,8 @@ export function mapearProduto(p, o) {
   const peso = pesoDaUnidade(item);
   const preco = daUnidade(of.Price, peso);
   const lista = daUnidade(of.ListPrice, peso);
-  const precoDe = lista > preco * 1.005 ? lista : null;
+  // sem preço de lista, a loja manda 9999876
+  const precoDe = lista > preco * 1.005 && of.ListPrice < 999_999 ? lista : null;
 
   let selo = null;
   for (const t of of.teasers || []) selo ??= limparSelo(t.name);
