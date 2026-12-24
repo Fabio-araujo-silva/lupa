@@ -68,12 +68,7 @@ async function pedir(url, o, ler) {
         e.definitivo = true;
         throw e;
       }
-      if (o.vazioOk && !texto.trim()) return null;
-      try {
-        return JSON.parse(texto);
-      } catch {
-        throw new ErroHttp(r.status, alvo, 'resposta não é JSON: ' + texto.slice(0, 120));
-      }
+      return ler(texto, r, alvo);
     } catch (e) {
       erro = e;
       if (e.definitivo) break;
