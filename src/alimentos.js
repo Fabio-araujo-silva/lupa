@@ -491,6 +491,8 @@ queijo('emmental', 'Queijo suíço', '393 27 1.4 31 0', /emmental|suico|gruyere/
 queijo('minas-frescal', 'Queijo minas frescal', '264 17.4 3.2 20.2 0', /frescal/);
 queijo('minas-meia-cura', 'Queijo meia cura', '321 21.2 3.6 24.6 0', /meia cura|colonial|montanhes/);
 queijo('minas-padrao', 'Queijo minas padrão', '373 21.2 3.6 32 0', /minas/, { ...ROTULO });
+queijo('bufala-bom-destino', 'Queijo de búfala', '282 19 - - -', /bufala.*bom destino/, { grupo: 'mussarela-bufala', ...ROTULO });
+queijo('mussarela-bufala', 'Queijo muçarela de búfala', '310 13 0 27.6 0', /bufala/, { ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
