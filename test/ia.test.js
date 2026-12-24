@@ -108,7 +108,7 @@ test('duas listas compridas que só mudam no fim são dois pedidos', async () =>
 test('no modo farmácia as instruções são outras e a mesma busca é guardada à parte', async () => {
   const { criarIA } = await import('../src/ia.js');
   pedidos = [];
-  responder = () => mensagem({ entendi: 'ok', grupos: [{ titulo: 'Dipirona', marca: null, termos: ['dipirona'], evitar: [] }] });
+  responder = () => busca({ entendi: 'ok', grupos: [{ titulo: 'Dipirona', marca: null, termos: ['dipirona'], evitar: [] }] });
   const ia = criarIA(await bancoVazio(), { modelo: 'claude-opus-5-5' });
   await ia.interpretar('creme');
   await ia.interpretar('creme', { tipo: 'farmacia' });
