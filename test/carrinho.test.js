@@ -131,6 +131,35 @@ test('produto escolhido na ficha fica no carrinho, mesmo mais caro; noutro merca
   assert.equal(nomeDe(ind, noTenda.linhas[0]), 'Picanha Bovina 1,6kg');
 });
 
+test('escolhido a dedo: nos outros mercados vale o mesmo produto ou a mesma comida, no mesmo tamanho', () => {
+  const kg = (preco, tam) => ({ unit: preco / tam, un: 'kg', c: 'mercearia' });
+  const ind = indice([
+    linha('savegnago', 'Feijão preto Vasconcelos 1kg', 5.99, kg(5.99, 1)),
+    linha('atacadao', 'Feijão Camil Fradinho 500g', 4.19, kg(4.19, 0.5)),
+    linha('atacadao', 'Feijão Preto Camil 500g', 4.49, kg(4.49, 0.5)),
+    linha('atacadao', 'Feijão Preto Kicaldo 1kg', 6.99, kg(6.99, 1)),
+    linha('atacadao', 'Feijão Preto Camil 1kg', 7.99, kg(7.99, 1)),
+    linha('tenda', 'Feijão Carioca Tenda 1kg', 4.99, kg(4.99, 1)),
+    linha('tenda', 'Feijão Preto Vasconcelos Tipo 1 1kg', 8.49, kg(8.49, 1)),
+    linha('tenda', 'Feijão Preto Tenda 1kg', 6.49, kg(6.49, 1)),
+  ]);
+  ind.linhas[0].p = ind.linhas[6].p = 77; // o mesmo código de barras no Tenda
+  const [vasconcelos] = ind.linhas;
+  const itens = limparItens([{ id: 'p1', titulo: vasconcelos.nome, termos: ['feijao preto vasconcelos', 'feijao preto', 'feijao'], fixo: { fonte: vasconcelos.fonte, item: vasconcelos.item } }]);
+  const em = (mercado) => montarCarrinho(ind, itens, { modo: 'mercado', mercado, mercados: MERCADOS }).linhas[0];
+  assert.equal(nomeDe(ind, em('savegnago')), 'Feijão preto Vasconcelos 1kg');
+  assert.equal(nomeDe(ind, em('atacadao')), 'Feijão Preto Kicaldo 1kg');
+  assert.equal(nomeDe(ind, em('tenda')), 'Feijão Preto Vasconcelos Tipo 1 1kg');
+  // para trocar: primeiro os outros feijões pretos, e depois, como parecido, o fradinho
+  const trocas = em('atacadao').alternativas.map((a) => `${a.tipo}: ${ind.linhas.find((l) => l.item === a.item).nome}`);
+  assert.deepEqual(trocas, ['mesmo: Feijão Preto Camil 1kg', 'mesmo: Feijão Preto Camil 500g', 'parecido: Feijão Camil Fradinho 500g']);
+  // onde só há fradinho, não se põe outro no lugar: a pessoa vê que falta e troca se quiser
+  const so = indice([vasconcelos, ind.linhas[1]]);
+  const falta = montarCarrinho(so, itens, { modo: 'mercado', mercado: 'atacadao', mercados: MERCADOS }).linhas[0];
+  assert.equal(falta.escolha, null);
+  assert.equal(falta.alternativas.length, 1);
+});
+
 test('limpa o que chega da tela', () => {
   const r = limparItens([{ id: 'a', titulo: '  Leite ', quantidade: 500, termos: ['leite integral', ''], marca: '' }, { titulo: 'sem termos' }]);
   assert.equal(r.length, 1);
