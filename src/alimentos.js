@@ -367,6 +367,8 @@ classe = 'carne';
 
 crua('cordeiro-costela', 'Costela de cordeiro', '311 15.9 0 27 0', 'cordeiro', /costela.*cordeiro/, { com: 0.67, ...USDA });
 crua('cordeiro-paleta', 'Paleta de cordeiro', '259 16.6 0 20.9 0', 'cordeiro', /paleta.*cordeiro/, { com: 0.76, ...USDA });
+crua('cordeiro-pernil', 'Pernil de cordeiro', '201 18.8 0 13.4 0', 'cordeiro', /pernil.*cordeiro/, { com: 0.76, ...USDA });
+
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
