@@ -52,3 +52,13 @@ test('a proteína mais barata da cidade: o mais barato de cada comida, em ordem'
   assert.deepEqual(new Set(nomes(passagem)), new Set(['Farinha de Trigo Suprema 5kg', 'Arroz Tipo 1 Camil 5kg', 'Pé de Frango Congelado 1kg', 'Aveia em Flocos Quaker 500g']));
 });
 
+test('o mesmo produto em duas lojas aparece uma vez, na mais barata; com a loja escolhida, é a dela', () => {
+  const todos = pedir('proteina mais barata').flatMap((g) => g.itens);
+  const feijao = todos.filter((x) => x.l.p === 'fp');
+  assert.deepEqual(feijao.map((x) => x.l.mercado), ['savegnago']);
+  const [noTenda] = pedir('proteina mais barata no tenda');
+  assert.equal(noTenda.titulo, 'Proteína mais barata · Tenda');
+  assert.ok(pedir('proteina mais barata no tenda').every((g) => g.itens.every((x) => x.l.mercado === 'tenda')));
+  assert.equal(noTenda.itens.find((x) => x.l.p === 'fp').l.preco, 6.49);
+});
+
