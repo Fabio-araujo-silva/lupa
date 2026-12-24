@@ -91,3 +91,18 @@ const site = {
   },
 };
 
+/**
+ * As pontas da árvore de categorias: juntas, elas trazem 99% do catálogo (medido em 24/12/2026), e as de cima
+ * param na 17ª página. Subcategoria sozinha não conta: aí quem tem a lista toda é a de cima.
+ */
+export function pontas(caminhos) {
+  const filhos = (c) => caminhos.filter((x) => x.startsWith(`${c}/`) && x.split('/').length === c.split('/').length + 1);
+  const saida = [];
+  for (const c of caminhos) {
+    const nivel = c.split('/').length;
+    if (nivel === 2 && filhos(c).length < 2) saida.push(c);
+    if (nivel === 3 && filhos(c.slice(0, c.lastIndexOf('/'))).length > 1) saida.push(c);
+  }
+  return saida;
+}
+
