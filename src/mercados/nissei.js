@@ -139,6 +139,8 @@ async function lerCodigos(cursor, { prazo, semCodigo, guardarCodigo }) {
     }
     await guardarCodigo(id, codigo ?? null, falhou);
     paginas++;
+    falhas = falhou ? falhas + 1 : 0;
+    if (falhas === 3) break;
     if (fila.length && Date.now() >= prazo) return { cursor: { fila }, paginas, erros: 0 };
   }
   return { cursor: null, paginas, erros: 0 };
