@@ -37,3 +37,18 @@ const nomeDe = new Map(LINHAS.map((l) => [l.item, l.nome]));
 const pedir = (frase, i = ind) => rankear(i, lerCriterio(frase, i.tipo));
 const nomes = (g) => g.itens.map((x) => nomeDe.get(x.l.item));
 
+test('a proteína mais barata da cidade: o mais barato de cada comida, em ordem', () => {
+  const [top, outros, passagem] = pedir('proteína por kg mais barato da cidade');
+  assert.equal(top.titulo, 'Proteína mais barata da cidade');
+  assert.deepEqual(nomes(top).slice(0, 4), ['Feijão Preto Vasconcelos 1kg', 'Fígado de Frango Congelado Perdigão 1kg', 'Proteína de Soja Texturizada Sora 400g', 'Feijão Carioca 5 Estrelas 1kg']);
+  const v = top.itens.map((x) => x.v.valor);
+  assert.deepEqual(v, [...v].sort((a, b) => a - b), 'do mais barato ao mais caro, pelo quilo da proteína');
+  assert.equal(new Set(top.itens.map((x) => x.v.a.grupo)).size, top.itens.length, 'uma comida de cada');
+  // o segundo feijão preto não toma o lugar de outra comida
+  assert.equal(outros.titulo, 'Outras marcas e tamanhos');
+  assert.ok(nomes(outros).includes('Feijão Preto Camil 1kg'));
+  // arroz e farinha têm proteína de passagem; o pé é só pele e colágeno
+  assert.match(passagem.titulo, /mais carboidrato, gordura ou colágeno/);
+  assert.deepEqual(new Set(nomes(passagem)), new Set(['Farinha de Trigo Suprema 5kg', 'Arroz Tipo 1 Camil 5kg', 'Pé de Frango Congelado 1kg', 'Aveia em Flocos Quaker 500g']));
+});
+
