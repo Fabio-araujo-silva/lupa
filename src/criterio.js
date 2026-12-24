@@ -35,3 +35,7 @@ const RICO = '(?:ric[oa]s? em|(?:melhor(?:es)? )?fontes? de|com (?:mais|muit[oa]
 // "sem fibra", "baixo carboidrato": aí o nutriente não é o critério
 const SEM = '(?:sem|zero|baix[oa]s?(?: em| teor de)?|pouc[oa]s?|menos|low|reduzid[oa]s?(?: em)?|livre de) ';
 
+// a palavra "proteína" que faz parte do nome do produto: "barra de proteína", "proteína de soja", "whey protein"
+// (já em "a proteína DA soja" ou "DO arroz", é a da comida)
+const PRODUTO = /\b(?:barr(?:a|inha)s?|shakes?|iogurtes?|bebidas?|leites?|p(?:ao|aes)|pastas?|wheys?|po|suplementos?|snacks?|cookies?|biscoitos?|wafers?|doces?|chocolates?|cremes?|sorvetes?|panquecas?|misturas?|cerea(?:l|is)|granolas?|pipocas?|macarrao|cafes?|cappuccinos?|achocolatados?|sobremesas?|pudi(?:m|ns)|gelatinas?|bolos?|hamburguer(?:es)?|requeijao|queijos?|tortinhas?) (?:de |com |em )?(?:proteinas?|proteic[oa]s?|proteins?)\b|\bproteinas? (?:de )?(?:soja|ervilha|arroz|texturizada|isolada|concentrada|hidrolisada|em po|whey)\b|\bprotein (?:bar|shake|crisp)\b/;
+
