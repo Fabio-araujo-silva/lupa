@@ -129,3 +129,19 @@ export function comidaDe(l, tipo = 'mercado') {
   return { a, un: t.un, comida: e?.comida ?? t.total * a.com, declarado: e?.teor ?? null };
 }
 
+/**
+ * O preço do nutriente num produto.
+ * @returns {{ a, valor: number, gramas: number, teor: number }|null} `valor` = R$ por quilo de proteína (ou por 1.000 kcal);
+ *   `gramas` = quanto vem na embalagem; `teor` = em 100 g (ou ml) da parte que se come
+ */
+export function precoDoNutriente(l, nutriente = 'proteina', tipo = 'mercado') {
+  const c = comidaDe(l, tipo);
+  if (!c || !(l.preco > 0)) return null;
+  const teor = nutriente === 'proteina' && c.declarado ? c.declarado : c.a[nutriente];
+  if (!(teor > 0)) return null;
+  const gramas = (c.comida * (c.a.densidade ?? 1) * teor) / 100;
+  const valor = (l.preco / gramas) * 1000;
+  if (nutriente === 'proteina' && valor < PISO) return null;
+  return { a: c.a, valor, gramas, teor, un: c.un };
+}
+
