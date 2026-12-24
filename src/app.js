@@ -209,6 +209,11 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     };
   }
 
+  /** O que a tela diz quando a pessoa pediu uma ordem ("arroz mais barato", "café em promoção"). */
+  const ORDENADA = {
+    preco: () => ({ rotulo: 'Menor preço', frase: 'Do menor para o maior preço.' }),
+  };
+
   async function buscar(q, { tipo, mercado }, usuario) {
     const praca = await pracaAtual(db);
     const consulta = String(q || '').trim().slice(0, 120);
