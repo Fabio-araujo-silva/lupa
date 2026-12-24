@@ -30,3 +30,5 @@ const LOJA = {
   drogariasp: 'drogaria (?:sao paulo|sp)|drogasp', rosario: '(?:farmacia )?rosario', nissei: '(?:farmacia )?nissei',
 };
 
+// "alimentos ricos em proteína", "com mais proteína": quer as fontes, e não um produto com esse nome
+const RICO = '(?:ric[oa]s? em|(?:melhor(?:es)? )?fontes? de|com (?:mais|muit[oa]|bastante)|(?:com )?alto teor de|muit[oa]|bastante|mais) ';
