@@ -53,7 +53,7 @@ export async function reprocessarGramaturas(db) {
       mudados++;
       await atualizaItem.run(g.total, g.un, i.id);
       for (const v of await vereditos.all(i.id)) {
-        const u = g.total ? precoUnitario(v.preco, { total: g.total, un: g.un, confianca: 'alta' }) : null;
+        const u = g.total ? leitorDe(tipoDe(i.mercado)).precoUnitario(v.preco, { total: g.total, un: g.un, confianca: 'alta' }) : null;
         await atualizaVeredito.run(u?.valor ?? null, u?.un ?? null, v.fonte, i.id);
       }
     }
