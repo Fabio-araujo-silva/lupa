@@ -1,7 +1,8 @@
-// Lupa: a ficha de um produto (linha do tempo, por que o veredito, outros mercados).
+// Lupa: a ficha de um produto (linha do tempo, por que o veredito, o mesmo produto nas outras lojas).
 
 import { $, h, por, icone, brl, pct, pctDesconto, plural, diaCurto, diaComAno, quando, nomeMercado, noMercado, doMercado, oMercado } from './util.js';
 import { api } from './api.js';
+import { diz } from './modo.js';
 import { carimbo, mercadoEl, precoEl, unidade, fraseCidade } from './cartao.js';
 import { criarGrafico } from './grafico.js';
 
@@ -33,7 +34,7 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
       : icone('etiqueta', 'sem-foto'));
   }
 
-  // a comparação com os outros mercados, logo abaixo do veredito
+  // a comparação com as outras lojas, logo abaixo do veredito
   function cidade(p) {
     const f = fraseCidade(p, { longa: true });
     if (!f) return null;
