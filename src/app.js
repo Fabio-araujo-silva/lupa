@@ -145,7 +145,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
    * @param perguntas [{ chave, quer, substituto?, itens: [id do item] }]
    * @returns {Promise<Map<string, Set<number>>>} por pergunta, os itens que NÃO servem
    */
-  async function conferir(perguntas, pode) {
+  async function conferir(perguntas, pode, tipo) {
     const nao = new Map(perguntas.map((p) => [p.chave, new Set()]));
     const chaves = [...nao.keys()];
     if (!chaves.length) return nao;
@@ -162,7 +162,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const nomes = new Map((await db.prepare(`SELECT id, nome FROM itens WHERE id IN (${marcas(ids.length)})`).all(...ids)).map((r) => [Number(r.id), r.nome]));
     for (const p of falta) p.novos = p.novos.filter((id) => nomes.get(id));
     const lote = falta.filter((p) => p.novos.length);
-    const r = await ia.julgar(lote.map((p) => ({ quer: p.quer, substituto: p.substituto, nomes: p.novos.map((id) => nomes.get(id)) })));
+    const r = await ia.julgar(lote.map((p) => ({ quer: p.quer, substituto: p.substituto, nomes: p.novos.map((id) => nomes.get(id)) })), { tipo });
     if (!r) return nao;
     const linhas = [];
     const agora = new Date().toISOString();
@@ -182,7 +182,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     return nao;
   }
 
-  async function buscar(q, mercado, usuario) {
+  async function buscar(q, { tipo, mercado }, usuario) {
     const praca = await pracaAtual(db);
     const consulta = String(q || '').trim().slice(0, 120);
     if (normalizar(consulta).length < 2) return { consulta, modo: 'simples', entendi: '', grupos: [], total: 0 };
