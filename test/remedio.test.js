@@ -129,3 +129,13 @@ test('insulina: cem unidades por ml, de qualquer jeito que o nome escreva', () =
   assert.equal(doses('Insulina Lantus 100U/ml Solução Injetável 1 Refil de 3ml'), '100ui/x', '"U/ml" também é unidade');
   assert.equal(doses('Insulina Humulin N Insulina Humana 1000UI 10ml 1 Frasco Ampola'), doses('Insulina Novolin N Insulina Humana 100UI/ml 10ml 1 Frasco Ampola'), 'o nome soma o frasco inteiro');
 });
+
+test('insulina: a ação é a letra do nome', () => {
+  const acao = (n) => lerVariantes(n).insulina.join();
+  assert.equal(acao('Insulina Novolin N Insulina Humana 100UI/ml 10ml'), 'nph');
+  assert.equal(acao('Insunorm R Insulina Humana Regular 100UI/mL Frasco com 10mL'), 'regular');
+  assert.equal(acao('Humalog Mix 25 KwikPen 3mL'), 'mistura 25');
+  assert.equal(acao('Insulina Humulin 70/30 10ml'), 'mistura 70');
+  assert.equal(acao('Caneta para Insulina Novo Pen'), '', 'a caneta vazia não é insulina');
+  assert.equal(acao('Losartana Potássica 50mg'), '');
+});
