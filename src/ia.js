@@ -217,9 +217,11 @@ export function criarIA(db, { modelo, desligada = false }) {
    * @returns {Promise<{modo:'ia', entendi:string, grupos:Array, doCache:boolean} | {recusada:string} | null>}
    *   null = usar o modo simples; recusada = idem, mas a tela explica por quê (entrar com o Google, limite do dia)
    */
-  async function interpretar(consulta, { autorizar } = {}) {
-    const chave = normalizar(consulta).slice(0, 120);
-    if (!chave) return null;
+  async function interpretar(consulta, { tipo = 'mercado', autorizar } = {}) {
+    const modo = INSTRUCOES[tipo];
+    const texto = normalizar(consulta).slice(0, 120);
+    if (!texto) return null;
+    const chave = modo.prefixo + texto;
     const salvo = await ler.get(chave);
     if (salvo) return { modo: 'ia', ...JSON.parse(salvo.resposta), doCache: true };
     if (desligada) return null;
