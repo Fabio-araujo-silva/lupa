@@ -91,3 +91,9 @@ test('busca comum não é critério', () => {
   for (const q of ['nescal', 'bombril', 'leite de coco', 'coisa pra brigadeiro', 'arroz 5 kg', 'picanha', 'ofertas', 'mais barato', 'barato', 'sem glúten', '', '   ', 'feijão 1,5kg']) assert.equal(lerCriterio(q), null, q);
 });
 
+test('as palavras da comida saem no singular e sem as de ligação', () => {
+  assert.deepEqual(palavrasDaComida('Barras de Proteínas'), ['barra', 'prote']);
+  assert.deepEqual(palavrasDaComida('pães integrais'), ['pao', 'integral']);
+  assert.deepEqual(palavrasDaComida('Whey Protein Isolado'), ['whey', 'isolado']);
+});
+
