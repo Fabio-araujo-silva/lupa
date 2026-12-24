@@ -6,17 +6,22 @@ import * as savegnago from './savegnago.js';
 import * as atacadao from './atacadao.js';
 import * as tenda from './tenda.js';
 import * as americanas from './americanas.js';
+import * as drogariasp from './drogariasp.js';
+import * as rosario from './rosario.js';
+import * as nissei from './nissei.js';
 
 export const MERCADOS = {
   savegnago: {
     ...savegnago.info,
     modulo: savegnago,
+    tipo: 'mercado',
     validade: 2, // dias que um preço continua valendo sem ser visto de novo
     comoAnuncia: 'Mostra "de/por" no site. O preço muda de loja para loja.',
   },
   atacadao: {
     ...atacadao.info,
     modulo: atacadao,
+    tipo: 'mercado',
     validade: 2,
     comoAnuncia: 'Não mostra preço "de": a oferta é um selo do site ou uma queda que a Lupa mesma flagrou.',
   },
