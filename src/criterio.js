@@ -64,5 +64,6 @@ const PRATELEIRAS = [
   [/\b(?:carnes? )?(?:bovin[oa]s?|de (?:boi|vaca)|boi|vaca|vermelhas?)\b/g, { classes: ['carne'], rotulo: 'carne bovina' }],
   [/\b(?:carnes? )?(?:suin[oa]s?|de porco|porco)\b/g, { classes: ['porco'], rotulo: 'carne de porco' }],
   [/\b(?:carnes? (?:de )?)?(?:frangos?|aves?|galinhas?)\b/g, { classes: ['frango'], rotulo: 'frango' }],
+  [/\b(?:carnes? de )?(?:peixes?|pescados?|frutos do mar)\b/g, { classes: ['peixe'], rotulo: 'peixe' }],
 ];
 
