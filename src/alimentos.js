@@ -514,6 +514,8 @@ a('farinha-mandioca', 'Farinha de mandioca', '361 1.6 87.9 0.3 6.4', 'farinha', 
 a('farinha-milho', 'Farinha de milho', '351 7.2 79.1 1.5 5.5', 'farinha flocao', /^farinha.*milho|^flocao de milho/, { un: 'g', nao: /temp/ });
 a('fuba', 'Fubá', '353 7.2 78.9 1.9 4.7', 'fuba', /^fuba/, { un: 'g' });
 a('arroz-integral', 'Arroz integral', '360 7.3 77.5 1.9 4.8', 'arroz', /^arroz.*integral/, { un: 'g', nao: /graos|cereais|pronto|vapza|cozido|biscoito/ });
+a('arroz', 'Arroz', '358 7.2 78.8 0.3 1.6', 'arroz', /^arroz/, { un: 'g', nao: /doce|pronto|vapza|cozido|carreteiro|risoto|graos|cereais|bebida|farinha|tempero|flocos|crispies|caramelizado|coz ?sab|cozinha facil/ });
+a('canjica', 'Canjica', '358 7.2 78.1 1 5.5', 'canjica', /^canjica/, { un: 'g', nao: /vapza|cozida|doce/ });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
