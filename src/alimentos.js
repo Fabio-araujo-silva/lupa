@@ -93,6 +93,8 @@ const gole = (id, valores, se, o = {}) => a(id, 'Bebida proteica', valores, 'whe
 fora('lactea amendoas castanha', /bebida (?:vegetal|a base de)|almond/);
 gole('leite-proteico', '- 5 - - -', /^leite\b.*protein/, { nome: 'Leite com mais proteína', classe: 'leite', grupo: 'leite-proteico', rica: true });
 gole('hydro-protein', '18 4 - - -', /h[iy]dro protein/, { fraca: true });
+gole('bebida-emana', '- 9.2 - - -', /emana/, { rica: true });
+gole('yopro-recovery', '- 9.2 - - -', /yopro.*recovery/, { rica: true });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
