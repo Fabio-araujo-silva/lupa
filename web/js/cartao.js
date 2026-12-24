@@ -1,6 +1,6 @@
 // Lupa: o cartão de um produto na lista e as peças que a ficha reaproveita.
 
-import { h, s, icone, brl, valor, pct, pctDesconto, nomeMercado, noMercado, doMercado, maiuscula, ICONE_GRUPO } from './util.js';
+import { h, s, icone, brl, brlFino, valor, num1, pct, pctDesconto, nomeMercado, noMercado, doMercado, maiuscula, ICONE_GRUPO } from './util.js';
 
 /** Carimbo do veredito: sempre ícone + texto (a cor nunca vai sozinha). */
 export function carimbo(c, { grande = false } = {}) {
@@ -25,6 +25,14 @@ export function unidade(u) {
   if (!u) return '';
   return `${brl(u.valor)}/${u.un}`;
 }
+
+// ---------- o preço do nutriente ("proteína mais barata") ----------
+// x = nutri do cartão, que o servidor calcula: quanto custa 1 kg da PROTEÍNA que vem ali, e não 1 kg da comida
+
+const DE_CALORIA = (x) => x.nutriente === 'kcal';
+
+/** "R$ 28,12/kg de proteína" */
+export const precoNutri = (x) => (DE_CALORIA(x) ? `${brl(x.valor)} por ${x.un}` : `${brl(x.valor)}/${x.un} de ${x.nome}`);
 
 // ---------- mini-gráfico: os últimos 60 dias em degraus ----------
 
