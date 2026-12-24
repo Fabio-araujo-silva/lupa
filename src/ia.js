@@ -2,12 +2,16 @@
 // fazer brigadeiro") e devolve filtros, não texto. Quem acha os produtos é o busca.js.
 // Cada consulta é interpretada uma vez só e guardada no banco.
 
+import { createHash } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { normalizar } from './texto.js';
 import { BUSCA_FARMACIA, JUIZ_FARMACIA, PEDIDO_FARMACIA } from './ia-farmacia.js';
+
+/** Duas listas compridas que começam igual não são o mesmo pedido: do que passa de 600 letras fica a assinatura. */
+const resumir = (t) => (t.length <= 600 ? t : `${t.slice(0, 550)}#${createHash('sha256').update(t).digest('base64url')}`);
 
 const Entendimento = z.object({
   entendi: z.string(),
