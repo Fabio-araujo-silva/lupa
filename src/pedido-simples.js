@@ -18,3 +18,19 @@ function doMercado(partes) {
   });
 }
 
+/** Na farmácia, "30 comprimidos" é a caixa que se quer, não trinta itens. */
+function daFarmacia(partes) {
+  const itens = [];
+  for (const p of partes) {
+    const ultimo = itens.at(-1);
+    const { total, un } = lerRemedio(p);
+    if (total && ultimo && !nomeSemMedidas(p)) { ultimo.tamanho = rotuloGramatura(total, un); continue; } // "losartana 50mg, 30 comprimidos"
+    const m = p.match(QUANTIDADE);
+    const conta = m && !/^\d+\s*(?:comp|c[aá]ps|dr[aá]g|un\b|unid|ml\b|g\b|mg\b|mcg\b|ui\b)/i.test(p);
+    const x = separarTamanho((conta ? m[2] : p).replace(VASILHA, ''));
+    const nome = x.nome.replace(/^de\s+/i, '').slice(0, 60).trim();
+    if (nome) itens.push(itemDe(nome, conta ? Number(m[1]) : 1, x.total ? rotuloGramatura(x.total, x.un) : null));
+  }
+  return itens;
+}
+
