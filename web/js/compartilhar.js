@@ -3,11 +3,15 @@
 // a imagem é baixada e o WhatsApp Web abre com a lista em texto.
 
 import { brl, nomeMercado } from './util.js';
+import { diz } from './modo.js';
 
 const L = 1080;            // largura da imagem
 const M = 64;              // margem do cupom
 const LINHA = 76;          // altura de cada item
-const CORES = { savegnago: '#257de0', atacadao: '#f47230', tenda: '#00b894', americanas: '#d6246e' };
+const CORES = {
+  savegnago: '#257de0', atacadao: '#f47230', tenda: '#00b894', americanas: '#d6246e',
+  drogariasp: '#c0189d', rosario: '#884400', nissei: '#2288ee',
+};
 const FONTE = '"Segoe UI", system-ui, -apple-system, Roboto, sans-serif';
 const EMOJI = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
 
