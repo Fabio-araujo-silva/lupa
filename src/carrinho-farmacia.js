@@ -14,3 +14,9 @@ import { comoTermo, nomeCurto } from './principios.js';
 import { lerRemedio, lerVariantes, separarDose, variantesBatem } from './remedio.js';
 import { normalizar, setorDe, soComoIngrediente } from './texto.js';
 
+const OLHAR = 14; // quantos candidatos de cada farmácia seguem para a escolha
+const TRES_VEZES = Math.log(3.01); // quem pede 500 ml não quer o de 10 ml
+const GUARDAR = 200; // buscas lembradas por índice
+
+const iguais = (a, b) => !!a && !!b && a.length === b.length && a.every((d, i) => d === b[i]);
+const setor = (l) => (l.s ??= setorDe(l.c || '', 'farmacia'));
