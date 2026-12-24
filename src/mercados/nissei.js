@@ -50,3 +50,10 @@ export function lerPagina(html, caminho) {
   return { produtos: [...produtos.values()], ultima };
 }
 
+/** O código de barras, que o site só mostra na página do produto. Página de outro produto não vale. */
+export function lerCodigo(html, id) {
+  const ficha = html.match(/"@type":\s*"Product"[\s\S]*?"offers"/)?.[0] ?? '';
+  if (ficha.match(/"sku":\s*"(\d+)"/)?.[1] !== String(id)) return null;
+  return ficha.match(/"gtin":\s*"(?:0(?=\d{13}"))?(\d{8,14})"/)?.[1] ?? null;
+}
+
