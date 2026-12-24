@@ -10,3 +10,5 @@ import { ehFonte, NUTRIENTES, precoDoNutriente } from './nutrientes.js';
 import { contemFrase, contemPrefixo, normalizar } from './texto.js';
 
 const MAX_POR_GRUPO = 96;
+const POUCAS = 4; // com menos comidas diferentes que isto ("whey", "feijão"), a lista é uma só
+
