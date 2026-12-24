@@ -12,8 +12,8 @@ import { tipoDe } from './mercados/index.js';
 export const VERSAO_GRAMATURA = '3';
 
 const ler = (mercado, nome, kg) => {
-  if (kg) return { total: Math.round(kg * 1000), un: 'g' }; // vendido por peso: vale o que a loja cobra, não o nome
-  const g = leitorDe(tipoDe(mercado)).tamanho(nome || '');
+  const doNome = leitorDe(tipoDe(mercado)).tamanho(nome || '');
+  const g = kg ? tamanhoPorPeso(kg, doNome) : doNome;
   return g.confianca === 'baixa' ? { total: null, un: null } : { total: g.total, un: g.un };
 };
 const mesma = (a, b) => (a.total == null && b.total == null)
