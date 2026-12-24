@@ -266,3 +266,15 @@ export function candidatosFarmacia(indice, item, veto = null) {
   return porMercado;
 }
 
+/**
+ * Entre a melhor opção de cada farmácia, quais disputam o preço: as da marca pedida, se alguma tiver, e as da caixa
+ * mais próxima. Uma caixa com 10 não é "mais barata" que a de 30, nem o protetor de bolso que o de 110 ml.
+ */
+export function disputam(item, linhas) {
+  const marca = normalizar(item.marca || '');
+  const daMarca = marca ? linhas.filter((l) => temMarca(l, marca)) : [];
+  const x = daMarca.length ? daMarca : linhas;
+  if (!item.ref?.tamanho) return x.filter((l) => !miniatura(l, x));
+  const melhor = Math.min(...x.map((l) => longe(item.ref, l)));
+  return x.filter((l) => longe(item.ref, l) === melhor);
+}
