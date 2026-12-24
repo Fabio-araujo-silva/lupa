@@ -252,6 +252,12 @@ const REAIS = {
     bacalhau-posta: Bacalhau Gadus Morhua com Pele Porto 2,4kg
     bacalhau: Bacalhau Desfiado Riberalves 400g
     tilapia-costela: Peixe Costela Tilápia Copacol 600g
+    tilapia-posta: Postas de Tilápia Congelada Aurora 800g
+    tilapia: Filé de tilápia Seara Pescados 600g
+    merluza: Filé de Merluza Congelado Bom Peixe 1Kg
+    panga: Filé de Peixe Panga Congelado Costa Sul 500g
+    polaca-salgada: Peixe Salgado Polaca Do Alasca Pul 400g
+    polaca: Filé Peixe Polaca Mar E Rio Sem Pele Congelado 800g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
