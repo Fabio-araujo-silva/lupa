@@ -6,9 +6,10 @@
 // Funções puras sobre o índice da busca: quem transforma em cartões é o app.js.
 // Na farmácia quem escolhe os candidatos é src/carrinho-farmacia.js, que não deixa trocar dose nem remédio.
 
-import { casarGrupo } from './busca.js';
+import { casarGrupo, ehDeBicho, temMarca } from './busca.js';
 import { candidatosFarmacia, disputam, referencia } from './carrinho-farmacia.js';
 import { faixaComum } from './gramatura.js';
+import { alimentoDaLinha } from './nutrientes.js';
 import { normalizar, setorDe, soComoIngrediente } from './texto.js';
 
 export { soComoIngrediente };
@@ -76,6 +77,47 @@ export function substituto(item) {
   const termos = item.ref?.parecidos ?? item.parecidos;
   if (!termos?.length) return null;
   return { termos, evitar: item.evitar, tamanho: item.tamanho, ...(item.ref && { ref: { ...item.ref, termos: null } }) };
+}
+
+// não dizem o que o produto é
+const ENFEITE = /^(?:d[aeo]s?|com|sem|em|para|por|tipo|pacote|caixa|garrafa|lata|pet|frasco|bandeja|tampa|peca|vacuo|resfriad[ao]|congelad[ao]|unidades?|longa|vida)$/;
+// fazem dele outro produto
+const MUDA = /^(?:zero|light|diet|integral|desnatado|semidesnatado|lactose|organic[ao]|descafeinado|infantil|kit|refil)$/;
+const semEnfeite = (n) => [...new Set(n.split(' ').filter((w) => w.length > 1 && !/^\d/.test(w) && !ENFEITE.test(w)))];
+
+/**
+ * O que foi escolhido a dedo, nos outros mercados: o mesmo código de barras ou, sem ele, o nome mais parecido no mesmo
+ * tamanho. De comida, só a mesma (quem escolheu feijão preto não quer fradinho); do resto, o mesmo tipo de produto.
+ */
+function equivalentes(indice, item, veto, fixa) {
+  const ws = semEnfeite(fixa.n);
+  const comecos = ws.slice(0, 2);
+  const marca = new Set((fixa.m || '').split(' '));
+  const tipo = comecos.filter((w, k) => !k || !marca.has(w)); // "papel higienico", "detergente"
+  const muda = ws.filter((w) => MUDA.test(w));
+  const comida = alimentoDaLinha(fixa);
+  const setor = setorDe(fixa.c), bicho = ehDeBicho(fixa);
+  const outroSetor = (l) => setor !== 'outros' && ![setor, 'outros'].includes(setorDe(l.c));
+  const alvo = tamanhoDe(fixa);
+  const porMercado = new Map();
+  for (const l of indice.linhas) {
+    if (!l.disp || l === fixa || veto?.has(l.item)) continue;
+    const mesmo = Boolean(fixa.p) && l.p === fixa.p;
+    if (!mesmo && !comecos.some((w) => l.n.includes(w))) continue;
+    const nome = new Set(semEnfeite(l.n));
+    const parte = ws.filter((w) => nome.has(w)).length / ws.length;
+    if (!mesmo && (comida ? alimentoDaLinha(l) !== comida : outroSetor(l) || ehDeBicho(l) !== bicho || !(parte >= 0.6 || tipo.every((w) => nome.has(w))))) continue;
+    const d = distanciaTamanho(l, alvo);
+    const outro = muda.filter((w) => !nome.has(w)).length + [...nome].filter((w) => MUDA.test(w) && !ws.includes(w)).length;
+    const nota = (mesmo ? 9 : 0) + parte + (temMarca(l, fixa.m) ? 0.3 : 0) - outro * 0.5 - (d == null ? 0.3 : d <= 0.35 ? 0 : d <= 0.8 ? 0.4 : 0.6);
+    if (!porMercado.has(l.mercado)) porMercado.set(l.mercado, []);
+    porMercado.get(l.mercado).push({ l, nota });
+  }
+  for (const [m, lista] of porMercado) {
+    lista.sort((a, b) => b.nota - a.nota || (a.l.unit ?? Infinity) - (b.l.unit ?? Infinity) || a.l.preco - b.l.preco);
+    porMercado.set(m, lista.slice(0, OLHAR).map((c) => c.l));
+  }
+  return porMercado;
 }
 
 function candidatosMercado(indice, item, veto) {
