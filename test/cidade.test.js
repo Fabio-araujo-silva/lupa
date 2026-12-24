@@ -37,6 +37,9 @@ test('comparável: remédio com a mesma caixa nos dois nomes pode custar bem mai
   assert.equal(comparavel(p('drogariasp', 19.99), p('rosario', 5.09, g(30, 'un'))), false, 'sem o tamanho nos dois, vale o limite de sempre');
   assert.equal(comparavel(p('drogariasp', 60, g(30, 'un')), p('rosario', 5.09, g(30, 'un'))), false, 'acima disso é cadastro errado');
   assert.equal(comparavel(p('savegnago', 19.99, g(500, 'g')), p('tenda', 5.09, g(500, 'g'))), false, 'mercado continua em 3 vezes');
+  const nome = (n) => ({ ...g(30, 'un'), nome: n });
+  assert.equal(comparavel(p('rosario', 37.18, nome('Brasart 160Mg 30Comprimidos')), p('drogariasp', 45.34, nome('Brasart Valsartana 80mg 30 Comprimidos Revestidos'))), false, 'o mesmo código em duas doses é cadastro errado');
+  assert.equal(comparavel(p('rosario', 37.18, nome('Brasart 80Mg 30Comprimidos')), p('drogariasp', 45.34, nome('Brasart Valsartana 80mg 30 Comprimidos Revestidos'))), true);
 });
 
 test('comparar: acha o concorrente mais barato e diz quem ganha', () => {
