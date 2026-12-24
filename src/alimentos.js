@@ -466,6 +466,8 @@ pote('skyr', 'Skyr', '74 9.4 4.2 2 -', /skyr/, { ...ROTULO });
 pote('grego-vigor-zero', 'Iogurte grego', '67 6.7 - - -', /grego.*(?:vigor zero|zero.*vigor)/, { grupo: 'iogurte-grego', ...ROTULO });
 pote('grego-vigor', 'Iogurte grego', '151 5.1 - - -', /grego.*vigor/, { grupo: 'iogurte-grego', ...ROTULO });
 pote('iogurte-grego', 'Iogurte grego', '128 3.4 14 6.5 0', /grego/, { ...ROTULO });
+pote('iogurte-natural', 'Iogurte natural', '51 3.6 1.9 3 0', /natural|coalhada/, { nao: /\b(?:mel|cenoura|laranja|ameixa|coco|morango|granola|jamava 150|graos|tangerina|gengibre|batido)\b/ });
+pote('iogurte', 'Iogurte', '70 2.5 9.7 2.3 0.2', /^(?:iogurte|activia|danone)/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
