@@ -7,7 +7,7 @@ embalagem encolheu (reduflação) e se o mesmo produto sai mais barato em outra 
 No topo da tela você escolhe o modo. Ofertas, busca, comparação e carrinho são só daquele lado:
 
 - **Mercado**: Savegnago, Atacadão, Tenda e Americanas (loja on-line).
-- **Farmácia**: Drogaria São Paulo (a loja do Centro), Farmácia Rosário e Farmácias Nissei (nas duas últimas, o
+- **Farmácia**: Drogaria São Paulo (a loja do Centro), Farmácia Rosário e Farmácia Nissei (nas duas últimas, o
   preço do site, para entrega).
 
 No ar em **https://lupa-fabio-araujo.vercel.app** (ver "Na nuvem", abaixo). Também roda inteira no PC.
