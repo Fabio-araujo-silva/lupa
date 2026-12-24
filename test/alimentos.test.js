@@ -28,6 +28,12 @@ const REAIS = {
     barra-caramel: Barra de Proteína Nutrata Dark Caramel Protein 45g
     barra-yopro: Barra de Proteína Nutrata Yopro Cappuccino 55g
     barra-nutrata: Barra De Proteína Nutrata Whey Grego Dulce De Leche Havanna 40g
+    barra-dux: Barra de Proteína Dux Nutrition Lab Torta de Limão 60g
+    barra-probiotica: Barra de Proteína Probiótica Whey Bar Low Carb Chocolate 40g
+    barra-3-coracoes: Barra de Proteína 3 Corações Caramelo Salgado - 50g
+    barra-best-whey: Barra de Proteína Atlhetica Best Whey Perfetto Morango 12g de Proteína 49g
+    barra-nutry: Barra Proteica Nutry Crispy Protein Zero Caramelo 30g
+    barra-emana: Barra de Proteína Emana Cacau Crispy 40g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
