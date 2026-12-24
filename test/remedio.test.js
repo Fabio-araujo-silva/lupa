@@ -84,3 +84,27 @@ test('tamanho: na dúvida, nenhum', () => {
   assert.equal(tamanho('Redoxon 1G Sabor Laranja'), null, '1 g é a dose');
   assert.equal(tamanho('Termômetro Digital'), null);
 });
+
+test('dose: escrita sempre do mesmo jeito', () => {
+  const doses = (n) => lerRemedio(n).doses.join(' ');
+  assert.equal(doses('Dipirona 1g 10 Comprimidos'), '1000mg');
+  assert.equal(doses('Dipirona 1.000mg 10 Comprimidos'), '1000mg');
+  assert.equal(doses('Puran T4 88mcg 30 Comprimidos'), '0.088mg');
+  assert.equal(doses('Vitamina D3 50.000 UI 8 Cápsulas'), '50000ui');
+  assert.equal(doses('Amoxicilina 250mg/5ml Suspensão 150ml'), '50mg/x');
+  assert.equal(doses('Cetoconazol 2% Creme 30g'), doses('Cetoconazol 20mg/g 30g Creme'));
+  assert.equal(doses('Liromag 50/2,8Mg 30 Saches 1G'), '1000mg 2.8mg 50mg');
+  assert.equal(doses('Dorflex 50 Comprimidos'), '');
+  assert.equal(doses('Ibuprofeno 50Mg Gotas 30Ml'), doses('Ibuprofeno 50mg/ml Genérico Medley 30ml'), 'vendido em ml, a dose é por ml');
+  assert.equal(doses('Benicar TRIPLO 40/12,5/5Mg 30Comprimidos'), '12.5mg 40mg 5mg');
+  assert.equal(doses('Sorine SSC 0,9% Jet Baby 0,9% 100ml'), '9mg/x');
+  assert.equal(doses('Trezete 10MG + 10MG 60Comprimidos Revestidos'), '10mg 10mg', 'dois princípios ativos');
+  assert.equal(doses('Amome Furoato De Mometasona 50mcg 9g 60 Doses Spray Nasal'), '0.05mg', '9 g é o peso do frasco');
+  assert.equal(lerRemedio('Cloridrato de Metformina 500mg 30 Comprimidos de Liberação Prolongada').prolongada, true);
+  assert.equal(lerRemedio('Amoxicilina 500mg Genérico EMS 21 Cápsulas').forma, 'capsula');
+  assert.equal(lerRemedio('Dipirona 500mg/ml Gotas 20ml').forma, 'liquido');
+  assert.equal(lerRemedio('Propranolol 40MG 30Comprimidos').forma, 'comprimido');
+  assert.equal(lerRemedio('Addera D3 5.000 UI 30 Capsulas Gel').forma, 'capsula');
+  assert.equal(lerRemedio('Clexane Enoxaparina Sódica 40mg/0,4ml 6 Seringas + Safety Lock').forma, 'injetavel');
+  assert.equal(lerRemedio('Risperidona 1mg/ml 30ml Solução Oral + Seringa Dosadora').forma, 'liquido');
+});
