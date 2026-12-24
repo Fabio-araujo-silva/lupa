@@ -11,7 +11,8 @@ import { tipoDe } from './mercados/index.js';
 //   3: "Fígado Bovino Congelado Kg" passou a ser lido como 1 kg.
 export const VERSAO_GRAMATURA = '3';
 
-const ler = (mercado, nome) => {
+const ler = (mercado, nome, kg) => {
+  if (kg) return { total: Math.round(kg * 1000), un: 'g' }; // vendido por peso: vale o que a loja cobra, não o nome
   const g = leitorDe(tipoDe(mercado)).tamanho(nome || '');
   return g.confianca === 'baixa' ? { total: null, un: null } : { total: g.total, un: g.un };
 };
@@ -29,6 +30,7 @@ const mesma = (a, b) => (a.total == null && b.total == null)
 export async function reprocessarGramaturas(db) {
   let mudados = 0;
   await transacao(db, async () => {
+    const pesos = new Map((await db.prepare('SELECT item_id AS item, kg FROM pesos ORDER BY desde').all()).map((p) => [p.item, p.kg]));
     const embs = await db.prepare(`SELECT e.item_id AS item, e.dia, e.nome, e.gram_total AS total, e.gram_un AS un, i.mercado
       FROM embalagens e JOIN itens i ON i.id = e.item_id ORDER BY e.item_id, e.dia`).all();
     const atualiza = db.prepare('UPDATE embalagens SET gram_total = ?, gram_un = ? WHERE item_id = ? AND dia = ?');
