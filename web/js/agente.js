@@ -714,13 +714,14 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
   // nos outros mercados (para "um mercado só" e para a troca); o juiz da IA confere o que vier
   function termosDoNome(nome) {
     const ws = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-      .replace(/\d+([.,]\d+)?\s*(kg|g|gr|ml|l|lt|un|unid|unidades?)\b/g, ' ').replace(/[^a-z ]+/g, ' ')
+      .replace(/\d+([.,]\d+)?\s*(kg|g|gr|mg|mcg|ui|ml|l|lt|un|unid|unidades?)\b/g, ' ').replace(/[^a-z ]+/g, ' ')
       .split(/\s+/).filter((w) => w.length > 1).slice(0, 3);
     return [...new Set([ws.join(' '), ws.slice(0, 2).join(' '), ws[0]])].filter(Boolean);
   }
 
   /** Põe no carrinho o produto da ficha (ou soma mais um, se já está). Devolve quantos desse há no carrinho. */
   function adicionarProduto(p) {
+    s = sacolas[estado()?.rotulos?.tipos?.[p.mercado]] || sacolas[tipoAtual()];
     const chave = `${p.fonte}-${p.item}`;
     s.produtos.set(chave, p);
     let linha = s.linhas.find((l) => l.escolha === chave);
@@ -742,5 +743,5 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     return linha.qtd;
   }
 
-  return { abrir, adicionarProduto };
+  return { abrir, fechar: () => dialogo.close(), adicionarProduto };
 }
