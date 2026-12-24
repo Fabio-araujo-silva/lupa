@@ -40,3 +40,8 @@ const CONTAGEM = re(String.raw`(?<![\d.,/])(\d{1,4})\s*(?:${CONTADOS})\b`);
 const DOSES = re(String.raw`(?<![\d.,/])(\d{2,4})\s*(?:doses|acionamentos|jatos)\b`);
 const CONTAGEM_SOLTA = re(String.raw`(?<![\d.,/])(\d{1,4})\s*(${UNIDADES})\b|\b(?:com|c/|cx|caixa)\s*(\d{1,4})(?=$|\s+[a-z])`);
 const RECIPIENTE = /^(?:frascos?|bisnagas?|refis|refil)$/; // "5ml 20 frascos": o volume é o de cada um
+// "50mg/ml" e "250mg/5ml" são dose: o que vem depois da barra não conta como tamanho
+const VOLUME = re(String.raw`(?<![\d.,/]|por )(${N})\s*(ml|l|lt|lts|litros?)\b`);
+const PESO = re(String.raw`(?<![\d.,/]|por )(${N})\s*(kg|kgs|g|gr|grs|gramas?)\b(?!\s*/)`);
+const DOSE = re(String.raw`(?<![\d.,])(${N})(?:\s*[/+]\s*(${N}))?(?:\s*[/+]\s*(${N}))?\s*(mg|mcg|ug|g|ui|%)(?![a-z])(?:/\s*(${N})?\s*(ml|g)\b)?`);
+
