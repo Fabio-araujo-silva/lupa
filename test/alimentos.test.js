@@ -40,6 +40,12 @@ const REAIS = {
     barra-joy: Barra de Proteína &Joy Banana + Chocolate 48g
     barra-true: Barra de Proteína True Source True Protein Bar Chocolate Meio Amargo 35g
     barra-body-action: Barra de Proteína Body Action Chocolate com Baunilha 55g
+    barra-pinati-simple: Barra de Proteína Pinati Simple Whey Pistache com Cobertura de Chocolate Branco 35g
+    barra-pinati: Barra de Proteína Pinati Slim Whey Beijinho 35g
+    barra-pinati-copo: Tortinha Proteica Pinati Protein Cups Avelã 21g
+    wafer-proteico: Wafer Proteico True Source True Crunch Pro Chocolate Branco com Amendoim 25g
+    wafer-naked: Wafer Proteico Naked Chocolate Branco Zero Açúcar 26g
+    chocolate-proteico: Chocolate Proteico VITAO Soul Pro ao Leite Zero 40g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
