@@ -132,11 +132,9 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
     // primeiro o que dá para comparar, do mais barato ao mais caro
     const outros = p.mercados.filter((m) => !m.atual)
       .sort((a, b) => (b.comparavel - a.comparavel) || (b.disponivel - a.disponivel) || a.preco - b.preco);
-    const titulo = h('h3', null, 'O mesmo produto nos outros mercados');
+    const titulo = h('h3', null, diz('mesmoProduto'));
     if (!outros.length) {
-      return h('div', { class: 'f-secao' }, titulo, h('p', { class: 'pop-nota' }, p.ean
-        ? `Não achei este código de barras (${p.ean}) nos outros mercados acompanhados.`
-        : 'O site não informa o código de barras deste produto, então não dá para casar com os outros mercados.'));
+      return h('div', { class: 'f-secao' }, titulo, h('p', { class: 'pop-nota' }, p.ean ? diz('semPar', p.ean) : diz('semCodigo')));
     }
     return h('div', { class: 'f-secao' }, titulo, h('div', { class: 'comparar' }, outros.map((m) => {
       const dif = m.preco - p.preco;
