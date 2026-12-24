@@ -82,6 +82,12 @@ const REAIS = {
     whey-outros: Whey Protein Growth Morango 900g
     nutren-kids: Alimento Nutren Kids Nestlé Chocolate 350g
     nutren-senior: Complemento Alimentar Nutren Senior Chocolate 740g
+    nutren-protein: Suplemento Alimentar Nutren Protein Baunilha 400g
+    nutren-active: Complemento Alimentar Nutren Active Baunilha 400g
+    nutren-mulher: Complemento Alimentar Nutren Mulher Dark Chocolate 400g
+    nutren-control: Complemento Alimentar Nutren Control Sabor Baunilha 740g
+    nutren-fortify: Complemento Alimentar Nutren Fortify Sem Sabor 360g
+    sustagen-kids: Complemento Alimentar Sustagen Kids Sabor Chocolate 350g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
