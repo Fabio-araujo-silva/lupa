@@ -124,6 +124,28 @@ test('no modo farmácia as instruções são outras e a mesma busca é guardada 
   assert.equal((await ia.estado()).salvas, 2, 'pedido de carrinho não conta como busca');
 });
 
+test('carrinho com dois itens de mesmo nome: uma pergunta só para o juiz, e o veredito vale para os dois', async () => {
+  Object.assign(process.env, { DATABASE_URL: ':memory:', LUPA_IA: 'on' });
+  const { criarApp } = await import('../src/app.js');
+  const { fontesAtivas } = await import('../src/pracas.js');
+  const app = await criarApp({ publico: false });
+  try {
+    const [fonte] = (await fontesAtivas(app.db, 'sao-carlos')).filter((f) => f.mercado === 'drogariasp');
+    const produto = (id, nome, preco) => ({ idExterno: String(id), nome, marca: null, categoria: 'Medicamentos > Dipirona', preco, precoDe: null, anunciada: false, disponivel: true, link: 'l', imagem: null });
+    await app.coleta.coletor.gravarLote(fonte, [produto(1, 'Dipirona 1g Genérico EMS 10 Comprimidos', 9.9), produto(2, 'Dipirona 1g Genérico EMS 4 Comprimidos', 4.9)], '2026-12-24');
+    pedidos = [];
+    responder = ({ corpo }) => mensagem({ respostas: [...corpo.messages[0].content.matchAll(/^Pergunta (\d+)/gm)].map(([, k]) => ({ pergunta: Number(k), servem: [1, 2] })) });
+    const item = (id, tamanho) => ({ id, titulo: 'Dipirona 1g', termos: ['dipirona 1g'], tamanho });
+    const [status, r] = await app.api({ method: 'POST', headers: {} }, new URL('http://x/api/carrinho/montar'), { tipo: 'farmacia', modo: 'qualquer', itens: [item('a', '10 un.'), item('b', '4 un.')] });
+    assert.equal(status, 200, JSON.stringify(r));
+    assert.deepEqual(r.linhas.map((l) => r.produtos[`${l.escolha.fonte}-${l.escolha.item}`].nome), ['Dipirona 1g Genérico EMS 10 Comprimidos', 'Dipirona 1g Genérico EMS 4 Comprimidos']);
+    assert.equal(pedidos.length, 1);
+    assert.equal(pedidos[0].corpo.messages[0].content.match(/^Pergunta \d+/gm).length, 1);
+  } finally {
+    await app.db.fechar();
+  }
+});
+
 test('na farmácia, só a primeira pergunta que muda cada remédio vai para a tela', async () => {
   const { criarIA } = await import('../src/ia.js');
   const item = (id, titulo) => ({ id, titulo, emoji: '💊', quantidade: 1, tamanho: null, marca: null, termos: [titulo], evitar: [], parecidos: [] });
