@@ -71,3 +71,27 @@ export function lerPreco(opcoes) {
   };
 }
 
+const site = {
+  porPedido: 360,
+  async precos(ids) {
+    const d = await perguntar({ base: BASE, entrada: ENTRADA, caminho: '/core/produto/buscar/precos', corpo: () => ({ produtos: ids }) });
+    return new Map(Object.entries(d.precos || {}).map(([id, opcoes]) => [id, lerPreco(opcoes)]));
+  },
+  // a página N traz da 1 à N: a primeira diz o total, a segunda leitura pega tudo
+  async lerLista(caminho, cursor) {
+    const ler = async (pagina) => {
+      try {
+        return await abrirPagina(BASE, `/categorias/${caminho}`, { pagina });
+      } catch (e) {
+        if (e.status === 404) return ''; // categoria do mapa do site que está vazia
+        throw e;
+      }
+    };
+    if (cursor?.pagina) return { produtos: lerCartoes(await ler(cursor.pagina)), cursor: null };
+    const html = await ler(1);
+    const total = Math.min(Number(html.match(/data-total="(\d+)"/)?.[1]) || 0, MAIOR_LISTA);
+    if (total <= POR_PAGINA) return { produtos: lerCartoes(html), cursor: null };
+    return { produtos: [], cursor: { pagina: Math.ceil(total / POR_PAGINA) } };
+  },
+};
+
