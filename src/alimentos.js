@@ -194,6 +194,8 @@ a('pacoca', 'Paçoca', '487 11 52.4 26.1 7.3', 'pacoca pacoquinha pacoquita', /^
 fora('amendoim', /^(?:creme|doce|confeito|disqueti|batida|mix|barra|bombom|tubes)\b|amendoim.*(?:doce|praline|caramel|nesquik|colorido|pe de moleque)/);
 a('amendoim-coberto', 'Amendoim crocante', '448 16.8 44 22.8 4.8', 'amendoim amendoins', /^amendo.*(?:japones|crocante|pettiz|mendorato|crokissimo|ovinho|hitt nuts|cebola)/, { un: 'g', nao: /sem pele|boteco/, ...ROTULO });
 a('amendoim-casca', 'Amendoim com casca', '544 25.8 20.3 43.9 8', 'amendoim', /^amendoim.*com casca/, { un: 'g', com: 0.69, nao: /\bfrito\b/ });
+a('amendoim-torrado', 'Amendoim torrado', '606 22.5 18.7 54 7.8', 'amendoim', /^amendoim.*(?:torrad|salgad|frit|grelhad|sem pele|boteco|despeliculado|com sal|sem sal|vo delia|elma)/, { un: 'g' });
+a('amendoim-cru', 'Amendoim cru', '544 25.8 20.3 43.9 8', 'amendoim', /^amendoim.*(?:\bcru\b|branco|runner|graos?|tipo 2|com pele)/, { un: 'g' });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
