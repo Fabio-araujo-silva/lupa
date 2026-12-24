@@ -7,7 +7,7 @@ import { abrirBanco } from '../../src/banco.js';
 import { config } from '../../src/config.js';
 import { criarColeta } from '../../src/coleta.js';
 import { garantirPracaPadrao } from '../../src/pracas.js';
-import { chamarColeta } from '../../src/nuvem.js';
+import { chamarColeta, lerSo } from '../../src/nuvem.js';
 
 const PRAZO = 240_000; // a função vive 300 s; sobra folga para a conferência final e para encadear
 
@@ -25,7 +25,9 @@ export default async function handler(req, res) {
     res.end('Não autorizado.');
     return;
   }
-  const forcar = new URL(req.url, 'http://x').searchParams.get('forcar') === '1';
+  const pedido = new URL(req.url, 'http://x').searchParams;
+  const forcar = pedido.get('forcar') === '1';
+  const so = lerSo(pedido.get('so'));
 
   waitUntil((async () => {
     const coleta = await motor();
