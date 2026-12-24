@@ -139,3 +139,12 @@ test('insulina: a ação é a letra do nome', () => {
   assert.equal(acao('Caneta para Insulina Novo Pen'), '', 'a caneta vazia não é insulina');
   assert.equal(acao('Losartana Potássica 50mg'), '');
 });
+
+test('duas doses se negam, a não ser que uma seja a soma, uma parte ou a mesma sem o volume', () => {
+  const negam = (a, b) => dosesSeNegam(lerRemedio(a), lerRemedio(b));
+  assert.ok(negam('Brasart 160Mg 30Comprimidos', 'Brasart Valsartana 80mg 30 Comprimidos Revestidos'));
+  assert.ok(!negam('Daflon 1000mg 30 Comprimidos', 'Daflon Diosmina 900mg + Hesperidina 100mg 30 Comprimidos'), 'a soma');
+  assert.ok(!negam('Clexane 40mg 6 Seringas', 'Clexane Enoxaparina 40mg/0,4ml 6 Seringas'), 'a mesma, sem o volume');
+  assert.ok(!negam('Neosaldina Dipirona 300mg 20 Drágeas', 'Neosaldina 30mg + 300mg + 30mg 20 Drágeas'), 'parte da fórmula');
+  assert.ok(!negam('Dorflex 36 Comprimidos', 'Dorflex 300mg + 35mg + 50mg 36 Comprimidos'), 'um deles não diz');
+});
