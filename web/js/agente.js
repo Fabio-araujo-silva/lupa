@@ -139,7 +139,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   }
   botao.addEventListener('click', abrir);
   $('#ag-fechar').addEventListener('click', () => dialogo.close());
-  dialogo.addEventListener('close', () => { pararCena(); pararEscuta(); serie++; });
+  dialogo.addEventListener('close', () => { pararCena(); pararEscuta(); serie++; pintarBotao(); aoMudar?.(); });
   dialogo.addEventListener('click', (ev) => { if (ev.target === dialogo) dialogo.close(); });
   const rotulo = h('span', { class: 'rot' });
   const contagem = h('span', { class: 'ag-ia' });
