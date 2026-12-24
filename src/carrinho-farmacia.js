@@ -87,6 +87,7 @@ function combina(indice, ref, l) {
   const doses = dosesDe(indice, l);
   const mesmaDose = ref.doses?.length ? iguais(ref.doses, doses) : !doses?.length && rotuloDe(l) === ref.rotulo && (!!ref.rotulo || (!ref.incerta && !!doses));
   if (ref.doses && !mesmaDose) return false;
+  if (ref.composicao && (ref.vitamina || setor(l) === 'vitaminas') && outraComposicao(ref.composicao, composicao(l.nome))) return false;
   if (ref.substancia && de(l) && de(l) !== ref.substancia) {
     // "Neosaldina Dipirona" só conta parte da fórmula: com as mesmas três doses, a mesma marca é o mesmo remédio, e
     // também o genérico em que um dos nomes está incompleto ou escrito errado
