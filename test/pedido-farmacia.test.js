@@ -147,3 +147,12 @@ test('vitamina d não é a que vem com cálcio', async () => {
   assert.equal(um(ind, 'vitamina d 1000ui').nome, 'Vitamina D 1000UI DPrev 30 Comprimidos');
   assert.equal(um(ind, 'addera d3 1000ui').nome, 'Addera D3 1.000 UI 30 Comprimidos');
 });
+
+test('o mesmo código de barras em duas doses é cadastro errado, e não vale como o mesmo remédio', async () => {
+  const ind = await indice([
+    dsp('Valsartana', 'Brasart Valsartana 80mg 30 Comprimidos Revestidos', 45.34, { p: 900 }),
+    ros('Brasart 160Mg 30Comprimidos', 37.18, { p: 900 }),
+  ]);
+  assert.equal(um(ind, 'brasart 80mg').nome, 'Brasart Valsartana 80mg 30 Comprimidos Revestidos');
+  assert.equal(um(ind, 'brasart 160mg').nome, 'Brasart 160Mg 30Comprimidos');
+});
