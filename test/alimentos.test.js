@@ -187,6 +187,12 @@ const REAIS = {
     castanha-para-casca: Castanha do Pará com Casca 100g
     castanha-para: Castanha Pará Raiz Do Bem140G Sem Casca
     castanha-caju: Castanha de Caju Tradicional Dunorte 30g Vegano
+    amendoa: Amêndoa La Violetera Sem casca 150g
+    nozes: Nozes Raiz do Bem Sem Casca 100g
+    chia: Semente Chia Kodilar 100g
+    linhaca: Semente Linhaca Siamar 150g Triturada
+    gergelim: Semente de Gergelim PQ 500g
+    girassol: Semente de Girassol sem Casca Siamar 200g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
