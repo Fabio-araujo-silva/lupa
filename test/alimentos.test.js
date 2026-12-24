@@ -424,6 +424,14 @@ test('o que parece comida da tabela, mas não é', () => {
     Creatina Monohidratada Max Titanium 300g
     Fórmula Infantil Aptamil 1 800g
     Papinha Nestlé Carne com Legumes 115g
+    Ração para Cães Pedigree Carne 10kg
+    Petisco para Gatos Friskies Sabor Salmão 40g
+    Shampoo Ovo e Mel Skala 325ml
+    Sabonete Leite e Aveia Nivea 85g
+    Óleo Corporal de Amêndoas Paixão 200ml
+    Hambúrguer Vegetal Futuro Burger 230g
+    Prato Pronto Sadia Strogonoff de Frango 350g
+    Kit Churrasco Linguiça e Picanha 2kg
   `.trim().split('\n').map((x) => x.trim());
   for (const nome of FORA) assert.equal(comida(nome), null, nome);
 });
