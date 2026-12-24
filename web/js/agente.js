@@ -251,7 +251,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     for (const [modo, [t, d]] of Object.entries(diz('onde'))) {
       const op = h('button', { class: 'ag-opcao', type: 'button', 'aria-pressed': String(s.modo === modo && empilhar === false) },
         h('span', { class: 'ilu' }, ilustracao(modo)),
-        h('span', null, h('div', { class: 't' }, MODOS[modo]), h('div', { class: 'd' }, d)),
+        h('span', null, h('div', { class: 't' }, t), h('div', { class: 'd' }, d)),
         h('span', { class: 'seta' }, icone('seta')));
       if (modo === 'mercado') {
         const quais = h('div', { class: 'ag-mercados-escolha', hidden: true }, ...mercados.map((m) => h('button', {
