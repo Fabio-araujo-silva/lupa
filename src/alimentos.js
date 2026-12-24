@@ -45,3 +45,6 @@ REGRAS.forEach((r, i) => {
   for (const w of r.chave) POR_PALAVRA.set(w, [...(POR_PALAVRA.get(w) ?? []), r]);
 });
 
+// o Savegnago abrevia e troca letra: "Coxa Fgo", "Iorgute", "Iog Grego"
+const ABREVIADO = [[/\bfgo\b/g, 'frango'], [/\b(?:iog|iorgurte|iorgute)\b/g, 'iogurte'], [/\bmand\b/g, 'mandioca'], [/^danone iogurte/, 'iogurte danone']];
+
