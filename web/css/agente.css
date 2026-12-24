@@ -396,6 +396,8 @@
   padding: 8px 12px 8px 8px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--fio);
   opacity: 0; transform: translateY(10px); animation: ag-entra 0.45s var(--mola-suave) forwards; animation-delay: calc(var(--i) * 45ms);
 }
+/* a mesma etapa, só refeita: as linhas já estavam na tela, não entram de novo */
+.quieta .ag-linha:not(.vira) { animation: none; opacity: 1; transform: none; }
 .ag-linha.vira { animation: ag-vira 0.55s var(--mola-suave); opacity: 1; transform: none; }
 @keyframes ag-vira { 0% { transform: rotateX(80deg); opacity: 0.2; } 100% { transform: none; opacity: 1; } }
 .ag-linha .foto { position: relative; width: 52px; height: 52px; border-radius: 14px; background: #fff; display: grid; place-items: center; box-shadow: inset 0 0 0 0.5px var(--fio); }
