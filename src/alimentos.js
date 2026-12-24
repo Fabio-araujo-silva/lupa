@@ -231,6 +231,8 @@ a('atum-natural', 'Atum em lata', '110 23.3 0 0.8 0', 'atum', /^atum.*(?:solido.
 a('atum-lata', 'Atum em lata', '132 20 0 5.8 0', 'atum', /^atum\b/, { un: 'g', especial: 'lata', grupo: 'atum-lata', nao: /fresco|congelado|posta/, ...ROTULO });
 a('sardinha-ralada', 'Sardinha em lata', '136 16 0 8 0', 'sardinha', /^sardinha ralada/, { un: 'g', especial: 'lata', grupo: 'sardinha-lata', ...ROTULO });
 const EM_LATA = /gomes|coqueiro|pescador|\b88\b|robinson|oleo|tomate|molho|limao/;
+a('sardinha-file-lata', 'Sardinha em lata', '135 20 0 5.7 0', 'sardinha', /^files? (?:de )?sardinha/, { un: 'g', tambem: EM_LATA, especial: 'lata', grupo: 'sardinha-lata', ...ROTULO });
+a('sardinha-tomate', 'Sardinha em lata', '113 16.6 - 3.7 -', 'sardinha', /^sardinha.*tomate/, { un: 'g', tambem: EM_LATA, especial: 'lata', grupo: 'sardinha-lata', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
