@@ -123,3 +123,25 @@ test('vitrine: na primeira coleta lê o catálogo todo; depois, preço de tudo e
   assert.equal(depois[0].tipo, 'precos');
   assert.ok(depois.length - 1 >= 2 && depois.length - 1 <= 3, `${depois.length - 1} categorias num dia`);
 });
+
+const conhecido = (id, extra = {}) => ({ id, idExterno: `p${id}`, nome: `Produto ${id}`, marca: 'M', categoria: 'Medicamentos > X', link: 'l', imagem: null, ean: null, disponivel: 1, ...extra });
+const preco = (v, disponivel = true) => ({ preco: v, precoDe: null, anunciada: false, disponivel, ean: '7890000000017', marca: null });
+
+test('vitrine: atualiza o preço do que já conhece, guarda onde parou e anota uma vez só o que acabou', async () => {
+  const itens = [conhecido(1), conhecido(2), conhecido(3, { disponivel: 0 }), conhecido(4)];
+  const gravados = [];
+  const site = {
+    porPedido: 2,
+    precos: async (ids) => new Map(ids.map((id) => [id, { p1: preco(10), p2: preco(20, false), p3: preco(30, false), p4: null }[id]])),
+  };
+  const o = { aoLote: async (r) => { gravados.push(...r); }, conhecidos: async (depois, n) => itens.filter((i) => i.id > depois).slice(0, n) };
+  const tarefa = { tipo: 'precos', dados: null };
+  let r = await executarVitrine(site, tarefa, null, { ...o, prazo: 0 });
+  assert.deepEqual(r.cursor, { depois: 2 }, 'o prazo acabou: continua do produto 2');
+  r = await executarVitrine(site, tarefa, r.cursor, { ...o, prazo: Date.now() + 60_000 });
+  assert.equal(r.cursor, null);
+  assert.deepEqual(gravados.map((g) => [g.idExterno, g.preco, g.disponivel]), [['p1', 10, true], ['p2', 20, false]], 'p3 já estava em falta; p4 saiu do site');
+  assert.equal(gravados[0].marca, 'M', 'o que o preço não informa continua valendo o que já se sabia');
+  assert.equal(gravados[0].ean, '7890000000017');
+  assert.ok(!('id' in gravados[0]));
+});
