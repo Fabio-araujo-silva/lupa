@@ -240,6 +240,13 @@ export function composicao(nome) {
   return [...new Set([...t.matchAll(NUTRIENTE)].map((m) => m[1] ?? m[3] ?? (m[2] === 'cal' ? 'calcio' : m[2])))];
 }
 
+/** `outro` tem o que `este` não tem (ou o contrário)? "Addera Cal" não é a vitamina D pura. Nome que não diz nada não desmente. */
+export function outraComposicao(este, outro) {
+  if (!outro.length) return false;
+  if (!este.length) return outro.length > 1 || outro[0].length > 1;
+  return outro.some((x) => !este.includes(x)) || este.some((x) => !outro.includes(x));
+}
+
 /** Só é conflito quando os dois dizem e dizem coisas diferentes. */
 export const variantesBatem = (a, b) => Object.keys(a).every((k) => !a[k].length || !b[k]?.length || a[k].some((v) => b[k].includes(v)));
 
