@@ -25,3 +25,10 @@ const DEPARTAMENTOS = {
     barbeador lamina-de-barbear espuma-de-barbear creme-de-barbear pos-barba creme-depilatorio folha-depilatoria hastes-flexiveis talco`,
   bebe: 'fraldas lenco-umedecido formula-infantil creme-para-assadura leite mamadeira chupeta',
 };
+const SETOR_DO_DEPARTAMENTO = new Map(Object.entries(DEPARTAMENTOS).flatMap(([setor, deps]) => deps.split(/\s+/).map((d) => [d, setor])));
+
+// "Medicamentos" passa dos 5.000 produtos que uma consulta da VTEX alcança e não tem subcategoria: vai por faixa de preço
+const FAIXAS = ['0:30', '30:60', '60:120', '120:300', '300:100000'];
+// "Suplemento alimentar" é quase todo de lojista parceiro; os da farmácia estão nas primeiras páginas
+const PAGINAS = { 'suplemento-alimentar': 20 };
+
