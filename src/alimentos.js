@@ -239,6 +239,8 @@ a('sardinha-lata', 'Sardinha em lata', '227 18.6 0 17.3 0', 'sardinha', /^sardin
 classe = 'embutido';
 
 fora('empanado empanada steak queijo aneis', /empanad.*(?:queijo mucarela|stick|vegan)|steak de queijo|aneis|tempura.*legume/, { nao: /frango/ });
+a('peixe-empanado', 'Peixe empanado', '229 10 17 13 -', 'empanado empanada empanados empanadas tirinhas isca iscas fishggets steak', /(?:empanad|isca|tirinha|steak|fishgget).*(?:tilapia|merluza|peixe|pescada|camarao)|(?:tilapia|merluza|peixe).*(?:empanad|isca|tirinha|fishgget)/, { un: 'g', classe: 'peixe', setor: 'carnes frios outros', ...ROTULO });
+a('steak', 'Steak de frango', '214 10 18 12 2.9', 'steak', /^steak/, { un: 'g', nao: /tilapia|peixe/, ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
