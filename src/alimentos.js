@@ -283,6 +283,13 @@ a('pao-frances', 'Pão francês', '300 8 58.6 3.1 2.3', 'pao', /^pao frances/, {
 a('pao', 'Pão', '266 8 49.4 3.3 2.3', 'pao bisnaga bisnaguinha bisnaguito', /^pao\b|^bisnagu(?:inha|ito)\b|^bisnaga (?:panco|pullman)/, { un: 'g', ...USDA });
 a('torrada', 'Torrada', '377 10.5 74.6 3.3 3.4', 'torrada', /^torrada\b/, { un: 'g', nao: /cacau|queijo|salame|peru|alho|canap/ });
 
+/** @param com a parte que sobra sem a casca; a que já vem descascada vai inteira */
+function raiz(id, nome, valores, se, com) {
+  const o = { un: 'g', nao: /chips|frit[ao]|palito|congelad|vapza|palha|cozida|farinha|snack|baby/ };
+  const chave = se.source.match(/[a-z]{4,}/)[0];
+  a(id, nome, valores, chave, se, { ...o, tambem: /descascad|sem casca|ralad|picad|cubos/ });
+  a(id, nome, valores, chave, se, { ...o, com });
+}
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
