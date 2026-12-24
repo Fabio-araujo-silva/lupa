@@ -9,3 +9,4 @@ import { MERCADOS } from './mercados/index.js';
 import { ehFonte, NUTRIENTES, precoDoNutriente } from './nutrientes.js';
 import { contemFrase, contemPrefixo, normalizar } from './texto.js';
 
+const MAX_POR_GRUPO = 96;
