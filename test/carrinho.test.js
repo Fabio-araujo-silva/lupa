@@ -160,6 +160,25 @@ test('escolhido a dedo: nos outros mercados vale o mesmo produto ou a mesma comi
   assert.equal(falta.alternativas.length, 1);
 });
 
+test('escolhido a dedo que não é comida: a mesma marca e o mesmo tamanho primeiro, e o tipo tem de ser o mesmo', () => {
+  const de = (c, preco, tam, un = 'L') => ({ unit: preco / tam, un, c });
+  const ind = indice([
+    linha('savegnago', 'Refrigerante Coca-Cola 2L', 9.99, { ...de('bebidas', 9.99, 2), marca: 'Coca-Cola' }),
+    linha('savegnago', 'Papel Higiênico Neve Folha Dupla 12 rolos', 19.9, { ...de('higiene', 19.9, 12, 'un'), marca: 'Neve' }),
+    linha('atacadao', 'Refrigerante Guaraná Antarctica 2L', 7.99, de('bebidas', 7.99, 2)),
+    linha('atacadao', 'Refrigerante Coca-Cola Zero 2L', 9.49, de('bebidas', 9.49, 2)),
+    linha('atacadao', 'Refrigerante Coca-Cola 350ml', 3.49, de('bebidas', 3.49, 0.35)),
+    linha('atacadao', 'Coca-Cola Original 2L', 10.49, { ...de('bebidas', 10.49, 2), marca: 'Coca-Cola' }),
+    linha('atacadao', 'Papel Toalha Kitchen 2 rolos', 4.99, de('higiene', 4.99, 2, 'un')),
+    linha('tenda', 'Refrigerante Guaraná Antarctica 2L', 7.49, de('bebidas', 7.49, 2)),
+    linha('tenda', 'Papel Higiênico Personal Folha Simples 12 rolos', 12.9, de('higiene', 12.9, 12, 'un')),
+  ]);
+  const itens = limparItens(ind.linhas.slice(0, 2).map((l, k) => ({ id: `p${k}`, titulo: l.nome, termos: [l.n.split(' ')[0]], fixo: { fonte: l.fonte, item: l.item } })));
+  const em = (mercado) => montarCarrinho(ind, itens, { modo: 'mercado', mercado, mercados: MERCADOS }).linhas.map((l) => nomeDe(ind, l));
+  assert.deepEqual(em('atacadao'), ['Coca-Cola Original 2L', null]); // papel toalha não é papel higiênico
+  assert.deepEqual(em('tenda'), ['Refrigerante Guaraná Antarctica 2L', 'Papel Higiênico Personal Folha Simples 12 rolos']);
+});
+
 test('limpa o que chega da tela', () => {
   const r = limparItens([{ id: 'a', titulo: '  Leite ', quantidade: 500, termos: ['leite integral', ''], marca: '' }, { titulo: 'sem termos' }]);
   assert.equal(r.length, 1);
