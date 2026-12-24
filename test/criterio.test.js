@@ -37,3 +37,11 @@ test('a proteína de uma comida', () => {
   });
 });
 
+test('"proteína" que é nome de produto só vira critério quando a pessoa pede o mais barato', () => {
+  confere({
+    'whey protein': null, 'barra de proteína': null, 'proteína de soja': null, 'proteina texturizada': null, 'pão com proteína': null,
+    'whey protein mais barato': 'proteina: whey', 'barra de proteína mais barata': 'proteina: barra+prote', 'proteina de soja mais barata': 'proteina: prote+soja',
+    'whey mais barato por grama de proteina': 'proteina: whey', 'whey custo-benefício': 'proteina: whey', 'iogurte proteico mais barato': 'proteina: iogurte+prote',
+  });
+});
+
