@@ -60,3 +60,16 @@ export function mapear(p) {
   return r;
 }
 
+const params = (fonte) => ({ regionId: regiaoDoVendedor(fonte.ref), hideUnavailableItems: 'true' });
+
+/** Tarefas da coleta do dia: um departamento (ou uma faixa de preço dele) por vez, remédio primeiro. */
+export function planejar() {
+  const tarefas = [];
+  for (const [dep, setor] of SETOR_DO_DEPARTAMENTO) {
+    const nova = (chave, caminho) => tarefas.push({ chave, tipo: 'caminho', nome: NOME_SETOR[setor], dados: { caminho, paginas: PAGINAS[dep] } });
+    if (dep === 'medicamentos') for (const f of FAIXAS) nova(`preco:${dep}/${f}`, `category-1/${dep}/price/${f}`);
+    else nova(`dep:${dep}`, `category-1/${dep}`);
+  }
+  return tarefas;
+}
+
