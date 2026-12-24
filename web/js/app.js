@@ -113,7 +113,7 @@ function sincronizarControles() {
   segMercado.escolher(st.mercado, { silencioso: true, animar: false });
   for (const b of $$('#chips-grupo .chip')) b.setAttribute('aria-pressed', String(b.dataset.grupo === st.grupo));
   for (const b of $$('#chips-cidade .chip')) b.setAttribute('aria-pressed', String(b.dataset.cidade === st.cidade));
-  // vendo o que está mais barato em outro mercado, "melhores" não faz sentido: sobem as maiores diferenças
+  // vendo o que está mais barato em outra loja, "melhores" não faz sentido: sobem as maiores diferenças
   ordemSel.options[0].textContent = st.q ? 'Mais relevantes' : st.cidade === 'outro' ? 'Maior diferença primeiro' : 'Melhores primeiro';
   ordemSel.options[3].hidden = Boolean(st.q);
   if (st.q && st.ordem === 'recentes') st.ordem = 'melhores';
@@ -296,7 +296,7 @@ function limparFiltros() {
 }
 
 async function carregarOfertas(serie) {
-  const r = await api.ofertas({ mercado: st.mercado, grupo: st.grupo, setor: st.setor, cidade: st.cidade, ordem: st.ordem, pagina: 1, tamanho: TAMANHO }, cancelar.signal);
+  const r = await api.ofertas({ tipo: tipoAtual(), mercado: st.mercado, grupo: st.grupo, setor: st.setor, cidade: st.cidade, ordem: st.ordem, pagina: 1, tamanho: TAMANHO }, cancelar.signal);
   if (serie !== st.serie) return;
   Object.assign(st, { pagina: 1, temMais: r.temMais, total: r.total });
   st.cartoes.clear();
