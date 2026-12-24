@@ -32,3 +32,14 @@ const FAIXAS = ['0:30', '30:60', '60:120', '120:300', '300:100000'];
 // "Suplemento alimentar" é quase todo de lojista parceiro; os da farmácia estão nas primeiras páginas
 const PAGINAS = { 'suplemento-alimentar': 20 };
 
+const slugDe = (departamento) => normalizar(departamento).replace(/ /g, '-');
+const propriedade = (p, nome) => (p.properties || []).find((x) => x.name === nome)?.values || [];
+
+/** "Com Dipirona", "Com Citrato De Orfenadrina" -> "Citrato de Orfenadrina + Dipirona" (sempre na mesma ordem). */
+function principioAtivo(p) {
+  const ativos = [...new Set(propriedade(p, 'Princípio Ativo')
+    .map((v) => String(v).replace(/^com\s+/i, '').replace(/ (De|Do|Da|E) /g, (m) => m.toLowerCase()).trim()).filter(Boolean))];
+  if (!ativos.length || ativos.length > 4) return null; // mistura longa (polivitamínico) não vira categoria
+  return ativos.sort((a, b) => a.localeCompare(b, 'pt-BR')).join(' + ');
+}
+
