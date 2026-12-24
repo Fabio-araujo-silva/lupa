@@ -168,6 +168,9 @@ export function lerRemedio(nome) {
   let forma = FORMAS.find(([, r]) => r.test(t))?.[0] ?? null;
   // "Allegra Pediátrico Seringa 6mg/ml 150ml": a seringa é para dar o xarope
   if (forma === 'injetavel' && certo && g.un === 'ml' && g.total >= 50 && !/\binj|\bampola/.test(t)) forma = 'liquido';
+  let doses = lerDoses(g.resto, certo && g.un !== 'un');
+  // "Humulin N 1000UI 10ml" soma o frasco inteiro: é a mesma de 100 UI por ml
+  if (INSULINA.test(t) && g.un === 'ml') doses = doses.map((d) => ([100, 300].includes(parseFloat(d) / g.total) ? `${parseFloat(d) / g.total}ui/x` : d));
   return {
     doses: lerDoses(g.resto, certo && g.un !== 'un'),
     cruas: lerDoses(g.resto, false, true),
