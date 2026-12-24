@@ -113,3 +113,9 @@ function lerEmbalagem(nome) {
   return { ...baixa, resto: t };
 }
 
+/** Tamanho da embalagem, no mesmo formato de extrairGramatura (src/gramatura.js). */
+export function tamanhoFarmacia(nome) {
+  const { resto, ...g } = lerEmbalagem(nome);
+  return g;
+}
+
