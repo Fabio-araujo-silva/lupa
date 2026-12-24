@@ -1,12 +1,13 @@
 // Lupa: a linha do tempo do preço.
 //
-// Forma: linha em degraus (preço vale até mudar), uma por mercado, na cor fixa do mercado.
+// Forma: linha em degraus (preço vale até mudar), uma por loja, na cor fixa da loja.
 // Um único eixo de preço. Buracos na coleta aparecem como buracos: até 15 dias sem dado a linha
 // segue pontilhada (o motor de veredito também assume que o preço se manteve); mais que isso, quebra.
 // A camada de leitura (mira, pontos e dica) é feita de elementos soltos movidos por transform,
 // então passar o mouse não redesenha o gráfico.
 
 import { h, s, icone, brl, valor, diaNum, numDia, diaCurto, diaComAno, diaDaSemana, plural, noMercado } from './util.js';
+import { diz } from './modo.js';
 import { segmentado } from './vidro.js';
 
 const LACUNA = 15;
@@ -94,7 +95,7 @@ export function criarGrafico(dados) {
   const vivo = h('div', { class: 'so-leitor', 'aria-live': 'polite' });
   const area = h('div', {
     class: 'g-area', tabindex: '0', role: 'group', 'aria-roledescription': 'gráfico interativo',
-    'aria-label': `Preço ao longo do tempo${series.length > 1 ? ` em ${series.length} mercados` : ` ${noMercado(principal.mercado)}`}. Use as setas para percorrer os dias; o botão Tabela mostra os mesmos dados.`,
+    'aria-label': `Preço ao longo do tempo${series.length > 1 ? ` ${diz('emVarias', series.length)}` : ` ${noMercado(principal.mercado)}`}. Use as setas para percorrer os dias; o botão Tabela mostra os mesmos dados.`,
   }, svg, mira, pontos, dica, vivo);
   const tabela = h('div', { class: 'tabela-rolagem', hidden: true });
   const nota = h('p', { class: 'g-nota', hidden: true });
