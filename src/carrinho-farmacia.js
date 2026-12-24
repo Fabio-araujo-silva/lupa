@@ -58,3 +58,33 @@ function dosesDe(indice, l) {
   return (l.d = ditas.size > 1 ? null : [...ditas.values()][0] ?? []);
 }
 
+/** O produto pode ocupar o lugar da referência? */
+function combina(indice, ref, l) {
+  if (ref.produto != null && l.p === ref.produto) return true; // é o mesmo código de barras
+  const v = variantesDe(l);
+  if (!variantesBatem(ref.variantes, v) || ref.exige?.some((k) => !v[k].length)) return false;
+  const r = remedioDe(l);
+  const d = distancia(tamanhoDe(r), ref.pedido);
+  if (ref.pedido && r.total && (d == null || d > TRES_VEZES)) return false;
+  const { de, marcaDe, rotuloDe } = principiosDe(indice);
+  if (!estrito(l)) {
+    // "Vitamina C" não é o creme facial com vitamina C; já a pomada Hipoglós pode estar em "bebê" numa delas
+    if (ref.estrito && !(ref.comercial && marcaDe(l) === ref.comercial)) return false;
+    return !ref.doses?.length || !r.doses.length || iguais(ref.doses, r.doses);
+  }
+  // a mesma dose ou, quando nenhum dos dois diz, o mesmo rótulo
+  const doses = dosesDe(indice, l);
+  const mesmaDose = ref.doses?.length ? iguais(ref.doses, doses) : !doses?.length && rotuloDe(l) === ref.rotulo && (!!ref.rotulo || (!ref.incerta && !!doses));
+  if (ref.doses && !mesmaDose) return false;
+  if (ref.substancia && de(l) && de(l) !== ref.substancia) {
+    // "Neosaldina Dipirona" só conta parte da fórmula: com as mesmas três doses, a mesma marca é o mesmo remédio, e
+    // também o genérico em que um dos nomes está incompleto ou escrito errado
+    const parte = (a, b) => a.split(' ').every((w) => b.split(' ').includes(w));
+    const mesmaMarca = !!ref.comercial && marcaDe(l) === ref.comercial;
+    if (!(mesmaDose && ref.doses.length > 1 && (mesmaMarca || parte(ref.substancia, de(l)) || parte(de(l), ref.substancia)))) return false;
+  }
+  if (ref.infantil != null && INFANTIL.test(l.n) !== ref.infantil) return false;
+  if (ref.prolongada != null && r.prolongada !== ref.prolongada) return false;
+  return !ref.forma || !r.forma || ref.forma === formaDe(r);
+}
+
