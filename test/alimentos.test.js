@@ -327,6 +327,12 @@ const REAIS = {
     charque: Jerked Beef Friboi Traseiro 400g
     figado: Fígado Bovino Congelado Kg
     bucho: Carne Bovina Resfriada Bucho em Tiras Bandeja 400g
+    lingua: Língua Bovina Congelada 1,5kg
+    rabo: Carne Bovina Resfriada Rabo Bandeja 600g
+    ossobuco: Ossobuco Bovino Resfriado 1kg
+    chuleta: Tibone Bovino Congelado Bassi Sadia 650g
+    prime-rib: Prime Ribs Bovino Bassi Sadia 800g
+    costela-janela: Costela Bovina Congelada Janela 6,5kg
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
