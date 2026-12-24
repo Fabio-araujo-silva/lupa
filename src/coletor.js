@@ -91,8 +91,9 @@ export function criarColetor(db) {
     const g = leitor.tamanho(r.nome);
     const gramTotal = g.confianca === 'baixa' ? null : g.total;
     const gramUn = g.confianca === 'baixa' ? null : g.un;
-    const marca = arrumarMarca(r.marca);
     const existente = await q.item.get(mercado, r.idExterno);
+    // o que o site não disse desta vez continua valendo o que já se sabia
+    const marca = arrumarMarca(r.marca) ?? existente?.marca ?? null;
     const categoria = r.categoria || existente?.categoria || '';
     const cat = normCat(categoria);
 
