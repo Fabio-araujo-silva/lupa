@@ -106,6 +106,8 @@ gole('bebida-proteica', '47 5.6 5.1 0.3 -', /whey|protein|yopro|pro play/);
 
 // pó: cada marca tem o seu teor, e "100% whey" no nome não diz quanto
 const po = (id, valores, se, o = {}) => a(id, 'Whey', valores, 'whey protein iso', se, { un: 'g', grupo: 'whey', ...ROTULO, ...o });
+po('iso-clear', '322 74.1 6.7 0 -', /iso clear/);
+po('wheyfit', '- 67.7 - - -', /wheyfit/, { chave: ['wheyfit'], rica: true });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
