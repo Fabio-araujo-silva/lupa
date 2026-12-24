@@ -69,3 +69,19 @@ test('insulina: a NPH, a regular e a mistura não se trocam, mesmo que só uma l
   assert.equal(um(ind, 'humalog mix 25').nome, 'Humalog Mix 25 KwikPen 3mL');
   assert.equal(um(ind, 'insulina').confira, 'remedio', 'sem dizer qual, a pessoa precisa conferir');
 });
+
+test('o número solto é a dose, na unidade daquele remédio', async () => {
+  const ind = await indice([
+    dsp('Hemifumarato de Bisoprolol', 'Concor Hemifumarato de Bisoprolol 5mg 30 Comprimidos', 82.9),
+    dsp('Hemifumarato de Bisoprolol + Hidroclorotiazida', 'Concor HCT Hemifumarato de Bisoprolol 5mg + Hidroclorotiazida 12,5mg 30 Comprimidos', 59.9),
+    ros('Concor 5Mg 30Comprimidos', 79.89), ros('Concor HCT 5/12,5Mg 30Comprimidos', 13.6),
+    dsp('Levotiroxina Sódica', 'Puran T4 Levotiroxina Sódica 50mcg 30 Comprimidos', 18.9),
+    dsp('Levotiroxina Sódica', 'Puran T4 Levotiroxina Sódica 100mcg 30 Comprimidos', 8.9),
+    p('drogariasp', 'Vitaminas e suplementos > Vitamina D', 'DPrev Vitamina D 2.000UI 30 Comprimidos', 37.9),
+    p('drogariasp', 'Vitaminas e suplementos > Vitamina D', 'DPrev Vitamina D 7.000UI 30 Comprimidos', 27.9),
+    p('rosario', 'Curativos e aparelhos > Curativo', 'Gaze Concor 5 Unidades', 1.9),
+  ]);
+  assert.deepEqual(um(ind, 'concor 5'), { titulo: 'concor 5', nome: 'Concor 5Mg 30Comprimidos', confira: null });
+  assert.equal(um(ind, 'puran t4 50').nome, 'Puran T4 Levotiroxina Sódica 50mcg 30 Comprimidos');
+  assert.equal(um(ind, 'vitamina d 2000').nome, 'DPrev Vitamina D 2.000UI 30 Comprimidos');
+});
