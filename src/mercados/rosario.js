@@ -95,3 +95,15 @@ const site = {
   },
 };
 
+/** Categorias de 2º nível (elas somam o catálogo todo), remédio primeiro. */
+export async function planejar(fonte) {
+  const mapa = await abrirPagina(BASE, '/sitemaps/categorias.xml');
+  const caminhos = [...mapa.matchAll(/\/categorias\/([a-z0-9-]+\/[a-z0-9-]+)\/?<\/loc>/g)].map((m) => m[1]);
+  const ordem = Object.keys(NOME_SETOR);
+  const categorias = [...new Set(caminhos)].map((caminho) => ({ caminho, setor: setorDoCaminho(caminho, SETORES) })).filter((c) => c.setor)
+    .sort((a, b) => ordem.indexOf(a.setor) - ordem.indexOf(b.setor) || (a.caminho < b.caminho ? -1 : 1))
+    .map((c) => ({ caminho: c.caminho, nome: NOME_SETOR[c.setor] }));
+  if (!categorias.length) throw new Error('o mapa de categorias da Rosário veio vazio');
+  return planejarVitrine(fonte, categorias);
+}
+
