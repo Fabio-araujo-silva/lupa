@@ -504,6 +504,8 @@ a('macarrao-grao-de-bico', 'Macarrão de grão-de-bico', '- 15 - - -', 'macarrao
 fora('macarrao', /instantaneo|lamen|miojo|cup|talharim ao|molho|sabor|yakisoba|arroz|milho|queijo|bolonhesa|sem gluten/);
 a('macarrao', 'Macarrão', '371 10 77.9 1.3 2.9', 'macarrao', /^macarrao/, { un: 'g', nao: /bifum|oriental|gnoc/ });
 fora('aveia', /^(?!aveia|farelo|farinha|flocos)|bebida|leite|biscoito|mingau/);
+a('aveia', 'Aveia', '379 13.2 67.7 6.5 9.1', 'aveia', /aveia/, { un: 'g' });
+a('quinoa', 'Quinoa', '368 13.8 64.2 6.1 7', 'quinoa', /^quinoa/, { un: 'g', ...USDA });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
