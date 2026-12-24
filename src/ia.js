@@ -151,7 +151,7 @@ export function criarIA(db, { modelo, desligada = false }) {
     return { entendi: corta(e.entendi, 220), grupos };
   }
 
-  function limparPedido(e) {
+  function limparPedido(e, tipo) {
     const corta = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
     const lista = (v, n) => (Array.isArray(v) ? v : []).map((x) => corta(x, 60)).filter(Boolean).slice(0, n);
     const vistos = new Set();
