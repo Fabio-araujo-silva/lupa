@@ -81,3 +81,52 @@ function juntar(produto, preco) {
   return { ean: null, marca: null, categoria: null, precoDe: null, selo: null, precoAtacado: null, qtdAtacado: null, ...produto, ...achado };
 }
 
+const emLotes = async (regs, aoLote) => {
+  for (let i = 0; i < regs.length; i += LOTE) await aoLote(regs.slice(i, i + LOTE));
+};
+
+/**
+ * Faz uma tarefa (ou o que der dela até o prazo), como nos outros mercados.
+ * @param {object} site
+ * @param {(ids:string[]) => Promise<Map<string, object>>} site.precos preço (e o que mais vier junto) por produto
+ * @param {number} site.porPedido quantos preços pedir de uma vez
+ * @param {(caminho:string, cursor:object|null) => Promise<{produtos:object[], cursor:object|null}>} site.lerLista uma página do catálogo
+ */
+export async function executarVitrine(site, tarefa, cursor, { prazo, aoLote, conhecidos }) {
+  let paginas = 0;
+  if (tarefa.tipo === 'precos') {
+    let depois = cursor?.depois ?? 0;
+    for (;;) {
+      const itens = await conhecidos(depois, site.porPedido);
+      if (!itens.length) return { cursor: null, paginas, erros: 0 };
+      const precos = await site.precos(itens.map((i) => i.idExterno));
+      const regs = [];
+      for (const { id, disponivel, ...produto } of itens) {
+        const r = juntar(produto, precos.get(produto.idExterno));
+        // o que acabou é anotado uma vez; se continuar em falta, para de ser acompanhado sozinho
+        if (r && (r.disponivel || disponivel)) regs.push(r);
+      }
+      await emLotes(regs, aoLote);
+      paginas++;
+      depois = itens[itens.length - 1].id;
+      if (Date.now() >= prazo) return { cursor: { depois }, paginas, erros: 0 };
+    }
+  }
+
+  let onde = cursor;
+  for (;;) {
+    const { produtos, cursor: proximo } = await site.lerLista(tarefa.dados.caminho, onde);
+    // site que repete a última página para sempre: a mesma página duas vezes seguidas é o fim
+    const cara = produtos.length ? `${produtos[0].idExterno}:${produtos.at(-1).idExterno}:${produtos.length}` : null;
+    if (cara && cara === onde?.cara) return { cursor: null, paginas, erros: 0 };
+    for (let i = 0; i < produtos.length; i += site.porPedido) {
+      const parte = produtos.slice(i, i + site.porPedido);
+      const precos = await site.precos(parte.map((p) => p.idExterno));
+      await emLotes(parte.map((p) => juntar(p, precos.get(p.idExterno))).filter((r) => r?.disponivel), aoLote);
+    }
+    paginas++;
+    if (!proximo) return { cursor: null, paginas, erros: 0 };
+    onde = { ...proximo, cara };
+    if (Date.now() >= prazo) return { cursor: onde, paginas, erros: 0 };
+  }
+}
