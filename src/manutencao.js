@@ -35,20 +35,20 @@ export async function reprocessarGramaturas(db) {
     let anterior = null; // última linha mantida do mesmo produto
     for (const e of embs) {
       if (anterior && anterior.item !== e.item) anterior = null;
-      const g = ler(e.nome);
+      const g = ler(e.mercado, e.nome);
       // linha sem tamanho legível, ou igual à anterior: não é uma mudança de embalagem
       if (g.total == null || (anterior && mesma(anterior, g))) { await apaga.run(e.item, e.dia); continue; }
       if (!mesma(g, e)) await atualiza.run(g.total, g.un, e.item, e.dia);
       anterior = { item: e.item, ...g };
     }
 
-    const itens = await db.prepare('SELECT id, nome, gram_total AS total, gram_un AS un FROM itens').all();
+    const itens = await db.prepare('SELECT id, mercado, nome, gram_total AS total, gram_un AS un FROM itens').all();
     const atualizaItem = db.prepare('UPDATE itens SET gram_total = ?, gram_un = ? WHERE id = ?');
     const vereditos = db.prepare('SELECT fonte_id AS fonte, preco FROM vereditos WHERE item_id = ?');
     // o preço por quilo sai do tamanho; o aviso de reduflação é refeito na próxima coleta
     const atualizaVeredito = db.prepare('UPDATE vereditos SET unit = ?, unit_un = ?, reduflacao = NULL WHERE fonte_id = ? AND item_id = ?');
     for (const i of itens) {
-      const g = ler(i.nome);
+      const g = ler(i.mercado, i.nome);
       if (mesma(g, i)) continue;
       mudados++;
       await atualizaItem.run(g.total, g.un, i.id);
