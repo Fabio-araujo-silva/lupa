@@ -144,6 +144,11 @@ const REAIS = {
     emmental: Queijo Gruyère Fracionado Quatá 170g
     minas-frescal: Queijo Minas Frescal Pedaço Comevap 350g
     minas-meia-cura: Queijo Minas Meia Cura Pedaço Scala 500g
+    minas-padrao: Queijo Minas Padrão Pedaço Frimesa 500g
+    bufala-bom-destino: Queijo Muçarela Búfala Bom Destino 160g Bola Cereja
+    mussarela-bufala: Queijo Muçarela de Búfala Levitare 200g
+    mussarela: Queijo Mussarela Monte Castelo 0.5 Kg
+    queijo-prato: Queijo Prato Ipanema Fatiado 200g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
