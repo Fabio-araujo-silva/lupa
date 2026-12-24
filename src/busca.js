@@ -248,7 +248,7 @@ export const ehDeBicho = (l) => /^pet\b/.test(l.c || '') || PARA_BICHO.test(l.n)
  * @param o.limite  quantos produtos, no máximo
  * @param o.ordenar 'preco' | 'unidade' | 'desconto' | 'relevancia' (o padrão)
  */
-export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_POR_GRUPO } = {}) {
+export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_POR_GRUPO, ordenar = 'relevancia' } = {}) {
   const marca = normalizar(grupo.marca || '');
   const termos = (grupo.termos || []).map((t) => lerTermo(t, indice.tipo)).filter((x) => x.t);
   const evitar = (grupo.evitar || []).map(normalizar).filter(Boolean);
@@ -334,11 +334,8 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     const forca = direto ? pureza(l) ?? direto * (dominantes.size && l.fina && !dominantes.has(l.k) ? 0.8 : 1) : 0.5;
     saida.push({ l, faixa, forca });
   }
-  saida.sort((a, b) =>
-    a.faixa - b.faixa ||
-    (b.l.disp - a.l.disp) ||
-    Math.round(b.forca * 10) - Math.round(a.forca * 10) ||
-    a.l.preco - b.l.preco);
+  const comparar = comparador(ordenar, saida);
+  saida.sort((a, b) => a.faixa - b.faixa || b.l.disp - a.l.disp || comparar(a, b));
   return {
     total: saida.length,
     daMarca: saida.filter((x) => x.faixa === 1 && marca).length,
