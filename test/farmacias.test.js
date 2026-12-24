@@ -208,6 +208,12 @@ test('Nissei: cada produto uma vez só, com a categoria do menu e a última pág
   });
 });
 
+test('Nissei: a página "emagrecedores", dentro de vitaminas, é a dos remédios controlados', () => {
+  const categoria = (caminho) => nissei.lerPagina(cartaoNissei(1, 'Ritalina 10mg 30 Comprimidos'), caminho).produtos[0].categoria;
+  assert.equal(categoria('medicamentos/vitaminas-e-minerais/emagrecedores'), 'Medicamentos');
+  assert.equal(categoria('medicamentos/vitaminas-e-minerais/vitamina-c'), 'Vitaminas e suplementos');
+});
+
 test('Nissei: preço de quem leva um; o de quantidade vai à parte e o do clube não conta', () => {
   const p = (publico) => nissei.lerPreco({ publico: { is_disponivel: true, qtd_ini_desc: null, qtd_fim_desc: null, ...publico }, clube: { valor_fim: '1.00' } });
   assert.deepEqual(p({ valor_ini: '33.98', valor_fim: '26.90', referencia: '26.90', tipo_desc: 'comumValor', qtd_ini_desc: 1 }), {
