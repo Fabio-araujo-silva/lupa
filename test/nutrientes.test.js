@@ -55,3 +55,11 @@ test('lata: o peso drenado quando o nome diz, senão a regra da marca', () => {
   assert.equal(comida('Atum Sólido Coqueiro 170g Peso Drenado 120g', s), 120);
 });
 
+test('barra e bebida: valem os gramas de proteína escritos no nome', () => {
+  const dito = proteina('YoPRO Bebida Láctea UHT Chocolate 15g de proteínas 250ml', 9.99, { s: 'bebidas' });
+  perto(dito.gramas, 15);
+  perto(dito.valor, (9.99 / 15) * 1000);
+  const garrafa = proteina('Leite UHT 10g Proteina Italac Semidesnatado Zero Lactose 1L', 9.9, { s: 'bebidas' });
+  assert.ok(garrafa.gramas > 20, '"10g de proteína 1L" é por copo, e não na garrafa inteira');
+});
+
