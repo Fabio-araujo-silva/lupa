@@ -362,7 +362,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     cena = c;
     const t0 = performance.now();
     try {
-      const r = await api.montar({ itens: s.itens, modo, mercado, anteriores: s.anteriores || undefined });
+      const r = await api.montar({ tipo: s.tipo, itens: s.itens, modo, mercado, anteriores: s.anteriores || undefined });
       const falta = (cenaCurta ? MINIMO_REPETIR : MINIMO_CAIXA) - (performance.now() - t0);
       if (falta > 0) await espera(falta);
       if (minha !== serie) return;
@@ -385,7 +385,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     const chave = (x) => (x ? `${x.fonte}-${x.item}` : null);
     s.linhas = r.linhas.map((l) => ({
       id: l.id, titulo: l.titulo, emoji: l.emoji, qtd: l.qtd, escolha: chave(l.escolha),
-      alternativas: l.alternativas.map((a) => ({ id: chave(a), tipo: a.tipo })),
+      alternativas: l.alternativas.map((a) => ({ id: chave(a), tipo: a.tipo })), confira: l.confira, remedio: l.remedio,
     }));
     s.compraId ??= `c${Date.now().toString(36)}`;
   }
@@ -418,7 +418,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     });
     if (!linhas.length) return;
     guardarCompra({
-      id: s.compraId, quando: new Date().toISOString(), pedido: s.texto, titulo: tituloDaCompra(),
+      id: s.compraId, tipo: s.tipo, quando: new Date().toISOString(), pedido: s.texto, titulo: tituloDaCompra(),
       modo: s.modo, mercado: s.mercado, itens: s.itens, linhas, total: c.total,
     });
   }
