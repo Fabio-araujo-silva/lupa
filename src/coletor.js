@@ -117,7 +117,8 @@ export function criarColetor(db) {
     const existente = await q.item.get(mercado, r.idExterno);
     // o que o site não disse desta vez continua valendo o que já se sabia
     const marca = arrumarMarca(r.marca) ?? existente?.marca ?? null;
-    const categoria = r.categoria || existente?.categoria || '';
+    // a página geral do site ("Medicamentos") não apaga a categoria que outra página já deu ("Medicamentos > Pressão")
+    const categoria = !r.categoria || existente?.categoria?.startsWith(`${r.categoria} > `) ? existente?.categoria || '' : r.categoria;
     const cat = normCat(categoria);
 
     let produtoId = existente?.produto_id ?? null;
