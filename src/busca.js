@@ -107,7 +107,12 @@ export const principiosDe = (indice) => (indice.principios ??= criarPrincipios(i
 /** O nome tem todas essas doses? "1g" acha "1.000mg", e "250mg" acha "250mg/5ml". */
 const temDoses = (l, doses) => { const r = remedioDe(l); return doses.every((d) => r.doses.includes(d) || r.cruas.includes(d)); };
 
-/** Um termo do pedido, pronto para comparar. Na farmácia a dose sai do texto e é comparada como número. */
+/** As palavras que contam, sem as de ligação. "1,5l" é uma só, e a letra fica em "vitamina c", que não é qualquer vitamina. */
+function contam(texto) {
+  const ws = normalizar(texto).replace(/[.,](?!\d)|(?<!\d)[.,]|%/g, ' ').split(' ').filter(Boolean);
+  return ws.filter((w, i) => tokens(w).length > 0 || (ws[i - 1] === 'vitamina' && w.length === 1));
+}
+
 function lerTermo(termo, tipo) {
   if (tipo === 'farmacia') {
     const { nome, doses } = separarDose(termo);
