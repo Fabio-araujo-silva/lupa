@@ -4,10 +4,15 @@
 import { guarda } from './util.js';
 
 const CHAVE = 'lupa.compras';
-const MAXIMO = 12;
+const MAXIMO = 12; // de mercado e de farmácia, cada um com as suas
 
-/** [{ id, quando, pedido, modo, mercado, itens, linhas: [{ id, titulo, emoji, qtd, fonte, item, nome, preco, mercado }], total }] */
-export function compras() {
+const tipoDa = (c) => c.tipo || 'mercado'; // as compras de antes das farmácias não dizem
+
+/**
+ * As compras guardadas, a mais recente primeiro; com `tipo`, só as daquele modo da tela.
+ * [{ id, tipo, quando, pedido, modo, mercado, itens, linhas: [{ id, titulo, emoji, qtd, fonte, item, nome, preco, mercado }], total }]
+ */
+export function compras(tipo = null) {
   try {
     const v = JSON.parse(guarda.ler(CHAVE) || '[]');
     return Array.isArray(v) ? v.filter((c) => c && Array.isArray(c.linhas) && Array.isArray(c.itens)) : [];
