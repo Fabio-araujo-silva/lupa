@@ -447,3 +447,9 @@ test('o setor da loja: ração e limpeza nunca são comida, e carne crua fica no
   assert.equal(comida('Mandioca Descascada 1kg', 'higiene'), 'mandioca');
 });
 
+test('a mandioca descascada vai inteira para a panela; a com casca, não', () => {
+  const parte = (nome) => { const n = normalizar(nome); return alimentoDe({ n, un: 'g' }).com; };
+  assert.equal(parte('Mandioca Descascada 1kg'), 1);
+  assert.equal(parte('Mandioca 1kg'), 0.8);
+});
+
