@@ -34,6 +34,12 @@ const REAIS = {
     barra-best-whey: Barra de Proteína Atlhetica Best Whey Perfetto Morango 12g de Proteína 49g
     barra-nutry: Barra Proteica Nutry Crispy Protein Zero Caramelo 30g
     barra-emana: Barra de Proteína Emana Cacau Crispy 40g
+    barra-everlast: Barra de Proteína Everlast Pão de Mel 50g
+    barra-absolut: Barra de Proteína Absolut Nutrition Sense Morango com Chantilly 45g
+    barra-black-skull: Barra de Proteína Black Skull Whey Bar Gourmet Café 45g
+    barra-joy: Barra de Proteína &Joy Banana + Chocolate 48g
+    barra-true: Barra de Proteína True Source True Protein Bar Chocolate Meio Amargo 35g
+    barra-body-action: Barra de Proteína Body Action Chocolate com Baunilha 55g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
