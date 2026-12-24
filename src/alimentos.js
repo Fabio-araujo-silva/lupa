@@ -420,6 +420,8 @@ crua('acem-moido', 'Acém moído', '137 19.4 0 5.9 0', 'acem', /acem.*moid|moid.
 crua('coxao-mole', 'Coxão mole', '169 21.2 0 8.7 0', 'coxao', /coxao mole/);
 crua('carne-moida', 'Carne moída', '216 15 1.5 17 -', 'moida', /moida/, { ...ROTULO });
 crua('acem', 'Acém', '144 20.8 0 6.1 0', 'acem', /\bacem\b/);
+crua('coxao-duro', 'Coxão duro', '148 21.5 0 6.2 0', 'coxao', /coxao duro/);
+crua('lagarto', 'Lagarto', '135 20.5 0 5.2 0', 'lagarto', /lagarto/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
