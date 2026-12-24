@@ -179,6 +179,7 @@ a('lentilha-pronta', 'Lentilha pronta', '93 6.3 16.3 0.5 7.9', 'lentilha', /^len
 a('lentilha', 'Lentilha', '339 23.2 62 0.8 16.9', 'lentilha', /^lentilha/, { un: 'g' });
 a('grao-de-bico-pronto', 'Grão-de-bico pronto', '124 6.5 20 2 4', 'bico', /^graos? (?:de )?bico.*(?:vapza|cozido|pronto|conserva|bonduelle|bonare|salsaretti|quero|predilecta|congelado|\b(?:170|200|265|280|400) ?g.*lata)/, { un: 'g', especial: 'conserva', ...ROTULO });
 a('grao-de-bico', 'Grão-de-bico', '355 20.5 57.9 5.4 12.4', 'bico', /^graos? (?:de )?bico/, { un: 'g' });
+a('ervilha-seca', 'Ervilha seca', '333 20 60 0 -', 'ervilha', /^ervilha.*(?:partida|seca)/, { un: 'g', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
