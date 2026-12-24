@@ -341,6 +341,7 @@ crua('frango-desfiado', 'Frango desfiado', '110 19 2.8 2.5 0', 'desfiado', /(?:f
 crua('ave-sem-osso', 'Ave natalina sem osso', '124 17 0.3 6.1 0', 'chester ave peru', /(?:chester|^ave |peru).*(?:desossad|sem osso)/, { ...ROTULO });
 crua('chester-assa-facil', 'Ave natalina', '167 13 - - 0', 'chester', /chester.*assa facil/, { com: 0.65, grupo: 'ave-natalina', ...ROTULO });
 crua('ave-natalina', 'Ave natalina', '167 17 0.3 10.7 0', 'ave chester fiesta', /^ave\b|^chester|^fiesta/, { com: 0.65, ...ROTULO });
+crua('peru', 'Peru inteiro', '80 16 0 1.8 0', 'peru', /^peru\b/, { com: 0.61, ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
