@@ -160,3 +160,9 @@ test('"arroz mais barato" vem pelo quilo; "café em promoção", só com oferta,
   assert.deepEqual([nomesDe(loja.grupos[0]), loja.entendi], [['Arroz Tipo 1 Camil 1kg'], 'Busca simples pelas palavras digitadas. Só no Savegnago.']);
 });
 
+test('na farmácia, "em promoção" mostra o desconto anunciado, como a página inicial', async () => {
+  const r = await pedir('GET', `/api/busca?tipo=farmacia&q=${encodeURIComponent('protetor solar em promoção')}`);
+  assert.deepEqual(nomesDe(r.grupos[0]), ['Protetor Solar Ever Care FPS70 200g']);
+  assert.equal(r.entendi, 'Só o que a farmácia anuncia com desconto hoje.');
+});
+
