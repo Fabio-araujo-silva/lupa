@@ -25,3 +25,15 @@ test('a proteína mais barata da cidade, dita de muitos jeitos', () => {
   });
 });
 
+test('a proteína de uma comida', () => {
+  confere({
+    'proteina de frango mais barata': 'proteina: frango', 'proteína do peito de frango por kg': 'proteina: peito+frango',
+    'proteina do ovo': 'proteina: ovo', 'quanto custa a proteina do ovo': 'proteina: ovo', 'proteina frango ou ovo': 'proteina: frango | ovo',
+    'preço da proteína do feijão e da lentilha': 'proteina: feijao | lentilha', 'carne bovina proteina mais barata': 'proteina: carne bovina',
+    'iogurte com mais proteina': 'proteina: iogurte', 'proteina do pão': 'proteina: pao', 'queijo com mais proteína': 'proteina: queijo',
+    'proteína vegetal': 'proteina: vegetal', 'proteina vegana mais barata': 'proteina: vegetal', 'proteina magra mais barata': 'proteina: magra',
+    'proteína animal mais barata': 'proteina: animal', 'proteína em pó mais barata': 'proteina: suplementos',
+    'proteina do arroz': 'proteina: arroz', 'proteína da soja mais barata': 'proteina: soja',
+  });
+});
+
