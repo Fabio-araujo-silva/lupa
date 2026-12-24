@@ -64,6 +64,13 @@ test('Drogaria São Paulo: remédio arquivado pelo princípio ativo, com o preç
   assert.equal(drogariasp.mapear(dsp({ properties: [] })).categoria, 'Medicamentos > Outros medicamentos');
 });
 
+test('Drogaria São Paulo: 9999876 quer dizer "sem preço de lista", e não um desconto de 100%', () => {
+  const p = dsp();
+  p.items[0].sellers[0].commertialOffer.ListPrice = 9999876;
+  const r = drogariasp.mapear(p);
+  assert.deepEqual([r.preco, r.precoDe, r.anunciada], [22.59, null, false]);
+});
+
 test('Drogaria São Paulo: departamento vira setor; lojista parceiro e falta de estoque ficam de fora', () => {
   assert.equal(drogariasp.mapear(dsp({ categories: ['/Tinta de Cabelo/'] })).categoria, 'Cabelos > Tinta de Cabelo');
   assert.equal(drogariasp.mapear(dsp({ categories: ['/Fraldas/'] })).categoria, 'Mãe e bebê > Fraldas');
