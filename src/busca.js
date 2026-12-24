@@ -362,6 +362,9 @@ function tipoDaMarca(indice, marca) {
   return { folha: folha.toLowerCase(), termos };
 }
 
+/** Na farmácia a marca do remédio é o nome dele ("Concor"), e não só quem o fabrica ("Merck"). */
+const ehNomeDeRemedio = (indice, t) => indice.tipo === 'farmacia' && principiosDe(indice).conhece(t) && !principiosDe(indice).doNome(t);
+
 /** Sem IA: corrige a digitação e, se for uma marca, descobre pelos próprios dados o que ela é. */
 export function interpretarSimples(indice, consulta) {
   const toks = contam(consulta).map((t) => corrigir(indice, t));
