@@ -343,6 +343,8 @@ crua('chester-assa-facil', 'Ave natalina', '167 13 - - 0', 'chester', /chester.*
 crua('ave-natalina', 'Ave natalina', '167 17 0.3 10.7 0', 'ave chester fiesta', /^ave\b|^chester|^fiesta/, { com: 0.65, ...ROTULO });
 crua('peru', 'Peru inteiro', '80 16 0 1.8 0', 'peru', /^peru\b/, { com: 0.61, ...ROTULO });
 fora('peito recheio recheado', /peito.*(?:recheio|recheado|defumado)/);
+crua('coracao-frango', 'Coração de frango', '222 12.6 0 18.6 0', 'coracao', /coracao/);
+crua('moela', 'Moela', '94 17.7 0 2.1 0', 'moela', /moela/, { ...USDA });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
