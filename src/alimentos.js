@@ -217,6 +217,8 @@ a('massa-lasanha', 'Macarrão', '371 10 77.9 1.3 2.9', 'lasanha', /^(?:massa|mac
 fora('ovo ovos', /^(?!ovos?\b|macarrao)|ovos? (?:de )?(?:pascoa|chocolate|maltine)|surpresa/);
 a('ovo-codorna-conserva', 'Ovo de codorna em conserva', '130 11 - - -', 'codorna', /^ovos?.*codorna.*(?:conserva|balde)/, { un: 'g', especial: 'conserva', ...ROTULO });
 a('ovo-codorna', 'Ovo de codorna', '177 13.1 0.8 12.7 0', 'codorna', /^ovos?.*codorna/, { especial: 'ovo' });
+a('ovo', 'Ovo', '143 12.6 1.6 8.9 0', 'ovo ovos', /^ovos?\b/, { especial: 'ovo' });
+
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
