@@ -1,7 +1,7 @@
 // O pedido do carrinho lido sem IA (desligada, sem login ou no limite): cada linha ou vírgula vira um item.
 
 import { rotuloGramatura } from './gramatura.js';
-import { lerRemedio, nomeSemMedidas, separarTamanho } from './remedio.js';
+import { separarDose, separarTamanho } from './remedio.js';
 import { normalizar } from './texto.js';
 
 // a vírgula de "12,5mg" e de "1,5kg" não separa itens, nem o "e" de "vitamina e"
@@ -18,18 +18,28 @@ function doMercado(partes) {
   });
 }
 
-/** Na farmácia, "30 comprimidos" é a caixa que se quer, não trinta itens. */
+/**
+ * Na farmácia, "30 comprimidos" é a caixa que se quer, não trinta itens. E um pedaço que só tem dose ou tamanho fala do
+ * item anterior: sozinho, "50mg" acharia qualquer remédio de 50 mg.
+ */
 function daFarmacia(partes) {
   const itens = [];
   for (const p of partes) {
-    const ultimo = itens.at(-1);
-    const { total, un } = lerRemedio(p);
-    if (total && ultimo && !nomeSemMedidas(p)) { ultimo.tamanho = rotuloGramatura(total, un); continue; } // "losartana 50mg, 30 comprimidos"
     const m = p.match(QUANTIDADE);
     const conta = m && !/^\d+\s*(?:comp|c[aá]ps|dr[aá]g|un\b|unid|ml\b|g\b|mg\b|mcg\b|ui\b)/i.test(p);
     const x = separarTamanho((conta ? m[2] : p).replace(VASILHA, ''));
     const nome = x.nome.replace(/^de\s+/i, '').slice(0, 60).trim();
-    if (nome) itens.push(itemDe(nome, conta ? Number(m[1]) : 1, x.total ? rotuloGramatura(x.total, x.un) : null));
+    const tamanho = x.total ? rotuloGramatura(x.total, x.un) : null;
+    if (/\p{L}/u.test(separarDose(nome).nome)) { itens.push(itemDe(nome, conta ? Number(m[1]) : 1, tamanho)); continue; }
+    const ultimo = itens.at(-1);
+    if (!ultimo) continue;
+    if (nome) { // "losartana, 50mg" completa o item; "losartana 50mg e 100mg" pede o mesmo remédio em outra dose
+      const antes = separarDose(ultimo.titulo);
+      if (antes.doses.length) { itens.push(itemDe(`${antes.nome} ${nome}`, conta ? Number(m[1]) : 1, tamanho)); continue; }
+      ultimo.titulo += ` ${nome}`;
+      ultimo.termos = [ultimo.titulo];
+    }
+    if (tamanho) ultimo.tamanho = tamanho; // "losartana 50mg, 30 comprimidos"
   }
   return itens;
 }
