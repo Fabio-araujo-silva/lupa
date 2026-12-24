@@ -242,6 +242,8 @@ fora('empanado empanada steak queijo aneis', /empanad.*(?:queijo mucarela|stick|
 a('peixe-empanado', 'Peixe empanado', '229 10 17 13 -', 'empanado empanada empanados empanadas tirinhas isca iscas fishggets steak', /(?:empanad|isca|tirinha|steak|fishgget).*(?:tilapia|merluza|peixe|pescada|camarao)|(?:tilapia|merluza|peixe).*(?:empanad|isca|tirinha|fishgget)/, { un: 'g', classe: 'peixe', setor: 'carnes frios outros', ...ROTULO });
 a('steak', 'Steak de frango', '214 10 18 12 2.9', 'steak', /^steak/, { un: 'g', nao: /tilapia|peixe/, ...ROTULO });
 fora('empanado empanada empanadas tirinhas isca iscas fishggets steak', /(?:empanad|isca|tirinha|steak|fishgget).*(?:tilapia|merluza|peixe|pescada|camarao)|(?:tilapia|merluza|peixe).*(?:empanad|isca|tirinha|fishgget)/);
+a('empanado-osso', 'Empanado de frango', '242 12.3 16.9 13.8 -', 'empanado empanada', /coxinha (?:da )?asa/, { un: 'g', setor: 'carnes frios outros', com: 0.7, grupo: 'nugget', ...ROTULO });
+a('empanado-recheado', 'Empanado recheado', '214 10 18 12 2.9', 'empanado empanada', /empanad.*(?:reche|presunto|mucarela|mussarela)/, { un: 'g', setor: 'carnes frios outros', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
