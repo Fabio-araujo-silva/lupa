@@ -246,6 +246,12 @@ const REAIS = {
     sardinha-tomate: Sardinha 88 Tomate - Abre Fácil 75g
     sardinha-lata: Sardinha 88 Óleo - Abre Fácil 75g
     peixe-empanado: Filé de tilápia empanada Seara Pescados 400g
+    camarao-casca: Camarão Sem Cabeça Congelado 50/80 Qualimar 300g
+    camarao-cozido: Camarão Cozido 50/80 Qualimar Congelado 300g
+    camarao: Camarão descascado 30/50 Seara Pescados 400g
+    bacalhau-posta: Bacalhau Gadus Morhua com Pele Porto 2,4kg
+    bacalhau: Bacalhau Desfiado Riberalves 400g
+    tilapia-costela: Peixe Costela Tilápia Copacol 600g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
