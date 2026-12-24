@@ -99,3 +99,6 @@ export function diz(chave, ...valores) {
   return typeof v === 'function' ? v(...valores) : v;
 }
 
+// o último modo escolhido volta na próxima visita (só neste navegador)
+export const tipoLembrado = () => guarda.ler(CHAVE);
+export const lembrarTipo = (tipo) => guarda.gravar(CHAVE, tipo === 'mercado' ? null : tipo);
