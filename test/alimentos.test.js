@@ -226,6 +226,7 @@ const REAIS = {
     canjica: Canjica Branca Select 500g
     acucar: Açúcar DaColônia Mascavo 500g
     oleo: Óleo de Girassol Liza 900ml
+    azeite: Azeite de Oliva Andorinha Extra Virgem 500ml
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
