@@ -51,4 +51,8 @@ test('texto: normalização, distância e frase inteira', () => {
   assert.ok(!contemFrase('leite condensado', 'leit'));
   assert.equal(setorDe('mercearia > cafes'), 'mercearia');
   assert.equal(setorDe('higiene e perfumaria > sabonetes'), 'higiene');
+  // farmácia: o coletor já escreve o nome do setor; o que não for um deles vai para "outros"
+  assert.equal(setorDe('medicamentos > dipirona', 'farmacia'), 'medicamentos');
+  assert.equal(setorDe('mae e bebe > fraldas', 'farmacia'), 'bebe');
+  assert.equal(setorDe('perfume', 'farmacia'), 'outros');
 });
