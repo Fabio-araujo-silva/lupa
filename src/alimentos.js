@@ -144,6 +144,8 @@ lataDe('sustagen-senior', 'Sustagen Senior', '350 27.5 - - -', 'sustagen', /sust
 lataDe('sustagen-fit', 'Sustagen Fit', '367 27.7 46.7 9.3 -', 'sustagen', /sustagen.*\bfit\b/);
 lataDe('sustagen', 'Sustagen', '380 23.7 62.5 3.5 -', 'sustagen', /sustagen/);
 lataDe('ensure', 'Ensure', '434 15 - - -', 'ensure', /ensure/);
+lataDe('nutridrink-senior', 'Nutridrink Senior', '- 24 - - -', 'nutridrink', /nutridrink protein senior/, { rica: true });
+lataDe('nutridrink-protein', 'Nutridrink Protein', '- 30 - - -', 'nutridrink', /nutridrink protein/, { rica: true });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
