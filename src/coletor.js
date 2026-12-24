@@ -5,16 +5,17 @@
 //
 // Quem decide o que ler e quando é src/coleta.js (a coleta do dia em pedaços); aqui só se grava.
 
-import { MERCADOS } from './mercados/index.js';
+import { MERCADOS, doTipo, tipoDe } from './mercados/index.js';
 import { transacao } from './banco.js';
 import { normalizar, setorDe } from './texto.js';
-import { extrairGramatura, precoUnitario, chaveFamilia } from './gramatura.js';
+import { leitorDe } from './gramatura.js';
 import { avaliar, mudancaDeEmbalagem, substituicoes } from './veredito.js';
 import { cruzarMercados } from './cidade.js';
 import { diaNum, somaDias } from './tempo.js';
 
 const LACUNA_MAX = 10; // dias sem ver o produto em que o período ainda é emendado
 export const HISTORICO = 400; // dias de histórico lidos para avaliar
+const SEM_CODIGO = 60; // dias até reabrir a página que não trazia o código de barras
 
 const normCat = (c) => String(c || '').split('>').map((x) => normalizar(x)).filter(Boolean).join(' > ');
 
