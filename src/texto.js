@@ -77,7 +77,28 @@ export function contemPrefixo(texto, token) {
   return texto.includes(' ' + token);
 }
 
-// Setor canônico a partir do nome do departamento de cada mercado.
+// "Macarrão com Ovos" não é ovo; "Biscoito sabor Chocolate" não é chocolate
+const INGREDIENTE = new Set(['com', 'c', 'sabor', 'sabores', 'aroma', 'recheio', 'recheado', 'recheada', 'cobertura', 'coberto', 'coberta', 'gosto']);
+
+/** O termo só aparece no nome como ingrediente ou sabor de outro produto? */
+export function soComoIngrediente(nome, termos) {
+  const n = ` ${nome} `;
+  let achou = false;
+  for (const t of termos) {
+    let i = n.indexOf(` ${t} `);
+    while (i >= 0) {
+      achou = true;
+      const antes = n.slice(0, i).trim().split(' ').pop();
+      if (!INGREDIENTE.has(antes)) return false;
+      i = n.indexOf(` ${t} `, i + 1);
+    }
+  }
+  return achou;
+}
+
+// Setor canônico a partir do nome do departamento de cada mercado. Nas farmácias os sites não se parecem
+// (um tem 1.600 departamentos, outro tem 8), então cada coletor já traduz o departamento e grava o nome do
+// setor no primeiro nível da categoria.
 const SETORES = [
   ['hortifruti', /horti|frutas|legumes|verduras/],
   ['carnes', /carne|aves|peixe|acougue/],
