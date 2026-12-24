@@ -103,14 +103,8 @@ function candidatosMercado(indice, item, veto) {
         .sort((a, b) => comeca(b.l) - comeca(a.l) || ((a.d ?? 1) > 0.35) - ((b.d ?? 1) > 0.35) || a.l.preco - b.l.preco);
     } else {
       // sem tamanho pedido: evita a embalagem gigante e a miniatura, ficando perto do tamanho mais comum
-      const tams = bons.map((c) => tamanhoDe(c.l)).filter(Boolean);
-      const u = tams[0]?.u;
-      const vs = tams.filter((t) => t.u === u).map((t) => t.v).sort((a, b) => a - b);
-      const mediana = vs.length ? vs[Math.floor(vs.length / 2)] : null;
-      const normal = (c) => {
-        const t = tamanhoDe(c.l);
-        return !mediana || !t || t.u !== u || (t.v >= mediana / 2.2 && t.v <= mediana * 2.2);
-      };
+      const comum = faixaComum(bons.map((c) => tamanhoDe(c.l)));
+      const normal = (c) => comum(tamanhoDe(c.l));
       ordenada = [...bons].sort((a, b) => comeca(b.l) - comeca(a.l) || normal(b) - normal(a) || a.l.preco - b.l.preco);
     }
     porMercado.set(m, ordenada.map((c) => c.l));
