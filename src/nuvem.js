@@ -13,10 +13,19 @@ const enderecoColeta = ({ forcar, so }) => {
   return url.href;
 };
 
-/** Chama a função de coleta (que responde na hora e trabalha em segundo plano). */
-export async function chamarColeta({ forcar = false } = {}) {
+/** "rosario,nissei" -> as lojas que existem com esses nomes; null = todas. */
+export function lerSo(texto) {
+  const lojas = String(texto || '').split(',').filter((m) => Object.hasOwn(MERCADOS, m));
+  return lojas.length ? lojas : null;
+}
+
+/**
+ * Chama a função de coleta (que responde na hora e trabalha em segundo plano).
+ * @param {{forcar?:boolean, so?:string[]|null}} [o] so: só estas lojas
+ */
+export async function chamarColeta({ forcar = false, so = null } = {}) {
   if (!config.segredoCron) throw new Error('CRON_SECRET não configurado.');
-  const r = await fetch(enderecoColeta(forcar), {
+  const r = await fetch(enderecoColeta({ forcar, so }), {
     headers: { authorization: `Bearer ${config.segredoCron}` },
     signal: AbortSignal.timeout(20_000),
   });
