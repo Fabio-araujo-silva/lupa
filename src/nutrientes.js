@@ -40,6 +40,8 @@ const CADA = { hamburguer: 130, 'leite-fermentado': 100, 'petit-suisse': 45, pac
 
 function acertarPacote(n, a, t) {
   const g = extrairGramatura(n);
+  // "Activia 450g pack com 6": 450 g é o pacote inteiro
+  if (a.classe === 'leite' && t.un === 'g' && g.qtd > 1 && g.valor >= 250) return g.valor;
   const varias = /\b(\d{1,3}) ?(?:unidades?|un|und|barras)\b/.exec(n)
     ?? (a.grupo === 'leite-fermentado' ? /\b(?:c|com) 0?(\d{1,2})\b/.exec(n) : null) ?? (a.grupo === 'acucar' ? /\b(\d{2,3}) ?x ?\d/.exec(n) : null);
   if (varias && Number(varias[1]) > 1 && CADA[a.grupo] >= t.total) return t.total * Number(varias[1]);
