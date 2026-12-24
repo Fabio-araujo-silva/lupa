@@ -76,6 +76,7 @@ export function mapearProduto(p, o) {
     imagem: img ? img.split('?')[0] : null,
     preco,
     precoDe,
+    peso, // kg por unidade, só no que é vendido por peso
     anunciada: precoDe != null || Boolean(selo && o.seloEhOferta),
     selo,
     precoAtacado: null,
