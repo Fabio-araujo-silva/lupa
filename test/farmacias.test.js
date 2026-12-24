@@ -63,3 +63,13 @@ test('Drogaria São Paulo: remédio arquivado pelo princípio ativo, com o preç
   assert.equal(composto.categoria, 'Medicamentos > Cafeína + Citrato de Orfenadrina + Dipirona');
   assert.equal(drogariasp.mapear(dsp({ properties: [] })).categoria, 'Medicamentos > Outros medicamentos');
 });
+
+test('Drogaria São Paulo: departamento vira setor; lojista parceiro e falta de estoque ficam de fora', () => {
+  assert.equal(drogariasp.mapear(dsp({ categories: ['/Tinta de Cabelo/'] })).categoria, 'Cabelos > Tinta de Cabelo');
+  assert.equal(drogariasp.mapear(dsp({ categories: ['/Fraldas/'] })).categoria, 'Mãe e bebê > Fraldas');
+  assert.equal(drogariasp.mapear(dsp({ categories: ['/Perfume/'] })).categoria, 'Outros > Perfume');
+  assert.equal(drogariasp.mapear(dsp({}, { AvailableQuantity: 0 })), null);
+  const parceiro = dsp();
+  parceiro.items[0].sellers[0].sellerId = 'lojista99';
+  assert.equal(drogariasp.mapear(parceiro), null);
+});
