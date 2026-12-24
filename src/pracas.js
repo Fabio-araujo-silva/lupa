@@ -161,7 +161,7 @@ export async function escolherCidade(db, cidade) {
 export function descreverFonte(f) {
   const m = MERCADOS[f.mercado];
   return {
-    id: f.id, mercado: f.mercado, mercadoNome: m.nome, loja: f.nome, ref: f.ref,
+    id: f.id, mercado: f.mercado, tipo: m.tipo, mercadoNome: m.nome, loja: f.nome, ref: f.ref,
     primeiraColeta: f.primeira_coleta, ultimaColeta: f.ultima_coleta, ultimaCompleta: f.ultima_completa,
     comoAnuncia: m.comoAnuncia,
   };
