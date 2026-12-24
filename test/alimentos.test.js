@@ -351,6 +351,9 @@ const REAIS = {
     cordao-mignon: Cordão de Filé Mignon Bovino 1,2kg
     mignon: Filé Mignon 2,096Kg Peça Vácuo
     capa-file: Capa de Filé Bovino 1,8kg
+    contra-file: Contra Filé Maturatta 1,400kg Peça Vácuo
+    paleta: Maça Da Paleta Sem Osso Bife 500g Bandeja
+    peito-bovino: Peito Bovino Resfriado 1kg
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
