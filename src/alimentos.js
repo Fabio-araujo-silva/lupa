@@ -451,6 +451,8 @@ a('trio-whey', 'Iogurte com proteína', '- 6.9 - - -', 'whey', /trio whey/, PROT
 fora('leite', /leite (?:de )?(?:condensado|coco|rosas|colonia|soja|magnesia|aveia|amendoas?|castanha|arroz|facial)\b|\b(?:soy|soja|creme|doce|sobremesa|biscoito|bolo|balas?|sabonete|bronzeador)\b/);
 a('composto-molico', 'Composto lácteo', '360 24 - - -', 'molico', /molico (?:fibras|zero lactose)/, { un: 'g', ...ROTULO });
 a('composto-ninho', 'Composto lácteo', '447 13 53 20 3.1', 'leite', /^leite em po zero lactose nestle/, { un: 'g', grupo: 'composto-lacteo', ...ROTULO });
+a('leite-po-semi', 'Leite em pó semidesnatado', '427 29.1 45.5 14.1 0', 'leite', /^leite.*\bpo\b.*(?:semi ?desnatado|adulto)/, { un: 'g', grupo: 'leite-po', ...ROTULO });
+a('leite-po-desnatado', 'Leite em pó desnatado', '362 32.5 53 0.9 0', 'leite', /^leite.*\bpo\b.*(?:desnatado|molico)/, { un: 'g', grupo: 'leite-po-desnatado' });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
