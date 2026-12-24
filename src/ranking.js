@@ -59,3 +59,22 @@ export const comidasDaIA = (grupos) => grupos.map((g) => ({
   rotulo: g.titulo, marca: normalizar(g.marca || ''), termos: g.termos.map(palavrasDaComida).filter((t) => t.length), evitar: g.evitar.map(normalizar).filter(Boolean),
 }));
 
+function filtroDe(indice, comidas) {
+  const dentro = comidas.filter((c) => c.classes || c.palavras || c.termos)
+    .map((c) => (c.classes ? c : { marca: c.marca, evitar: c.evitar ?? [], termos: (c.termos ?? [c.palavras]).map((t) => t.map((w) => certa(indice, w))) }));
+  const fora = new Set(comidas.flatMap((c) => c.fora ?? []));
+  const tira = comidas.flatMap((c) => c.tira ?? []).map((t) => t.map((w) => certa(indice, w)));
+
+  return ({ l, v: { a } }) => {
+    if (fora.has(a.classe)) return false;
+    if (tira.some((t) => t.every((w) => temPalavra(l.n, w) || temPalavra(a.busca, w)))) return false;
+    if (!dentro.length) return true;
+    return dentro.some((c) => {
+      if (c.classes) return c.classes.includes(a.classe);
+      if (c.marca && !temMarca(l, c.marca)) return false;
+      if (c.evitar.some((e) => contemFrase(l.n, e))) return false;
+      return !c.termos.length || c.termos.some((t) => ehOTermo(l, a, t));
+    });
+  };
+}
+
