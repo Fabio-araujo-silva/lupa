@@ -193,6 +193,7 @@ const REAIS = {
     linhaca: Semente Linhaca Siamar 150g Triturada
     gergelim: Semente de Gergelim PQ 500g
     girassol: Semente de Girassol sem Casca Siamar 200g
+    abobora-semente: Semente de Abóbora sem Casca 150g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
