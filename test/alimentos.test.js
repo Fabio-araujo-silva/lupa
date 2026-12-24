@@ -408,6 +408,14 @@ test('o que parece comida da tabela, mas não é', () => {
     Caldo de Galinha Knorr 57g
     Tempero para Carne Kitano 60g
     Macarrão Instantâneo Nissin Galinha Caipira 85g
+    Molho de Tomate com Carne Moída Quero 300g
+    Salgadinho de Bacon Torcida 70g
+    Batata Palha Yoki 105g
+    Batata Pré Frita Congelada McCain 1,5kg
+    Biscoito de Arroz Integral Camil 150g
+    Bebida de Arroz Jasmine 1L
+    Arroz Doce Pronto Ferla 200g
+    Leite de Coco Sococo 200ml
   `.trim().split('\n').map((x) => x.trim());
   for (const nome of FORA) assert.equal(comida(nome), null, nome);
 });
