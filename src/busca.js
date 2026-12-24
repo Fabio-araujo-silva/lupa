@@ -306,10 +306,20 @@ export function corrigir(indice, tok) {
   return melhor ? melhor.w : tok;
 }
 
+/**
+ * O que já está nos nomes dos produtos não é marca escrita errado: "leite" não é Elite, "vinho" não é Ninho, nem "creme",
+ * Cremer. No mercado, uma ou duas vezes ainda pode ser erro de quem cadastrou.
+ */
+function jaTemNome(indice, texto) {
+  if (indice.tipo === 'farmacia') return texto.split(' ').every((w) => indice.vocab.has(w));
+  if (!texto.includes(' ')) return indice.vocab.get(texto) >= 3;
+  let vezes = 0;
+  return indice.linhas.some((l) => contemFrase(l.n, texto) && ++vezes >= 3);
+}
+
 function acharMarca(indice, texto) {
   if (indice.marcas.has(texto)) return texto;
-  // palavra que já está nos nomes não é marca escrita errado: "creme" não é Cremer, nem "probiótico", Probiótica
-  if (indice.tipo === 'farmacia' && texto.split(' ').every((w) => indice.vocab.has(w))) return null;
+  if (jaTemNome(indice, texto)) return null;
   const fon = indice.marcasFon.get(fonetica(texto));
   if (fon) return fon;
   if (texto.length < 5) return null;
