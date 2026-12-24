@@ -100,3 +100,9 @@ test('comida que não existe no catálogo: lista vazia, e a busca comum assume',
   assert.deepEqual(pedir('proteina de unicornio mais barata'), []);
 });
 
+test('digitado errado, a palavra é corrigida pela do catálogo', () => {
+  const [g] = pedir('proteina do feijaum mais barata');
+  assert.ok(nomes(g).includes('Feijão Preto Vasconcelos 1kg'));
+  assert.equal(g.titulo, 'Proteína mais barata: feijão');
+});
+
