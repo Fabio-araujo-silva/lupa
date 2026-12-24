@@ -176,3 +176,10 @@ export function lerRemedio(nome) {
   };
 }
 
+/** Tira a dose de um trecho de busca: "Losartana 50mg" -> { nome: 'losartana', doses: ['50mg'] }. */
+export function separarDose(texto) {
+  const t = limpar(texto);
+  const nome = t.replace(DOSE, (tudo, a, b, c, un, porQtd, porUn) => (pesoNoLugarDaDose(numero(a), un, porUn) ? tudo : ' ')).replace(/\s+/g, ' ').replace(/^[\s+]+|[\s+]+$/g, '');
+  return { nome, doses: lerDoses(t) };
+}
+
