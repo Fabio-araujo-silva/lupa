@@ -195,6 +195,14 @@ const REAIS = {
     girassol: Semente de Girassol sem Casca Siamar 200g
     abobora-semente: Semente de Abóbora sem Casca 150g
   `,
+  'cereais e raízes': `
+    massa-lasanha: Massa Lasanha Dona Benta Ovos 200g
+    pao-proteico: Pão Pullman Vital Sabor + Proteínas 370g
+    pao-integral: Pão de Forma Wickbold Integral 450g
+    pao-frances: Pão Francês 500g
+    pao: Pão de Forma Artesano Pullman 500g
+    torrada: Torrada Tradicional Bauducco 142g
+  `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
 
