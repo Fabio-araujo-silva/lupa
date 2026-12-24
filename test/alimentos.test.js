@@ -467,3 +467,7 @@ test('os números da tabela fecham', () => {
   }
 });
 
+test('a palavra que é nome de comida, e a que é só detalhe', () => {
+  for (const w of ['frango', 'queijo', 'ovo', 'feijao', 'whey', 'leite', 'atum', 'soja']) assert.ok(ehComida(w), w);
+  for (const w of ['isolado', 'barato', 'tenda', 'grande', 'nissei']) assert.ok(!ehComida(w), w);
+});
