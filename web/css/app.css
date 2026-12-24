@@ -488,6 +488,10 @@ html[data-vidro="leve"] .cartao:hover {
 .f-precos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .f-precos .preco { font-size: 30px; line-height: 36px; }
 .f-precos .de { font-size: 15px; }
+/* quanto custa a proteína que vem ali, e não a comida */
+.f-nutri { margin-top: 6px; font-size: 14px; line-height: 1.4; }
+.f-nutri b { font-weight: 700; color: var(--acento); }
+.f-nutri small { display: block; font-size: 13px; color: var(--tinta-2); }
 .f-veredito { margin-top: 10px; font-size: 15px; line-height: 1.4; }
 .f-veredito small { display: block; margin-top: 2px; font-size: 13px; color: var(--tinta-2); }
 .f-cidade {
