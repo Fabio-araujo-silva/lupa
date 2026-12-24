@@ -55,3 +55,7 @@ function semMoldura(t) {
   return ws.join(' ');
 }
 
+// ---------- as prateleiras: "de frango", "vegetal", "sem carne" ----------
+
+const CARNES = ['carne', 'porco', 'frango', 'peixe', 'embutido'];
+const DE_ANIMAL = [...CARNES, 'ovo', 'leite'];
