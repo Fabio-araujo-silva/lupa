@@ -271,6 +271,14 @@ const REAIS = {
     manjuba: Peixe Manjuba Bom Peixe Inteira Congelada Pacote 500g
     kani: Kani Kama Congelado Costa Sul 200g
   `,
+  'embutidos e congelados': `
+    steak: Steak tradicional Seara 100g
+    empanado-osso: Coxinha da Asa Tradicional Empanado Crocante Seara 400g
+    empanado-recheado: Empanado Peito Frango Recheado Presunto Queijo Seara 110g
+    nugget: Empanado Chicken Crispy provolone Seara 300g
+    almondega: Almôndega Bovina Congelada Brasil Burger 1kg
+    kibe: Mini Kibe Congelado Select 1kg
+  `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
 
