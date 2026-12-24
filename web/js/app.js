@@ -99,6 +99,7 @@ function aplicarModo() {
   $('#chips-cidade [data-cidade="menor"]').title = diz('ninguemMenos');
   $('#chips-cidade [data-cidade="outro"]').title = diz('menosFora');
   ordemSel.options[3].textContent = diz('porUnidade');
+  agente.pintarBotao();
   if (st.dados) {
     document.title = diz('titulo', st.dados.praca.nome);
     paineis.atualizar();
