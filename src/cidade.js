@@ -57,6 +57,8 @@ export function comparar(a, grupo) {
   return { cidade: a.preco <= outro.preco + EMPATE ? MENOR : MAIS_CARO, outro };
 }
 
+const FARMACIAS = doTipo('farmacia').map((m) => `'${m}'`).join(', ');
+
 /**
  * Refaz a comparação entre mercados nos vereditos de uma praça.
  * @param {{itens?: Iterable<number>, tipo?: 'mercado'|'farmacia'}} [o] itens: limita aos produtos destes
