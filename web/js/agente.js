@@ -120,14 +120,12 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   function pararCena() { cena?.parar(); cena = null; }
   function pararEscuta() { if (escuta) { escuta.parar(); escuta = null; } }
 
-  voltar.addEventListener('click', () => {
-    const anterior = pilha.pop();
-    voltar.hidden = !pilha.length;
-    if (anterior === 'pedido') etapaPedido({ empilhar: false });
-    else if (anterior === 'onde') etapaOnde({ empilhar: false });
-    else if (anterior === 'perguntas') etapaPerguntas({ empilhar: false });
-    else etapaPedido({ empilhar: false });
-  });
+  const ETAPAS = { pedido: etapaPedido, onde: etapaOnde, perguntas: etapaPerguntas, achados: etapaAchados, carrinho: etapaCarrinho };
+  function recuar() {
+    const refazer = ETAPAS[pilha.pop()] ?? etapaPedido;
+    refazer({ empilhar: false, animar: false });
+  }
+  voltar.addEventListener('click', recuar);
 
   // ---------- abrir e fechar ----------
 
