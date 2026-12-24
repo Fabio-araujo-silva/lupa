@@ -34,3 +34,15 @@ const TROCAS = {
   antiinflamatorio: 'anti-inflamatório', antiinflamatorios: 'anti-inflamatórios', antiidade: 'anti-idade', antihipertensivo: 'anti-hipertensivo',
   gastroinstestinal: 'gastrointestinal', umidecidos: 'umedecidos', umidecidas: 'umedecidas', hiv: 'HIV', c: 'C', d: 'D',
 };
+export const nomeDaCategoria = (slug) => slug.split('-')
+  .map((p) => TROCAS[p] ?? COM_ACENTO.get(p) ?? p).join(' ').replace(/^\p{L}/u, (c) => c.toUpperCase());
+
+/** "medicamentos/vitaminas/vitamina-d" -> "Vitaminas e suplementos > Vitamina D" */
+export function categoriaDe(caminho) {
+  if (!caminho) return null;
+  const niveis = caminho.split('/');
+  // "spray" e "loção" só dizem alguma coisa junto de "repelentes"
+  const nome = niveis[1] === 'repelentes' ? niveis[1] : niveis[niveis.length - 1];
+  return [NOME_SETOR[setorDoCaminho(caminho, SETORES) ?? 'outros'], nomeDaCategoria(nome)].join(' > ');
+}
+
