@@ -362,6 +362,12 @@ const REAIS = {
     pe-suino: Pé Suíno Salgado Vog 500g
     orelha-suina: Orelha Suína Salgada Vog 500g
     rabo-suino: Rabo Suíno Salgado Vog 500g
+    joelho-suino: Joelho Suíno Congelado 1kg
+    barriga-suina: Panceta Suína Resfriada Pamplona temperada 1,1kg
+    costela-suina-temperada: Costela suína salgada Prieto 400g
+    costela-suina: Costelinha Suína Resfriado 500g
+    bisteca: Bisteca Suína Congelada 700g Bandeja
+    tender: Tender Bolinha 1,200Kg Sadia
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
