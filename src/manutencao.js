@@ -38,7 +38,7 @@ export async function reprocessarGramaturas(db) {
     let anterior = null; // última linha mantida do mesmo produto
     for (const e of embs) {
       if (anterior && anterior.item !== e.item) anterior = null;
-      const g = ler(e.mercado, e.nome);
+      const g = ler(e.mercado, e.nome, pesos.get(e.item));
       // linha sem tamanho legível, ou igual à anterior: não é uma mudança de embalagem
       if (g.total == null || (anterior && mesma(anterior, g))) { await apaga.run(e.item, e.dia); continue; }
       if (!mesma(g, e)) await atualiza.run(g.total, g.un, e.item, e.dia);
