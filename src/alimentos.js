@@ -276,6 +276,7 @@ a('creme-ricota', 'Creme de ricota', '213 8.5 - - -', 'creme', /^creme (?:de )?(
 classe = 'cereal';
 
 fora('pao torrada bisnaguinha', /sem gluten/); // é feito de amido: tem bem menos proteína que o de trigo
+fora('pao', /^pao\b.*\b(?:queijo|alho|mel|rechead[oa]|recheio|manteiga|croissant|chips|calabresa|catupiry|pate|mistura)\b|^pao frances.*\b\d{2} ?kg\b/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
