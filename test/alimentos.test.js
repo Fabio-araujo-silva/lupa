@@ -233,6 +233,14 @@ const REAIS = {
     ovo-codorna: Ovos de Codorna 30 Unidades
     ovo: Ovo Branco Mantiqueira Com 30 Médio PVC
   `,
+  'peixes': `
+    pate-atum: Pate Gomes Da Costa 150g Atum Azeitona
+    file-atum-lata: Filés de Atum Gomes Da Costa 125g Azeite Oliva
+    atum-ralado-tomate: Atum Gomes Da Costa Ralado em Molho De Tomate 170g
+    atum-ralado-natural: Atum Ralado Natural Pescador 140g
+    atum-ralado: Atum Ralado em Óleo Select 140g
+    atum-natural: Atum Sólido Ao Natural Coqueiro 170g
+  `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
 
