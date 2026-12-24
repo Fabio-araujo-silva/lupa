@@ -260,17 +260,6 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
 
   // ---------- o agente do carrinho ----------
 
-  /** Sem IA (desligada, sem login ou no limite): cada linha ou vírgula do pedido vira um item. */
-  function pedidoSimples(texto) {
-    const partes = String(texto || '').split(/[\n,;]+|\s+e\s+/).map((s) => s.trim()).filter((s) => normalizar(s).length >= 2).slice(0, 25);
-    const itens = partes.map((p, k) => {
-      const m = p.match(/^(\d{1,2})\s*(?:x\s*)?(.+)$/i);
-      const nome = (m ? m[2] : p).slice(0, 60);
-      return { id: `i${k}`, titulo: nome, emoji: '🛒', quantidade: m ? Number(m[1]) : 1, tamanho: null, marca: null, termos: [nome], evitar: [], parecidos: [] };
-    });
-    return { resumo: itens.length ? `${itens.length} ${itens.length === 1 ? 'item' : 'itens'} da sua lista.` : '', itens, perguntas: [], modo: 'simples' };
-  }
-
   /** Cartão enxuto para o carrinho (sem a série do gráfico). */
   const enxuto = (c) => ({
     id: c.id, fonte: c.fonte, item: c.item, mercado: c.mercado, nome: c.nome, marca: c.marca, img: c.img, link: c.link,
