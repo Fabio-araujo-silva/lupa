@@ -107,3 +107,7 @@ export async function planejar(fonte) {
   return planejarVitrine(fonte, categorias);
 }
 
+export const executar = (fonte, tarefa, cursor, o) => executarVitrine(site, tarefa, cursor, o);
+
+// a busca do site é vedada a robôs (robots.txt); o catálogo guardado já cobre o que ela acharia
+export const buscarAoVivo = async () => [];
