@@ -32,3 +32,4 @@ function tabela(indice, nutriente) {
 
 // o que sobra de bicho nas prateleiras de grão e massa; a soja "sabor carne" não tem carne
 const DE_BICHO = /\b(?:ovos?|leite(?! de soja)|queijo|mel|manteiga|whey|bacon|calabresa|feijoada)\b/;
+const DE_PLANTA = /\b(?:vegan[oa]?|vegetal|soja|ervilha|arroz)\b/;
