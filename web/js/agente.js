@@ -724,8 +724,9 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
   function termosDoNome(nome) {
     const ws = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
       .replace(/\d+([.,]\d+)?\s*(kg|g|gr|mg|mcg|ui|ml|l|lt|un|unid|unidades?)\b/g, ' ').replace(/[^a-z ]+/g, ' ')
-      .split(/\s+/).filter((w) => w.length > 1).slice(0, 3);
-    return [...new Set([ws.join(' '), ws.slice(0, 2).join(' '), ws[0]])].filter(Boolean);
+      .split(/\s+/).filter((w) => w.length > 1);
+    // sem terminar em ligação: "proteína de soja" e "proteína", não "proteína de"
+    return [...new Set([3, 2, 1].map((n) => ws.slice(0, n).join(' ').replace(/( (de|da|do|das|dos|com|sem|em|para))+$/, '')))].filter(Boolean);
   }
 
   /** Põe no carrinho o produto da ficha (ou soma mais um, se já está). Devolve quantos desse há no carrinho. */
