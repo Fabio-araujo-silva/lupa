@@ -115,6 +115,8 @@ export function rankear(indice, { nutriente, comidas = [], mercado = null }) {
     vistos.add(x.l.p);
     return true;
   });
+  // proteína quase toda comida tem, e a pessoa pode querer a do macarrão; já o iogurte não entra numa lista de fibra
+  if (nutriente !== 'proteina') lista = lista.filter((x) => ehFonte(x.v.a, nutriente));
   if (!lista.length) return [];
 
   const titulo = tituloDe(indice, nutriente, comidas, mercado);
