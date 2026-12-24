@@ -38,3 +38,12 @@ const ENFEITE = new RegExp(`\\b(?:${CLASSE}|${FORMA}|genericos?|revestid[oa]s?|b
 /** "Vitamina C" é uma palavra só: sozinhos, "vitamina" e "c" não dizem nada. */
 const juntar = (t) => t.replace(/\b(vitamina|complexo) ([a-z]\d{0,2})\b/g, '$1$2');
 
+/** De volta a um trecho que casa com os nomes: "vitaminac" -> "vitamina c". */
+export const comoTermo = (t) => t.replace(/\b(vitamina|complexo)([a-z]\d{0,2})\b/g, '$1 $2');
+
+/** As palavras que dizem qual é a substância: sem o sal, sem a água, sem ligação. */
+export const essencia = (texto) => {
+  const t = SINONIMOS.reduce((s, [r, nome]) => s.replace(r, nome), palavras(texto).join(' '));
+  return [...new Set(juntar(t).split(' '))].filter((w) => w && !LIGACAO.has(w) && !SAIS.has(w));
+};
+
