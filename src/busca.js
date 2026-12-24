@@ -192,6 +192,7 @@ export function temMarca(l, marca) {
   return l.m === marca || contemFrase(l.n, marca) || (l.m && (l.m.startsWith(marca + ' ') || l.m.endsWith(' ' + marca)));
 }
 
+// "Arroz para Cachorros", ração; já o vinho Gato Negro e o molho para cachorro-quente são de gente
 /**
  * Aplica um grupo da interpretação ao índice e devolve os produtos em ordem.
  * @param grupo { marca, termos, evitar, substancia? }: com a substância, as outras marcas são só do mesmo remédio
