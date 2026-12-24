@@ -180,3 +180,16 @@ test('só existe de liberação prolongada, ou em mais de uma forma: a tela avis
   assert.ok(['forma', 'dose'].includes(um(ind, 'cetoconazol').confira));
   assert.deepEqual(um(ind, 'cetoconazol creme'), { titulo: 'cetoconazol creme', nome: 'Cetoconazol 20mg/g Genérico EMS 30g Creme', confira: null });
 });
+
+test('o que as lojas arquivam em "pele" ainda precisa ser a substância e a forma pedidas', async () => {
+  const ind = await indice([
+    dsp('Cloridrato de Nafazolina', 'Naridrin Cloridrato de Nafazolina 1mg/ml + Maleato de Mepiramina 0,2mg/ml + Dexpantenol 5mg/ml 15ml Solução Nasal Adulto', 7.89),
+    dsp('Dexpantenol', 'Epitegel Dexpantenol 50mg/g 10g Gel Oftálmico', 52.99),
+    p('drogariasp', 'Mãe e bebê > Creme Para Assadura', 'Pomada para Assaduras Bepantriz Dexpantenol 30g', 21.59),
+    p('drogariasp', 'Pele > Hidratante', 'Creme Hidratante Bepantriz Derma Dexpantenol 20g', 22.59),
+    p('nissei', 'Pele > Facial', 'Creme Hidratante Bepantriz Derma com Dexpantenol 20g', 29.9),
+    p('nissei', 'Mãe e bebê > Assadura', 'Bepantriz Pomada para Assaduras Dexpantenol 30g', 28.95),
+  ]);
+  assert.match(um(ind, 'dexpantenol creme').nome, /Bepantriz/, 'não o descongestionante, que tem dexpantenol na fórmula');
+  assert.match(um(ind, 'dexpantenol pomada').nome, /Bepantriz/);
+});
