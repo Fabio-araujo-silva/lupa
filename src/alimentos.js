@@ -185,6 +185,11 @@ a('ervilha-congelada', 'Ervilha congelada', '77 5.2 13.6 0.4 4.5', 'ervilha ervi
 a('ervilha-lata', 'Ervilha em conserva', '74 3.8 13.4 0.4 5.1', 'ervilha', /^ervilha/, { un: 'g', especial: 'conserva' });
 a('tremoco', 'Tremoço', '121 11.1 12.4 3.8 14.4', 'tremoco', /^tremoco/, { un: 'g' });
 
+// ---------- castanhas, amendoim e sementes ----------
+classe = 'castanha';
+
+a('pasta-dr-peanut', 'Pasta de amendoim com sabor', '556 17 29 43 4', 'pasta', /pasta.*amendoim.*(?:dr\.? peanut|avela|cookies|brigadeiro|leite|cacau e|acucar mascavo)/, { un: 'g', grupo: 'pasta-amendoim', nao: /^(?:tubes|biscoito)/, ...ROTULO });
+a('pasta-amendoim', 'Pasta de amendoim', '600 22 16.7 49.3 8', 'pasta', /pasta (?:de )?amendoim/, { un: 'g', grupo: 'pasta-amendoim', nao: /^(?:tubes|biscoito)/, ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
