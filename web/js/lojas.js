@@ -2,9 +2,13 @@
 
 import { $, h, por, num, plural, diaCurto, quando, aviso, rotulos, doMercado } from './util.js';
 import { api } from './api.js';
+import { diz, tipoAtual } from './modo.js';
 
 // site público: só o dono troca loja e cidade ou manda coletar; os outros só olham
 const soOlhar = (est) => Boolean(est.conta?.publico && !est.conta.admin);
+
+// as janelinhas só falam das lojas do modo aberto
+const fontesDoModo = (est) => est.fontes.filter((f) => f.tipo === tipoAtual());
 
 const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -58,8 +62,9 @@ export function criarPaineis({ estado, aoMudar }) {
     if (!est) return;
     const visitante = soOlhar(est);
     const demo = est.demo || visitante;
-    const lista = h('div', { class: 'lojas' }, est.fontes.map((f) => linhaDaFonte(f, null, demo)));
-    const faltam = Object.keys(rotulos.mercados).filter((m) => !est.fontes.some((f) => f.mercado === m));
+    const fontes = fontesDoModo(est);
+    const lista = h('div', { class: 'lojas' }, fontes.map((f) => linhaDaFonte(f, null, demo)));
+    const faltam = Object.keys(rotulos.mercados).filter((m) => rotulos.tipos[m] === tipoAtual() && !fontes.some((f) => f.mercado === m));
     const filtro = h('input', { class: 'campo', type: 'search', placeholder: 'Procurar cidade', 'aria-label': 'Procurar cidade', disabled: demo });
     const cidades = h('div', { class: 'cidades' }, h('div', { class: 'esqueleto', style: { height: '96px' } }));
     por(corpoPraca, 
