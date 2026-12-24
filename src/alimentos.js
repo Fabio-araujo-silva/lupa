@@ -121,6 +121,8 @@ po('whey-mu', '- 58.1 - - -', /whey.*\bmu\b/, { rica: true });
 po('best-whey', '425 62.5 32.5 5 -', /whey.*(?:atlhetica|best whey)|best whey/);
 po('fresh-whey', '406 64.5 14.1 10.3 3.2', /fresh whey|whey.*dux.*fresh/);
 po('cleanpro', '- 70 - - -', /cleanpro/, { rica: true });
+po('colflex-whey', '- 70.2 - - -', /whey.*colflex|colflex.*whey/, { rica: true });
+po('bold-whey', '393 73.3 9 6.6 -', /bold whey|whey.*\bbold\b/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
