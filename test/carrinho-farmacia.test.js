@@ -110,3 +110,14 @@ test('gotas não viram comprimido; 250mg/5ml é o que se chama de 250mg', async 
   assert.match(gotas.escolha, /20ml Gotas$/);
   assert.match(montar(ind, pedir('Amoxicilina 250mg')).escolha, /250mg\/5ml/);
 });
+
+test('quem pediu a marca leva a marca; genérico é a pessoa que decide', async () => {
+  const ind = await indice([
+    p('drogariasp', DIPIRONA, 'Analgésico e Antitérmico Novalgina 1g Dipirona Adulto 10 comprimidos', 23.09, { m: 'novalgina' }),
+    p('nissei', DOR, 'Dipirona 1g 10 Comprimidos Cimed Genérico', 6.98),
+    p('rosario', DOR, 'Dipirona 1G 10Comprimidos', 10.29),
+  ]);
+  const termos = ['dipirona 1g', 'novalgina 1g'];
+  assert.match(montar(ind, pedir('Novalgina 1g', { marca: 'Novalgina', termos })).escolha, /Novalgina/);
+  assert.match(montar(ind, pedir('Dipirona 1g', { termos })).escolha, /Cimed Genérico/, 'sem marca, vale o mais barato');
+});
