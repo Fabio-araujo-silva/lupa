@@ -220,6 +220,12 @@ const REAIS = {
     farinha-rosca: Farinha de Rosca Yoki 500g
     farinha-mandioca: Farinha Mand Deusa 250g Biju Picanha
     farinha-milho: Farinha de Milho Campo Belo 1kg
+    fuba: Fubá Mimoso Kisabor 1kg
+    arroz-integral: Arroz Orgânico Tio Joao 1kg Integral
+    arroz: Arroz Parboilizado Prato Fino 5kg
+    canjica: Canjica Branca Select 500g
+    acucar: Açúcar DaColônia Mascavo 500g
+    oleo: Óleo de Girassol Liza 900ml
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
