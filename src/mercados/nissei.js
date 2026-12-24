@@ -68,7 +68,8 @@ export function lerPreco(p) {
   const minimo = Number(a.qtd_ini_desc) || 1;
   const leve = Number(a.qtd_fim_desc) || minimo;
   if (leve > 1) { // "leve 3 por X cada", "leve 4 pague 3": quem leva um paga o preço cheio
-    const cada = numero(a.referencia);
+    // no "leve 4, pague 3" a referência às vezes é a de outro produto da campanha: vale a conta
+    const cada = leve > minimo ? Math.round((cheio * minimo * 100) / leve) / 100 : numero(a.referencia);
     if (!cada || cada >= cheio) return base;
     return { ...base, precoAtacado: cada, qtdAtacado: leve, selo: leve > minimo ? `Leve ${leve}, pague ${minimo}` : `Leve ${leve}` };
   }
