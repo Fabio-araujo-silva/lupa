@@ -56,6 +56,7 @@ a('hipercalorico', 'Hipercalórico', '387 10.6 84.4 0.75 -', 'hipercalorico mass
 
 // barras: quando o nome diz os gramas ("14g de proteína"), vale o nome
 const barra = (id, valores, se, o = {}) => a(id, 'Barra de proteína', valores, 'barra wafer snack tortinha pinati cereal chocolate', se, { un: 'g', grupo: 'barra-proteina', especial: 'declara', ...ROTULO, ...o });
+fora('barra', /barra (?:de )?(?:cerea(?:l|is)|nuts|frutas|chocolate(?! .*protein))/, { nao: /protein/ });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
