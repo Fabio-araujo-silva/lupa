@@ -218,11 +218,11 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     mostrar(c.el, { centro: true, nome: 'lendo' }); // mostrar() para a cena anterior; a nova só vale depois
     cena = c;
     try {
-      const r = await api.entender(texto);
+      const r = await api.entender(texto, s.tipo);
       if (minha !== serie) return;
       await c.pronto();
       if (minha !== serie) return;
-      if (!r.itens?.length) { aviso('Não achei itens de mercado nesse pedido. Tente de outro jeito.'); etapaPedido({ empilhar: false }); return; }
+      if (!r.itens?.length) { aviso(diz('nadaNoPedido')); etapaPedido({ empilhar: false }); return; }
       s.pedido = r;
       s.itens = r.itens.map((i) => ({ ...i }));
       s.respostas = new Map();
@@ -248,12 +248,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
       else montar();
     };
     const lista = h('div', { class: 'ag-onde' });
-    for (const modo of ['um', 'mercado', 'qualquer']) {
-      const d = {
-        um: 'Escolho o mercado em que o carrinho inteiro sai mais barato.',
-        mercado: 'Você diz qual; eu acho tudo lá.',
-        qualquer: 'Cada item no mercado mais barato. Mais economia, mais paradas.',
-      }[modo];
+    for (const [modo, [t, d]] of Object.entries(diz('onde'))) {
       const op = h('button', { class: 'ag-opcao', type: 'button', 'aria-pressed': String(s.modo === modo && empilhar === false) },
         h('span', { class: 'ilu' }, ilustracao(modo)),
         h('span', null, h('div', { class: 't' }, MODOS[modo]), h('div', { class: 'd' }, d)),
