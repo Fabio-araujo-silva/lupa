@@ -103,6 +103,15 @@ test('farmácia: a vitamina aparece esteja ela em "Vitaminas" ou em "Medicamento
   assert.equal(achar(ind, 'vitamina d').length, 5);
 });
 
+test('farmácia: pedida a substância, quem é só ela vem antes da associação, com a classe na frente do nome ou não', async () => {
+  const ind = await indice(guardar([
+    dsp('Loratadina + Pseudoefedrina', 'Loratadina 1mg/ml + Sulfato de Pseudoefedrina 12mg/ml Genérico Biosintética 60ml Xarope', 5.99),
+    dsp('Loratadina', 'Antialérgico Loratadina 10mg Genérico Cimed 12 Comprimidos', 9.59), dsp('Loratadina', 'Antialérgico Loratadina 10mg Genérico Neo Química 12 Comprimidos', 8.9),
+    nis('Loratadina 10mg 12 Comprimidos Neo Química Genérico', 9.2), ros('Antialergico Loratadina 10Mg 12Comprimidos', 7.5),
+  ]), 'farmacia');
+  assert.deepEqual(achar(ind, 'loratadina').map((n) => ind.linhas.find((l) => l.nome === n).preco), [7.5, 8.9, 9.2, 9.59, 5.99], 'do mais barato ao mais caro, e a associação por último');
+});
+
 test('farmácia: o número é a dose, e o genérico puro vem antes da associação', async () => {
   const ind = await indice(guardar([
     p('drogariasp', 'Medicamentos > Hidroclorotiazida + Losartana Potássica', 'Losartana Potássica 50mg + Hidroclorotiazida 12,5mg Genérico EMS 30 Comprimidos', 12.9),
