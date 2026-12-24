@@ -10,5 +10,6 @@ const TEOR = 'O teor de cada alimento é o da tabela TACO (Unicamp), da USDA ou 
 export const NUTRIENTES = {
   proteina: { nome: 'proteína', artigo: 'a', comparar: 'Quanto custa 1 kg da proteína que vem em cada alimento, e não 1 kg da comida.', nota: TEOR },
   fibra: { nome: 'fibra', artigo: 'a', comparar: 'Quanto custa 1 kg da fibra que vem em cada alimento, e não 1 kg da comida.', nota: TEOR },
+  carboidrato: { nome: 'carboidrato', artigo: 'o', comparar: 'Quanto custa 1 kg do carboidrato que vem em cada alimento, e não 1 kg da comida.', nota: TEOR },
 };
 
