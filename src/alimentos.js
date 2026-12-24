@@ -99,6 +99,8 @@ gole('piracanjuba-23g', '- 9.2 - - -', /piracanjuba.*(?:cacau|frutas ver)/, { ri
 gole('danone-proteina', '- 4.5 - - -', /^iogurte danone.*protein/, { rica: true });
 gole('whey-drink', '20 4 1 0 -', /whey drink/);
 gole('nutren-protein-pronto', '- 5.8 - - -', /nutren protein/, { rica: true });
+gole('ensure-protein-pronto', '- 7.7 - - -', /ensure protein/, { rica: true });
+gole('nutridrink-pronto', '- 9 - - -', /nutridrink/, { rica: true });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
