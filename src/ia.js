@@ -171,8 +171,13 @@ export function criarIA(db, { modelo, desligada = false }) {
       acao: ['manter', 'remover', 'ajustar'].includes(r?.acao) ? r.acao : 'manter',
       marca: r?.marca ? corta(r.marca, 40) : null, termos: lista(r?.termos, 6), evitar: lista(r?.evitar, 8),
     });
-    const perguntas = (e.perguntas || []).filter((p) => ids.has(p.item) && p.texto).slice(0, 5)
+    let perguntas = (e.perguntas || []).filter((p) => ids.has(p.item) && p.texto).slice(0, 5)
       .map((p, k) => ({ id: corta(p.id, 30) || `p${k}`, item: p.item, texto: corta(p.texto, 140), sim: resp(p.sim), nao: resp(p.nao) }));
+    if (tipo === 'farmacia') {
+      // duas perguntas que mudam o mesmo remédio podem se anular ("é o XR?" e depois "pode ser o genérico?"): fica a primeira
+      const mudados = new Set();
+      perguntas = perguntas.filter((p) => (p.sim.acao !== 'ajustar' && p.nao.acao !== 'ajustar') || (!mudados.has(p.item) && mudados.add(p.item)));
+    }
     return { resumo: corta(e.resumo, 220), itens, perguntas };
   }
 
