@@ -202,6 +202,22 @@ const VAGAS = new Set(['creme', 'barra', 'pasta', 'bebida', 'composto', 'complem
 const nomeDaComida = (t) => `${palavrasDaComida(t).join(' ')} `;
 const NOMES = ALIMENTOS.map((a) => [nomeDaComida(a.nome), a]);
 
+/**
+ * A comida que a busca diz com todas as letras, pela tabela de src/alimentos.js: "leite" é o leite, e não o doce nem o
+ * condensado; "carne" são os cortes, que quase nunca têm a palavra no nome.
+ * @returns {Set<object>|null} as comidas da tabela; null = não é o nome de uma
+ */
+function comidasDitas(termo) {
+  const nome = nomeDaComida(termo);
+  if (!nome.trim() || VAGAS.has(nome.trim())) return null;
+  const comecam = NOMES.filter(([n]) => n.startsWith(nome));
+  const grupos = new Set(comecam.filter(([n]) => n === nome).map(([, a]) => a.grupo));
+  if (grupos.size && SO_ELA.has(nome.trim())) return new Set(ALIMENTOS.filter((a) => grupos.has(a.grupo)));
+  const prateleiras = grupos.size ? [] : lerComidas(termo);
+  if (prateleiras.length && prateleiras.every((c) => c.classes)) return new Set(ALIMENTOS.filter((a) => prateleiras.some((c) => c.classes.includes(a.classe))));
+  return comecam.length ? new Set(comecam.map(([, a]) => a)) : null;
+}
+
 // "Arroz para Cachorros", ração; já o vinho Gato Negro e o molho para cachorro-quente são de gente
 const PARA_BICHO = /\bracao\b|\b(?:para|p) (?:caes|cao|gatos?|cachorros?(?! quente)|pets?)\b/;
 const PEDE_BICHO = /\b(?:racao|caes|cao|gatos?|cachorros?|pets?|dogs?|cats?|filhotes?|animais|animal)\b/;
