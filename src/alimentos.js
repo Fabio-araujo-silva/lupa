@@ -252,6 +252,8 @@ a('hamburguer', 'Hambúrguer', '215 13.2 4.2 16.2 0', 'hamburguer hamburguers ha
 fora('linguica choripan', /^(?:choripan|espeto|pizza|torta|caldo|prato|feijao|arroz)/);
 a('paio', 'Paio', '312 15.8 0 27.5 -', 'paio', /\bpaio\b/, { un: 'g', setor: 'carnes frios outros', ...ROTULO });
 a('linguica-frango', 'Linguiça de frango', '178 13 1.5 13 1.6', 'linguica', /^linguica.*(?:frango|chester)/, { un: 'g', ...ROTULO });
+a('calabresa', 'Linguiça calabresa', '288 16 0.4 25 0', 'linguica', /^linguica.*(?:calabresa|defumad)/, { un: 'g', ...ROTULO });
+a('linguica', 'Linguiça toscana', '206 13.8 1.6 16 0', 'linguica', /^linguica/, { un: 'g', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
