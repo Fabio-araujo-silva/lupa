@@ -27,7 +27,7 @@ const RAZAO_FARMACIA = 6;
 const FOLGA_GRAMATURA = 0.12;
 const EMPATE = 0.004;
 
-/** Dá para comparar o preço de `a` com o de `b`? Os dois têm { preco, gramTotal, gramUn }. */
+/** Dá para comparar o preço de `a` com o de `b`? Os dois têm { mercado, preco, gramTotal, gramUn }. */
 export function comparavel(a, b) {
   if (!(a.preco > 0) || !(b.preco > 0)) return false;
   const razao = a.preco > b.preco ? a.preco / b.preco : b.preco / a.preco;
