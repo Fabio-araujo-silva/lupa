@@ -172,3 +172,20 @@ test('vitrine: site que repete a última página para sempre não prende a colet
   assert.equal(r.cursor, null);
   assert.deepEqual(gravados.map((g) => g.idExterno), ['p1', 'p2', 'p3']);
 });
+
+test('vitrine: o token da página acompanha o pedido de preço; recusado, abre outra visita', async () => {
+  let visitas = 0;
+  const servidor = http.createServer((req, res) => {
+    if (req.method === 'GET') { visitas++; res.setHeader('Set-Cookie', `csrftoken=t${visitas}; Path=/`); res.end('<html>'); return; }
+    if (req.headers['x-csrftoken'] !== 't2' || req.headers.cookie !== 'csrftoken=t2') { res.statusCode = 403; res.end('csrf'); return; }
+    res.end('{"ok":true}');
+  });
+  await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+  const base = `http://127.0.0.1:${servidor.address().port}`;
+  try {
+    assert.deepEqual(await perguntar({ base, entrada: '/categorias/x', caminho: '/preco', corpo: () => ({}) }), { ok: true });
+    assert.equal(visitas, 2);
+  } finally {
+    servidor.close();
+  }
+});
