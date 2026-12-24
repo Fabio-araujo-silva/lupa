@@ -134,6 +134,9 @@ export const guarda = {
   },
 };
 
+/** O que a busca entendeu, como frase. */
+export const entendido = (r) => maiuscula((r.entendi || '').replace(/^Busca simples:\s*/i, ''));
+
 /** Troca o conteúdo de um elemento (como h(), ignora nulos). */
 export function por(el, ...filhos) {
   el.replaceChildren();
