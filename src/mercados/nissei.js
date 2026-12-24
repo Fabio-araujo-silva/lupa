@@ -13,6 +13,7 @@ const CODIGOS_POR_DIA = 500; // páginas de produto abertas por dia atrás do c�
 // Seção (e subseção) do site -> setor da Lupa; null = não entra (o site também vende chocolate e batom)
 const SETORES = {
   medicamentos: 'medicamentos', 'medicamentos/vitaminas-e-minerais': 'vitaminas',
+  'medicamentos/vitaminas-e-minerais/emagrecedores': 'medicamentos', // o site pôs ali 640 remédios controlados
   saude: 'saude', 'saude/nutricao-adulto': 'vitaminas', 'saude/cuidado-adulto': 'pessoal',
   beleza: 'pele', 'beleza/cuidado-com-cabelo': 'cabelos', 'beleza/depilacao': 'pessoal',
   'beleza/eletroportateis': null, 'beleza/maquiagem': null, 'beleza/perfume': null,
