@@ -150,7 +150,7 @@ export async function executarCatalogo({ base, params, mapear }, tarefa, cursor,
   while (pagina <= limite) {
     const d = await getJson(url, { params: { page: pagina, count: POR_PAGINA, locale: 'pt-BR', ...params } });
     const produtos = d.products || [];
-    const paginas = Math.min(Math.ceil((d.recordsFiltered ?? 0) / POR_PAGINA), MAX_PAGINAS);
+    const paginas = Math.min(Math.ceil((d.recordsFiltered ?? 0) / POR_PAGINA), limite);
     const regs = produtos.map(mapear).filter(Boolean);
     if (regs.length) await aoLote(regs);
     lidas++;
