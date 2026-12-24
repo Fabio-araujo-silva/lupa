@@ -98,3 +98,16 @@ test('o número solto que não é dose de ninguém pede para conferir', async ()
   assert.equal(um(ind, 'nicotina 7').confira, 'dose', 'só o de 21 mg tem "nicotina" no nome, mas há de 7 e de 14');
   assert.deepEqual(um(ind, 'dorflex 36'), { titulo: 'dorflex 36', nome: 'Analgésico e Relaxante Muscular Dorflex 300mg + 35mg + 50mg 36 Comprimidos', confira: null }, 'aqui o número é a caixa');
 });
+
+test('a forma pedida vale mais que a dose escrita igual', async () => {
+  const ind = await indice([
+    dsp('Desloratadina', 'Antialérgico Desloratadina 5mg Genérico Biosintética 10 Comprimidos', 9.19),
+    dsp('Desloratadina', 'Desloratadina 0,5mg/ml Genérico Eurofarma 60ml Xarope', 12.49),
+    ros('Desloratadina Xarope 5MG/ML 60ML', 21.83),
+    dsp('Dipirona', 'Analgésico Novalgina 500mg Dipirona 30 Comprimidos', 40.84),
+    nis('Novalgina Gotas 500mg/mL 20mL Solução Oral', 25.95),
+  ]);
+  assert.equal(um(ind, 'desloratadina xarope 5mg').nome, 'Desloratadina Xarope 5MG/ML 60ML');
+  assert.equal(um(ind, 'novalgina gotas 500mg').nome, 'Novalgina Gotas 500mg/mL 20mL Solução Oral');
+  assert.equal(um(ind, 'desloratadina creme').nome, null);
+});
