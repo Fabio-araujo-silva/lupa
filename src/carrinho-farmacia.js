@@ -287,6 +287,8 @@ export function referencia(indice, item, veto = null) {
   const doses = dosesDe(indice, linhas[0]);
   const rotulos = linhas.map(rotuloDe);
   const [v, u] = eleger(linhas, (l) => { const t = tamanhoDe(remedioDe(l)); return t && `${t.v} ${t.u}`; })?.split(' ') ?? [];
+  const vitamina = setor(linhas[0]) === 'vitaminas';
+  const junto = associado || (pedidas.length === 1 && doses?.length > pedidas[0].length);
   return {
     ...comum, estrito: true, doses: doses ?? [], incerta: !doses, rotulo: rotulos.includes(dito) ? dito : eleger(linhas, rotuloDe) ?? '', forma, prolongada, infantil: separou ? infantil : null,
     substancia: eleger(linhas, de), comercial: eleger(linhas, marcaDe), tamanho: pedido || (v ? { v: Number(v), u } : null),
