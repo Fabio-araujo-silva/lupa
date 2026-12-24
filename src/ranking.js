@@ -121,9 +121,11 @@ export function rankear(indice, { nutriente, comidas = [], mercado = null }) {
 
   const [melhores, outros] = umDeCada(lista.filter((x) => ehFonte(x.v.a, nutriente)));
   if (melhores.length < POUCAS) return [grupo(titulo, lista)];
+  const [dePassagem] = umDeCada(lista.filter((x) => !ehFonte(x.v.a, nutriente)));
   return [
     grupo(titulo, melhores),
     grupo('Outras marcas e tamanhos', outros),
+    grupo('Têm proteína, mas são mais carboidrato, gordura ou colágeno', dePassagem),
   ].filter((g) => g.itens.length);
 }
 
