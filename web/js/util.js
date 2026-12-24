@@ -68,9 +68,12 @@ export const ICONE_GRUPO = { real: 'certo', parcial: 'meio', falsa: 'cartaz', co
 const fmt2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmt0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const fmt1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+const fmt3 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
 export const valor = (v) => (v == null ? '' : fmt2.format(v));
 export const brl = (v) => (v == null ? '' : `R$ ${fmt2.format(v)}`);
+/** Centavos quebrados: o grama da proteína custa R$ 0,028. */
+export const brlFino = (v) => (v == null ? '' : `R$ ${fmt3.format(v)}`);
 export const num = (v) => fmt0.format(v ?? 0);
 export const num1 = (v) => fmt1.format(v ?? 0);
 export const pct = (f) => `${Math.round(Math.abs(f) * 100)}%`;
