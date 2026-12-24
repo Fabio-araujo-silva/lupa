@@ -290,7 +290,7 @@ export function referencia(indice, item, veto = null) {
   const vitamina = setor(linhas[0]) === 'vitaminas';
   const junto = associado || (pedidas.length === 1 && doses?.length > pedidas[0].length);
   return {
-    ...comum, estrito: true, doses: doses ?? [], incerta: !doses, rotulo: rotulos.includes(dito) ? dito : eleger(linhas, rotuloDe) ?? '', forma, prolongada, infantil: separou ? infantil : null,
+    ...comum, ...(sal && { variantes: { ...variantes, sal: sal.split('+') } }), achou: true, pedidas: pedidas.length > 0, estrito: true, doses: doses ?? [], incerta: !doses, rotulo: rotulos.includes(dito) ? dito : eleger(linhas, rotuloDe) ?? '', forma, prolongada, infantil: separou ? infantil : null,
     substancia: eleger(linhas, de), comercial: eleger(linhas, marcaDe), tamanho: pedido || (v ? { v: Number(v), u } : null),
     confira: !pedidas.length && (existem.size > 1 || negadas(item).length) ? 'dose' : duasLiberacoes ? 'liberacao' : null,
   };
