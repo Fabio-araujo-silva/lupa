@@ -193,6 +193,11 @@ test('a IA também diz o critério: nutriente sem grupo vale para qualquer comid
   assert.equal((await ia.interpretar('Ganhar massa gastando pouco')).doCache, true);
   for (const campo of ['ordenar', 'nutriente']) assert.ok(pedidos[0].corpo.output_config.format.schema.required.includes(campo), campo);
   assert.match(pedidos[0].corpo.system, /não é o preço do quilo da comida/);
+
+  // fora de "nutriente" o campo não quer dizer nada
+  responder = () => busca({ entendi: 'x', ordenar: 'unidade', nutriente: 'fibra', grupos: [{ titulo: 'Arroz', marca: null, termos: ['arroz'], evitar: [] }] });
+  const outra = await ia.interpretar('arroz que rende mais');
+  assert.deepEqual([outra.ordenar, outra.nutriente], ['unidade', null]);
 });
 
 test('chave inválida: devolve null e para de tentar por um tempo', async () => {
