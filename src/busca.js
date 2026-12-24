@@ -313,6 +313,10 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     : grupo.substancia || termos.map(({ t }) => (principiosDe(indice).conhece(t) ? principiosDe(indice).doNome(t)?.chave : null)).find(Boolean) || null;
   const pureza = (l) => (pedida && setorDaLinha(l) === 'medicamentos' ? (principiosDe(indice).de(l) === pedida ? 1 : 0.6) : null);
 
+  const comecos = termos.map(({ t }) => t.split(' ')[0]);
+  const comeca = (l) => comecos.some((w) => l.n.startsWith(w));
+  // "Molho de Tomate" está na categoria dos tomates, mas havendo quem se chame tomate, tomate são eles
+  const temQuemComeca = [...diretos.keys()].filter((l) => l.disp && comeca(l)).length >= 3;
   const saida = [];
   for (const l of indice.linhas) {
     if (mercado && l.mercado !== mercado) continue;
@@ -332,7 +336,10 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     if (!faixa) continue;
     // fora de categoria dominante, um acerto direto vale um pouco menos (ex.: "leite" em "doce de leite")
     const forca = direto ? pureza(l) ?? direto * (dominantes.size && l.fina && !dominantes.has(l.k) ? 0.8 : 1) : 0.5;
-    saida.push({ l, faixa, forca });
+    // com critério ("o mais barato"), coincidência de nome não pode ir para o topo: "Biscoito de Arroz" não é arroz
+    const eOQueSeBuscou = comeca(l) || (dominantes.has(l.k) && !temQuemComeca) || setorDaLinha(l) === 'medicamentos';
+    const nivel = dita ? 0 : (direto ? Number(!eOQueSeBuscou) : 2) + Number(ditas !== null);
+    saida.push({ l, faixa, forca, nivel });
   }
   const comparar = comparador(ordenar, saida);
   saida.sort((a, b) => a.faixa - b.faixa || b.l.disp - a.l.disp || comparar(a, b));
