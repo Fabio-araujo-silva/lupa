@@ -2,6 +2,8 @@
 // são as regras: remédio é o princípio ativo com a dose e a forma, genérico vale tanto quanto a marca, e a
 // Lupa compara preço, não receita nada.
 
+import { CRITERIO } from './ia-criterio.js';
+
 const LOJAS = 'três farmácias (Drogaria São Paulo, Farmácia Rosário e Farmácia Nissei), que vendem remédios, vitaminas, curativos e aparelhos, higiene, produtos de pele e de cabelo e itens de bebê';
 
 export const BUSCA_FARMACIA = `Você interpreta o que uma pessoa digitou na caixa de busca de um comparador de preços de farmácia no Brasil. A busca roda sobre o catálogo de ${LOJAS}.
@@ -19,6 +21,8 @@ Para cada grupo:
 - "marca": o nome comercial que a pessoa citou, na grafia correta ("Novalgina"), ou null quando ela não citou nenhum. Não escolha uma marca por conta própria.
 - "termos": de 1 a 6 trechos que aparecem no nome dos produtos. Em remédio, dê o princípio ativo e, como muitos nomes trazem só a marca, também os nomes comerciais mais vendidos com esse mesmo princípio ativo sozinho, incluindo a marca que a pessoa citou ("dipirona", "novalgina", "anador", "maxalgina"). Se a pessoa disse a dose, ponha a dose junto em cada termo, colada na unidade ("dipirona 1g", "novalgina 1g"). Nos outros produtos, trechos do jeito que o varejo escreve, sem a marca ("shampoo anticaspa", "fralda").
 - "evitar": até 8 trechos do que tem nome parecido e não é o que a pessoa quer. Remédio que soma outro princípio ativo é outro remédio: numa busca por dipirona, evite "cafeina", "orfenadrina" e "isometepteno". Deixe vazio quando não houver esse risco ou quando a própria marca pedida for uma combinação (Dorflex, Neosaldina).
+
+${CRITERIO}
 
 "entendi": uma frase curta dizendo à pessoa como a busca foi lida, por exemplo "Novalgina é dipirona: mostro a Novalgina primeiro e depois as outras marcas e os genéricos." Sem enfeite, sem dizer para que serve o remédio, sem sugerir dose nem tratamento.
 
