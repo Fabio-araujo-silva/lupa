@@ -333,6 +333,12 @@ const REAIS = {
     chuleta: Tibone Bovino Congelado Bassi Sadia 650g
     prime-rib: Prime Ribs Bovino Bassi Sadia 800g
     costela-janela: Costela Bovina Congelada Janela 6,5kg
+    costela: Costela Bovina Costela Ripa 900g
+    patinho: Patinho bovino em Bifes Resfriado bandeja 400g
+    acem-moido: Acém bovino moído resfriado Oranges bandeja 500g
+    coxao-mole: Capa de Coxão Mole Bovino 2,2kg
+    carne-moida: Carne Moída Bovina Congelada Chuletão 1kg
+    acem: Acém Bovino Resfriado Pedaço 1kg
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
