@@ -263,9 +263,11 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       if (minha !== serie) return;
       await c.pronto();
       if (minha !== serie) return;
-      if (!r.itens?.length) { aviso(diz('nadaNoPedido')); etapaPedido({ empilhar: false }); return; }
-      s.pedido = r;
-      s.itens = r.itens.map((i) => ({ ...i }));
+      if (!r.itens?.length) { aviso(diz('nadaNoPedido')); recuar(); return; }
+      const ids = new Set(r.itens.map((i) => i.id));
+      const aDedo = escolhidosADedo().map((i) => { let { id } = i; while (ids.has(id)) id += 'x'; ids.add(id); return { ...i, id }; });
+      s.pedido = { ...r, itens: [...aDedo, ...r.itens] };
+      s.itens = s.pedido.itens.map((i) => ({ ...i }));
       s.respostas = new Map();
       s.anteriores = null; s.origem = null; s.compraId = null;
       if (r.recusada === 'limite') aviso('Você usou as buscas com IA de hoje: montei a lista item por item.');
