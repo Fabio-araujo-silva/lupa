@@ -141,7 +141,7 @@ export async function executar(fonte, tarefa, cursor, { prazo, aoLote, acompanha
       i++;
       if (Date.now() >= prazo && i < lista.length) return { cursor: { lista, i }, paginas: i - (cursor?.i ?? 0), erros, detalhe };
     }
-    return { cursor: null, paginas: i - (cursor?.i ?? 0), erros };
+    return { cursor: null, paginas: i - (cursor?.i ?? 0), erros, detalhe };
   }
 
   // listagem: lê até a página vazia
