@@ -250,6 +250,8 @@ a('kibe', 'Quibe', '109 11 10.8 1.7 1.6', 'kibe quibe', /^(?:mini )?[kq]u?ibe/, 
 fora('hamburguer hamburguers hamburger hamburgers burger burguer', /\bpao\b|\bpaes\b|molho|maionese|lanche|sanduiche|\bx\b|bala|tempero|cerveja|ketchup|forma|prensa/);
 a('hamburguer', 'Hambúrguer', '215 13.2 4.2 16.2 0', 'hamburguer hamburguers hamburger hamburgers burger burguer', /hamb.rgu?er|burg[u]?er/, { un: 'g', setor: 'carnes frios outros' });
 fora('linguica choripan', /^(?:choripan|espeto|pizza|torta|caldo|prato|feijao|arroz)/);
+a('paio', 'Paio', '312 15.8 0 27.5 -', 'paio', /\bpaio\b/, { un: 'g', setor: 'carnes frios outros', ...ROTULO });
+a('linguica-frango', 'Linguiça de frango', '178 13 1.5 13 1.6', 'linguica', /^linguica.*(?:frango|chester)/, { un: 'g', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
