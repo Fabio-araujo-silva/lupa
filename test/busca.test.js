@@ -79,6 +79,21 @@ test('farmácia: "30Comprimidos" colado é achado por "30 comprimidos"', async (
   assert.deepEqual(achar(ind, 'sinvastatina 20mg 30 comprimidos'), ['Sinvastatina 20Mg 30Comprimidos']);
 });
 
+test('farmácia: palavra comum não é marca parecida, e laboratório não tem "outras marcas"', async () => {
+  const C = 'Perfumaria e cosméticos > Creme';
+  const ind = await indice(guardar([
+    p('rosario', C, 'Creme Hidratante Nivea 100g', 12.9, 'Nivea'), p('rosario', C, 'Creme Hidratante Dove 100g', 13.9, 'Dove'), p('nissei', 'Curativos', 'Gaze Cremer 10 Unidades', 5.9, 'Cremer'),
+    p('nissei', 'Curativos', 'Esparadrapo Cremer', 7.9, 'Cremer'), p('drogariasp', 'Vitaminas e suplementos > Probiótico', 'Probiótico Enterogermina 10 Flaconetes', 59.9, 'Enterogermina'),
+    p('nissei', 'Vitaminas e suplementos', 'Creatina Probiótica 300g', 79.9, 'Probiótica'),
+    ...['Dipirona', 'Losartana', 'Sinvastatina', 'Omeprazol', 'Atenolol'].map((s, i) => dsp(s, `${s} 20mg Genérico Medley 30 Comprimidos`, 5 + i, 'Medley')),
+    dsp('Dipirona', 'Dipirona 20mg Genérico EMS 30 Comprimidos', 4.9, 'EMS'),
+  ]), 'farmacia');
+  assert.deepEqual(achar(ind, 'creme').sort(), ['Creme Hidratante Dove 100g', 'Creme Hidratante Nivea 100g']);
+  assert.deepEqual(achar(ind, 'probiótico'), ['Probiótico Enterogermina 10 Flaconetes']);
+  assert.equal(achar(ind, 'medley').length, 5);
+  assert.ok(achar(ind, 'medley').every((n) => /Medley/.test(n)));
+});
+
 test('farmácia: a vitamina aparece esteja ela em "Vitaminas" ou em "Medicamentos"', async () => {
   const D = 'Vitamina D';
   const ind = await indice(guardar([
