@@ -3,6 +3,7 @@
 // Adaptado do parser do mercado-otimizador (mesmo dono), portado para JS puro.
 
 import { normalizar } from './texto.js';
+import { familiaFarmacia, precoUnitarioFarmacia, tamanhoFarmacia } from './remedio.js';
 
 const PACK =
   /(?:\bc\/\s*|\bcom\s+|\bpack\s+(?:c\/\s*)?|\bfardo\s*(?:com\s*)?|\bcaixa\s*(?:com\s*)?|\bcx\s*(?:com\s*)?|\bleve\s+|\bkit\s*(?:com\s*)?)(\d{1,3})\b(?!\s*(?:g|gr|kg|ml|l|lt)\b)/gi;
