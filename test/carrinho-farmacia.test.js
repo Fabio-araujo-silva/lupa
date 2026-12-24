@@ -77,3 +77,20 @@ test('a caixa de 10 não é mais barata que a de 30', async () => {
   assert.equal(r.nissei, 'Losartana Potássica 50mg 10 Comprimidos EMS Genérico', 'é o que a Nissei tem');
   assert.equal(r.escolha, 'Losartana Potássica 50mg Genérico EMS 30 Comprimidos', 'mas quem disputa o preço são as de 30');
 });
+
+test('liberação prolongada é outra compra', async () => {
+  const M = 'Medicamentos > Cloridrato de Metformina';
+  const ind = await indice([
+    p('drogariasp', M, 'Metformina 500mg Genérico Prati Donaduzzi 30 Comprimidos Revestidos', 7.99),
+    p('drogariasp', M, 'Glifage XR Cloridrato De Metformina 500mg 30 comprimidos', 9.99),
+    p('rosario', 'Medicamentos > Antidiabéticos', 'Glifage XR 500Mg 30 Comprimidos de liberação prolongada', 6.42),
+    p('nissei', 'Medicamentos > Diabetes', 'Cloridrato de Metformina 500mg 30 Comprimidos Prati-Donaduzzi Genérico', 8.78),
+  ]);
+  const comum = montar(ind, pedir('Metformina 500mg'));
+  assert.equal(comum.rosario, null);
+  assert.match(comum.escolha, /^Metformina 500mg/);
+  assert.equal(comum.confira, 'liberacao', 'a pessoa não disse, e existem as duas');
+  const xr = montar(ind, pedir('Glifage XR 500mg'));
+  assert.deepEqual([xr.nissei, xr.confira], [null, null]);
+  assert.match(xr.escolha, /^Glifage XR 500Mg 30 Comprimidos de libera/);
+});
