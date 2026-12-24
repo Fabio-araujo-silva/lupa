@@ -109,3 +109,23 @@ export function alimentoDaLinha(l, tipo = 'mercado', { un } = tamanho(l)) {
   return l.a;
 }
 
+/**
+ * O que um produto tem para comer.
+ * @param l linha do índice da busca (n, c, preco, unit, un)
+ * @returns {{ a: object, comida: number, un: 'g'|'ml', teor: (nutriente) => number|null }|null} `comida` = gramas (ou ml)
+ *   da parte que se come; null = não é comida conhecida, ou não dá para saber quanto vem
+ */
+export function comidaDe(l, tipo = 'mercado') {
+  const t = tamanho(l);
+  const a = alimentoDaLinha(l, tipo, t);
+  if (!a) return null;
+  if (a.especial === 'ovo') {
+    const o = ovos(l.n);
+    return o && { a, un: 'g', ...o };
+  }
+  if (!t.total || t.un === 'un') return null;
+  t.total = acertarPacote(l.n, a, t);
+  const e = a.especial ? ESPECIAL[a.especial](l.n, a, t) : null;
+  return { a, un: t.un, comida: e?.comida ?? t.total * a.com, declarado: e?.teor ?? null };
+}
+
