@@ -216,3 +216,13 @@ export function lerVariantes(nome) {
   };
 }
 
+/** Só é conflito quando os dois dizem e dizem coisas diferentes. */
+export const variantesBatem = (a, b) => Object.keys(a).every((k) => !a[k].length || !b[k]?.length || a[k].some((v) => b[k].includes(v)));
+
+/** Preço de cada comprimido (ou fralda, ou sachê) e, no que se mede, de 100 ml ou 100 g. */
+export function precoUnitarioFarmacia(preco, g) {
+  if (!g || !(g.total > 0) || g.confianca === 'baixa') return null;
+  if (g.un === 'un') return g.total > 1 ? { valor: preco / g.total, un: 'un' } : null;
+  return { valor: (preco / g.total) * 100, un: `100 ${g.un}` };
+}
+
