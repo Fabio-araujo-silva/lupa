@@ -45,3 +45,20 @@ test('"proteína" que é nome de produto só vira critério quando a pessoa pede
   });
 });
 
+test('o que tem de ficar de fora', () => {
+  confere({
+    'proteína mais barata sem carne': 'proteina: sem carne', 'proteina mais barata que não seja carne nem ovo': 'proteina: sem carne e ovo',
+    'proteina mais barata sem ovo e sem leite': 'proteina: sem ovo e leite', 'proteina vegetariana mais barata': 'proteina: sem carne',
+  });
+  const [semCarne] = lerComidas('sem carne');
+  assert.deepEqual(semCarne.fora, ['carne', 'porco', 'frango', 'peixe', 'embutido'], 'carne, dito assim, é qualquer bicho');
+  const [semSoja] = lerComidas('que nao seja soja nem feijao');
+  assert.deepEqual([semSoja.fora, semSoja.tira], [[], [['soja'], ['feijao']]]);
+  const [semLactose] = lerComidas('sem lactose');
+  assert.deepEqual([semLactose.lactose, semLactose.tira, semLactose.exige], [true, [], []]);
+  const [semOsso, frango] = lerComidas('peito de frango sem osso e sem pele');
+  assert.equal(semOsso.limpa, true);
+  assert.deepEqual(frango.palavras, ['peito', 'frango']);
+  assert.deepEqual(lerComidas('iogurte zero acucar')[0].exige, ['acucar']);
+});
+
