@@ -171,4 +171,6 @@ export function lerCriterio(consulta, tipo = 'mercado') {
   if (!texto) return null;
   if (barato || por) return { ordenar: 'unidade', nutriente: null, texto, comidas: [], mercado };
   if (promocao) return { ordenar: 'desconto', nutriente: null, texto, comidas: [], mercado };
+  // "café no atacadão": sem critério, mas só naquela loja
+  return naLoja ? { ordenar: 'relevancia', nutriente: null, texto, comidas: [], mercado } : null;
 }
