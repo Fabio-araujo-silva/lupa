@@ -124,7 +124,7 @@ export function criarConsultas(db, { foto = () => null } = {}) {
       onde.push('v.em_oferta = 1');
       if (o.grupo && GRUPOS[o.grupo] && ignorar !== 'grupo') { onde.push('v.grupo = ?'); args.push(o.grupo); }
     }
-    if (o.mercado && MERCADOS[o.mercado] && ignorar !== 'mercado') { onde.push('f.mercado = ?'); args.push(o.mercado); }
+    if (doTipo(tipo).includes(o.mercado) && ignorar !== 'mercado') { onde.push('f.mercado = ?'); args.push(o.mercado); }
     if (o.setor && NOME_SETOR[o.setor] && ignorar !== 'setor') { onde.push('i.setor = ?'); args.push(o.setor); }
     if (CIDADES[o.cidade] && ignorar !== 'cidade') onde.push(CIDADES[o.cidade]);
     return { onde: onde.join(' AND '), args };
@@ -192,9 +192,10 @@ export function criarConsultas(db, { foto = () => null } = {}) {
     const [periodos, embalagens, irmaos, tamanhosL] = await Promise.all([
       qPeriodos.all(fonteId, itemId),
       db.prepare('SELECT dia, nome, gram_total AS total, gram_un AS un FROM embalagens WHERE item_id = ? ORDER BY dia').all(itemId),
-      // o mesmo produto (mesmo código de barras) nos outros mercados da praça
+      // o mesmo produto (mesmo código de barras) nas outras lojas do mesmo tipo da praça
       db.prepare(`SELECT ${CAMPOS}, f.nome AS loja, i.gram_total AS gramTotal, i.gram_un AS gramUn ${DO_PRODUTO}
-        WHERE i.produto_id = ? AND f.praca = ? AND f.ativa = 1 AND NOT (v.fonte_id = ? AND v.item_id = ?)`).all(l.produto, praca, fonteId, itemId),
+        WHERE i.produto_id = ? AND f.praca = ? AND f.ativa = 1 AND f.mercado = ANY(?::text[]) AND NOT (v.fonte_id = ? AND v.item_id = ?)`)
+        .all(l.produto, praca, doTipo(tipoDe(l.mercado)), fonteId, itemId),
       // outros tamanhos do mesmo produto, no mesmo mercado
       db.prepare(`SELECT ${CAMPOS} ${DE} WHERE f.id = ? AND i.familia = ? AND i.id <> ? AND v.disponivel = 1 ORDER BY v.preco LIMIT 6`)
         .all(fonteId, l.familia, itemId),
