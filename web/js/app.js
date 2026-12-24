@@ -478,6 +478,7 @@ async function carregar() {
     else await carregarOfertas(serie);
   } catch (e) {
     if (e.name === 'AbortError' || serie !== st.serie) return;
+    console.error('Lupa, ao carregar a lista:', e);
     soltarJanelas();
     lista.replaceChildren(h('div', { class: 'grade' }, vazio('Não deu para carregar', e.message, [h('button', { type: 'button', class: 'botao', onclick: carregar }, 'Tentar de novo')])));
     fim.textContent = '';
@@ -524,7 +525,9 @@ lista.addEventListener('click', (ev) => {
 
 window.addEventListener('popstate', () => {
   const antes = { q: st.q, mercado: st.mercado, grupo: st.grupo, setor: st.setor, cidade: st.cidade, ordem: st.ordem };
+  const tipoAntes = tipoAtual();
   const p = lerEndereco();
+  if (tipoAntes !== tipoAtual()) { agente.fechar(); aplicarModo(); }
   if (p) abrirProduto(p, { empurrar: false });
   else ficha.fechar({ avisar: false });
   if (Object.keys(antes).some((k) => antes[k] !== st[k])) {
