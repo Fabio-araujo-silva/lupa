@@ -31,14 +31,14 @@ export default async function handler(req, res) {
 
   waitUntil((async () => {
     const coleta = await motor();
-    const r = await coleta.trabalhar({ prazo: inicio + PRAZO, forcar });
+    const r = await coleta.trabalhar({ prazo: inicio + PRAZO, forcar, so });
     console.log(`coleta: ${JSON.stringify(r.lojas)} em ${Math.round((Date.now() - inicio) / 1000)} s`);
     // só quem ficou sem tempo chama a próxima (quem achou a loja ocupada deixa para quem está com ela)
-    if (Object.values(r.lojas).includes('continua')) await chamarColeta();
+    if (Object.values(r.lojas).includes('continua')) await chamarColeta({ so });
   })().catch((e) => console.error('coleta falhou:', e)));
 
   res.statusCode = 202;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-  res.end(JSON.stringify({ ok: true, forcar }));
+  res.end(JSON.stringify({ ok: true, forcar, so }));
 }
