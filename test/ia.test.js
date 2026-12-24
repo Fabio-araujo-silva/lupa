@@ -177,7 +177,7 @@ test('recusa da IA ou resposta vazia: devolve null (a busca cai no modo simples)
   assert.equal(await ia.interpretar('qualquer coisa'), null);
   assert.equal((await ia.estado()).ligada, false);
 
-  responder = () => mensagem({ entendi: 'x', grupos: [] });
+  responder = () => busca({ entendi: 'x', grupos: [] });
   assert.equal(await ia.interpretar('outra coisa'), null);
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM buscas_ia').get()).n, 0, 'nada inútil fica guardado');
 });
