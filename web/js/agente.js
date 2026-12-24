@@ -712,7 +712,14 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
     // adicionar mais itens (passa pela IA e entra no mesmo carrinho)
     const novo = h('input', { type: 'text', placeholder: diz('maisItens'), 'aria-label': 'Adicionar itens' });
-    const add = h('button', { class: 'ag-secundario', type: 'button' }, '+ Adicionar');
+    const add = h('button', { class: 'ag-secundario', type: 'button', 'aria-label': 'Adicionar' }, '+', h('span', { class: 'ag-so-largo' }, 'Adicionar'));
+    const lupa = h('button', { class: 'ag-secundario ag-so-icone', type: 'button', title: 'Pesquisar itens', 'aria-label': 'Pesquisar itens' }, icone('lupa'));
+    lupa.addEventListener('click', () => {
+      const t = novo.value.trim();
+      if (t) { pesquisar(t); return; }
+      Object.assign(s, { fazer: 'pesquisar', procura: '' });
+      etapaPedido();
+    });
     const adicionar = async () => {
       const t = novo.value.trim();
       if (!t) return;
