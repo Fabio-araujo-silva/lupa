@@ -25,3 +25,26 @@ export async function abrirPagina(base, caminho, params) {
   return texto;
 }
 
+/**
+ * Pedido JSON dentro de uma visita. Token recusado (403): abre outra visita e tenta mais uma vez.
+ * @param {{base:string, entrada:string, caminho:string, corpo:(token:string)=>any}} o entrada: página que abre a visita
+ */
+export async function perguntar({ base, entrada, caminho, corpo }) {
+  for (let nova = false; ; nova = true) {
+    let v = visitas.get(base);
+    if (nova || !v || Date.now() - v.em > VISITA) {
+      await abrirPagina(base, entrada);
+      v = visitas.get(base);
+      if (!v) throw new Error('o site não abriu a visita (sem token)');
+    }
+    try {
+      return await postJson(base + caminho, corpo(v.token), {
+        headers: { Referer: base + entrada, Cookie: v.cookies.join('; '), 'X-CSRFToken': v.token, 'X-Requested-With': 'XMLHttpRequest' },
+      });
+    } catch (e) {
+      visitas.delete(base);
+      if (e.status !== 403 || nova) throw e;
+    }
+  }
+}
+
