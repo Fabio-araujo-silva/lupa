@@ -31,6 +31,15 @@ function limparSelo(nome) {
 }
 
 /**
+ * Vendido por peso (queijo em peça, carne em bandeja, fruta): a busca traz o preço do QUILO, e cada unidade leva
+ * `unitMultiplier` quilos. Conferido em 24/12/2026 na simulação do carrinho do Savegnago: a muçarela de "R$ 39,90"
+ * sai por R$ 159,60 (peça de 4 kg) e a linguiça de "R$ 21,95", por R$ 10,97 (500 g).
+ */
+const pesoDaUnidade = (item) => (item.measurementUnit === 'kg' && item.unitMultiplier > 0 ? item.unitMultiplier : null);
+/** O carrinho corta os centavos que sobram, sem arredondar. */
+const daUnidade = (preco, peso) => (peso ? Math.floor(preco * peso * 100 + 1e-6) / 100 : preco);
+
+/**
  * Converte um produto da VTEX no registro que o coletor grava.
  * @param {object} p produto como vem da busca
  * @param {{base:string, seloDeColecao?:RegExp, vendedor?:(s:object)=>boolean}} o vendedor: só aceita a oferta de quem passar (marketplace)
