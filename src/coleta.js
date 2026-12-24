@@ -1,7 +1,7 @@
 // A coleta do dia, em pedaços.
 //
-// Na nuvem cada chamada de função tem alguns minutos de vida, e ler os três sites inteiros leva uns
-// 15. Por isso a coleta de cada loja vira uma lista de tarefas no banco (um departamento, a vitrine de
+// Na nuvem cada chamada de função tem alguns minutos de vida, e ler um site inteiro leva de 10 a 25. Por
+// isso a coleta de cada loja vira uma lista de tarefas no banco (um departamento, a vitrine de
 // promoções...). Cada chamada pega as tarefas pendentes, lê o que der até o prazo, guarda onde parou
 // e a próxima continua dali. A última tarefa de cada loja confere os preços (vereditos).
 //
@@ -79,6 +79,9 @@ export function criarColeta(db, { aoAtualizar } = {}) {
         prazo,
         aoLote: (regs) => coletor.gravarLote(fonte, regs, dia),
         acompanhar: () => coletor.pendentesDoTenda(fonte, dia),
+        conhecidos: (depois, quantos) => coletor.conhecidos(fonte, dia, depois, quantos),
+        semCodigo: (quantos) => coletor.semCodigo(fonte, dia, quantos),
+        guardarCodigo: (itemId, ean) => coletor.guardarCodigo(fonte, itemId, ean, dia),
       });
       await db.transacao(async () => {
         const ins = db.prepare(`INSERT INTO tarefas (fonte_id, dia, chave, ordem, tipo, nome, dados) VALUES (?, ?, ?, ?, ?, ?, ?)
