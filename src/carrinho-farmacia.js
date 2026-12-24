@@ -279,6 +279,10 @@ export function referencia(indice, item, veto = null) {
   const duasLiberacoes = !lido.prolongada && (linhas.some((l) => remedioDe(l).prolongada !== prolongada) || (prolongada && linhas.every((l) => SUFIXO.test(l.n))));
   so((l) => remedioDe(l).prolongada === prolongada);
 
+  // diclofenaco sódico e potássico: a mesma dose, dois remédios
+  const sal = !variantes.sal.length && !associado && new Set(linhas.map(salDe).filter(Boolean)).size > 1 && linhas.every((l) => !associacao(l)) ? eleger(linhas, salDe) : null;
+  if (sal) so((l) => salDe(l) === sal);
+
   // 3) em que caixa
   const doses = dosesDe(indice, linhas[0]);
   const rotulos = linhas.map(rotuloDe);
