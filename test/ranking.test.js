@@ -121,3 +121,12 @@ test('no modo farmácia só há proteína para comparar', async () => {
   assert.deepEqual(rankear(f, { nutriente: 'fibra' }), []);
 });
 
+test('o cartão: por quilo e por grama da proteína, com o preço do cartão', () => {
+  const x = pedir('proteina do feijao')[0].itens[0];
+  const n = nutriDoCartao(5.99, 'proteina', x.v);
+  assert.deepEqual(n, { nutriente: 'proteina', nome: 'proteína', valor: 28.12, un: 'kg', porGrama: 0.0281, gramas: 213, teor: 21.3, base: 'g', comida: 'Feijão preto' });
+  assert.equal(nutriDoCartao(11.98, 'proteina', x.v).valor, 56.24, 'o preço do cartão pode ser mais novo que o do índice');
+  const k = nutriDoCartao(5.99, 'kcal', pedir('caloria do feijao mais barata')[0].itens[0].v);
+  assert.equal(k.un, '1.000 kcal');
+  assert.equal(k.porGrama, null);
+});
