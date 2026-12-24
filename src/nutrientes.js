@@ -72,6 +72,7 @@ function lata(n, a, t) {
     else if (/pedaco/.test(n) && t.total < 200) com = /gomes/.test(n) ? 0.706 : /coqueiro/.test(n) ? 0.647 : 0.588;
     else com = 0.7;
   } else if (a.id === 'sardinha-ralada') com = t.total < 105 ? 1 : /tomate/.test(n) ? 0.82 : 0.73;
+  else if (a.id === 'sardinha-file-lata') com = t.total >= 110 ? 0.68 : 1;
   else com = [125, 250].includes(Math.round(t.total)) ? 0.6 : 1;
   return { comida: t.total * com };
 }
