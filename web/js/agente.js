@@ -14,6 +14,8 @@ import { diz, tipoAtual } from './modo.js';
 
 const MINIMO_CAIXA = 4200;     // a cena do caixa dura pelo menos isso (é rápida no servidor, mas é a parte bonita)
 const MINIMO_REPETIR = 2600;
+const PRIMEIROS = 12;          // quantos itens de cada grupo a pesquisa mostra de saída, e quantos a mais por vez
+const MAIS = 24;
 // o que o carrinho da farmácia supôs e a pessoa precisa conferir
 const CONFIRA = {
   remedio: 'O pedido serve a mais de um remédio: confira se é este.',
