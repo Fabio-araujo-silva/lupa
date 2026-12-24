@@ -104,3 +104,34 @@ test('ao repetir a compra, o "de/por" da farmácia só é oferta depois que o hi
   assert.deepEqual(await mudancas('farmacia', 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos'), []);
   assert.deepEqual(await mudancas('mercado', 'Creme de Leite Nestlé 200g'), ['oferta'], 'no mercado continua como era');
 });
+
+test('código de barras que chega depois: a fila começa pelo que as outras vendem, e o produto passa a ser comparado', async () => {
+  await coletor.gravarLote(fontes.nissei, [
+    item(50, 'Escova Dental Curaprox 5460', 40, { categoria: 'Higiene pessoal > Escova dental' }),
+    item(51, 'Analgésico Novalgina 1g 10 Comprimidos', 17, { anunciada: false, precoDe: null }),
+    item(52, 'Novalgina 1g 20 Comprimidos', 30),
+  ], DIA);
+  const fila = await coletor.semCodigo(fontes.nissei, DIA, 10);
+  assert.deepEqual(fila.map((f) => f.idExterno), ['51', '50', '52'], 'a Novalgina de 10 as outras também vendem; a de 20, não');
+  assert.deepEqual(Object.keys(fila[0]), ['id', 'idExterno', 'link']);
+  assert.equal((await coletor.semCodigo(fontes.nissei, DIA, 1)).length, 1);
+
+  const produto = async (id) => (await db.prepare('SELECT p.id, p.ean FROM itens i JOIN produtos p ON p.id = i.produto_id WHERE i.id = ?').get(id));
+  const veredito = async (id) => db.prepare('SELECT cidade, outro_preco AS outro FROM vereditos WHERE item_id = ?').get(id);
+  const rosario = (await db.prepare("SELECT id FROM itens WHERE mercado = 'rosario' AND id_externo = '7'").get()).id;
+  const antigo = (await produto(fila[0].id)).id;
+  await coletor.guardarCodigo(fontes.nissei, fila[0].id, '7890000000024', DIA);
+  assert.deepEqual(await produto(fila[0].id), await produto(rosario), 'virou o mesmo produto da Rosário');
+  assert.equal(await db.prepare('SELECT 1 FROM produtos WHERE id = ?').get(antigo), undefined, 'o cadastro antigo ficou vazio e saiu');
+  assert.deepEqual([(await veredito(fila[0].id)).cidade, (await veredito(rosario)).cidade, (await veredito(rosario)).outro], [1, -1, 17], 'os dois lados da comparação');
+
+  // código que ninguém mais tem; página sem código; e a próxima coleta não desfaz nada
+  await coletor.guardarCodigo(fontes.nissei, fila[1].id, '7890000000031', DIA);
+  await coletor.guardarCodigo(fontes.nissei, fila[2].id, null, DIA);
+  assert.equal((await produto(fila[1].id)).ean, '7890000000031');
+  assert.deepEqual(await coletor.semCodigo(fontes.nissei, DIA, 10), []);
+  assert.deepEqual((await coletor.semCodigo(fontes.nissei, '2027-03-01', 10)).length, 0, 'sumiu do site: não vale abrir');
+  await coletor.gravarLote(fontes.nissei, [item(51, 'Analgésico Novalgina 1g 10 Comprimidos', 16.5)], '2026-12-25');
+  assert.equal((await produto(fila[0].id)).ean, '7890000000024');
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos WHERE item_id = ?').get(fila[0].id)).n, 2, 'o histórico do produto continua com ele');
+});
