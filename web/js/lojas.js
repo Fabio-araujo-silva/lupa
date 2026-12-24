@@ -82,7 +82,7 @@ export function criarPaineis({ estado, aoMudar }) {
 
     const [lojas, lugares] = await Promise.all([api.lojas().catch(() => null), api.cidades().catch(() => null)]);
     if (estado() !== est && estado()?.praca.slug !== est.praca.slug) return;
-    if (lojas) lista.replaceChildren(...est.fontes.map((f) => linhaDaFonte(f, lojas.lojas, demo)));
+    if (lojas) lista.replaceChildren(...fontes.map((f) => linhaDaFonte(f, lojas.lojas, demo)));
     if (!lugares) {
       cidades.replaceChildren(h('p', { class: 'pop-nota' }, 'Não consegui carregar a lista de cidades.'));
       return;
@@ -121,13 +121,13 @@ export function criarPaineis({ estado, aoMudar }) {
   function montarColeta() {
     const est = estado();
     if (!est) return;
-    const r = est.resumo;
+    const r = est.resumos[tipoAtual()];
     const botao = h('button', {
       type: 'button', class: 'botao', disabled: est.demo || est.coletando || soOlhar(est),
       onclick: async () => {
         botao.disabled = true;
         try {
-          aoMudar(await api.coletar({ forcar: true }));
+          aoMudar(await api.coletar({ forcar: true, tipo: tipoAtual() }));
           aviso('Coleta iniciada. Dá para continuar usando enquanto ela roda.');
         } catch (e) {
           aviso(e.message);
