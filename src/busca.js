@@ -236,7 +236,7 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     if (indice.tipo !== 'farmacia' || setorDaLinha(l) !== 'medicamentos') return true;
     const { de } = principiosDe(indice);
     substancias ??= new Set([...diretos.keys()].map(de).filter(Boolean));
-    return substancias.has(de(l)) && (!todosComDose || termos.some((x) => temDoses(l, x.doses)));
+    return substancias.has(de(l)) && (!todosComDose || termos.some((x) => (!x.doses || temDoses(l, x.doses)) && (!x.numero || temNumero(l.n, x.numero))));
   };
 
   const saida = [];
