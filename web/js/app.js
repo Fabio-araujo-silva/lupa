@@ -2,6 +2,7 @@
 
 import { $, $$, h, por, icone, num, plural, aviso, rotulos, nomeMercado, noMercado } from './util.js';
 import { api, login } from './api.js';
+import { definirTipo, diz, lembrarTipo, tipoAtual, tipoLembrado } from './modo.js';
 import { criarFundo } from './fundo.js';
 import { iniciarVidro, segmentado } from './vidro.js';
 import { criarCartao, marcarLargos } from './cartao.js';
@@ -12,8 +13,9 @@ import { criarAgente } from './agente.js';
 
 const TAMANHO = 48;
 const GRUPOS = ['real', 'parcial', 'falsa', 'conferindo', 'reduflacao', 'absurdo'];
-// o mesmo produto nos outros mercados: 'menor' = ninguém vende mais barato, 'outro' = há mais barato
+// o mesmo produto nas outras lojas: 'menor' = ninguém vende mais barato, 'outro' = há mais barato
 const CIDADES = ['menor', 'outro'];
+const NO_ENDERECO = ['modo', 'q', 'mercado', 'grupo', 'cidade', 'setor', 'ordem', 'p'];
 
 const st = {
   dados: null,            // /api/estado
