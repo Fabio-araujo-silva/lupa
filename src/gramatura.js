@@ -102,3 +102,21 @@ export function chaveFamilia(nome, marca) {
     .trim();
   return `${normalizar(marca)}|${semMedida}`;
 }
+
+/** Quem lê o tamanho pelo nome: mercado compara por quilo e litro; farmácia, por comprimido e por 100 ml. */
+export const leitorDe = (tipo) => (tipo === 'farmacia'
+  ? { tamanho: tamanhoFarmacia, precoUnitario: precoUnitarioFarmacia, familia: familiaFarmacia }
+  : { tamanho: extrairGramatura, precoUnitario, familia: chaveFamilia });
+
+/**
+ * Sem tamanho pedido, vale o perto do mais comum: nem a miniatura nem a embalagem gigante.
+ * @param tamanhos [{ v, u } | null] o de cada candidato
+ * @returns (tamanho) => boolean; o que não se sabe passa
+ */
+export function faixaComum(tamanhos) {
+  const certos = tamanhos.filter(Boolean);
+  const u = certos[0]?.u;
+  const vs = certos.filter((t) => t.u === u).map((t) => t.v).sort((a, b) => a - b);
+  const mediana = vs.length ? vs[Math.floor(vs.length / 2)] : null;
+  return (t) => !mediana || !t || t.u !== u || (t.v >= mediana / 2.2 && t.v <= mediana * 2.2);
+}
