@@ -310,6 +310,8 @@ classe = 'peixe';
 
 crua('camarao-casca', 'Camarão com casca', '47 10 0 0.5 0', 'camarao', /camarao.*(?:com casca|sem cabeca)/, { nao: /descascado|cozido.*sem casca/, com: 0.81 });
 crua('camarao-cozido', 'Camarão cozido', '65 14 0 1 0', 'camarao', /camarao.*cozido|cozido.*camarao/, { grupo: 'camarao' });
+crua('camarao', 'Camarão', '47 10 0 0.5 0', 'camarao', /camarao/);
+crua('bacalhau-posta', 'Bacalhau em posta', '100 22 0 1.3 0', 'bacalhau', /bacalhau.*post|posta.*bacalhau|bacalhau.*(?:morhua|pele|peca)/, { com: 0.55, nao: /dessalgado.*lombo|lombo.*dessalgado/ });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
