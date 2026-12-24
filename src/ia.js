@@ -157,7 +157,9 @@ export function criarIA(db, { modelo, desligada = false }) {
       titulo: corta(g.titulo, 60), marca: g.marca ? corta(g.marca, 40) : null,
       termos: lista(g.termos, 6), evitar: lista(g.evitar, 8),
     })).filter((g) => g.titulo && (g.termos.length || g.marca));
-    return { entendi: corta(e.entendi, 220), grupos };
+    const ordenar = ORDENS.includes(e.ordenar) ? e.ordenar : 'relevancia';
+    const nutriente = ordenar !== 'nutriente' ? null : DE_NUTRIENTE.includes(e.nutriente) ? e.nutriente : 'proteina';
+    return { entendi: corta(e.entendi, 220), ordenar, nutriente, grupos };
   }
 
   function limparPedido(e, tipo) {
