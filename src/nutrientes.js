@@ -145,3 +145,13 @@ export function precoDoNutriente(l, nutriente = 'proteina', tipo = 'mercado') {
   return { a: c.a, valor, gramas, teor, un: c.un };
 }
 
+/**
+ * Fonte de verdade do nutriente, e não algo que só o tem de passagem. A régua é a europeia (Regulamento CE 1924/2006):
+ * "alto teor de proteína" é um quinto das calorias vir dela, o que deixa farinha, arroz e amendoim de fora; "fonte de
+ * fibra" são 3 g em 100 g. Pele e orelha têm proteína, mas é colágeno, que é incompleta: também não contam.
+ */
+export function ehFonte(a, nutriente = 'proteina') {
+  const parte = (n, kcal) => a.kcal > 0 && (a[n] * kcal) / a.kcal;
+  if (nutriente === 'proteina') return !a.fraca && (a.rica || parte('proteina', 4) >= 0.2);
+  return true;
+}
