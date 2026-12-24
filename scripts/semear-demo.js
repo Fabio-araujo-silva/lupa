@@ -104,6 +104,15 @@ function catalogoInventado() {
     ['Óleo de Soja Dourado 900ml', 'Dourado', 'Mercearia > Óleos > Óleo de soja', 7.99],
     ['Detergente Líquido Limpa Mais 500ml', 'Limpa Mais', 'Limpeza > Limpeza de cozinha > Detergente', 2.59],
   ];
+  const remedios = [
+    ['Dipirona 500mg/ml Genérico Saúde Boa 20ml Gotas', 'Saúde Boa', 'Medicamentos > Dipirona', 6.49],
+    ['Paracetamol 750mg Genérico Saúde Boa 20 Comprimidos', 'Saúde Boa', 'Medicamentos > Paracetamol', 12.9],
+    ['Losartana Potássica 50mg Genérico Saúde Boa 30 Comprimidos', 'Saúde Boa', 'Medicamentos > Losartana Potássica', 9.99],
+    ['Vitamina C 1g Vitaminada 10 Comprimidos Efervescentes', 'Vitaminada', 'Vitaminas e suplementos > Vitamina C', 14.9],
+    ['Protetor Solar Facial Sombra Fresca FPS 60 50g', 'Sombra Fresca', 'Pele > Proteção solar', 49.9],
+    ['Fralda Descartável Soninho G 36 Unidades', 'Soninho', 'Mãe e bebê > Fraldas', 44.9],
+    ['Shampoo Cacho Solto 300ml', 'Cacho Solto', 'Cabelos > Shampoo', 19.9],
+  ];
   const itens = [];
   let n = 0;
   for (const mercado of ['savegnago', 'atacadao', 'tenda']) {
