@@ -63,3 +63,15 @@ test('tamanho: fralda pela quantidade (o kg é o do bebê) e objeto sem ml', () 
   assert.equal(tamanho('Mamadeira Avent 260ml'), null);
   assert.equal(tamanho('Balança Digital 180kg'), null);
 });
+
+test('tamanho: "N unidades de X" e "X cada" multiplicam', () => {
+  const casos = {
+    'Sabonete Barra Protex Limpeza Profunda 3 Unidades de 85g': '255 g',
+    'Probiótico Enterogermina Cabe no Bolso 5 Frascos de 5ml Cada': '25 ml',
+    'Probiótico Enterogermina 5ml Sanofi 20 Frascos': '100 ml',
+    'Tiras Accu-Chek Guide Kit Economy 3 Unidades 50 Cada': '150 un',
+    'Tiras Accu-Chek Kit 3 Unidades com 50 Tiras Cada': '150 un',
+    'Rinosoro Alto Volume Sachê cloreto de sódio 0,9% (30 sachês de 2,16g)': '30 un',
+  };
+  for (const [nome, certo] of Object.entries(casos)) assert.equal(tamanho(nome), certo, nome);
+});
