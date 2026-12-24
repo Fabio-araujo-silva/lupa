@@ -214,6 +214,7 @@ a('abobora-semente', 'Semente de abóbora', '559 30.2 10.7 49 6', 'abobora', /^s
 classe = 'ovo';
 
 a('massa-lasanha', 'Macarrão', '371 10 77.9 1.3 2.9', 'lasanha', /^(?:massa|macarrao)\b.*lasanha/, { un: 'g', grupo: 'macarrao', classe: 'cereal', nao: /fresca|refrigerad|massa leve|pastel|select|sem gluten|bolonhesa|frango|queijo/ });
+fora('ovo ovos', /^(?!ovos?\b|macarrao)|ovos? (?:de )?(?:pascoa|chocolate|maltine)|surpresa/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
