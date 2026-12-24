@@ -36,7 +36,7 @@ export const erro = (status, mensagem) => Object.assign(new Error(mensagem), { s
 /**
  * @param {object} o
  * @param {boolean} [o.publico] site público (Vercel): IA com login e limite, comandos só para o dono
- * @param {(opcoes:{forcar?:boolean}) => void} [o.disparar] como começar uma coleta agora
+ * @param {(opcoes:{forcar?:boolean, so?:string[]|null}) => void} [o.disparar] como começar uma coleta agora
  * @param {() => boolean} [o.coletando] há coleta rodando neste processo (no PC)
  */
 export async function criarApp({ publico = config.nuvem, disparar = () => {}, coletando = () => false } = {}) {
@@ -44,7 +44,9 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   await garantirPracaPadrao(db);
   await manterBanco(db);
 
-  const pastaMini = publico ? path.join(os.tmpdir(), 'lupa-miniaturas') : path.join(path.dirname(config.banco), 'miniaturas');
+  // ao lado do banco no PC; na pasta temporária quando o banco não é uma pasta (nuvem, memória)
+  const semPasta = publico || /^(:memory:|postgres)/.test(config.banco);
+  const pastaMini = semPasta ? path.join(os.tmpdir(), 'lupa-miniaturas') : path.join(path.dirname(config.banco), 'miniaturas');
   const miniaturas = criarMiniaturas(db, pastaMini);
   const consultas = criarConsultas(db, { foto: miniaturas.endereco });
   const ia = criarIA(db, { modelo: config.iaModelo, desligada: config.iaDesligada });
