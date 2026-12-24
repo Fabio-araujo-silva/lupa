@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { familiaFarmacia, lerRemedio, precoUnitarioFarmacia, tamanhoFarmacia } from '../src/remedio.js';
+import { composicao, dosesSeNegam, familiaFarmacia, lerRemedio, lerVariantes, outraComposicao, precoUnitarioFarmacia, tamanhoFarmacia, variantesBatem } from '../src/remedio.js';
 
 const tamanho = (nome) => { const g = tamanhoFarmacia(nome); return g.confianca === 'baixa' ? null : `${g.total} ${g.un}`; };
 
@@ -122,4 +122,10 @@ test('família: a quantidade sai da chave, a dose fica', () => {
   assert.notEqual(f('Losartana Potássica 50mg Genérico EMS 30 Comprimidos'), f('Losartana Potássica 100mg Genérico EMS 30 Comprimidos'));
   assert.equal(f('Fralda Huggies Máxima Proteção G 92 Unidades'), f('Fralda Huggies Máxima Proteção G 48 Unidades'));
   assert.notEqual(f('Fralda Huggies Máxima Proteção G 92 Unidades'), f('Fralda Huggies Máxima Proteção XG 82 Unidades'));
+});
+
+test('insulina: cem unidades por ml, de qualquer jeito que o nome escreva', () => {
+  const doses = (n) => lerRemedio(n).doses.join(' ');
+  assert.equal(doses('Insulina Lantus 100U/ml Solução Injetável 1 Refil de 3ml'), '100ui/x', '"U/ml" também é unidade');
+  assert.equal(doses('Insulina Humulin N Insulina Humana 1000UI 10ml 1 Frasco Ampola'), doses('Insulina Novolin N Insulina Humana 100UI/ml 10ml 1 Frasco Ampola'), 'o nome soma o frasco inteiro');
 });
