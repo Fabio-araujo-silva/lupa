@@ -246,6 +246,7 @@ export const ehDeBicho = (l) => /^pet\b/.test(l.c || '') || PARA_BICHO.test(l.n)
  * @param o.mercado só os produtos dessa loja
  * @param o.serve   (linha, { direto, ehMarca }) => boolean: quem monta o carrinho recusa o que não pode entrar
  * @param o.limite  quantos produtos, no máximo
+ * @param o.ordenar 'preco' | 'unidade' | 'desconto' | 'relevancia' (o padrão)
  */
 export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_POR_GRUPO } = {}) {
   const marca = normalizar(grupo.marca || '');
