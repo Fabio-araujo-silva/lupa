@@ -155,7 +155,7 @@ const FORMAS = [
   ['liquido', /\bgotas?\b|\bxarope|\bsolucao|\bsuspensao|\bspray|\belixir/], ['injetavel', /\b(?:seringas?|canetas?)\b(?! dosad)/],
   ['pastilha', /\bpastilha/], ['sache', /\bsache|\benvelope|\benvs?\b|\bgranulad/], ['capsula', /\bcaps(?:ulas?)?\b/], ['comprimido', /\bcomp|\bcprs?\b|\bcps?\b|\bdragea|\bdrg/],
 ];
-const PROLONGADA = /\blibera[a-z]* (?:prolongada|controlada|modificada|lenta|retardada)|\b(?:xr|sr|mr|retard|cr|od|er|lp|xl)\b|\b(?:la|ap) (?=\d)/;
+const PROLONGADA = /\blibera[a-z]* (?:prolongada|controlada|modificada|lenta|retardada)|\b(?:xr|sr|mr|retard|cr|od|er|lp|xl|hbs)\b|\b(?:la|ap) (?=\d)/;
 
 /**
  * O remédio como o nome descreve.
