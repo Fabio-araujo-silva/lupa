@@ -130,13 +130,14 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
         admin: Boolean(usuario?.admin),
         ia: publico ? { limite: config.iaLimiteDia, usados, ilimitada: Boolean(usuario?.admin) } : null,
       },
-      rotulos: { grupos: GRUPOS, codigos: ROTULOS, setores: NOME_SETOR, mercados: Object.fromEntries(ORDEM.map((m) => [m, MERCADOS[m].nome])) },
+      rotulos: { grupos: GRUPOS, codigos: ROTULOS, setores: NOME_SETOR, mercados: Object.fromEntries(ORDEM.map((m) => [m, MERCADOS[m].nome])), tipos: Object.fromEntries(ORDEM.map((m) => [m, tipoDe(m)])) },
     };
   }
 
   // ---------- o juiz da IA: o que o nome achou serve mesmo? ----------
 
-  const tentouAoVivo = new Set(); // "dia|busca|mercado" que já perguntou aos sites hoje
+  const tentouAoVivo = new Set(); // "dia|tipo|busca|mercado" que já perguntou aos sites hoje
+  const prefixo = (tipo) => (tipo === 'mercado' ? '' : `${tipo}:`); // a mesma pergunta vale coisas diferentes no mercado e na farmácia
   const marcas = (n) => Array.from({ length: n }, () => '?').join(', ');
 
   /**
