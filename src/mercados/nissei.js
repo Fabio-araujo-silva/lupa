@@ -30,3 +30,23 @@ function nomeNoMenu(html, caminho) {
   return i < 0 ? null : semHtml(html.slice(html.indexOf('>', i) + 1, html.indexOf('</a>', i))) || null;
 }
 
+/** Uma página de categoria: os produtos (cada um aparece várias vezes no HTML) e qual é a última página. */
+export function lerPagina(html, caminho) {
+  const setor = setorDoCaminho(caminho, SETORES);
+  const categoria = [NOME_SETOR[setor ?? 'outros'], nomeNoMenu(html, caminho)].filter(Boolean).join(' > ');
+  const produtos = new Map();
+  for (const bloco of html.split('data-produto_id="').slice(1)) {
+    const id = bloco.match(/^(\d+)"/)?.[1];
+    if (!id || produtos.has(id)) continue;
+    const nome = semHtml(bloco.match(/data-target="nome_produto"[^>]*>([\s\S]*?)<\/span>/)?.[1]);
+    const link = bloco.match(/href="(\/[^"]+)"/)?.[1];
+    if (!nome || !link) continue;
+    const imagem = bloco.match(/<img[^>]*class="imagem-produto[^>]*?src="(https:[^"]+)"/)?.[1];
+    produtos.set(id, { idExterno: id, nome, link: BASE + link, imagem: imagem ? new URL(imagem).href : null, categoria });
+  }
+  // o botão "próxima" existe até na última página (e dali em diante o site repete a última): quem diz onde
+  // acaba são os números e o botão "fim"
+  const ultima = Math.max(1, ...[...html.matchAll(/(?:data-pagina="|id="next-total-[a-z]+"[^>]*[?&]pagina=)(\d+)/g)].map((m) => Number(m[1])));
+  return { produtos: [...produtos.values()], ultima };
+}
+
