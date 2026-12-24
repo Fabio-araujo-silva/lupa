@@ -126,7 +126,8 @@ function pontosDoTermo(l, termo, toks, tipo) {
     if (soNaMarca(l, termo) && !(tipo === 'farmacia' && setorDe(l.c, tipo) === 'medicamentos')) return 0;
     return l.n.startsWith(termo) ? 1 : 0.9;
   }
-  if (toks.length > 1 && toks.every((t) => contemPrefixo(l.n, t))) return 0.7;
+  // letra solta só vale como palavra inteira: "vitamina d" não é "Vitamina C Drogaria"
+  if (toks.length > 1 && toks.every((t) => (t.length > 1 ? contemPrefixo(l.n, t) : ` ${l.n} `.includes(` ${t} `)))) return 0.7;
   return 0;
 }
 
@@ -142,7 +143,7 @@ export function soNaMarca(l, termo) {
   return !contemFrase(nome.split(` ${marca} `).join(' ').trim(), termo);
 }
 
-function temMarca(l, marca) {
+export function temMarca(l, marca) {
   if (!marca) return false;
   return l.m === marca || contemFrase(l.n, marca) || (l.m && (l.m.startsWith(marca + ' ') || l.m.endsWith(' ' + marca)));
 }
