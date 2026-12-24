@@ -200,8 +200,11 @@ function porque(c) {
   return c.resumo ? h('p', { class: 'porque' }, c.resumo) : null;
 }
 
-/** O cartão. O link do nome cobre o cartão inteiro (uma única área de clique, um único foco). */
-export function criarCartao(c, largura = 1) {
+/**
+ * O cartão. O link do nome cobre o cartão inteiro (uma única área de clique, um único foco).
+ * noCarrinho = quantos desse já estão no carrinho; null = lista sem o "+".
+ */
+export function criarCartao(c, largura = 1, { noCarrinho = null } = {}) {
   const largo = largura > 1;
   const de = c.precoDe && c.precoDe > c.preco + 0.004 ? h('s', { class: 'de num' }, brl(c.precoDe)) : null;
   const img = c.img
@@ -210,7 +213,8 @@ export function criarCartao(c, largura = 1) {
   const historia = largo && c.serie?.length && c.janela - c.serie[0][0] >= 2 ? miniGrafico(c) : null;
   const n = c.nutri;
   return h('article', { class: `cartao${largo ? ' largo' : ''}${c.disponivel ? '' : ' indisponivel'}`, 'data-id': c.id },
-    h('div', { class: 'foto' }, img, pilulaDesconto(c), selo(c, false), h('span', { class: 'onde', title: nomeMercado(c.mercado) }, h('i', { class: 'ponto', 'data-mercado': c.mercado }), nomeMercado(c.mercado))),
+    h('div', { class: 'foto' }, img, pilulaDesconto(c), selo(c, false), h('span', { class: 'onde', title: nomeMercado(c.mercado) }, h('i', { class: 'ponto', 'data-mercado': c.mercado }), nomeMercado(c.mercado)),
+      noCarrinho != null && c.disponivel ? botaoMais(c, noCarrinho) : null),
     h('div', { class: 'info' },
       largo ? selo(c, true) : null,
       h('h3', { class: 'nome' }, h('a', { class: 'abre', href: `?p=${c.id}`, 'data-fonte': c.fonte, 'data-item': c.item }, c.nome)),
