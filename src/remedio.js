@@ -207,7 +207,16 @@ const SAL = /\b(?:succinato|dipropionato|propionato|valerato|furoato|butirato|ac
 const TAMANHOS = /(?<![\d.,] ?)\b(rn|x{0,3}g|eg|gg|pp?|m)\b/g;
 const FPS = /\b(?:fps|pfs) ?(\d{2,3})/g; // "PFS30" está escrito assim no site
 
-/** O que separa dois produtos de nome parecido: o sal do remédio, o tamanho da fralda, o FPS do protetor. */
+const INSULINA = /\b(?:insulinas?|humulin|novolin|insunorm|humalog|novomix|novorapid|fiasp)\b/;
+/** NPH age devagar e a regular, rápido; a mistura das duas é outra. Trocar uma pela outra é perigoso, e só uma letra no nome as separa. */
+function acaoDaInsulina(t) {
+  if (!INSULINA.test(t) || /\b(?:seringas?|agulhas?|canetas? para)\b/.test(t)) return [];
+  const mistura = t.match(/\b(?:novo)?mix ?(\d{2})\b|\b(70)\/30\b/);
+  if (mistura) return [`mistura ${mistura[1] ?? mistura[2]}`];
+  return /\b(?:n|nph|isofana)\b/.test(t) ? ['nph'] : /\b(?:r|regular)\b/.test(t) ? ['regular'] : /\bfiasp\b/.test(t) ? ['ultrarrapida'] : [];
+}
+
+/** O que separa dois produtos de nome parecido: o sal do remédio, a ação da insulina, o tamanho da fralda, o FPS do protetor. */
 export function lerVariantes(nome) {
   const t = limpar(nome);
   const todos = (r) => [...new Set([...t.matchAll(r)].map((m) => m[1] ?? m[0]))];
