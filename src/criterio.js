@@ -1,0 +1,10 @@
+// O critério que a pessoa digita junto com a busca: "proteína por kg mais barata da cidade", "arroz mais barato",
+// "cerveja em promoção". É regra, e não IA: vale para quem não entrou na conta e não gasta nada. O que ela não
+// reconhece segue para a IA, que devolve os mesmos campos (`ordenar` e `nutriente`, em src/ia.js).
+
+import { ehComida } from './alimentos.js';
+import { doTipo } from './mercados/index.js';
+import { normalizar } from './texto.js';
+
+// ---------- as palavras do pedido ----------
+
