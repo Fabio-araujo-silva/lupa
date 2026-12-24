@@ -137,3 +137,35 @@ export function lerComidas(texto) {
   return saida;
 }
 
+// ---------- o critério ----------
+
+/**
+ * @param {string} consulta o que a pessoa digitou
+ * @param {'mercado'|'farmacia'} [tipo]
+ * @returns {null | { ordenar: 'nutriente'|'unidade'|'desconto'|'relevancia', nutriente: string|null, texto: string, comidas: Array, mercado: string|null }}
+ *   null = busca comum. `texto` é a busca sem as palavras do critério ("arroz"); `comidas`, as condições de lerComidas
+ */
+export function lerCriterio(consulta, tipo = 'mercado') {
+  let t = ` ${normalizar(consulta).replace(/,(?!\d)/g, ' , ').replace(/[.%]+(?!\d)/g, ' ')} `.replace(/\s+/g, ' ');
+  const tirar = (re) => {
+    const antes = t;
+    t = t.replace(re, ' ').replace(/\s+/g, ' ');
+    return t !== antes;
+  };
+
+  let mercado = null, naLoja = false;
+  for (const m of doTipo(tipo)) {
+    if (!LOJA[m]) continue;
+    const dita = new RegExp(`\\b(?:so )?(?:n[ao]s?|d[ao]s?|em|pel[ao]) (?:${LOJA[m]})\\b`, 'g');
+    if (tirar(dita)) { mercado ??= m; naLoja = true; }
+    if (tirar(new RegExp(`\\b(?:${LOJA[m]})\\b`, 'g'))) mercado ??= m;
+  }
+  tirar(LUGAR);
+  const custo = /\bcusto beneficio\b/.test(t);
+  const barato = tirar(BARATO);
+  const por = tirar(POR);
+
+  const texto = semMoldura(t.trim());
+  if (!texto) return null;
+  if (barato || por) return { ordenar: 'unidade', nutriente: null, texto, comidas: [], mercado };
+}
