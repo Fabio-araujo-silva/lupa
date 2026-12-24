@@ -28,10 +28,11 @@ export async function criarIndice(db, praca, tipo = 'mercado') {
       v.preco, v.unit, v.unit_un AS un, v.ordem, ${oferta} AS oferta, v.disponivel AS disp, i.produto_id AS p,
       i.nome, i.marca, i.categoria
     FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
-    WHERE f.praca = ? AND f.ativa = 1`).all(praca);
+    WHERE f.praca = ? AND f.ativa = 1 AND f.mercado = ANY(?::text[])`).all(praca, doTipo(tipo));
   const escrita = criarEscrita(todas);
-  // o índice fica só com o que a busca usa (os textos originais já viraram a "escrita")
-  const linhas = todas.map(({ nome, marca, categoria, ...l }) => l);
+  // o índice fica só com o que a busca usa (os textos originais já viraram a "escrita"); na farmácia o nome
+  // fica inteiro, porque é dele que saem a dose e a forma
+  const linhas = todas.map(({ nome, marca, categoria, p, ...l }) => (tipo === 'farmacia' ? { ...l, nome, p } : l));
 
   const porCategoria = new Map(); // mercado|categoria -> quantos produtos
   const marcas = new Map(); // marca -> quantos produtos
