@@ -266,7 +266,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     } catch (e) {
       if (minha !== serie) return;
       aviso(e.message);
-      etapaPedido({ empilhar: false });
+      recuar();
     }
   }
 
