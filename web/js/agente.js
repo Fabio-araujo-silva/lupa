@@ -423,6 +423,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
       return { id: l.id, titulo: l.titulo, emoji: l.emoji, qtd: l.qtd, fonte: p.fonte, item: p.item, nome: p.nome, preco: p.preco, mercado: p.mercado };
     });
     if (!linhas.length) return;
+    s.compraId ??= `c${Date.now().toString(36)}`; // carrinho montado pela ficha ainda não tem
     guardarCompra({
       id: s.compraId, tipo: s.tipo, quando: new Date().toISOString(), pedido: s.texto, titulo: tituloDaCompra(),
       modo: s.modo, mercado: s.mercado, itens: s.itens, linhas, total: c.total,
