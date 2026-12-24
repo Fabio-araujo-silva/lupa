@@ -54,7 +54,32 @@ const vetoDe = (veto, item) => (veto instanceof Set ? veto : veto?.get(item.id) 
  * O melhor de cada mercado é o primeiro da lista. `veto`: ids de itens que a IA disse que não servem.
  */
 export function candidatos(indice, item, veto = null) {
-  const porChave = indice.porChave ??= new Map(indice.linhas.map((l) => [`${l.fonte}-${l.item}`, l]));
+  const porMercado = (indice.tipo === 'farmacia' ? candidatosFarmacia : candidatosMercado)(indice, item, veto);
+  // o produto que a pessoa escolheu na ficha vem primeiro no mercado dele
+  const fixa = item.fixo && chaves(indice).get(`${item.fixo.fonte}-${item.fixo.item}`);
+  if (fixa) porMercado.set(fixa.mercado, [fixa, ...(porMercado.get(fixa.mercado) || []).filter((l) => l !== fixa)]);
+  return porMercado;
+}
+
+/**
+ * O que não pode mudar em cada item é decidido uma vez, antes de perguntar à IA e de montar. Só existe na farmácia.
+ * @param anteriores a compra que está sendo repetida: a referência passa a ser o que a pessoa levou
+ */
+export function preparar(indice, itens, anteriores = [], veto = null) {
+  if (indice.tipo !== 'farmacia') return itens;
+  const antes = new Map(anteriores.map((a) => [a.id, a]));
+  return itens.map((it) => ({ ...it, ref: referencia(indice, { ...it, antes: antes.get(it.id) }, vetoDe(veto, it)) }));
+}
+
+/** O mesmo item à procura de substitutos (os "parecidos"), com as mesmas travas; null se não há o que procurar. */
+export function substituto(item) {
+  const termos = item.ref?.parecidos ?? item.parecidos;
+  if (!termos?.length) return null;
+  return { termos, evitar: item.evitar, tamanho: item.tamanho, ...(item.ref && { ref: { ...item.ref, termos: null } }) };
+}
+
+function candidatosMercado(indice, item, veto) {
+  const porChave = chaves(indice);
   const r = casarGrupo(indice, { marca: item.marca, termos: item.termos, evitar: item.evitar });
   const alvo = lerTamanho(item.tamanho);
   const termos = (item.termos || []).map(normalizar).filter(Boolean);
