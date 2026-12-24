@@ -320,6 +320,14 @@ const REAIS = {
     galinha: Galinha Congelada 3,38kg Big Frango
     frango-inteiro: Frango inteiro caipira Nhô Bento Seara 2,2kg
   `,
+  'carne bovina e de cordeiro': `
+    cordeiro-costela: Costela de Cordeiro Congelado 1,93kg
+    cordeiro-paleta: Paleta de Cordeiro Congelado 1,93kg
+    cordeiro-pernil: Pernil de Cordeiro Congelado 2,48kg
+    charque: Jerked Beef Friboi Traseiro 400g
+    figado: Fígado Bovino Congelado Kg
+    bucho: Carne Bovina Resfriada Bucho em Tiras Bandeja 400g
+  `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
 
