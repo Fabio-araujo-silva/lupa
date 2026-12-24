@@ -180,6 +180,7 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
       escolha: escolha ? { fonte: escolha.fonte, item: escolha.item } : null,
       alternativas: alternativas.map(({ l, tipo }) => ({ fonte: l.fonte, item: l.item, tipo })),
       subtotal: escolha ? r2(escolha.preco * qtd) : 0,
+      ...(it.ref && { confira: escolha ? it.ref.confira : null, remedio: it.ref.estrito }),
     };
   });
   return {
@@ -194,8 +195,9 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
  * @returns o carrinho (com o produto de antes onde ele ainda existe) e `mudancas` para o chat
  */
 export function repetirCarrinho(indice, itens, anteriores, opcoes = {}) {
+  if (!itens.every((it) => it.ref)) itens = preparar(indice, itens, anteriores, opcoes.veto);
   const base = montarCarrinho(indice, itens, opcoes);
-  const porChave = indice.porChave ??= new Map(indice.linhas.map((l) => [`${l.fonte}-${l.item}`, l]));
+  const porChave = chaves(indice);
   const antes = new Map(anteriores.map((a) => [a.id, a]));
   const mudancas = [];
   base.linhas = base.linhas.map((linha) => {
