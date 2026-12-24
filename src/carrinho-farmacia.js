@@ -20,3 +20,8 @@ const GUARDAR = 200; // buscas lembradas por índice
 
 const iguais = (a, b) => !!a && !!b && a.length === b.length && a.every((d, i) => d === b[i]);
 const setor = (l) => (l.s ??= setorDe(l.c || '', 'farmacia'));
+/** Remédio e vitamina: a dose manda. No resto (fralda, protetor, xampu) só conta o que os dois nomes dizem. */
+const estrito = (l) => setor(l) === 'medicamentos' || setor(l) === 'vitaminas';
+const linhaDe = (indice, x) => (indice.porChave ??= new Map(indice.linhas.map((l) => [`${l.fonte}-${l.item}`, l]))).get(`${x.fonte}-${x.item}`);
+const tamanhoDe = (r) => (r.total ? { v: r.total, u: r.un } : null);
+
