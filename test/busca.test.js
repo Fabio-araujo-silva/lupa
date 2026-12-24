@@ -100,6 +100,20 @@ test('mercado: "leite" é o leite, e não o fermentado, o condensado ou o doce',
   assert.equal(maisBarato(ind, 'leite condensado')[0], 'Leite Condensado Semidesnatado 1kg');
 });
 
+test('mercado: "carne", "peixe" e "ovo" trazem os cortes, os peixes e os ovos, que quase nunca têm a palavra no nome', async () => {
+  const ind = await indice(guardar([
+    kg(p('savegnago', 'Açougue > Bovinos', 'Acém Bovino em Pedaços 1kg', 32.9), 32.9), kg(p('tenda', 'Açougue > Aves', 'Coxa e Sobrecoxa de Frango Congelada 1kg', 9.9), 9.9),
+    kg(p('savegnago', 'Mercearia > Massas', 'Macarrão Instantâneo Sabor Carne 85g', 0.5), 5.88), kg(p('tenda', 'Pet Shop > Cães', 'Alimento para Cães Adultos Carne 15kg', 89.9), 5.99),
+    kg(p('tenda', 'Congelados > Pescados', 'Sardinha Inteira Congelada Costa Sul 800g', 13.9), 17.38), kg(p('savegnago', 'Congelados > Pescados', 'Filé de Tilápia Copacol 800g', 39.9), 49.88),
+    ...['Álcool', 'Maçã', 'Limão'].map((x) => kg(p('atacadao', 'Mercearia > Vinagres', `Vinagre de ${x} Peixe 750ml`, 2.09, 'Peixe'), 2.79, 'L')),
+    kg(p('tenda', 'Hortifruti > Ovos', 'Ovos Brancos Grandes 30 Unidades', 17.99), 0.6, 'un'), kg(p('savegnago', 'Mercearia > Massas', 'Macarrão com Ovos Parafuso 500g', 2.5), 5),
+  ]), 'mercado');
+  assert.deepEqual(maisBarato(ind, 'carne').slice(0, 2), ['Coxa e Sobrecoxa de Frango Congelada 1kg', 'Acém Bovino em Pedaços 1kg']);
+  assert.deepEqual(maisBarato(ind, 'peixe').slice(0, 2), ['Sardinha Inteira Congelada Costa Sul 800g', 'Filé de Tilápia Copacol 800g']);
+  assert.ok(achar(ind, 'vinagre peixe').every((n) => n.startsWith('Vinagre')), 'com a palavra vinagre, Peixe é a marca');
+  assert.equal(maisBarato(ind, 'ovo')[0], 'Ovos Brancos Grandes 30 Unidades');
+});
+
 /** As três farmácias, cada uma do seu jeito: por substância, por classe e só "Medicamentos". */
 const dsp = (folha, nome, preco, marca) => p('drogariasp', `Medicamentos > ${folha}`, nome, preco, marca);
 const ros = (nome, preco, marca) => p('rosario', 'Medicamentos > Analgésicos e antitérmicos', nome, preco, marca);
