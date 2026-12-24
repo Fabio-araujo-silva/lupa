@@ -55,10 +55,10 @@ const vetoDe = (veto, item) => (veto instanceof Set ? veto : veto?.get(item.id) 
  * O melhor de cada mercado é o primeiro da lista. `veto`: ids de itens que a IA disse que não servem.
  */
 export function candidatos(indice, item, veto = null) {
-  const porMercado = (indice.tipo === 'farmacia' ? candidatosFarmacia : candidatosMercado)(indice, item, veto);
-  // o produto que a pessoa escolheu na ficha vem primeiro no mercado dele
   const fixa = item.fixo && chaves(indice).get(`${item.fixo.fonte}-${item.fixo.item}`);
-  if (fixa) porMercado.set(fixa.mercado, [fixa, ...(porMercado.get(fixa.mercado) || []).filter((l) => l !== fixa)]);
+  const porMercado = (indice.tipo === 'farmacia' ? candidatosFarmacia : fixa ? equivalentes : candidatosMercado)(indice, item, veto, fixa);
+  // o produto que a pessoa escolheu vem primeiro no mercado dele, se ainda está à venda
+  if (fixa?.disp) porMercado.set(fixa.mercado, [fixa, ...(porMercado.get(fixa.mercado) || []).filter((l) => l !== fixa)]);
   return porMercado;
 }
 
