@@ -272,6 +272,10 @@ fora('embutido levissimo mignoneto lombo canadense', /^embutido|levissimo|mignon
 a('creme-ricota-light', 'Creme de ricota', '145 9 - - -', 'creme', /^creme (?:de )?(?:queijo )?ricota.*light/, { un: 'g', classe: 'leite', grupo: 'creme-ricota', ...ROTULO });
 a('creme-ricota', 'Creme de ricota', '213 8.5 - - -', 'creme', /^creme (?:de )?(?:queijo )?(?:ricota|minas frescal)/, { un: 'g', classe: 'leite', ...ROTULO });
 
+// ---------- pão e raízes: ficam antes do "prato pronto", que tem pão de queijo e batata frita ----------
+classe = 'cereal';
+
+fora('pao torrada bisnaguinha', /sem gluten/); // é feito de amido: tem bem menos proteína que o de trigo
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
