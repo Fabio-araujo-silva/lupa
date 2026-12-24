@@ -67,3 +67,13 @@ test('fora de estoque, ração e limpeza não entram', () => {
   for (const n of ['Feijão Preto Barato Demais 1kg', 'Ração para Cães Sabor Frango 1kg', 'Esponja de Fibra Scotch-Brite']) assert.ok(!todos.includes(n), n);
 });
 
+test('de uma comida só, a lista é uma', () => {
+  const frango = pedir('proteina de frango mais barata');
+  assert.equal(frango.length, 1);
+  assert.equal(frango[0].titulo, 'Proteína mais barata: frango');
+  assert.deepEqual(nomes(frango[0]), ['Fígado de Frango Congelado Perdigão 1kg', 'Pé de Frango Congelado 1kg', 'Filé de Peito de Frango Seara 1kg', 'Coxa de Frango Congelada Sadia 1kg']);
+  assert.deepEqual(nomes(pedir('proteina do queijo')[0]), ['Queijo Mussarela Fatiado Frimesa 200g'], 'o empanado sabor queijo não é queijo');
+  assert.deepEqual(nomes(pedir('whey protein mais barato')[0]), ['Whey Protein Concentrado Integralmedica 900g']);
+  assert.deepEqual(nomes(pedir('proteina do arroz mais barata')[0]), ['Arroz Tipo 1 Camil 5kg'], 'quem pede a do arroz recebe a do arroz');
+});
+
