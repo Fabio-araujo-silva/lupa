@@ -240,6 +240,12 @@ const REAIS = {
     atum-ralado-natural: Atum Ralado Natural Pescador 140g
     atum-ralado: Atum Ralado em Óleo Select 140g
     atum-natural: Atum Sólido Ao Natural Coqueiro 170g
+    atum-lata: Atum Sólido Robinson Crusoe Óleo 120g
+    sardinha-ralada: Sardinha Ralada em Óleo 88 110g
+    sardinha-file-lata: Filé de Sardinha Gomes da Costa Molho de Tomate 85g
+    sardinha-tomate: Sardinha 88 Tomate - Abre Fácil 75g
+    sardinha-lata: Sardinha 88 Óleo - Abre Fácil 75g
+    peixe-empanado: Filé de tilápia empanada Seara Pescados 400g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
