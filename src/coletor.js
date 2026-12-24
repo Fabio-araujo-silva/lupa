@@ -275,5 +275,53 @@ export function criarColetor(db) {
     return linhas.map((l) => ({ token: String(l.link || '').split('/').filter(Boolean).pop() })).filter((x) => x.token);
   }
 
-  return { gravarLote, avaliarFonte, salvarItem, salvarPreco, pendentesDoTenda };
+  /** O que a loja vendia nos últimos dias, em ordem: para perguntar o preço de hoje sem reler o catálogo. */
+  const conhecidos = (fonte, dia, depois, quantos) => db.prepare(`SELECT i.id, i.id_externo AS idExterno, i.nome, i.marca, i.categoria, i.link, i.imagem,
+      p.ean, COALESCE(v.disponivel, 0) AS disponivel
+    FROM itens i JOIN produtos p ON p.id = i.produto_id LEFT JOIN vereditos v ON v.item_id = i.id AND v.fonte_id = ?1
+    WHERE i.mercado = ?2 AND i.id > ?3 AND i.visto_ultimo >= ?4 ORDER BY i.id LIMIT ?5`)
+    .all(fonte.id, fonte.mercado, depois, somaDias(dia, -LACUNA_MAX), quantos);
+
+  // ---------- código de barras, para a loja que só o mostra na página do produto ----------
+
+  /**
+   * Os produtos da loja ainda sem código de barras, começando pelos que as outras do mesmo tipo também
+   * parecem vender (mesmas palavras no mesmo tamanho): o código serve para comparar com elas.
+   */
+  async function semCodigo(fonte, dia, quantos) {
+    const recente = somaDias(dia, -LACUNA_MAX);
+    const daqui = await db.prepare(`SELECT i.id, i.id_externo AS idExterno, i.link, i.nome_norm AS nome, i.gram_total AS total, i.gram_un AS un,
+        COALESCE(v.em_oferta, 0) AS oferta
+      FROM itens i JOIN produtos p ON p.id = i.produto_id LEFT JOIN vereditos v ON v.item_id = i.id AND v.fonte_id = ?1
+      WHERE i.mercado = ?2 AND p.ean IS NULL AND i.visto_ultimo >= ?3
+        AND NOT EXISTS (SELECT 1 FROM sem_codigo s WHERE s.item_id = i.id AND s.dia >= ?4)`)
+      .all(fonte.id, fonte.mercado, recente, somaDias(dia, -SEM_CODIGO));
+    if (!daqui.length) return [];
+    const outras = await db.prepare(`SELECT i.nome_norm AS nome, i.gram_total AS total, i.gram_un AS un FROM itens i JOIN produtos p ON p.id = i.produto_id
+      WHERE i.mercado = ANY(?::text[]) AND p.ean IS NOT NULL AND i.visto_ultimo >= ?`).all(doTipo(tipoDe(fonte.mercado)).filter((m) => m !== fonte.mercado), recente);
+    const pistas = (l) => [...new Set(l.nome.split(/[^a-z0-9]+/))].filter((w) => /[a-z]{3}/.test(w)).map((w) => `${w}|${l.total}${l.un}`);
+    const conhecidas = new Set(outras.flatMap(pistas));
+    const nota = (ps) => ps.filter((p) => conhecidas.has(p)).length / (ps.length || 1);
+    return daqui.map((l) => ({ ...l, nota: nota(pistas(l)) }))
+      .sort((a, b) => b.nota - a.nota || b.oferta - a.oferta || a.id - b.id)
+      .slice(0, quantos).map(({ id, idExterno, link }) => ({ id, idExterno, link }));
+  }
+
+  /** Anota o código de barras achado: o item passa a ser o mesmo produto das outras lojas. Sem código, anota que já olhou. */
+  async function guardarCodigo(fonte, itemId, ean, dia) {
+    if (!ean) {
+      await db.prepare('INSERT INTO sem_codigo (item_id, dia) VALUES (?, ?) ON CONFLICT (item_id) DO UPDATE SET dia = excluded.dia').run(itemId, dia);
+      return;
+    }
+    await transacao(db, async () => {
+      const i = await db.prepare('SELECT produto_id AS antes, nome, marca FROM itens WHERE id = ?').get(itemId);
+      const { id } = await q.novoProdutoEan.get(ean, i.nome, i.marca, dia);
+      await db.prepare('UPDATE itens SET produto_id = ? WHERE id = ?').run(id, itemId);
+      // o cadastro sem código que ficou vazio não serve mais para nada
+      await db.prepare('DELETE FROM produtos WHERE id = ?1 AND ean IS NULL AND NOT EXISTS (SELECT 1 FROM itens WHERE produto_id = ?1)').run(i.antes);
+    });
+    if (fonte.praca) await cruzarMercados(db, fonte.praca, { itens: [itemId] });
+  }
+
+  return { gravarLote, avaliarFonte, salvarItem, salvarPreco, pendentesDoTenda, conhecidos, semCodigo, guardarCodigo };
 }
