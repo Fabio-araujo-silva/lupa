@@ -81,3 +81,22 @@ test('Drogaria São Paulo: remédios vão por faixa de preço (a VTEX para em 5.
   assert.equal(t.filter((x) => x.dados.caminho.startsWith('category-1/medicamentos')).length, 5);
   assert.ok(t.every((x) => x.tipo !== 'departamento'), 'nenhuma tarefa cai na divisão por subcategoria');
 });
+
+// ---------- sites em que o preço vem à parte (Rosário e Nissei) ----------
+
+const cartaoRosario = (id, nome, ean) => `<div data-target="pesquisa-produto-linear" data-cd-produto="${id}">
+  <a href="/x-${id}"><script src="/a.js"></script><img loading="lazy" class="w" src="https://storage.googleapis.com/retailon-publico/rosario/produto/${ean}_0_200x200.webp" alt="Imagem">
+  <span class="min-h" data-target="nome-produto">
+     ${nome}
+  </span></a></div>`;
+
+test('Rosário: lê os cartões e pula o molde em JavaScript', () => {
+  const html = 'x<div data-target="pesquisa-produto-linear" data-cd-produto="${produto_id}"><a href="/${url}"></a></div>'
+    + cartaoRosario(36192, 'Polivitam&#xED;nico Complexo B &amp; C 20 Comprimidos', '7896004772325') + cartaoRosario(38369, 'Lavitan A-Z', '7897947606517');
+  const c = rosario.lerCartoes(html);
+  assert.equal(c.length, 2);
+  assert.deepEqual(c[0], {
+    idExterno: '36192', nome: 'Polivitamínico Complexo B & C 20 Comprimidos', link: 'https://www.farmaciarosario.com.br/x-36192',
+    imagem: 'https://storage.googleapis.com/retailon-publico/rosario/produto/7896004772325_0_200x200.webp',
+  });
+});
