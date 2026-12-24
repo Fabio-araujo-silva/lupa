@@ -461,6 +461,7 @@ const CAIXA = /^(?:caixa com \d+ )?leite\b/;
 a('leite-desnatado', 'Leite desnatado', '31 3 4.7 0 0', 'leite', CAIXA, { un: 'ml', tambem: /(?<!semi ?)(?<!parcialmente )desnat|molico|magro/, nao: /semi ?desnat|semi desnat/, grupo: 'leite', ...ROTULO });
 a('leite', 'Leite', '57 3 4.5 3 0', 'leite', CAIXA, { un: 'ml', ...ROTULO });
 
+fora('iogurte danone activia', /^(?:biscoito|barra|sorvete|bala|creme|hidratante|bebida|composto|papinha)/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
