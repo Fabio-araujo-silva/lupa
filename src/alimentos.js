@@ -162,6 +162,8 @@ a('pts', 'Proteína de soja', '300 50 20 0 20', 'soja pts', /protein.*(?:texturi
 a('soja', 'Soja em grão', '446 36.5 30.2 19.9 9.3', 'soja', /^soja\b/, { un: 'g', nao: /molho|bebida|suco|oleo/, ...USDA });
 a('soja-po', 'Leite de soja em pó', '408 32.8 - - -', 'soja', /^(?:leite|extrato) (?:de )?soja.*\bpo\b/, { un: 'g', nao: /supra|preparo/, fonte: 'IBGE' });
 a('farinha-soja', 'Farinha de soja', '404 36 38.4 14.6 20.2', 'soja', /farinha (?:de )?soja/);
+a('tofu', 'Tofu', '64 6 2.1 4 0.8', 'tofu', /tofu/);
+
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
