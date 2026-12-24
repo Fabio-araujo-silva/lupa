@@ -73,6 +73,8 @@ barra('barra-probiotica', '424 26.3 39.5 20.5 4.5', /^barra.*probiotica/);
 barra('barra-3-coracoes', '454 30 34 22 -', /^barra.*3 coracoes/);
 barra('barra-best-whey', '- 23.1 - - -', /^barra.*(?:best whey|atlhetica)/, { rica: true });
 barra('barra-nutry', '427 30 50 12 -', /^barra.*(?:nutry crispy|crispy protein)/);
+barra('barra-emana', '447 30 - - -', /^barra.*emana/);
+barra('barra-everlast', '- 30 - - -', /^barra.*everlast/, { rica: true });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
