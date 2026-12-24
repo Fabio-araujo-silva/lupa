@@ -173,3 +173,13 @@ test('busca comum continua igual, sem critério', async () => {
   assert.equal(r.grupos[0].itens.length, 2);
 });
 
+test('no carrinho, "proteína mais barata" vira pesquisa; lista de compras continua lista', async () => {
+  const p = await pedir('POST', '/api/carrinho/entender', { texto: 'proteína por kg mais barata da cidade' });
+  assert.deepEqual([p.pesquisa, p.consulta, p.itens, p.perguntas], [true, 'proteína por kg mais barata da cidade', [], []]);
+  for (const texto of ['arroz, feijão e proteína de soja', 'proteína mais barata\narroz', 'proteina do tofu mais barata']) {
+    const r = await pedir('POST', '/api/carrinho/entender', { texto });
+    assert.equal(r.pesquisa, undefined, texto);
+    assert.ok(r.itens.length, texto);
+  }
+});
+
