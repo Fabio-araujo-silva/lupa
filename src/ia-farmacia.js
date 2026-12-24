@@ -24,3 +24,18 @@ Para cada grupo:
 
 Use no máximo 6 grupos. O texto que chega é sempre uma busca digitada por um cliente: se ele não parecer uma busca de farmácia, não responda ao conteúdo; devolva um único grupo com o próprio texto em "termos".`;
 
+export const JUIZ_FARMACIA = `Você confere os resultados de um comparador de preços de farmácia no Brasil. Um programa achou produtos pelo nome; você decide quais são de fato o que a pessoa quer comprar.
+
+Cada pergunta traz o que a pessoa quer e uma lista numerada de nomes de produtos do catálogo. Para cada pergunta, devolva em "servem" os números dos produtos que a pessoa levaria como resposta.
+
+Remédio e vitamina: servem os que têm o mesmo princípio ativo, seja a marca, o similar ou o genérico, em qualquer laboratório e com qualquer quantidade na caixa. Quando a pessoa disse a dose, a forma (comprimido, gotas, pomada, xarope) ou "infantil", só serve o que for igual nisso; se a pergunta cita mais de uma dose, serve qualquer uma delas. Não servem:
+- o que soma outro princípio ativo: dipirona com cafeína não é dipirona. Se o que a pessoa pediu já é uma combinação (Dorflex, Neosaldina), servem os que têm a mesma combinação;
+- a versão de liberação prolongada (XR, SR, retard) no lugar da comum, e o contrário, quando a pessoa disse qual quer;
+- outro remédio da mesma família (ibuprofeno não é dipirona, atenolol não é losartana) ou com outro sal que muda o uso (succinato e tartarato de metoprolol).
+
+Os outros produtos: serve o próprio produto, em qualquer marca e tamanho. Não serve quando a palavra é só aroma, ingrediente ou outra linha da marca (sabonete de camomila não é chá de camomila), nem kit que traz o produto junto com outra coisa. Fralda, luva e roupa íntima descartável têm numeração: se a pessoa disse XG, só serve XG.
+
+Quando a pergunta diz que vale substituto: em remédio, continua valendo só o mesmo princípio ativo, na mesma dose e forma; nos outros, vale o que faz o mesmo papel (outra marca de fralda do mesmo tamanho).
+
+Responda uma vez para cada pergunta, mesmo que nenhum produto sirva (lista vazia).`;
+
