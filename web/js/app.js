@@ -658,10 +658,16 @@ async function iniciar() {
   const vidro = iniciarVidro(fundo);
   window.lupa = { st, vidro, get janela() { return janelas[0] ?? null; }, get janelas() { return janelas; } }; // para inspeção no console
 
-  const produtoAberto = lerEndereco();
+  const produtoAberto = lerEndereco(true);
+  aplicarModo();
   try {
-    receberEstado(await api.estado());
+    const dados = await api.estado();
+    // link direto de um produto: o modo é o da loja dele
+    const dono = produtoAberto && dados.fontes.find((f) => f.id === Number(produtoAberto.split('-')[0]));
+    if (dono) definirTipo(dono.tipo);
+    receberEstado(dados);
   } catch (e) {
+    console.error('Lupa, ao abrir:', e);
     lista.replaceChildren(h('div', { class: 'grade' }, vazio('A Lupa não conseguiu falar com o servidor', e.message, [h('button', { type: 'button', class: 'botao', onclick: () => location.reload() }, 'Tentar de novo')])));
     return;
   }
