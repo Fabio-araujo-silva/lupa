@@ -77,6 +77,8 @@ barra('barra-emana', '447 30 - - -', /^barra.*emana/);
 barra('barra-everlast', '- 30 - - -', /^barra.*everlast/, { rica: true });
 barra('barra-absolut', '387 33.3 - - -', /^barra.*absolut/);
 barra('barra-black-skull', '- 26.7 - - -', /^barra.*(?:black skull|dark lab)/, { rica: true });
+barra('barra-joy', '437 31.2 31.2 - -', /^barra.*\bjoy\b/);
+barra('barra-true', '279 25.7 28.6 6.9 -', /^barra.*true/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
