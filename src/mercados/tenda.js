@@ -139,7 +139,7 @@ export async function executar(fonte, tarefa, cursor, { prazo, aoLote, acompanha
         if (e.status !== 404 && e.status !== 400) { erros++; detalhe = e.message; }
       }
       i++;
-      if (Date.now() >= prazo && i < lista.length) return { cursor: { lista, i }, paginas: i - (cursor?.i ?? 0), erros };
+      if (Date.now() >= prazo && i < lista.length) return { cursor: { lista, i }, paginas: i - (cursor?.i ?? 0), erros, detalhe };
     }
     return { cursor: null, paginas: i - (cursor?.i ?? 0), erros };
   }
