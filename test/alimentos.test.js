@@ -163,6 +163,12 @@ const REAIS = {
     feijao-carioca: Feijão Carioca Tipo 1 Máximo 1kg
     feijao-fradinho: Feijão Fradinho Camil Tipo 1 2kg
     feijao-rajado: Feijão Rajado Kicaldo Tipo 1 1kg
+    feijao-branco: Feijão Branco Broto Legal 500g
+    feijao-outros: Feijão Bolinha Broto Legal 500g
+    lentilha-pronta: Lentilha Vapza 250g
+    lentilha: Lentilha Kisabor 400g
+    grao-de-bico-pronto: Grão Bico Salsaretti 170g Lata
+    grao-de-bico: Grão-de-Bico Kicaldo 500g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
