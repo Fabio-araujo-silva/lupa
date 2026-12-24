@@ -119,3 +119,23 @@ export async function planejar(fonte) {
   return fonte.primeira_coleta ? [...tarefas, { chave: 'codigos', tipo: 'codigos', nome: 'Códigos de barras', dados: null }] : tarefas;
 }
 
+/** Abre a página de alguns produtos por dia atrás do código de barras. Se o site falhar seguido, fica para amanhã. */
+async function lerCodigos(cursor, { prazo, semCodigo, guardarCodigo }) {
+  const fila = cursor?.fila ?? await semCodigo(CODIGOS_POR_DIA);
+  let paginas = 0, falhas = 0;
+  while (fila.length) {
+    const { id, idExterno, link } = fila.shift();
+    let codigo = null;
+    try {
+      codigo = lerCodigo((await getPagina(link, { tentativas: 1, timeout: 20_000 })).texto, idExterno);
+      falhas = 0;
+    } catch {
+      if (++falhas === 3) break;
+    }
+    await guardarCodigo(id, codigo);
+    paginas++;
+    if (fila.length && Date.now() >= prazo) return { cursor: { fila }, paginas, erros: 0 };
+  }
+  return { cursor: null, paginas, erros: 0 };
+}
+
