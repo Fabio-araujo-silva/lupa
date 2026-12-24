@@ -107,6 +107,10 @@ export function criarColeta(db, { aoAtualizar } = {}) {
     }
   }
 
+  /** Site que recusa um pedido atrás do outro: não se insiste. O que faltou é o primeiro da próxima coleta. */
+  const deixarEmPaz = (fonte, dia) => db.prepare(`UPDATE tarefas SET estado = 'falhou', detalhe = 'o site recusou as anteriores'
+    WHERE fonte_id = ? AND dia = ? AND estado = 'pendente' AND tipo <> 'avaliar'`).run(fonte.id, dia);
+
   /** Última tarefa da loja: decide se a coleta valeu e refaz os vereditos. */
   async function concluir(fonte, dia) {
     const col = await db.prepare(`SELECT * FROM coletas WHERE fonte_id = ? AND dia = ? ORDER BY id DESC LIMIT 1`).get(fonte.id, dia);
