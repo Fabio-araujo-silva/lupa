@@ -396,6 +396,8 @@ crua('paleta-suina-sem-osso', 'Paleta suína sem osso', '236 17.2 0 18 0', 'pale
 crua('paleta-suina', 'Paleta suína com osso', '236 17.2 0 18 0', 'paleta', /paleta.*suin/, { com: 0.75, ...USDA });
 crua('lombo-temperado', 'Lombo suíno temperado', '155 14 0.5 11 0', 'lombo', /^lombo.*temperado/, { ...ROTULO });
 crua('lombo', 'Lombo suíno', '176 22.6 0 8.8 0', 'lombo', /^lombo/, { nao: /bacalhau/ });
+crua('mignon-suino', 'Filé mignon suíno', '90 14 0.5 3.5 0', 'mignon', /mignon.*suin/, { ...ROTULO });
+crua('recorte-suino', 'Recorte suíno', '308 14 0 28 0', 'recorte', /recorte.*suin/, { ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
