@@ -46,3 +46,16 @@ export function categoriaDe(caminho) {
   return [NOME_SETOR[setorDoCaminho(caminho, SETORES) ?? 'outros'], nomeDaCategoria(nome)].join(' > ');
 }
 
+/** Os cartões da página de categoria. */
+export function lerCartoes(html) {
+  const out = [];
+  for (const bloco of html.split('data-target="pesquisa-produto-linear" data-cd-produto="').slice(1)) {
+    const id = bloco.match(/^(\d+)"/)?.[1]; // o primeiro bloco é um molde em JavaScript, sem número
+    const nome = semHtml(bloco.match(/data-target="nome-produto">([\s\S]*?)<\/span>/)?.[1]);
+    const link = bloco.match(/href="(\/[^"]+)"/)?.[1];
+    if (!id || !nome || !link) continue;
+    out.push({ idExterno: id, nome, link: BASE + link, imagem: bloco.match(/<img loading="lazy"[^>]*?src="(https:[^"]+)"/)?.[1] ?? null });
+  }
+  return out;
+}
+
