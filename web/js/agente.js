@@ -496,7 +496,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     const porM = s.resp?.porMercado || [];
     const maior = Math.max(1, ...porM.map((m) => m.total));
     const menorCheio = porM.filter((m) => m.faltam === 0).sort((a, b) => a.total - b.total)[0];
-    const comparar = h('div', { class: 'ag-comparar', 'aria-label': 'O pedido inteiro em cada mercado' }, h('div', { class: 'ag-comparar-t' }, 'O pedido inteiro em cada mercado'), ...porM.map((m) => {
+    const comparar = h('div', { class: 'ag-comparar', 'aria-label': diz('emCada') }, h('div', { class: 'ag-comparar-t' }, diz('emCada')), ...porM.map((m) => {
       const barra = h('i');
       requestAnimationFrame(() => requestAnimationFrame(() => { barra.style.transform = `scaleX(${m.total / maior})`; }));
       return h('div', { class: `ag-barra-m${m === menorCheio ? ' melhor' : ''}`, 'data-mercado': m.mercado },
@@ -523,14 +523,14 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     });
 
     // adicionar mais itens (passa pela IA e entra no mesmo carrinho)
-    const novo = h('input', { type: 'text', placeholder: 'Adicionar mais: "e um pacote de café"', 'aria-label': 'Adicionar itens' });
+    const novo = h('input', { type: 'text', placeholder: diz('maisItens'), 'aria-label': 'Adicionar itens' });
     const add = h('button', { class: 'ag-secundario', type: 'button' }, '+ Adicionar');
     const adicionar = async () => {
       const t = novo.value.trim();
       if (!t) return;
       add.disabled = true; novo.disabled = true;
       try {
-        const r = await api.entender(t);
+        const r = await api.entender(t, s.tipo);
         const ids = new Set(s.itens.map((x) => x.id));
         const extras = (r.itens || []).map((x) => { let id = x.id; while (ids.has(id)) id += '2'; ids.add(id); return { ...x, id }; });
         if (!extras.length) { aviso('Não achei itens nisso.'); return; }
