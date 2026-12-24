@@ -223,6 +223,7 @@ export function lerVariantes(nome) {
   return {
     // "diclofenaco sódico" e "diclofenaco de sódio" são o mesmo sal
     sal: todos(SAL).map((s) => s.replace(/[ao]$/, '').replace(/^(sodi|potassi)$/, '$1c')),
+    insulina: acaoDaInsulina(t),
     tam: VESTE.test(t) ? todos(TAMANHOS) : [],
     fps: todos(FPS),
   };
