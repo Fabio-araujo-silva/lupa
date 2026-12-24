@@ -169,6 +169,10 @@ const REAIS = {
     lentilha: Lentilha Kisabor 400g
     grao-de-bico-pronto: Grão Bico Salsaretti 170g Lata
     grao-de-bico: Grão-de-Bico Kicaldo 500g
+    ervilha-seca: Ervilha Da Terrinha Partida 350g
+    ervilha-congelada: Ervilha Congelada De Marchi 1,02kg
+    ervilha-lata: Ervilha Sachê Fugini 170g
+    tremoco: Tremoço em Conserva La Violetera 300g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
