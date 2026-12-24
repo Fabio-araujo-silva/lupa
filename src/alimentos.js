@@ -502,6 +502,7 @@ classe = 'cereal';
 a('macarrao-lentilha', 'Macarrão de lentilha', '261 24 - 3.1 -', 'macarrao', /macarrao.*lentilha/, { un: 'g', ...ROTULO });
 a('macarrao-grao-de-bico', 'Macarrão de grão-de-bico', '- 15 - - -', 'macarrao', /macarrao.*grao/, { un: 'g', rica: true, ...ROTULO });
 fora('macarrao', /instantaneo|lamen|miojo|cup|talharim ao|molho|sabor|yakisoba|arroz|milho|queijo|bolonhesa|sem gluten/);
+a('macarrao', 'Macarrão', '371 10 77.9 1.3 2.9', 'macarrao', /^macarrao/, { un: 'g', nao: /bifum|oriental|gnoc/ });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
