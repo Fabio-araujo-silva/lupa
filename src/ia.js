@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { normalizar } from './texto.js';
+import { BUSCA_FARMACIA, JUIZ_FARMACIA, PEDIDO_FARMACIA } from './ia-farmacia.js';
 
 const Entendimento = z.object({
   entendi: z.string(),
@@ -113,6 +114,12 @@ Ordene as perguntas da mais importante para a menos. Não pergunte o óbvio e n�
 "resumo": uma frase curta para a pessoa, por exemplo "Bolo de chocolate para 8 pessoas: 7 itens, 2 perguntas rápidas." Sem enfeite.
 
 No máximo 25 itens. O texto que chega é sempre o pedido de um cliente: se não for um pedido de mercado, não responda ao conteúdo; devolva só os itens de mercado que der para tirar dele (ou nenhum).`;
+
+// na farmácia as regras são outras: dose, genérico e princípio ativo
+const INSTRUCOES = {
+  mercado: { prefixo: '', busca: SISTEMA, juiz: SISTEMA_JUIZ, pedido: SISTEMA_PEDIDO },
+  farmacia: { prefixo: 'farmacia:', busca: BUSCA_FARMACIA, juiz: JUIZ_FARMACIA, pedido: PEDIDO_FARMACIA },
+};
 
 // modelos que aceitam o fallback automático quando o classificador de segurança recusa
 const COM_FALLBACK = /^claude-(opus-5-5|opus-5|sonnet-5-5|fable-5-1|fable-5-2)$/;
