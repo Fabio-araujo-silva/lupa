@@ -320,6 +320,8 @@ crua('merluza', 'Filé de merluza', '89 16.6 0 2 0', 'merluza', /merluza/);
 crua('panga', 'Filé de panga', '- 12.5 0 1.1 0', 'panga', /\bpanga\b/, { rica: true, ...ROTULO });
 crua('polaca-salgada', 'Polaca salgada', '100 22 0 1.3 0', 'polaca', /\bsalgad[ao].*polaca|polaca.*\bsalgad[ao]/, { ...ROTULO });
 crua('polaca', 'Filé de polaca', '56 12.2 0 0.4 0', 'polaca', /\bpolaca\b/, { ...ROTULO });
+crua('saithe-posta', 'Saithe em posta', '85 18.3 0 1.3 0', 'saithe', /posta.*saithe|saithe.*posta/, { com: 0.55, ...ROTULO });
+crua('saithe', 'Saithe', '85 18.3 0 1.3 0', 'saithe', /\bsaithe\b/, { ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
