@@ -254,6 +254,11 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const resolverEm = (i) => resolver(ind, i, { mercado, ordenar, serve: ordenar === 'desconto' ? (l) => l.anuncia : null });
     let grupos = resolverEm(interp);
     const vazio = (gs) => gs.every((g) => !g.itens.length);
+    const semOferta = ordenar === 'desconto' && vazio(grupos);
+    if (semOferta) { // nada em oferta: mostra o mais barato, e diz isso
+      ordenar = 'unidade';
+      grupos = resolverEm(interp);
+    }
 
     if (interp.modo === 'ia' && vazio(grupos)) {
       const simples = interpretarSimples(ind, consulta);
@@ -314,6 +319,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const ordem = ORDENADA[ordenar]?.(tipo);
     const jaDisse = interp.modo === 'ia' && interp.ordenar === ordenar; // foi a IA que leu o critério, e ela o explica
     const entendi = [
+      semOferta ? 'Nada disso em oferta hoje.' : '',
       ordem && interp.generica ? '' : interp.entendi,
       jaDisse ? '' : ordem?.frase, crit?.mercado ? `Só ${tipo === 'farmacia' || mercado === 'americanas' ? 'na' : 'no'} ${MERCADOS[mercado].nome}.` : '',
     ].filter(Boolean).join(' ');
