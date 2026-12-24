@@ -2,6 +2,7 @@
 // placa de vídeo compõe sem refazer a página e a cena segue a 60 fps mesmo com a rede trabalhando.
 
 import { h, s, nomeMercado, doMercado } from './util.js';
+import { diz } from './modo.js';
 
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -88,7 +89,7 @@ export function cenaLendo(texto) {
   const status = h('div', { class: 'ag-status', role: 'status' });
   const barra = h('div', { class: 'ag-barra' }, h('i'));
   const el = h('div', { class: 'ag-cena' }, papel, status, barra);
-  const frases = revezar(status, ['Lendo o seu pedido…', 'Separando os itens…', 'Pensando nas quantidades…', 'Vendo o que vale perguntar…', 'Traduzindo para o nome da gôndola…']);
+  const frases = revezar(status, ['Lendo o seu pedido…', 'Separando os itens…', 'Pensando nas quantidades…', 'Vendo o que vale perguntar…', diz('traduzindo')]);
   const prog = progresso(barra);
   return { el, pronto: async () => { prog.fim(); frases.trocar('Entendi!'); await espera(350); }, parar: () => { frases.parar(); prog.parar(); } };
 }
@@ -118,8 +119,7 @@ export function cenaCaixa(emojis, mercados, { frases: textos } = {}) {
   const barra = h('div', { class: 'ag-barra' }, h('i'));
   const el = h('div', { class: 'ag-cena' }, loja, status, barra);
   const frases = revezar(status, textos || [
-    ...mercados.map((m) => `Procurando nas gôndolas ${doMercado(m)}…`),
-    'Comparando o preço por quilo e por litro…', 'Conferindo o tamanho das embalagens…', 'Montando o carrinho mais barato…',
+    ...mercados.map((m) => diz('procurando', doMercado(m))), ...diz('comparando'), 'Montando o carrinho mais barato…',
   ], 1500);
   const prog = progresso(barra);
 
