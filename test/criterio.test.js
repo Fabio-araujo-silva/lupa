@@ -62,3 +62,11 @@ test('o que tem de ficar de fora', () => {
   assert.deepEqual(lerComidas('iogurte zero acucar')[0].exige, ['acucar']);
 });
 
+test('fibra, carboidrato e caloria: só com o pedido de comparar, porque também são nome de outras coisas', () => {
+  confere({
+    'fibra mais barata': 'fibra:', 'alimentos ricos em fibras': 'fibra:', 'aveia fibra mais barata': 'fibra: aveia',
+    'carboidrato mais barato': 'carboidrato:', 'caloria mais barata': 'kcal:', 'mais calorias por real': 'kcal:',
+    'fibra': null, 'esponja de fibra': null, 'baixo carboidrato': null, 'zero carboidrato': null, 'cerveja baixa caloria': null, 'sem fibra': null,
+  });
+});
+
