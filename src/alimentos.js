@@ -224,6 +224,8 @@ classe = 'peixe';
 
 a('pate-atum', 'Patê de atum', '165 9 9.8 9.9 -', 'pate', /^pate.*atum|^pate.*coqueiro/, { un: 'g', ...ROTULO });
 a('file-atum-lata', 'Atum em lata', '207 28.3 0 10.2 0', 'atum', /^files? (?:de )?atum/, { un: 'g', especial: 'lata', grupo: 'atum-lata', ...ROTULO });
+a('atum-ralado-tomate', 'Atum em lata', '99 15 0 4.3 -', 'atum', /^atum.*tomate/, { un: 'g', especial: 'lata', grupo: 'atum-lata', ...ROTULO });
+a('atum-ralado-natural', 'Atum em lata', '75 14.3 0 1.3 0', 'atum', /^atum.*(?:ralado.*natural|natural.*ralado|sache|pouch)/, { un: 'g', especial: 'lata', grupo: 'atum-lata', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
