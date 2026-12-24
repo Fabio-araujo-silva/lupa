@@ -26,7 +26,7 @@ const CLASSE = 'analgesicos?|antitermicos?|anti ?inflamatorios?|anti ?alergicos?
   + 'antitussigenos?|antidiarreicos?|antiemeticos?|anti ?hipertensivos?|anti ?hemorroidarios?|anticoncepciona(?:l|is)|descongestionantes?(?: nasal)?|expectorantes?|laxantes?|calmantes?|'
   + 'digestivos?|probioticos?|hepatoprotetor|protetor hepatico|anestesicos?|relaxantes? musculares?|relaxante muscular|cicatrizantes?|reidratantes?(?: oral)?|fitoterapicos?|homeopaticos?|'
   + 'medicamento|suplemento(?: alimentar| vitaminico| mineral| nutricional)*|polivitaminicos?|regulador intestinal|lubrificante(?: ocular| oftalmico)?|topico|garganta|tosse';
-const FORMA = 'comprimidos?|capsulas?|drageas?|gotas?|xarope|solucao|suspensao|spray|aeross?ol|creme|pomada|gel|locao|pastilhas?|saches?|envelopes?|granulado|po|colirio|ampolas?|injetavel|'
+const FORMA = 'comprimidos?|capsulas?|drageas?|gotas?|xarope|solucao|suspensao|spray|aeross?ol|creme|pomada|gel|locao|shampoo|xampu|kit|pastilhas?|saches?|envelopes?|granulado|po|colirio|ampolas?|injetavel|'
   + 'oral|nasal|oftalmic[ao]|vaginal|dermatologic[ao]';
 const IDADE = 'adulto|infantil|pediatrico';
 const COMECO = new RegExp(`^(?:(?:${CLASSE}|${FORMA}|${IDADE}|e|de|para|em|com) )+(?=[a-z])`);
