@@ -219,6 +219,11 @@ a('ovo-codorna-conserva', 'Ovo de codorna em conserva', '130 11 - - -', 'codorna
 a('ovo-codorna', 'Ovo de codorna', '177 13.1 0.8 12.7 0', 'codorna', /^ovos?.*codorna/, { especial: 'ovo' });
 a('ovo', 'Ovo', '143 12.6 1.6 8.9 0', 'ovo ovos', /^ovos?\b/, { especial: 'ovo' });
 
+// ---------- peixe em lata ----------
+classe = 'peixe';
+
+a('pate-atum', 'Patê de atum', '165 9 9.8 9.9 -', 'pate', /^pate.*atum|^pate.*coqueiro/, { un: 'g', ...ROTULO });
+a('file-atum-lata', 'Atum em lata', '207 28.3 0 10.2 0', 'atum', /^files? (?:de )?atum/, { un: 'g', especial: 'lata', grupo: 'atum-lata', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
