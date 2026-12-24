@@ -504,14 +504,14 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     const porM = s.resp?.porMercado || [];
     const maior = Math.max(1, ...porM.map((m) => m.total));
     const menorCheio = porM.filter((m) => m.faltam === 0).sort((a, b) => a.total - b.total)[0];
-    const comparar = h('div', { class: 'ag-comparar', 'aria-label': diz('emCada') }, h('div', { class: 'ag-comparar-t' }, diz('emCada')), ...porM.map((m) => {
+    const comparar = porM.length ? h('div', { class: 'ag-comparar', 'aria-label': diz('emCada') }, h('div', { class: 'ag-comparar-t' }, diz('emCada')), ...porM.map((m) => {
       const barra = h('i');
       requestAnimationFrame(() => requestAnimationFrame(() => { barra.style.transform = `scaleX(${m.total / maior})`; }));
       return h('div', { class: `ag-barra-m${m === menorCheio ? ' melhor' : ''}`, 'data-mercado': m.mercado },
         h('span', { class: 'nome' }, h('i', { class: 'ponto', 'data-mercado': m.mercado }), nomeMercado(m.mercado)),
         h('span', { class: 'ag-trilho' }, barra),
         h('span', { class: 'v' }, brl(m.total), m.faltam ? h('small', null, `faltam ${m.faltam}`) : null));
-    }));
+    })) : null;
 
     // itens agrupados por mercado
     const grupos = new Map();
