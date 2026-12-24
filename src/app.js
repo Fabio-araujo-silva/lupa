@@ -206,7 +206,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       const nao = await conferir(gs.map((g) => ({
         chave: chaveDe(g), itens: g.itens.map((x) => x.item),
         quer: `a pessoa buscou «${consulta}». ${interp.entendi || ''} Grupo: ${g.titulo}${g.marca ? ` (marca ${g.marca})` : ''}.`,
-      })), pode);
+      })), pode, tipo);
       return gs.map((g) => {
         const fora = nao.get(chaveDe(g));
         if (!fora?.size) return g;
@@ -220,13 +220,13 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     // voltar (uma vez por dia para cada busca; no máximo 15 s de espera)
     let aoVivo = false;
     const vazios = grupos.filter((g) => !g.itens.length);
-    const chaveVivo = `${hojeSP()}|${normalizar(consulta)}|${mercado || ''}`;
+    const chaveVivo = `${hojeSP()}|${tipo}|${normalizar(consulta)}|${mercado || ''}`;
     if (vazios.length && !config.demo && !tentouAoVivo.has(chaveVivo)) {
       tentouAoVivo.add(chaveVivo);
       const daIA = (interp.grupos || []).filter((g) => vazios.some((v) => v.titulo === g.titulo)).map((g) => g.termos?.[0] || g.marca);
       const termos = [...new Set([...daIA, consulta].filter(Boolean).map((t) => normalizar(t)))].slice(0, 2);
       const dia = hojeSP();
-      const fontes = (await fontesAtivas(db, praca.slug)).filter((f) => !mercado || f.mercado === mercado);
+      const fontes = (await fontesAtivas(db, praca.slug)).filter((f) => (mercado ? f.mercado === mercado : tipoDe(f.mercado) === tipo));
       const perguntar = Promise.all(fontes.map(async (f) => {
         for (const termo of termos) {
           try {
