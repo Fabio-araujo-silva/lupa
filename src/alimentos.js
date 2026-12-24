@@ -151,6 +151,9 @@ a('nutren-senior-pronto', 'Nutren Senior', '- 8 - - -', 'nutren', /nutren senior
 a('nutren-control-pronto', 'Nutren Control', '- 7.5 - - -', 'nutren', /nutren control/, { un: 'ml', grupo: 'nutren-control', rica: true, ...ROTULO });
 a('ensure-pronto', 'Ensure', '150 9.1 - - -', 'ensure', /ensure plus/, { un: 'ml', grupo: 'ensure', ...ROTULO });
 fora('nutren sustagen ensure nutridrink suprasenior glucerna trophic isosource', /nutren|sustagen|ensure|nutridrink|suprasenior|glucerna|trophic|isosource/);
+lataDe('albumina', 'Albumina', '346 78.6 7.9 0.4 0', 'albumina', /albumina/);
+lataDe('caseina', 'Caseína', '431 66.7 23 8 0', 'caseina', /caseina/);
+
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
