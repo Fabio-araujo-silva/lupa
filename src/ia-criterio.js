@@ -4,4 +4,5 @@
 
 export const CRITERIO = `"ordenar": como a lista deve vir.
 - "relevancia": o normal, quando a pessoa só disse o que quer.
+- "preco": ela quer a embalagem que custa menos ("o whey de menor valor", "algo até 10 reais").
 "nutriente": "proteina", "fibra", "carboidrato" ou "kcal" quando "ordenar" é "nutriente"; senão, null.`;
