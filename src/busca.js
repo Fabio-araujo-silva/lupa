@@ -250,6 +250,11 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     return substancias.has(de(l)) && (!todosComDose || termos.some((x) => (!x.doses || temDoses(l, x.doses)) && (!x.numero || temNumero(l.n, x.numero))));
   };
 
+  // remédio pedido pela substância ("loratadina"): quem é só ela vem antes das associações
+  const pedida = indice.tipo !== 'farmacia' ? null
+    : grupo.substancia || termos.map(({ t }) => (principiosDe(indice).conhece(t) ? principiosDe(indice).doNome(t)?.chave : null)).find(Boolean) || null;
+  const pureza = (l) => (pedida && setorDaLinha(l) === 'medicamentos' ? (principiosDe(indice).de(l) === pedida ? 1 : 0.6) : null);
+
   const saida = [];
   for (const l of indice.linhas) {
     if (mercado && l.mercado !== mercado) continue;
@@ -267,7 +272,7 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     else faixa = 0;
     if (!faixa) continue;
     // fora de categoria dominante, um acerto direto vale um pouco menos (ex.: "leite" em "doce de leite")
-    const forca = direto ? direto * (dominantes.size && l.fina && !dominantes.has(l.k) ? 0.8 : 1) : 0.5;
+    const forca = direto ? pureza(l) ?? direto * (dominantes.size && l.fina && !dominantes.has(l.k) ? 0.8 : 1) : 0.5;
     saida.push({ l, faixa, forca });
   }
   saida.sort((a, b) =>
