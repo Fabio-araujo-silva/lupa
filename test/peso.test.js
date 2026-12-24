@@ -109,6 +109,18 @@ test('o tamanho é o que a loja cobra, mesmo quando o nome diz outra coisa', asy
   assert.equal((await veredito(3)).unit, 50);
 });
 
+test('peso 1 não preenchido pela loja: vale o tamanho do nome, se for menor', async () => {
+  await coletor.gravarLote(fonte, [
+    porPeso(4, 'Panetone Frutas Tradicional 400g Poli', 11.95, 1),
+    porPeso(5, 'Banana Prata 1,5kg', 9.45, 1), // aqui a loja cobra 1 kg mesmo
+    porPeso(6, 'Tender Suíno Gourmet', 67.9, 1),
+  ], '2026-12-01');
+  const porQuilo = async (externo) => Math.round((await veredito(externo)).unit * 100) / 100;
+  assert.equal(await porQuilo(4), 29.88);
+  assert.equal(await porQuilo(5), 9.45);
+  assert.equal(await porQuilo(6), 67.9);
+});
+
 test('nome que termina em "Kg", sem número: o preço é o do quilo', () => {
   const le = (nome) => { const r = extrairGramatura(nome); return [r.total, r.un, r.confianca]; };
   assert.deepEqual(le('Fígado Bovino Congelado Kg'), [1000, 'g', 'media']);
