@@ -314,6 +314,8 @@ crua('camarao', 'Camarão', '47 10 0 0.5 0', 'camarao', /camarao/);
 crua('bacalhau-posta', 'Bacalhau em posta', '100 22 0 1.3 0', 'bacalhau', /bacalhau.*post|posta.*bacalhau|bacalhau.*(?:morhua|pele|peca)/, { com: 0.55, nao: /dessalgado.*lombo|lombo.*dessalgado/ });
 crua('bacalhau', 'Bacalhau', '84 18 0 1.3 0', 'bacalhau', /bacalhau/, { nao: /tipo bacalhau/ });
 crua('tilapia-costela', 'Costela de tilápia', '107 17.6 0 3.3 0', 'tilapia', /costela.*tilapia|tilapia.*costela/, { com: 0.51, ...USDA });
+crua('tilapia-posta', 'Tilápia em posta', '94 17.6 0 2.1 0', 'tilapia', /post.*tilapia|tilapia.*(?:post|petisco)/, { com: 0.7, ...USDA });
+crua('tilapia', 'Filé de tilápia', '93 18 0 2.3 0', 'tilapia', /tilapia/, { ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
