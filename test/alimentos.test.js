@@ -290,6 +290,11 @@ const REAIS = {
     apresuntado: Apresuntado Frimesa Fatiado 200g
     mortadela: Mortadela Sadilar Familiar 1kg
     salame: Salame Sweet Chili Salamito Sadia 36g
+    copa: Copa Speciale Sadia 675g
+    pate: Patê de Presunto Sadia 100g
+    peito-peru: Peito de Peru Defumado Fatiado Sadia 200g
+    fiambre: Fiambre Bovino Kitut 320g
+    lombo-cozido: Embutido Lombo Cozido Levíssimo Seara 210g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
