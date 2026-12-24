@@ -92,6 +92,7 @@ function criarEscrita(linhas) {
     m.delete(n);
     if (!m.size) continue;
     const forma = maisVotada(m);
+    if (/íc[oa]s?$/.test(forma)) continue; // "proteíco" não existe: nenhuma palavra termina em -íco
     if (m.get(forma) * 20 >= semAcento) palavras.set(n, forma);
   }
   const marcas = new Map();
