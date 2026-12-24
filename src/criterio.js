@@ -47,3 +47,11 @@ const MOLDURA = new Set(`a o as os um uma uns umas de da do das dos em no na nos
   item itens produto produtos coisa coisas alimento alimentos comida comidas opcao opcoes marca marcas tipo tipos cada todo todos
   toda todas mais maior maiores melhor melhores preco precos valor valores ranking top so sozinho sozinhos ordem`.split(/\s+/));
 
+/** Tira das pontas as palavras de moldura: "do peito de frango" -> "peito de frango". */
+function semMoldura(t) {
+  const ws = t.split(' ').filter(Boolean);
+  while (ws.length && MOLDURA.has(ws[0])) ws.shift();
+  while (ws.length && MOLDURA.has(ws.at(-1))) ws.pop();
+  return ws.join(' ');
+}
+
