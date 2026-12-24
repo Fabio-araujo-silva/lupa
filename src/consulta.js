@@ -251,5 +251,5 @@ export function criarConsultas(db, { foto = () => null } = {}) {
     }));
   }
 
-  return { ofertas, cartoes, cartoesDe, produto, resumo };
+  return { ofertas, cartoes, cartoesDe, produto, resumos };
 }
