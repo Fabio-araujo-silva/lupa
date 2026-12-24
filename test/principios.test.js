@@ -1,0 +1,44 @@
+// A busca de remédio não pode confundir substâncias. Os nomes e as categorias são reais, das três farmácias.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { casarGrupo, criarIndice, principiosDe } from '../src/busca.js';
+import { nomeCurto } from '../src/principios.js';
+import { lerRemedio, lerVariantes, separarDose, variantesBatem } from '../src/remedio.js';
+import { normalizar } from '../src/texto.js';
+
+const FONTE = { drogariasp: 5, rosario: 6, nissei: 7 };
+let item = 0;
+const p = (mercado, categoria, nome, extra = {}) => ({
+  fonte: FONTE[mercado], item: ++item, mercado, nome, marca: null, categoria, n: normalizar(nome), m: '',
+  c: categoria.split(' > ').map(normalizar).join(' > '), preco: 10, unit: null, un: null, ordem: 0, oferta: 0, disp: 1, p: item, ...extra,
+});
+const indice = (linhas) => criarIndice({ prepare: () => ({ all: async () => linhas }) }, 'sao-carlos', 'farmacia');
+const achados = (ind, termos) => casarGrupo(ind, { termos, evitar: [] }).itens.map((x) => ind.linhas.find((l) => l.item === x.item).nome);
+
+const ENALAPRIL = 'Medicamentos > Maleato de Enalapril';
+const linhas = [
+  p('drogariasp', ENALAPRIL, 'Maleato de Enalapril 5mg Genérico EMS 30 Comprimidos'),
+  p('drogariasp', ENALAPRIL, 'Maleato de Enalapril 10mg Genérico EMS 30 Comprimidos'),
+  p('drogariasp', ENALAPRIL, 'Renitec Maleato De Enalapril 5mg 30 Comprimidos'),
+  p('drogariasp', ENALAPRIL, 'Eupressin 5mg 30 Comprimidos'), // só a categoria diz o que é
+  p('drogariasp', ENALAPRIL, 'Olanzapina 5mg Genérico Biolab 30 Comprimidos'), // arquivada errado pelo próprio site
+  p('drogariasp', 'Medicamentos > Olanzapina', 'Olanzapina 10mg Genérico Biolab 30 Comprimidos'),
+  p('drogariasp', 'Medicamentos > Hidroclorotiazida', 'Hidroclorotiazida 25mg Genérico Medley 30 Comprimidos'),
+  p('drogariasp', 'Medicamentos > Espironolactona', 'Aldactone Espironolactona 25mg 30 Comprimidos'),
+  p('drogariasp', 'Medicamentos > Outros medicamentos', 'Produto Misterioso 25mg 30 Comprimidos'),
+  // a Rosário arquiva pela classe: dois terços dos diuréticos dela são hidroclorotiazida
+  ...['EMS', 'Medley', 'Cimed', 'Teuto'].map((lab) => p('rosario', 'Medicamentos > Diuréticos', `Hidroclorotiazida 25mg ${lab} 30Comprimidos`)),
+  p('rosario', 'Medicamentos > Diuréticos', 'Aldactone 25Mg 30Comprimidos'),
+  p('rosario', 'Medicamentos > Diuréticos', 'Diurix 25Mg 30Comprimidos'),
+];
+
+test('categoria não troca um remédio por outro', async () => {
+  const ind = await indice(linhas);
+  const enalapril = achados(ind, ['enalapril']);
+  assert.ok(enalapril.includes('Eupressin 5mg 30 Comprimidos'), 'a categoria ainda ajuda quando o nome não diz a substância');
+  assert.ok(!enalapril.some((n) => /Olanzapina/.test(n)));
+  const hidro = achados(ind, ['hidroclorotiazida']);
+  assert.equal(hidro.length, 5);
+  assert.ok(hidro.every((n) => /^Hidroclorotiazida/.test(n)), 'da mesma classe não quer dizer o mesmo remédio');
+});
