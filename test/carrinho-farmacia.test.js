@@ -139,3 +139,13 @@ test('produto escolhido na ficha é achado nas outras pelo nome de verdade', asy
   assert.ok(r.trocas.includes('Dipirona 1g 10 Comprimidos Cimed Genérico'), 'o genérico aparece para trocar');
   assert.ok(!r.trocas.some((n) => /Tylenol/.test(n)));
 });
+
+test('o mesmo código de barras vale com o nome escrito de outro jeito', async () => {
+  const C = 'Medicamentos > Hepatoprotetores';
+  const ind = await indice([
+    p('drogariasp', 'Medicamentos > Silimarina', 'Hepatoprotetor Silimalon 100mg + 70mg 30 Comprimidos Revestidos', 60, { p: 9001 }),
+    p('rosario', C, 'Silimalon 100Mg 30Drageas', 52, { p: 9001 }),
+  ]);
+  const base = ind.linhas[0];
+  assert.equal(montar(ind, pedir(base.nome, { fixo: { fonte: base.fonte, item: base.item } })).rosario, 'Silimalon 100Mg 30Drageas');
+});
