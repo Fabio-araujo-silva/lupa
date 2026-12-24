@@ -43,3 +43,20 @@ function principioAtivo(p) {
   return ativos.sort((a, b) => a.localeCompare(b, 'pt-BR')).join(' + ');
 }
 
+export function mapear(p) {
+  const r = mapearProduto(p, { base: BASE, vendedor: (s) => String(s.sellerId) === VENDEDOR });
+  if (!r || !r.disponivel) return null;
+  const departamento = r.categoria.split(' > ')[0];
+  const setor = SETOR_DO_DEPARTAMENTO.get(slugDe(departamento)) ?? 'outros';
+  // remédio é arquivado pelo princípio ativo: a busca por "novalgina" acha as outras dipironas
+  const dentro = setor === 'medicamentos' ? principioAtivo(p) ?? 'Outros medicamentos' : departamento;
+  r.categoria = [NOME_SETOR[setor], dentro].filter(Boolean).join(' > ');
+
+  const oferta = p.items[0].sellers.find((s) => String(s.sellerId) === VENDEDOR).commertialOffer;
+  const promo = (oferta.teasers || []).map((t) => porQuantidade(t.name, r.preco)).find(Boolean);
+  r.selo = promo?.selo ?? null;
+  r.precoAtacado = promo?.preco ?? null;
+  r.qtdAtacado = promo?.qtd ?? null;
+  return r;
+}
+
