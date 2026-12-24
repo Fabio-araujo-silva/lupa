@@ -74,3 +74,10 @@ export function planejarVitrine(fonte, categorias) {
   return primeira ? lista : [{ chave: 'precos', tipo: 'precos', nome: 'Preços de hoje', dados: null }, ...lista];
 }
 
+/** Junta o que se sabe do produto com o preço de agora. Sem preço, não há o que gravar. */
+function juntar(produto, preco) {
+  if (!preco) return null;
+  const achado = Object.fromEntries(Object.entries(preco).filter(([, v]) => v !== null && v !== undefined));
+  return { ean: null, marca: null, categoria: null, precoDe: null, selo: null, precoAtacado: null, qtdAtacado: null, ...produto, ...achado };
+}
+
