@@ -119,6 +119,6 @@ export async function cruzarMercados(db, praca, o = {}) {
 export async function resumoDaCidade(db, praca, tipo = 'mercado') {
   const r = await db.prepare(`SELECT COUNT(*) FILTER (WHERE v.cidade = 1) AS menor, COUNT(*) FILTER (WHERE v.cidade = -1) AS outro
     FROM vereditos v JOIN fontes f ON f.id = v.fonte_id
-    WHERE f.praca = ? AND f.ativa = 1 AND v.em_oferta = 1`).get(praca);
+    WHERE f.praca = ? AND f.ativa = 1 AND f.mercado = ANY(?::text[]) AND v.em_oferta = 1`).get(praca, doTipo(tipo));
   return { menor: r.menor, outro: r.outro, comparadas: r.menor + r.outro };
 }
