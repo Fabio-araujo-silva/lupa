@@ -212,7 +212,8 @@ export function lerVariantes(nome) {
   const t = limpar(nome);
   const todos = (r) => [...new Set([...t.matchAll(r)].map((m) => m[1] ?? m[0]))];
   return {
-    sal: todos(SAL).map((s) => s.replace(/[ao]$/, '')),
+    // "diclofenaco sódico" e "diclofenaco de sódio" são o mesmo sal
+    sal: todos(SAL).map((s) => s.replace(/[ao]$/, '').replace(/^(sodi|potassi)$/, '$1c')),
     tam: VESTE.test(t) ? todos(TAMANHOS) : [],
     fps: todos(FPS),
   };
