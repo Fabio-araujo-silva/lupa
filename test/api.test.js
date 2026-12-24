@@ -33,3 +33,17 @@ test('"Coletar agora" vale para as lojas do modo da tela; sem dizer o modo, para
   await pedir('POST', '/api/coletar', { forcar: true });
   assert.deepEqual(pedidos, [{ forcar: true, so: FARMACIAS }, { forcar: true, so: null }]);
 });
+
+test('na nuvem, a lista de lojas viaja no endereço da coleta', async (t) => {
+  const chamados = [];
+  t.mock.method(globalThis, 'fetch', async (url, o) => { chamados.push([String(url), o.headers.authorization]); return new Response('{}', { status: 202 }); });
+  await chamarColeta({ forcar: true, so: ['rosario', 'nissei'] });
+  await chamarColeta();
+  const [comLojas, todas] = chamados.map(([u]) => new URL(u));
+  assert.equal(chamados[0][1], 'Bearer segredo-de-teste');
+  assert.equal(comLojas.searchParams.get('forcar'), '1');
+  assert.deepEqual(lerSo(comLojas.searchParams.get('so')), ['rosario', 'nissei']);
+  assert.equal(todas.search, '');
+  assert.equal(lerSo(null), null);
+  assert.equal(lerSo('constructor,outra'), null, 'nome desconhecido não vira filtro');
+});
