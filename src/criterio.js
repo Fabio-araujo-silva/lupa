@@ -165,6 +165,7 @@ export function lerCriterio(consulta, tipo = 'mercado') {
   const barato = tirar(BARATO);
   const por = tirar(POR);
   const promocao = tirar(PROMOCAO);
+  tirar(/\btop \d+\b/g);
 
   const texto = semMoldura(t.trim());
   if (!texto) return null;
