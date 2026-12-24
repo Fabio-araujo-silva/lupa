@@ -70,5 +70,6 @@ const PRATELEIRAS = [
   [/\b(?:laticinios?|derivados d[eo] leite)\b/g, { classes: ['leite'], rotulo: 'laticínios' }],
   [/\b(?:embutidos?|frios)\b/g, { classes: ['embutido'], rotulo: 'embutidos' }],
   [/\b(?:graos?|leguminosas?)\b/g, { classes: ['grao'], rotulo: 'grãos' }],
+  [/\b(?:castanhas|oleaginosas?|sementes)\b/g, { classes: ['castanha'], rotulo: 'castanhas e sementes' }],
 ];
 
