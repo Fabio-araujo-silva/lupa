@@ -80,3 +80,15 @@ test('na ficha: o preço de cada comprimido, a mesma dose em outra caixa e só a
   const fralda = await achar('Fralda Pampers XG 58 Unidades');
   assert.deepEqual((await consultas.produto(fralda.fonte, fralda.item, praca.slug)).mercados.map((m) => m.mercado), ['drogariasp']);
 });
+
+test('a busca olha só as lojas do modo escolhido', async () => {
+  const nomes = async (tipo, q) => {
+    const indice = await criarIndice(db, praca.slug, tipo);
+    const pares = resolver(indice, interpretarSimples(indice, q)).flatMap((g) => g.itens.map((x) => [x.fonte, x.item]));
+    return (await consultas.cartoes(pares)).map((c) => `${c.mercado}:${c.nome}`);
+  };
+  assert.deepEqual(await nomes('mercado', 'fralda'), ['savegnago:Fralda Pampers XG 58 Unidades']);
+  assert.deepEqual(await nomes('farmacia', 'fralda'), ['drogariasp:Fralda Pampers XG 58 Unidades']);
+  assert.deepEqual(await nomes('mercado', 'dipirona'), []);
+  assert.equal((await nomes('farmacia', 'dipirona')).length, 3);
+});
