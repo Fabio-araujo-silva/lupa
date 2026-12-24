@@ -230,6 +230,8 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     if (!setores.has(m)) setores.set(m, new Set());
     setores.get(m).add(setorDe(k.slice(i + 1), indice.tipo));
   }
+  // a Drogaria São Paulo divide a mesma vitamina entre "Medicamentos" e "Vitaminas"
+  for (const s of setores.values()) if (s.has('medicamentos') || s.has('vitaminas')) s.add('medicamentos').add('vitaminas');
   const setorDaLinha = (l) => (l.s ??= setorDe(l.c, indice.tipo));
   const foraDoSetor = (l) => {
     const doMercado = setores.get(l.mercado);
