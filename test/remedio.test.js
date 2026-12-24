@@ -37,3 +37,21 @@ test('tamanho: comprimidos contam, dose não', () => {
   };
   for (const [nome, certo] of Object.entries(casos)) assert.equal(tamanho(nome), certo, nome);
 });
+
+test('tamanho: líquido em ml, creme em g; o que vem depois da barra é dose', () => {
+  const casos = {
+    'Dipirona 500mg/ml Gotas 20ml': '20 ml',
+    'Dipirona 50mg/mL Solução Oral 100mL Medley Genérico': '100 ml',
+    'Amoxicilina 250mg/5ml Suspensão 150ml': '150 ml',
+    'Risperidona 1mg/ml 30ml + Seringa': '30 ml',
+    'Ad-Til 50.000 U.I/ml + 10.000 U.I/ml Solução Oral com 20ml': '20 ml',
+    'Cetoconazol 20mg/g + Dipropionato de Betametasona 0,64mg/g Genérico Cimed 30g Creme': '30 g',
+    'Aciclovir 50mg/g Genérico Cimed 10g Creme': '10 g',
+    'Shampoo Pantene Liso Extremo 400mL': '400 ml',
+    'Shampoo Anticaspa Bozzano 3x1 200mL': '200 ml',
+    'Souvenaid Kit 4x125ml Morango': '500 ml',
+    'Whey Protein 1,8kg': '1800 g',
+    'DIPIRONA 20ML GEOLAB': '20 ml',
+  };
+  for (const [nome, certo] of Object.entries(casos)) assert.equal(tamanho(nome), certo, nome);
+});
