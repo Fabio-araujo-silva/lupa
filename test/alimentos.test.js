@@ -264,6 +264,12 @@ const REAIS = {
     pescada-espalmada: Peixe Congelado Pescada Espalmada Costa Sul 800g
     pescada: Filé de Pescada Congelado Costa Sul 500g
     cacao-peixe: Cação em Pedaços Congelado Karams Mar 500g
+    salmao: Peixe Salmão Bom Peixe Filé 300g
+    sardinha-file: Sardinha File Congelado Costa Sul 800g
+    sardinha-limpa: Peixe Congelado Sardinha Espalmado Inteiro Oceani 800g
+    sardinha: Sardinha Inteira Congelada Costa Sul 800g
+    manjuba: Peixe Manjuba Bom Peixe Inteira Congelada Pacote 500g
+    kani: Kani Kama Congelado Costa Sul 200g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
