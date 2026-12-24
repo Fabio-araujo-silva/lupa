@@ -166,3 +166,23 @@ test('mesma marca não é o mesmo remédio: nome sem dose e com palavra a mais n
   assert.equal(montar(ind, pedir('Naridrin infantil')).escolha, 'Naridrin Infantil Solução Nasal 15mL');
   assert.equal(montar(ind, pedir('Naridrin 12 horas', { termos: ['naridrin'] })).escolha, 'Naridrin 12 Horas Solução Nasal 30mL');
 });
+
+test('nome sem dose vale quando a marca só tem uma', async () => {
+  const D = 'Medicamentos > Cafeína + Citrato de Orfenadrina + Dipirona';
+  const ind = await indice([
+    p('drogariasp', D, 'Analgésico e Relaxante Muscular Dorflex 300mg + 35mg + 50mg 36 Comprimidos', 19.9, { m: 'dorflex' }),
+    p('drogariasp', D, 'Analgésico, Relaxante Muscular e Antitérmico Dorflex Max 600mg + 70mg + 100mg 8 Comprimidos', 15.99, { m: 'dorflex' }),
+    p('drogariasp', DIPIRONA, 'Analgésico Dorflex Uno Enxaqueca 1g 20 Comprimidos', 29.19, { m: 'dorflex' }),
+    p('rosario', DOR, 'Dorflex Analgésico e Relaxante Muscular 36 comprimidos', 21.81),
+    p('nissei', DOR, 'Dorflex 36 Comprimidos', 19.95),
+    p('nissei', DOR, 'Dorflex Max 8 Comprimidos', 14.39),
+    p('drogariasp', DIPIRONA, 'Analgésico e Antitérmico Novalgina 1g 10 Comprimidos', 23.09),
+    p('drogariasp', DIPIRONA, 'Analgésico e Antitérmico Novalgina 500mg 10 Comprimidos', 13.09),
+    p('nissei', DOR, 'Novalgina 10 Comprimidos', 9.9),
+  ]);
+  const r = montar(ind, pedir('Dorflex'));
+  assert.deepEqual([r.rosario, r.nissei], ['Dorflex Analgésico e Relaxante Muscular 36 comprimidos', 'Dorflex 36 Comprimidos']);
+  assert.match(r.drogariasp, /300mg \+ 35mg \+ 50mg/);
+  assert.equal(montar(ind, pedir('Dorflex Max')).nissei, 'Dorflex Max 8 Comprimidos');
+  assert.equal(montar(ind, pedir('Novalgina 1g')).nissei, null, 'pode ser a de 500 mg: na dúvida, não');
+});
