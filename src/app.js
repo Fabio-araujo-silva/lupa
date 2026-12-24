@@ -50,8 +50,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   const miniaturas = criarMiniaturas(db, pastaMini);
   const consultas = criarConsultas(db, { foto: miniaturas.endereco });
   const ia = criarIA(db, { modelo: config.iaModelo, desligada: config.iaDesligada });
-  let indiceVelho = true;
-  const coleta = criarColeta(db, { aoAtualizar: () => { indiceVelho = true; } });
+  const indices = new Map(); // tipo de loja -> { atual, montando, velho }
+  const coleta = criarColeta(db, { aoAtualizar: (fonte) => { doIndice(tipoDe(fonte.mercado)).velho = true; } });
 
   // ---------- quem está pedindo ----------
 
