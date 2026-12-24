@@ -10,3 +10,24 @@
 
 import { normalizar } from './texto.js';
 
+const REGRAS = [];
+
+/**
+ * @param id      apelido do alimento
+ * @param nome    como a tela mostra
+ * @param valores "kcal proteína carboidrato gordura fibra"; "-" é "a fonte não diz"
+ * @param chave   palavras do nome do produto: sem uma delas a regra nem é testada
+ * @param se      expressão que o nome tem de casar (nome sem acento, em minúsculas)
+ * @param o.nao     e a que ele não pode casar
+ * @param o.com     fração que se come
+ * @param o.grupo   os que são a mesma coisa para quem compra (todo whey é "whey")
+ * @param o.un      'g' ou 'ml': só embalagem medida assim
+ * @param o.setor   setores do mercado em que a regra vale
+ * @param o.especial 'ovo' | 'lata' | 'declara': quem conta os gramas é outra função (src/nutrientes.js)
+ * @param o.fraca   proteína incompleta (pele, colágeno)
+ * @param o.fonte   de onde vêm os números, se não for a TACO
+ */
+function a(id, nome, valores, chave, se, o = {}) {
+  const [kcal, proteina, carboidrato, gordura, fibra] = valores.split(' ').map((v) => (v === '-' ? null : Number(v)));
+  REGRAS.push({ id, nome, classe, kcal, proteina, carboidrato, gordura, fibra, chave: chave.split(' '), se, com: 1, grupo: id, fonte: 'TACO', ...o });
+}
