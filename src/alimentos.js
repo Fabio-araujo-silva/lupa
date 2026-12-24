@@ -443,6 +443,8 @@ const pote = (id, nome, valores, se, o = {}) => a(id, nome, valores, 'iogurte io
 const PROTEICO = { grupo: 'iogurte-proteico', rica: true, ...ROTULO };
 pote('parmalat-fit-liquido', 'Iogurte com proteína', '- 5 - - -', /iogurte liquido.*parmalat fit/, PROTEICO); // os "10g" são do copo de 200 g
 pote('parmalat-fit', 'Iogurte com proteína', '- 8.3 - - -', /parmalat fit.*\b120 ?g/, PROTEICO);
+pote('vigor-protein', 'Iogurte com proteína', '- 10 - - -', /vigor protein/, PROTEICO);
+pote('yopro', 'Iogurte com proteína', '- 6 - - -', /\byopro\b/, { especial: 'declara', ...PROTEICO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
