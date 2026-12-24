@@ -162,6 +162,15 @@ function pilulaDesconto(c) {
   return h('span', { class: `pilula${c.grupo === 'falsa' ? ' riscada' : ''}`, 'data-grupo': c.grupo }, pctDesconto(c.descAnunciado));
 }
 
+// ---------- pôr no carrinho direto da lista ----------
+
+/** O "+" do canto da foto. Com algum já no carrinho, mostra quantos. */
+export function pintarMais(b, n) {
+  b.textContent = n ? String(n) : '+';
+  b.classList.toggle('tem', n > 0);
+  b.setAttribute('aria-label', `${n ? `${n} no carrinho. Pôr mais um` : 'Pôr no carrinho'}: ${b.title}`);
+}
+
 /** Uma dica só, a mais útil: embalagem menor, comparação com os outros mercados ou preço de atacado. */
 function dica(c) {
   if (c.reduflacao) return h('span', { class: 'pista', 'data-tom': 'encolheu', title: 'A embalagem ficou menor' }, icone('encolheu'), `encolheu ${pct(c.reduflacao.variacao)}`);
