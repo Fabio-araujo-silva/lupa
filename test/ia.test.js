@@ -89,6 +89,47 @@ test('interpreta a busca, guarda no banco e não chama a API de novo', async () 
   assert.equal((await ia.estado()).salvas, 1);
 });
 
+test('no modo farmácia as instruções são outras e a mesma busca é guardada à parte', async () => {
+  const { criarIA } = await import('../src/ia.js');
+  pedidos = [];
+  responder = () => mensagem({ entendi: 'ok', grupos: [{ titulo: 'Dipirona', marca: null, termos: ['dipirona'], evitar: [] }] });
+  const ia = criarIA(await bancoVazio(), { modelo: 'claude-opus-5-5' });
+  await ia.interpretar('creme');
+  await ia.interpretar('creme', { tipo: 'farmacia' });
+  assert.equal(pedidos.length, 2, 'a resposta do mercado não serve para a farmácia');
+  assert.match(pedidos[0].corpo.system, /supermercado/);
+  assert.match(pedidos[1].corpo.system, /preços de farmácia/);
+  assert.equal((await ia.interpretar('Creme', { tipo: 'farmacia' })).doCache, true);
+
+  responder = () => mensagem({ respostas: [{ pergunta: 1, servem: [1] }] });
+  await ia.julgar([{ quer: 'dipirona', nomes: ['Dipirona 1g'] }], { tipo: 'farmacia' });
+  assert.match(pedidos.at(-1).corpo.system, /princípio ativo/);
+  responder = () => mensagem({ resumo: 'ok', itens: [{ id: 'a', titulo: 'Dipirona 1g', emoji: '💊', quantidade: 1, tamanho: null, marca: null, termos: ['dipirona 1g'], evitar: [], parecidos: [] }], perguntas: [] });
+  const pedido = await ia.entenderPedido('dipirona 1g', { tipo: 'farmacia' });
+  assert.equal(pedido.itens[0].titulo, 'Dipirona 1g');
+  assert.match(pedidos.at(-1).corpo.system, /não indica remédio/);
+  assert.equal((await ia.estado()).salvas, 2, 'pedido de carrinho não conta como busca');
+});
+
+test('na farmácia, só a primeira pergunta que muda cada remédio vai para a tela', async () => {
+  const { criarIA } = await import('../src/ia.js');
+  const item = (id, titulo) => ({ id, titulo, emoji: '💊', quantidade: 1, tamanho: null, marca: null, termos: [titulo], evitar: [], parecidos: [] });
+  const nada = { acao: 'manter', marca: null, termos: [], evitar: [] };
+  const muda = { acao: 'ajustar', marca: null, termos: ['metformina 500mg'], evitar: [] };
+  responder = () => mensagem({
+    resumo: 'ok', itens: [item('glifage', 'Glifage 500mg'), item('termometro', 'Termômetro')],
+    perguntas: [
+      { id: 'xr', item: 'glifage', texto: 'É o comum, não o XR?', sim: nada, nao: muda },
+      { id: 'generico', item: 'glifage', texto: 'Pode ser o genérico?', sim: muda, nao: nada },
+      { id: 'tem', item: 'termometro', texto: 'Já tem termômetro?', sim: { ...nada, acao: 'remover' }, nao: nada },
+    ],
+  });
+  const ia = criarIA(await bancoVazio(), { modelo: 'claude-opus-5-5' });
+  const ids = async (tipo) => (await ia.entenderPedido('glifage 500 e termometro', { tipo })).perguntas.map((p) => p.id);
+  assert.deepEqual(await ids('farmacia'), ['xr', 'tem']);
+  assert.deepEqual(await ids('mercado'), ['xr', 'generico', 'tem'], 'no mercado continua como era');
+});
+
 test('recusa da IA ou resposta vazia: devolve null (a busca cai no modo simples)', async () => {
   const { criarIA } = await import('../src/ia.js');
   const db = await bancoVazio();
