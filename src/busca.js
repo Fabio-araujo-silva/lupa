@@ -128,13 +128,13 @@ function pedacos(t) {
  * do fim ("losartana 50") também sai, para a categoria do remédio valer em qualquer dose.
  */
 function lerTermo(termo, tipo) {
-  if (tipo === 'farmacia') {
-    const { nome, doses } = separarDose(termo);
-    const t = normalizar(nome);
-    if (t && doses.length) return { t, toks: tokens(t), doses };
-  }
-  const t = normalizar(termo);
-  return { t, toks: tokens(t), doses: null };
+  if (tipo !== 'farmacia') { const t = normalizar(termo); return { t, toks: pedacos(t) }; }
+  const { nome, doses } = separarDose(termo);
+  let t = normalizar(nome), numero = null;
+  if (!t) return { t: normalizar(termo), toks: pedacos(termo) };
+  const solto = /^(.*[a-z].*) (\d+(?:[.,]\d+)?)$/.exec(t);
+  if (solto) [, t, numero] = solto;
+  return { t, toks: pedacos(t), doses: doses.length ? doses : null, numero };
 }
 
 // ---------- como um produto casa com um termo ----------
