@@ -92,6 +92,14 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     repintar = null;
     const velha = etapaNaTela();
     const nova = h('section', { class: `ag-etapa${centro ? ' centro' : ''}`, 'data-etapa': nome }, conteudo);
+    if (velha && !empilhar && nome && velha.dataset.etapa === nome) { // a mesma etapa, refeita: fica no lugar
+      const onde = velha.scrollTop;
+      nova.classList.add('quieta');
+      velha.replaceWith(nova);
+      nova.scrollTop = onde;
+      voltar.hidden = !pilha.length;
+      return nova;
+    }
     if (velha) {
       if (empilhar && velha.dataset.etapa && !/lendo|caixa/.test(velha.dataset.etapa)) pilha.push(velha.dataset.etapa);
       velha.classList.add('saindo');
