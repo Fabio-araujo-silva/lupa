@@ -142,6 +142,8 @@ lataDe('nutren-fortify', 'Nutren Fortify', '438 30 - - -', 'nutren', /nutren for
 lataDe('sustagen-kids', 'Complemento infantil', '- 4.8 - - -', 'sustagen', /sustagen.*kids|kids.*sustagen|infantil.*sustagen/);
 lataDe('sustagen-senior', 'Sustagen Senior', '350 27.5 - - -', 'sustagen', /sustagen.*(?:senior|\b50\b)/);
 lataDe('sustagen-fit', 'Sustagen Fit', '367 27.7 46.7 9.3 -', 'sustagen', /sustagen.*\bfit\b/);
+lataDe('sustagen', 'Sustagen', '380 23.7 62.5 3.5 -', 'sustagen', /sustagen/);
+lataDe('ensure', 'Ensure', '434 15 - - -', 'ensure', /ensure/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
