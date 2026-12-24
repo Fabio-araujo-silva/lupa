@@ -54,6 +54,7 @@ function ilustracao(tipo) {
  * @param {() => object} o.estado  o /api/estado da tela (mercados, conta)
  * @param {(fonte:number, item:number) => void} o.abrirProduto
  * @param {() => void} o.entrar     login com o Google
+ * @param {() => void} [o.aoMudar]  o carrinho ganhou ou perdeu itens
  */
 export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   const dialogo = $('#agente');
