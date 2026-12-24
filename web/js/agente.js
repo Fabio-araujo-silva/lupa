@@ -758,6 +758,14 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     aoMudar?.();
   }
 
+  function tirarProduto(id) {
+    const linha = s.linhas.find((l) => l.escolha === id);
+    if (!linha) return;
+    linha.qtd -= 1;
+    if (linha.qtd < 1) s.linhas = s.linhas.filter((l) => l !== linha);
+    s.alterado = true;
+    avisarMudanca();
+  }
 
   // "Picanha Bovina Fatiada 1,2kg" -> ["picanha bovina fatiada", "picanha bovina", "picanha"]: o mesmo produto
   // nos outros mercados (para "um mercado só" e para a troca); o juiz da IA confere o que vier
