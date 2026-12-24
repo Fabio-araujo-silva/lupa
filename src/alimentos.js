@@ -448,6 +448,7 @@ pote('yopro', 'Iogurte com proteína', '- 6 - - -', /\byopro\b/, { especial: 'de
 pote('iogurte-proteico', 'Iogurte com proteína', '- 5 - - -', /(?:iogurte|danone).*(?:protei|\bprotn?\b|whey|parmalat fit)/, { especial: 'declara', ...PROTEICO });
 a('trio-whey', 'Iogurte com proteína', '- 6.9 - - -', 'whey', /trio whey/, PROTEICO);
 
+fora('leite', /leite (?:de )?(?:condensado|coco|rosas|colonia|soja|magnesia|aveia|amendoas?|castanha|arroz|facial)\b|\b(?:soy|soja|creme|doce|sobremesa|biscoito|bolo|balas?|sabonete|bronzeador)\b/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
