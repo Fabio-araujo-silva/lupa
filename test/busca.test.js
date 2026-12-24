@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { criarIndice, interpretarSimples, resolver } from '../src/busca.js';
 import { normalizar } from '../src/texto.js';
 
-const FONTE = { savegnago: 1, atacadao: 2, tenda: 3, drogariasp: 5, rosario: 6, nissei: 7 };
+const FONTE = { savegnago: 1, atacadao: 2, tenda: 3, americanas: 4, drogariasp: 5, rosario: 6, nissei: 7 };
 let item = 0;
 const p = (mercado, categoria, nome, preco, marca = null) => ({
   fonte: FONTE[mercado], item: ++item, mercado, nome, marca, categoria, n: normalizar(nome), m: normalizar(marca || ''),
