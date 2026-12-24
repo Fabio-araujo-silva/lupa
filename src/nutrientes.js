@@ -77,3 +77,8 @@ function lata(n, a, t) {
   return { comida: t.total * com };
 }
 
+/** Milho, ervilha e grão em conserva: a lata pequena anuncia o peso sem a água; a grande, quase sempre com ela. */
+const conserva = (n, a, t) => ({
+  comida: t.total * (/drenado|vapza|congelad/.test(n) || (t.total <= 270 && a.classe !== 'ovo') ? 1 : 0.6),
+});
+
