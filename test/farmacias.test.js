@@ -240,6 +240,8 @@ test('Nissei: preço de quem leva um; o de quantidade vai à parte e o do clube 
   assert.deepEqual([leve2.preco, leve2.anunciada, leve2.precoAtacado, leve2.qtdAtacado, leve2.selo], [12.85, false, 10.95, 2, 'Leve 2']);
   const leve4 = p({ valor_ini: '2.60', valor_fim: '0.00', referencia: '1.95', tipo_desc: 'leve0Pague0', qtd_ini_desc: 3, qtd_fim_desc: 4 });
   assert.deepEqual([leve4.preco, leve4.precoAtacado, leve4.qtdAtacado, leve4.selo], [2.6, 1.95, 4, 'Leve 4, pague 3']);
+  const leve2pague1 = p({ valor_ini: '16.89', valor_fim: '0.00', referencia: '11.475', tipo_desc: 'leve0Pague0', qtd_ini_desc: 1, qtd_fim_desc: 2 });
+  assert.equal(leve2pague1.precoAtacado, 8.45, 'a referência era a de outro produto da mesma campanha');
   assert.equal(p({ valor_ini: '0.00', valor_fim: '0.00' }), null);
   assert.equal(nissei.lerPreco(undefined), null);
 });
