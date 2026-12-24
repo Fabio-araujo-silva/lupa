@@ -92,3 +92,15 @@ test('a busca olha só as lojas do modo escolhido', async () => {
   assert.deepEqual(await nomes('mercado', 'dipirona'), []);
   assert.equal((await nomes('farmacia', 'dipirona')).length, 3);
 });
+
+test('ao repetir a compra, o "de/por" da farmácia só é oferta depois que o histórico confirma', async () => {
+  const mudancas = async (tipo, nome) => {
+    const indice = await criarIndice(db, praca.slug, tipo);
+    const { id } = await db.prepare('SELECT i.id FROM itens i JOIN fontes f ON f.mercado = i.mercado WHERE i.nome = ? AND f.id = ANY(?::int[])').get(nome, [fontes.savegnago.id, fontes.drogariasp.id]);
+    const l = indice.linhas.find((x) => x.item === Number(id));
+    const itens = [{ id: 'a', titulo: nome, termos: [nome], evitar: [], parecidos: [] }];
+    return repetirCarrinho(indice, itens, [{ id: 'a', fonte: l.fonte, item: l.item, preco: l.preco, nome, qtd: 1 }], { mercados: [l.mercado] }).mudancas.map((m) => m.tipo);
+  };
+  assert.deepEqual(await mudancas('farmacia', 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos'), []);
+  assert.deepEqual(await mudancas('mercado', 'Creme de Leite Nestlé 200g'), ['oferta'], 'no mercado continua como era');
+});
