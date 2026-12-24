@@ -261,3 +261,8 @@ test('Nissei: abre as páginas da fila, continua de onde parou e desiste se o si
   const r = await nissei.executar({}, tarefa, { fila: fora }, { ...o, prazo: Infinity });
   assert.deepEqual([r.cursor, r.erros, guardados.length], [null, 0, 2], 'três falhas seguidas: o site está fora, o resto fica para amanhã');
 });
+
+test('Nissei: lê as pontas da árvore de categorias', () => {
+  assert.deepEqual(nissei.pontas(['a', 'a/x', 'a/x/1', 'a/x/2', 'a/y', 'a/z', 'a/z/so-uma']), ['a/x/1', 'a/x/2', 'a/y', 'a/z'],
+    'com uma subcategoria só, a lista completa é a de cima');
+});
