@@ -65,6 +65,12 @@ CREATE INDEX IF NOT EXISTS precos_fonte_ate ON precos (fonte_id, ate);
 -- produto cuja página já foi aberta atrás do código de barras, sem achar (tenta de novo meses depois)
 CREATE TABLE IF NOT EXISTS sem_codigo (item_id INTEGER PRIMARY KEY, dia TEXT NOT NULL);
 
+-- o que a loja vende por peso: quantos quilos leva uma unidade, desde quando. O preço guardado é o da unidade de
+-- hoje (a linha mais nova); dividido pelo peso, volta a ser o do quilo.
+CREATE TABLE IF NOT EXISTS pesos (
+  item_id INTEGER NOT NULL, desde TEXT NOT NULL, kg DOUBLE PRECISION NOT NULL, PRIMARY KEY (item_id, desde)
+);
+
 CREATE TABLE IF NOT EXISTS embalagens (
   item_id INTEGER NOT NULL, dia TEXT NOT NULL, nome TEXT, gram_total DOUBLE PRECISION, gram_un TEXT,
   PRIMARY KEY (item_id, dia)
