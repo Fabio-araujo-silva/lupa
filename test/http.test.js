@@ -48,3 +48,13 @@ test('postJson manda JSON ou formulário, com os cabeçalhos da visita', async (
   assert.equal(pedidos[1].corpo, 'ids%5B%5D=1&ids%5B%5D=2');
   assert.match(pedidos[1].headers['content-type'], /x-www-form-urlencoded/);
 });
+
+test('4xx não é repetido; getJson aceita corpo vazio só quando pedem', async () => {
+  pedidos = [];
+  responder = (req, res) => { res.statusCode = 404; res.end('nada'); };
+  await assert.rejects(getPagina(`${base}/x`, o), (e) => e.status === 404);
+  assert.equal(pedidos.length, 1);
+  responder = (req, res) => res.end('');
+  assert.equal(await getJson(`${base}/x`, { ...o, vazioOk: true }), null);
+  await assert.rejects(getJson(`${base}/x`, { ...o, tentativas: 1 }), /HTTP 200/);
+});
