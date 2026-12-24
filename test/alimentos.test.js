@@ -208,6 +208,12 @@ const REAIS = {
     mandioquinha: Mandioquinha Bandeja 400g
     inhame: Inhame Bandeja 750g
     cenoura: Cenoura Bandeja 500g
+    beterraba: Beterraba Saco 1Kg
+    macarrao-lentilha: Macarrão de Lentilha Fit Food Fusilli 200g
+    macarrao-grao-de-bico: Macarrão de Grão Bico Sem Glúten Fit Food Penne 200g
+    macarrao: Macarrão Ovos Renata 500g Pene Tricolori
+    aveia: Aveia Jasmine 400g Flocos Finos
+    quinoa: Quinoa em Grãos Jasmine 200g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
