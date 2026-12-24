@@ -200,7 +200,7 @@ export function criarIA(db, { modelo, desligada = false }) {
       pedido = emCurso.get(chave);
       if (!pedido) {
         pedido = chamar({
-          chave, sistema: SISTEMA_PEDIDO, esquema: Pedido, limpar: limparPedido, maxTokens: 24000,
+          chave, sistema: modo.pedido, esquema: Pedido, limpar: (e) => limparPedido(e, tipo), maxTokens: 24000,
           conteudo: `Pedido do cliente: «${limpo}»`, vazio: (r) => !r.itens.length,
         }).then((r) => r && { ...r, doCache: false }).finally(() => emCurso.delete(chave));
         emCurso.set(chave, pedido);
@@ -212,6 +212,7 @@ export function criarIA(db, { modelo, desligada = false }) {
   /**
    * Busca já entendida antes sai do banco, de graça. Busca nova chama o Claude, se `autorizar` deixar.
    * @param {object} [o]
+   * @param {'mercado'|'farmacia'} [o.tipo] em que tipo de loja a pessoa está buscando
    * @param {() => Promise<string|null>} [o.autorizar] antes de gastar: null = pode; texto = motivo de não poder
    * @returns {Promise<{modo:'ia', entendi:string, grupos:Array, doCache:boolean} | {recusada:string} | null>}
    *   null = usar o modo simples; recusada = idem, mas a tela explica por quê (entrar com o Google, limite do dia)
