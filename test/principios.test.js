@@ -42,3 +42,15 @@ test('categoria não troca um remédio por outro', async () => {
   assert.equal(hidro.length, 5);
   assert.ok(hidro.every((n) => /^Hidroclorotiazida/.test(n)), 'da mesma classe não quer dizer o mesmo remédio');
 });
+
+test('o vocabulário aprende que nome comercial é o quê', async () => {
+  const ind = await indice(linhas);
+  const { de, comercial } = principiosDe(ind);
+  const sub = (nome) => de(ind.linhas.find((l) => l.nome === nome));
+  assert.equal(sub('Aldactone 25Mg 30Comprimidos'), 'espironolactona', 'a Rosário não diz, mas a Drogaria São Paulo diz');
+  assert.equal(sub('Olanzapina 5mg Genérico Biolab 30 Comprimidos'), 'olanzapina', 'o nome vale mais que a categoria');
+  assert.equal(sub('Diurix 25Mg 30Comprimidos'), null, 'sem saber, não chuta');
+  assert.equal(sub('Produto Misterioso 25mg 30 Comprimidos'), null);
+  assert.equal(comercial('Renitec Maleato De Enalapril 5mg 30 Comprimidos'), 'renitec');
+  assert.equal(comercial('Maleato de Enalapril 5mg Genérico EMS 30 Comprimidos'), '', 'genérico não tem nome comercial');
+});
