@@ -165,6 +165,8 @@ a('farinha-soja', 'Farinha de soja', '404 36 38.4 14.6 20.2', 'soja', /farinha (
 a('tofu', 'Tofu', '64 6 2.1 4 0.8', 'tofu', /tofu/);
 
 fora('tempero caldinho sopa sopao', /^(?:tempero|sopa|sopao|caldinho|caldo)\b/);
+a('feijoada', 'Feijoada pronta', '104 6.3 5.4 6.2 -', 'feijoada', /^feijoada/, { un: 'g', nao: /tempero/, ...ROTULO });
+a('feijao-vapza', 'Feijão pronto', '95 5.3 - - -', 'feijao', /^feijao.*vapza/, { un: 'g', grupo: 'feijao-pronto', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
