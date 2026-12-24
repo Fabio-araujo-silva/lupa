@@ -142,6 +142,9 @@ export function criarPrincipios(linhas) {
     return n > [...votos.values()].reduce((s, v) => s + v, 0) / 2 ? chave : null;
   };
 
+  /** O texto é só o nome de um remédio (a substância ou a marca), sem mais nada? */
+  const conhece = (nome) => { const p = doNome(nome); return p ? essencia(nome).every((w) => p.toks.includes(w)) : porMarca.has(essencia(nome).join(' ')); };
+
   /** A substância de um remédio do índice, ou null se nada a diz. */
   const de = (l) => (l.pa !== undefined ? l.pa : (l.pa = !ehRemedio(l) ? null
     : (escrita.has(l) ? escrita.get(l) : doNome(l.nome)?.chave) || pelaMarca(l) || porProduto.get(l.p) || (folhaDe(l)?.length ? chaveDe(folhaDe(l)) : null)));
