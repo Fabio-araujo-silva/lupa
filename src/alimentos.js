@@ -72,3 +72,15 @@ export function alimentoDe({ n, s, un }) {
 /** Todos os alimentos da tabela. */
 export const ALIMENTOS = REGRAS.filter((r) => r.id);
 
+// as palavras com que a tabela chama as comidas: "queijo" é nome de comida, "isolado" é só um detalhe do rótulo
+const NOMES = new Set();
+for (const r of ALIMENTOS) {
+  r.busca = normalizar(`${r.nome} ${r.grupo}`);
+  for (const w of r.busca.split(' ')) if (w.length > 2) NOMES.add(w);
+}
+const conhecidas = new Map();
+/** A palavra é o nome (ou o começo do nome) de alguma comida da tabela? */
+export function ehComida(w) {
+  if (!conhecidas.has(w)) conhecidas.set(w, NOMES.has(w) || (w.length > 3 && [...NOMES].some((n) => n.startsWith(w))));
+  return conhecidas.get(w);
+}
