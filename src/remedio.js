@@ -232,6 +232,14 @@ export function lerVariantes(nome) {
   };
 }
 
+// "cal" é o cálcio de "Addera Cal"; "de A a Zinco" é só jeito de dizer que tem de tudo
+const NUTRIENTE = /\bvitamina ([a-k])\d{0,2}\b|(?<!\ba )\b(cal|calcio|zinco|magnesio|ferro|selenio|omega|colageno|cafeina|melatonina|biotina|creatina|propolis)\b|\b([bdk])\d{1,2}\b/g;
+/** O que o nome de uma vitamina ou suplemento diz que tem: "Vitamina D3 2000UI + Zinco" -> ['d', 'zinco']. */
+export function composicao(nome) {
+  const t = limpar(nome).replace(/\bcolecalciferol\b/g, 'vitamina d').replace(/\b(?:acido ascorbico|vit c)\b/g, 'vitamina c');
+  return [...new Set([...t.matchAll(NUTRIENTE)].map((m) => m[1] ?? m[3] ?? (m[2] === 'cal' ? 'calcio' : m[2])))];
+}
+
 /** Só é conflito quando os dois dizem e dizem coisas diferentes. */
 export const variantesBatem = (a, b) => Object.keys(a).every((k) => !a[k].length || !b[k]?.length || a[k].some((v) => b[k].includes(v)));
 
