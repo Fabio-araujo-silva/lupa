@@ -114,14 +114,20 @@ function sincronizarControles() {
   segMercado.escolher(st.mercado, { silencioso: true, animar: false });
   for (const b of $$('#chips-grupo .chip')) b.setAttribute('aria-pressed', String(b.dataset.grupo === st.grupo));
   for (const b of $$('#chips-cidade .chip')) b.setAttribute('aria-pressed', String(b.dataset.cidade === st.cidade));
-  // vendo o que está mais barato em outra loja, "melhores" não faz sentido: sobem as maiores diferenças
-  ordemSel.options[0].textContent = st.q ? 'Mais relevantes' : st.cidade === 'outro' ? 'Maior diferença primeiro' : 'Melhores primeiro';
-  ordemSel.options[3].hidden = Boolean(st.q);
-  if (st.q && st.ordem === 'recentes') st.ordem = 'melhores';
-  ordemSel.value = [...ordemSel.options].some((o) => o.value === st.ordem) ? st.ordem : (st.ordem = 'melhores');
+  pintarOrdem();
   if (document.activeElement !== campo) campo.value = st.q;
   form.classList.toggle('com-texto', Boolean(campo.value));
   $('#busca-limpar').hidden = !campo.value;
+}
+
+/** As opções de ordem. A primeira é a da casa, a não ser que a busca já diga a dela ("arroz mais barato"). */
+function pintarOrdem() {
+  const criterio = st.q && st.busca?.consulta === st.q ? st.busca.criterio : null;
+  // vendo o que está mais barato em outra loja, "melhores" não faz sentido: sobem as maiores diferenças
+  ordemSel.options[0].textContent = st.q ? criterio?.rotulo ?? 'Mais relevantes' : st.cidade === 'outro' ? 'Maior diferença primeiro' : 'Melhores primeiro';
+  for (const o of ordemSel.options) o.hidden = Boolean(st.q) && (o.value === 'recentes' || o.value === criterio?.ordenar);
+  if (![...ordemSel.options].some((o) => o.value === st.ordem && !o.hidden)) st.ordem = 'melhores';
+  ordemSel.value = st.ordem;
 }
 
 function aplicarFiltros({ soPintar = false } = {}) {
