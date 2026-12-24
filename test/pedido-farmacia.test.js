@@ -111,3 +111,15 @@ test('a forma pedida vale mais que a dose escrita igual', async () => {
   assert.equal(um(ind, 'novalgina gotas 500mg').nome, 'Novalgina Gotas 500mg/mL 20mL Solução Oral');
   assert.equal(um(ind, 'desloratadina creme').nome, null);
 });
+
+test('infantil é a gota ou o xarope, não o antigripal que escreve "infantil"', async () => {
+  const ind = await indice([
+    dsp('Paracetamol', 'Paracetamol 200mg/ml Genérico Medley 15ml Gotas', 9.9),
+    dsp('Paracetamol', 'Paracetamol 750mg Genérico EMS 20 Comprimidos', 7.9),
+    dsp('Dipirona', 'Analgésico e Antitérmico Infantil Novalgina Pediátrico 50mg/ml Dipirona 100ml Solução Oral + Seringa Dosadora', 35.99),
+    dsp('Dipirona', 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos', 3.9),
+    ros('Cimegripe Infantil Cloridrato Fenillefrina 2mg/ml + Paracetamol 100mg/ml + Maleato de Clorfeniramina 2mg/ml', 2.29),
+  ]);
+  assert.equal(um(ind, 'paracetamol infantil').nome, 'Paracetamol 200mg/ml Genérico Medley 15ml Gotas');
+  assert.match(um(ind, 'dipirona infantil').nome, /Novalgina Pediátrico/, 'a seringa que vem junto não é outra substância');
+});
