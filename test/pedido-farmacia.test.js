@@ -123,3 +123,17 @@ test('infantil é a gota ou o xarope, não o antigripal que escreve "infantil"',
   assert.equal(um(ind, 'paracetamol infantil').nome, 'Paracetamol 200mg/ml Genérico Medley 15ml Gotas');
   assert.match(um(ind, 'dipirona infantil').nome, /Novalgina Pediátrico/, 'a seringa que vem junto não é outra substância');
 });
+
+test('quem pede uma substância não leva outra junto; se só existe junto, a tela avisa', async () => {
+  const ind = await indice([
+    dsp('Latanoprosta', 'Latanoprosta 50mcg/ml Genérico EMS 2,5ml Solução Oftalmica', 96.59),
+    dsp('Latanoprosta + Maleato de Timolol', 'Xalacom Latanoprosta 50mcg/ml + Maleato de Timolol 5mg/ml 2,5ml Gotas', 22.32),
+    dsp('Dimeticona + Metoclopramida + Pepsina', 'Digeplus Dimeticona 40mg + Pepsina 50mg + Cloridrato de Metoclopramida Monoidratado 7mg 30 Cápsulas', 45.99),
+    ros('Tylenol Paracetamol 500mg + Cafeína 65mg 20 comprimidos', 9.74),
+    dsp('Paracetamol', 'Analgésico Tylenol 500mg Múltiplas Dores 20 Comprimidos', 40.67),
+  ]);
+  assert.equal(um(ind, 'latanoprosta').nome, 'Latanoprosta 50mcg/ml Genérico EMS 2,5ml Solução Oftalmica');
+  assert.equal(um(ind, 'latanoprosta gotas').nome, 'Latanoprosta 50mcg/ml Genérico EMS 2,5ml Solução Oftalmica', '"gotas" também é o colírio');
+  assert.equal(um(ind, 'dimeticona').confira, 'associado');
+  assert.equal(um(ind, 'tylenol 500mg').nome, 'Analgésico Tylenol 500mg Múltiplas Dores 20 Comprimidos', 'não o que vem com cafeína');
+});
