@@ -132,6 +132,8 @@ po('whey-concentrado-outros', '400 60 - - -', /whey.*concentrad[oa]/);
 po('whey-outros', '400 37.5 - - -', /^(?:suplemento .*)?whey\b/);
 
 const lataDe = (id, nome, valores, chave, se, o = {}) => a(id, nome, valores, chave, se, { un: 'g', ...ROTULO, ...o });
+lataDe('nutren-kids', 'Complemento infantil', '436 8.7 - 13.1 -', 'nutren', /nutren kids/);
+lataDe('nutren-senior', 'Nutren Senior', '416 34.9 44.4 10.2 -', 'nutren', /nutren senior/, { nao: /sopa/ });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
