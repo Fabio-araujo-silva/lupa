@@ -113,3 +113,11 @@ test('os grupos que a IA devolve viram condições: marca, termos e o que evitar
   assert.equal(rankear(ind, { nutriente: 'proteina', comidas: comidasDaIA([]) })[0].titulo, 'Proteína mais barata da cidade');
 });
 
+test('no modo farmácia só há proteína para comparar', async () => {
+  const V = 'Vitaminas e suplementos';
+  const linhas = [p('drogariasp', V, 'Whey Protein Concentrado Emana 450g', 72.95), p('drogariasp', V, 'Barra de Proteína Bold Leite 60g', 12.9), p('drogariasp', 'Medicamentos', 'Dipirona 1g 10 Comprimidos', 9.9), p('drogariasp', 'Higiene pessoal', 'Sabonete Leite e Aveia 90g', 3)];
+  const f = await indice(linhas, 'farmacia');
+  assert.deepEqual(rankear(f, lerCriterio('proteina mais barata', 'farmacia'))[0].itens.map((x) => x.l.item), [linhas[0].item, linhas[1].item]);
+  assert.deepEqual(rankear(f, { nutriente: 'fibra' }), []);
+});
+
