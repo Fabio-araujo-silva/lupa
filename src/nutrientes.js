@@ -154,5 +154,6 @@ export function ehFonte(a, nutriente = 'proteina') {
   const parte = (n, kcal) => a.kcal > 0 && (a[n] * kcal) / a.kcal;
   if (nutriente === 'proteina') return !a.fraca && (a.rica || parte('proteina', 4) >= 0.2);
   if (nutriente === 'fibra') return a.fibra >= 3;
+  if (nutriente === 'carboidrato') return parte('carboidrato', 4) >= 0.5;
   return true;
 }
