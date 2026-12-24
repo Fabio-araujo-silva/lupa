@@ -182,6 +182,19 @@ test('recusa da IA ou resposta vazia: devolve null (a busca cai no modo simples)
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM buscas_ia').get()).n, 0, 'nada inútil fica guardado');
 });
 
+test('a IA também diz o critério: nutriente sem grupo vale para qualquer comida, e fica guardado', async () => {
+  const { criarIA } = await import('../src/ia.js');
+  const db = await bancoVazio();
+  const ia = criarIA(db, { modelo: 'claude-opus-5-5' });
+  pedidos = [];
+  responder = () => busca({ entendi: 'Comparo pela proteína.', ordenar: 'nutriente', nutriente: 'proteina', grupos: [] });
+  const r = await ia.interpretar('ganhar massa gastando pouco');
+  assert.deepEqual([r.ordenar, r.nutriente, r.grupos], ['nutriente', 'proteina', []]);
+  assert.equal((await ia.interpretar('Ganhar massa gastando pouco')).doCache, true);
+  for (const campo of ['ordenar', 'nutriente']) assert.ok(pedidos[0].corpo.output_config.format.schema.required.includes(campo), campo);
+  assert.match(pedidos[0].corpo.system, /não é o preço do quilo da comida/);
+});
+
 test('chave inválida: devolve null e para de tentar por um tempo', async () => {
   const { criarIA } = await import('../src/ia.js');
   const db = await bancoVazio();
