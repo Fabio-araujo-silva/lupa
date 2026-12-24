@@ -1,5 +1,6 @@
-// Os mercados que a Lupa acompanha. Para somar outro: um módulo com `info`, `planejar`, `executar` e
-// `buscarAoVivo`, e uma linha aqui.
+// As lojas que a Lupa acompanha. São de dois tipos, que nunca se misturam na tela nem na comparação de
+// preço: mercado e farmácia. (No resto do código, "mercado" é a rede: vale para os dois tipos.)
+// Para somar outra: um módulo com `info`, `planejar`, `executar` e `buscarAoVivo`, e uma linha aqui.
 
 import * as savegnago from './savegnago.js';
 import * as atacadao from './atacadao.js';
