@@ -423,6 +423,10 @@
 .ag-linha.falta { grid-template-columns: 52px 1fr auto; background: var(--aviso-fundo); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aviso) 40%, transparent); }
 .ag-linha.falta .foto { font-size: 26px; background: rgba(255, 255, 255, 0.6); }
 
+/* ---------- pesquisa: os itens soltos ---------- */
+
+.ag-achado { grid-template-columns: 52px 1fr auto; }
+.ag-achado .nome { -webkit-line-clamp: 3; } /* o tamanho vem no fim do nome */
 .ag-adicionar { display: flex; gap: 8px; margin-top: 18px; }
 .ag-adicionar input {
   flex: 1; height: 44px; padding: 0 16px; border-radius: 22px; border: 0; font: inherit; font-size: 15px;
