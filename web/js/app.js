@@ -635,8 +635,8 @@ function vigiarColeta() {
       const novo = await api.estado();
       receberEstado(novo);
       const acabou = antes.coletando && !novo.coletando;
-      const chegou = !st.q && !lista.querySelector('.cartao') && novo.resumo.ofertas > 0;
-      const virou = antes.hoje !== novo.hoje || antes.resumo.ultima !== novo.resumo.ultima;
+      const chegou = !st.q && !lista.querySelector('.cartao') && resumo(novo).ofertas > 0;
+      const virou = antes.hoje !== novo.hoje || resumo(antes).ultima !== resumo(novo).ultima;
       if (acabou) aviso('Coleta concluída: preços de hoje atualizados.');
       if ((acabou || chegou || virou) && !ficha.aberta && window.scrollY < 200) carregar();
     } catch { /* servidor fora do ar: tenta de novo no próximo ciclo */ }
