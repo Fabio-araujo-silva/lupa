@@ -137,3 +137,13 @@ test('quem pede uma substância não leva outra junto; se só existe junto, a te
   assert.equal(um(ind, 'dimeticona').confira, 'associado');
   assert.equal(um(ind, 'tylenol 500mg').nome, 'Analgésico Tylenol 500mg Múltiplas Dores 20 Comprimidos', 'não o que vem com cafeína');
 });
+
+test('vitamina d não é a que vem com cálcio', async () => {
+  const V = 'Vitaminas e suplementos > Vitamina D';
+  const ind = await indice([
+    p('nissei', V, 'Addera D3 1.000 UI 30 Comprimidos', 39.9), p('nissei', V, 'Addera Cal 1.000 UI 30 Comprimidos', 19.9),
+    p('drogariasp', V, 'Vitamina D3 1000UI + Zinco 20mg Biolab 30 Cápsulas', 9.9), p('drogariasp', V, 'Vitamina D 1000UI DPrev 30 Comprimidos', 29.9),
+  ]);
+  assert.equal(um(ind, 'vitamina d 1000ui').nome, 'Vitamina D 1000UI DPrev 30 Comprimidos');
+  assert.equal(um(ind, 'addera d3 1000ui').nome, 'Addera D3 1.000 UI 30 Comprimidos');
+});
