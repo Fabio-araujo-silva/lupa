@@ -124,3 +124,25 @@ const limpo = (v) => String(+v.toPrecision(5));
 /** "9g" é o peso do frasco, não a dose. */
 const pesoNoLugarDaDose = (v, un, porUn) => un === 'g' && v >= 3 && !porUn;
 
+/**
+ * As doses do nome, sempre escritas do mesmo jeito: "1g" e "1.000mg" -> "1000mg"; "2%" e "20mg/g" -> "20mg/x".
+ * @param {boolean} medido o produto é vendido em ml ou g: "ibuprofeno 50mg gotas 30ml" quer dizer 50 mg por ml
+ * @param {boolean} crua sem o "por ml": "250mg/5ml" -> "250mg", como a pessoa costuma pedir
+ */
+function lerDoses(texto, medido = false, crua = false) {
+  const saida = [];
+  const emMg = (v, un) => (un === 'g' ? v * 1000 : un === 'mg' ? v : un === 'mcg' || un === 'ug' ? v / 1000 : v);
+  for (const m of texto.matchAll(DOSE)) {
+    const [, a, b, c, un, porQtd, porUn] = m;
+    for (const n of [a, b, c].filter(Boolean)) {
+      const v = numero(n);
+      if (!(v > 0) || pesoNoLugarDaDose(v, un, porUn)) continue;
+      if (un === '%') { // "0,9%" repetido no nome é o mesmo; já "10mg + 10mg" são dois princípios ativos
+        const dose = `${limpo(v * 10)}mg/x`;
+        if (!saida.includes(dose)) saida.push(dose);
+      } else saida.push(`${limpo(emMg(v, un) / (porUn && porQtd && !crua ? numero(porQtd) : 1))}${un === 'ui' ? 'ui' : 'mg'}${(porUn || medido) && !crua ? '/x' : ''}`);
+    }
+  }
+  return saida.sort();
+}
+
