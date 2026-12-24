@@ -228,6 +228,11 @@ const REAIS = {
     oleo: Óleo de Girassol Liza 900ml
     azeite: Azeite de Oliva Andorinha Extra Virgem 500ml
   `,
+  'ovos': `
+    ovo-codorna-conserva: Ovos de Codorna em Conserva Corbalan 1,5Kg
+    ovo-codorna: Ovos de Codorna 30 Unidades
+    ovo: Ovo Branco Mantiqueira Com 30 Médio PVC
+  `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
 
