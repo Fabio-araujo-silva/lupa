@@ -70,7 +70,7 @@ const segModo = segmentado($('#seg-modo'), (tipo) => {
   definirTipo(tipo);
   lembrarTipo(tipo);
   // o que foi digitado e o veredito valem nos dois modos; a loja e o corredor são só de um
-  Object.assign(st, { mercado: '', setor: '', busca: null });
+  Object.assign(st, { q: campo.value.trim().slice(0, 120), mercado: '', setor: '', busca: null });
   aplicarModo();
   aplicarFiltros();
 });
