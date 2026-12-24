@@ -130,14 +130,14 @@ async function lerCodigos(cursor, { prazo, semCodigo, guardarCodigo }) {
   let paginas = 0, falhas = 0;
   while (fila.length) {
     const { id, idExterno, link } = fila.shift();
-    let codigo = null;
+    let codigo, falhou;
     try {
       codigo = lerCodigo((await getPagina(link, { tentativas: 1, timeout: 20_000 })).texto, idExterno);
-      falhas = 0;
-    } catch {
-      if (++falhas === 3) break;
+      falhou = codigo === undefined;
+    } catch (e) {
+      falhou = e.status !== 404;
     }
-    await guardarCodigo(id, codigo);
+    await guardarCodigo(id, codigo ?? null, falhou);
     paginas++;
     if (fila.length && Date.now() >= prazo) return { cursor: { fila }, paginas, erros: 0 };
   }
