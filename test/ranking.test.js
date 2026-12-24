@@ -77,3 +77,14 @@ test('de uma comida só, a lista é uma', () => {
   assert.deepEqual(nomes(pedir('proteina do arroz mais barata')[0]), ['Arroz Tipo 1 Camil 5kg'], 'quem pede a do arroz recebe a do arroz');
 });
 
+test('o que fica de fora: sem carne, vegetal, sem lactose, sem osso', () => {
+  const de = (frase) => pedir(frase).flatMap(nomes).join(' | ');
+  assert.doesNotMatch(de('proteina mais barata sem carne'), /Frango|Fígado/);
+  assert.match(de('proteina mais barata sem carne'), /Ovos.*|Leite/);
+  assert.doesNotMatch(de('proteina vegetal mais barata'), /Frango|Ovos|Leite|Queijo|Whey|Iogurte/);
+  assert.match(de('proteina mais barata sem lactose'), /Zero Lactose/);
+  assert.doesNotMatch(de('proteina mais barata sem lactose'), /Nilza|Mussarela|Iogurte/);
+  assert.doesNotMatch(de('proteina mais barata sem osso'), /Coxa|Pé de/);
+  assert.equal(pedir('proteina vegetal mais barata')[0].titulo, 'Proteína vegetal mais barata da cidade');
+});
+
