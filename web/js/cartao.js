@@ -205,6 +205,7 @@ export function criarCartao(c, largura = 1) {
       largo ? porque(c) : null,
       historia,
       // no largo, a frase já conta a comparação entre mercados: o pé só fica com o que ela não disse
-      h('div', { class: 'pe' }, largo && !VEREDITO_VISIVEL.has(c.grupo) && !c.reduflacao && !c.atacado ? null : dica(c))),
+      h('div', { class: 'pe' }, n ? h('span', { class: 'conta num', title: contaNutri(n) }, detalheNutri(n))
+        : largo && !VEREDITO_VISIVEL.has(c.grupo) && !c.reduflacao && !c.atacado ? null : dica(c))),
   );
 }
