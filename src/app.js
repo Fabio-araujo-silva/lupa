@@ -108,8 +108,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
 
   async function estado(usuario) {
     const praca = await pracaAtual(db);
-    const [fontesLista, andamento, resumo, estadoIA, usados] = await Promise.all([
-      fontesAtivas(db, praca.slug), coleta.andamento(), consultas.resumo(praca.slug), ia.estado(), usoIA(usuario),
+    const [fontesLista, andamento, resumos, estadoIA, usados] = await Promise.all([
+      fontesAtivas(db, praca.slug), coleta.andamento(), consultas.resumos(praca.slug), ia.estado(), usoIA(usuario),
     ]);
     const fontes = fontesLista.map((f) => {
       const a = andamento.get(f.id);
@@ -122,7 +122,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       hoje: hojeSP(), demo: config.demo,
       praca: { slug: praca.slug, nome: praca.nome, uf: praca.uf },
       fontes, coletando: coletando() || fontes.some((f) => f.coleta?.status === 'coletando'),
-      resumo,
+      resumos,
       ia: estadoIA,
       conta: {
         publico,
