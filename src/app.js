@@ -272,7 +272,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const peneirar = async (gs) => {
       const nao = await conferir(gs.map((g) => ({
         chave: chaveDe(g), itens: g.itens.map((x) => x.item),
-        quer: `a pessoa buscou «${consulta}». ${interp.entendi || ''} Grupo: ${g.titulo}${g.marca ? ` (marca ${g.marca})` : ''}.`,
+        quer: `a pessoa buscou «${texto}». ${interp.entendi || ''} Grupo: ${g.titulo}${g.marca ? ` (marca ${g.marca})` : ''}.`,
       })), pode, tipo);
       return gs.map((g) => {
         const fora = nao.get(chaveDe(g));
