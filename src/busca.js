@@ -2,8 +2,11 @@
 // simples) no formato { grupos: [{ titulo, marca, termos, evitar }] }; aqui ela vira uma lista
 // ordenada: primeiro a marca pedida, depois o mesmo tipo de produto em outras marcas.
 
+import { ALIMENTOS } from './alimentos.js';
+import { lerComidas, palavrasDaComida } from './criterio.js';
 import { normalizar, tokens, palavras, distancia, contemFrase, contemPrefixo, setorDe } from './texto.js';
 import { MERCADOS, doTipo } from './mercados/index.js';
+import { alimentoDaLinha } from './nutrientes.js';
 import { comoTermo, criarPrincipios } from './principios.js';
 import { lerRemedio, separarDose } from './remedio.js';
 
