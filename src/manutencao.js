@@ -10,8 +10,8 @@ import { tipoDe } from './mercados/index.js';
 //   2: "Shampoo 2x1 650ml" deixou de ser lido como 2 embalagens; idem "23x38cm", "11X15".
 export const VERSAO_GRAMATURA = '2';
 
-const ler = (nome) => {
-  const g = extrairGramatura(nome || '');
+const ler = (mercado, nome) => {
+  const g = leitorDe(tipoDe(mercado)).tamanho(nome || '');
   return g.confianca === 'baixa' ? { total: null, un: null } : { total: g.total, un: g.un };
 };
 const mesma = (a, b) => (a.total == null && b.total == null)
@@ -28,7 +28,8 @@ const mesma = (a, b) => (a.total == null && b.total == null)
 export async function reprocessarGramaturas(db) {
   let mudados = 0;
   await transacao(db, async () => {
-    const embs = await db.prepare('SELECT item_id AS item, dia, nome, gram_total AS total, gram_un AS un FROM embalagens ORDER BY item_id, dia').all();
+    const embs = await db.prepare(`SELECT e.item_id AS item, e.dia, e.nome, e.gram_total AS total, e.gram_un AS un, i.mercado
+      FROM embalagens e JOIN itens i ON i.id = e.item_id ORDER BY e.item_id, e.dia`).all();
     const atualiza = db.prepare('UPDATE embalagens SET gram_total = ?, gram_un = ? WHERE item_id = ? AND dia = ?');
     const apaga = db.prepare('DELETE FROM embalagens WHERE item_id = ? AND dia = ?');
     let anterior = null; // última linha mantida do mesmo produto
