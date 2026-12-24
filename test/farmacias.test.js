@@ -21,3 +21,15 @@ test('tipos: cada rede é mercado ou farmácia; o que vier errado de fora vira m
   assert.equal(lerTipo('farmacia'), 'farmacia');
   assert.equal(lerTipo('__proto__'), 'mercado');
 });
+
+test('promoção por quantidade: quanto sai cada um', () => {
+  const p = porQuantidade('LEVE 3 PAGUE 2', 22.59);
+  assert.equal(p.qtd, 3);
+  assert.equal(p.selo, 'Leve 3, pague 2');
+  perto(p.preco, 15.06);
+  perto(porQuantidade('50% OFF NA 2° UNIDADE', 5.99).preco, 4.49);
+  perto(porQuantidade('80% OFF NA 4º UNIDADE', 17.64).preco, 14.11);
+  assert.equal(porQuantidade('50% OFF NA 2º UNIDADE', 10).selo, '50% na 2ª unidade');
+  assert.equal(porQuantidade('FRETE GRÁTIS', 10), null);
+  assert.equal(porQuantidade('LEVE 2 PAGUE 2', 10), null);
+});
