@@ -83,6 +83,8 @@ barra('barra-body-action', '414 20 - - -', /^barra.*body action/, { rica: true }
 barra('barra-pinati-simple', '434 18 - - -', /pinati simple/, { rica: true });
 barra('barra-pinati', '360 28.5 37 14 -', /pinati (?:slim|double|crunch)/);
 barra('barra-pinati-copo', '- 23.8 - - -', /pinati.*cups?\b/, { rica: true });
+barra('wafer-proteico', '472 24 - 20 -', /^wafer proteico.*(?:wheyfer|true)/);
+barra('wafer-naked', '- 13.1 - - -', /^wafer proteico/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
