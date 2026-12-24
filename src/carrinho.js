@@ -249,7 +249,7 @@ export function limparItens(itens) {
     tamanho: it?.tamanho ? corta(it.tamanho, 30) : null,
     marca: it?.marca ? corta(it.marca, 40) : null,
     termos: lista(it?.termos, 6),
-    evitar: lista(it?.evitar, 8),
+    evitar: lista(it?.evitar, 16), // os da IA e mais os que vieram das respostas
     parecidos: lista(it?.parecidos, 5),
     emoji: it?.emoji ? corta(it.emoji, 8) : null,
     fixo: Number(it?.fixo?.fonte) > 0 && Number(it?.fixo?.item) > 0 ? { fonte: Number(it.fixo.fonte), item: Number(it.fixo.item) } : null,
