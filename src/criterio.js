@@ -27,5 +27,6 @@ const COMPARA = /\b(?:quanto custam?|precos?|valor(?:es)?|ranking|top|melhor(?:e
 const LUGAR = /\b(?:d[aeo]s?|n[ao]s?|em|pel[ao]s?|aqui(?: em| n[ao])?) (?:tod[ao]s? )?(?:[ao]s? )?(?:cidade|regiao|sao carlos|mercados?|supermercados?|farmacias?|lojas?)\b/g;
 const LOJA = {
   savegnago: 'savegnagos?', atacadao: 'atacadao', tenda: 'tenda', americanas: '(?:lojas )?americanas',
+  drogariasp: 'drogaria (?:sao paulo|sp)|drogasp', rosario: '(?:farmacia )?rosario', nissei: '(?:farmacia )?nissei',
 };
 
