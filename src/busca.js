@@ -223,6 +223,13 @@ function comparador(ordenar, xs) {
   const preco = (a, b) => a.l.preco - b.l.preco;
   if (ordenar === 'preco') return (a, b) => a.nivel - b.nivel || preco(a, b);
   if (ordenar === 'desconto') return (a, b) => a.nivel - b.nivel || b.l.oferta - a.l.oferta || b.l.ordem - a.l.ordem || preco(a, b);
+  if (ordenar === 'unidade') {
+    // o sabão em pó se compara por quilo e o líquido por litro: vêm primeiro os da medida mais comum
+    const votos = Map.groupBy(xs.filter((x) => x.l.disp && !x.nivel && x.l.unit > 0), (x) => x.l.un);
+    const [un, iguais = []] = [...votos].sort((a, b) => b[1].length - a[1].length)[0] ?? [];
+    const grau = ({ l }) => (l.unit > suspeito ? Number(l.un !== un) : 2);
+    return (a, b) => a.nivel - b.nivel || grau(a) - grau(b) || a.l.unit - b.l.unit || preco(a, b);
+  }
   return (a, b) => Math.round(b.forca * 10) - Math.round(a.forca * 10) || preco(a, b);
 }
 
