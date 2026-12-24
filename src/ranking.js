@@ -101,3 +101,15 @@ function umDeCada(xs) {
 /** O índice não tem acento; para mostrar, cada palavra volta a ser escrita como nos produtos. */
 const escrever = (indice, t) => t.split(' ').map((w) => certa(indice, w)).map((w) => indice.escrita?.palavras.get(w) || w).join(' ');
 
+/** "Proteína vegetal mais barata da cidade", "Proteína mais barata: peito de frango · Tenda". */
+function tituloDe(indice, nutriente, comidas, mercado) {
+  const { nome, artigo } = NUTRIENTES[nutriente];
+  const rotulos = (adjetivo) => [...new Set(comidas.filter((c) => Boolean(c.adjetivo) === adjetivo).map((c) => c.rotulo ?? escrever(indice, c.texto)))];
+  const quais = rotulos(false).join(', ');
+  return [
+    [nome.replace(/^./, (c) => c.toUpperCase()), ...rotulos(true), `mais barat${artigo}`].join(' '),
+    quais ? `: ${quais}` : mercado ? '' : ' da cidade',
+    mercado ? ` · ${MERCADOS[mercado].nome}` : '',
+  ].join('');
+}
+
