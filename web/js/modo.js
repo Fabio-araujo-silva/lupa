@@ -32,6 +32,7 @@ const PALAVRAS = {
     pedidoSub: 'Fale ou escreva uma lista, uma receita ou só o que você quer fazer. Eu acho tudo nos mercados da cidade.',
     pesquisas: ['Proteína por kg mais barata', 'Proteína vegetal mais barata', 'Fibra por kg mais barata', 'Arroz mais barato', 'Café em promoção'],
     pesquisaEx: 'Ex.: proteína por kg mais barata da cidade',
+    procurandoItens: ['Olhando os preços de hoje…', 'Fazendo a conta de cada item…', 'Comparando os mercados…'],
     comLogin: 'para a IA entender receitas e fazer perguntas.',
     nadaNoPedido: 'Não achei itens de mercado nesse pedido. Tente de outro jeito.',
     onde: {
