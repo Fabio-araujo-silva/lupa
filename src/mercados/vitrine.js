@@ -13,3 +13,15 @@ const RODIZIO = 7;            // dias para dar a volta no catálogo
 const VISITA = 15 * 60_000;   // de quanto em quanto tempo abre uma visita nova (cookie e token)
 const LOTE = 120;             // produtos gravados por vez
 
+// ---------- a visita: a página dá um cookie e um token, o pedido de preço devolve os dois ----------
+
+const visitas = new Map(); // site -> { cookies, token, em }
+
+/** Lê uma página do site; a visita que ela abre serve para os pedidos de preço seguintes. */
+export async function abrirPagina(base, caminho, params) {
+  const { texto, cookies } = await getPagina(base + caminho, { params, timeout: 45_000 });
+  const token = cookies.find((c) => c.startsWith('csrftoken='))?.slice('csrftoken='.length);
+  if (token) visitas.set(base, { cookies, token, em: Date.now() });
+  return texto;
+}
+
