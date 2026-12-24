@@ -51,7 +51,10 @@ export function lerPagina(html, caminho) {
   return { produtos: [...produtos.values()], ultima };
 }
 
-/** O código de barras, que o site só mostra na página do produto. Página de outro produto não vale. */
+/**
+ * O código de barras, que o site só mostra na página do produto.
+ * @returns {string|null|undefined} null = a página não o traz; undefined = não é a página dele (manutenção, bloqueio)
+ */
 export function lerCodigo(html, id) {
   const ficha = html.match(/"@type":\s*"Product"[\s\S]*?"offers"/)?.[0] ?? '';
   if (ficha.match(/"sku":\s*"(\d+)"/)?.[1] !== String(id)) return null;
