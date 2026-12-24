@@ -87,19 +87,21 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
 
   // ---------- índice da busca (em memória, refeito quando os dados mudam) ----------
 
-  let indice = null;
-  let montando = null;
-  async function pegarIndice() {
+  function doIndice(tipo) {
+    if (!indices.has(tipo)) indices.set(tipo, { atual: null, montando: null, velho: true });
+    return indices.get(tipo);
+  }
+
+  async function pegarIndice(tipo = 'mercado') {
+    const ix = doIndice(tipo);
     const praca = await pracaAtual(db);
-    const idade = indice ? Date.now() - indice.feitoEm : Infinity;
+    const idade = ix.atual ? Date.now() - ix.atual.feitoEm : Infinity;
     // no PC a coleta avisa quando muda algo; na nuvem a coleta roda em outra função, então vale a idade
-    const velho = !indice || indice.praca !== praca.slug
-      || (publico ? idade > 10 * 60_000 : (indiceVelho && (!coletando() || idade > 30_000)) || (coletando() && idade > 45_000));
-    if (velho) {
-      montando ??= criarIndice(db, praca.slug).then((i) => { indice = i; indiceVelho = false; return i; }).finally(() => { montando = null; });
-      return montando;
-    }
-    return indice;
+    const refazer = !ix.atual || ix.atual.praca !== praca.slug
+      || (publico ? idade > 10 * 60_000 : (ix.velho && (!coletando() || idade > 30_000)) || (coletando() && idade > 45_000));
+    if (!refazer) return ix.atual;
+    ix.montando ??= criarIndice(db, praca.slug, tipo).then((i) => { ix.atual = i; ix.velho = false; return i; }).finally(() => { ix.montando = null; });
+    return ix.montando;
   }
 
   // ---------- respostas ----------
