@@ -226,3 +226,10 @@ export function precoUnitarioFarmacia(preco, g) {
   return { valor: (preco / g.total) * 100, un: `100 ${g.un}` };
 }
 
+/** O mesmo produto em outras quantidades cai na mesma chave. A dose fica: 20 mg e 40 mg são remédios diferentes. */
+export function familiaFarmacia(nome, marca) {
+  const sem = normalizar(lerEmbalagem(nome).resto)
+    .replace(/\b(leve|pague|gratis|embalagem|economica|promocional|pack|caixa|cx|com|c|frasco|bisnaga|blister|unidades?|revestidos?|comprimidos?|capsulas?)\b/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  return `${normalizar(marca)}|${sem}`;
+}
