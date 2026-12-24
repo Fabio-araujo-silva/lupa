@@ -163,7 +163,8 @@ export function criarPaineis({ estado, aoMudar }) {
   function atualizar() {
     const est = estado();
     if (!est) return;
-    const ativas = est.fontes.filter((f) => f.coleta?.status === 'coletando');
+    const fontes = fontesDoModo(est);
+    const ativas = fontes.filter((f) => f.coleta?.status === 'coletando');
     let rotulo;
     if (est.demo) {
       anel.dataset.estado = '';
@@ -174,7 +175,7 @@ export function criarPaineis({ estado, aoMudar }) {
       anel.dataset.estado = 'coletando';
       anel.style.setProperty('--p', p.toFixed(3));
       rotulo = `Coletando preços: ${Math.round(p * 100)}%`;
-    } else if (est.fontes.some((f) => f.ultimaColeta !== est.hoje)) {
+    } else if (fontes.some((f) => f.ultimaColeta !== est.hoje)) {
       anel.dataset.estado = 'atrasada';
       anel.style.setProperty('--p', '1');
       rotulo = 'Coleta de preços: ainda não rodou hoje';
