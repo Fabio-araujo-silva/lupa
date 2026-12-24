@@ -135,3 +135,11 @@ test('código de barras que chega depois: a fila começa pelo que as outras vend
   assert.equal((await produto(fila[0].id)).ean, '7890000000024');
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos WHERE item_id = ?').get(fila[0].id)).n, 2, 'o histórico do produto continua com ele');
 });
+
+test('os produtos já conhecidos, para perguntar só o preço de hoje', async () => {
+  const r = await coletor.conhecidos(fontes.drogariasp, DIA, 0, 2);
+  assert.equal(r.length, 2);
+  assert.deepEqual([r[0].idExterno, r[0].ean, r[0].disponivel], ['1', '7890000000017', 1]);
+  assert.equal((await coletor.conhecidos(fontes.drogariasp, DIA, r[1].id, 50)).length, 2, 'continua de onde parou');
+  assert.equal((await coletor.conhecidos(fontes.drogariasp, '2027-01-10', 0, 50)).length, 0, 'o que sumiu há muito tempo não é mais acompanhado');
+});
