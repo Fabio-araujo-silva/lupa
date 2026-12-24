@@ -156,3 +156,14 @@ test('o mesmo código de barras em duas doses é cadastro errado, e não vale co
   assert.equal(um(ind, 'brasart 80mg').nome, 'Brasart Valsartana 80mg 30 Comprimidos Revestidos');
   assert.equal(um(ind, 'brasart 160mg').nome, 'Brasart 160Mg 30Comprimidos');
 });
+
+test('diclofenaco de sódio e de potássio são dois', async () => {
+  const ind = await indice([
+    ros('Diclofenaco de Potassio 50Mg 20Comprimidos', 5.5), ros('Diclofenaco de Sódio 50Mg 20Comprimidos', 9.5),
+    dsp('Diclofenaco Potássico', 'Diclofenaco Potássico 50mg Genérico EMS 20 Comprimidos', 4.9), dsp('Diclofenaco Sódico', 'Diclofenaco Sódico 50mg Genérico EMS 20 Comprimidos', 12.9),
+  ]);
+  assert.equal(um(ind, 'diclofenaco sodico 50mg').nome, 'Diclofenaco de Sódio 50Mg 20Comprimidos');
+  assert.equal(um(ind, 'diclofenaco potassico 50mg').nome, 'Diclofenaco Potássico 50mg Genérico EMS 20 Comprimidos');
+  assert.equal(um(ind, 'diclofenaco de sodio 50mg').nome, 'Diclofenaco de Sódio 50Mg 20Comprimidos');
+  assert.deepEqual(um(ind, 'diclofenaco 50mg'), { titulo: 'diclofenaco 50mg', nome: 'Diclofenaco Potássico 50mg Genérico EMS 20 Comprimidos', confira: 'sal' }, 'sem dizer qual, a tela avisa');
+});
