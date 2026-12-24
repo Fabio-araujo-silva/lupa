@@ -106,6 +106,7 @@ function umDeCada(xs) {
  * @returns {Array<{ titulo: string, total: number, itens: Array<{ l: object, v: object }> }>} vazio = nada com esse nutriente
  */
 export function rankear(indice, { nutriente, comidas = [], mercado = null }) {
+  if (indice.tipo === 'farmacia' && nutriente !== 'proteina') return []; // lá a tabela só conhece os suplementos de proteína
   const passa = filtroDe(indice, comidas);
   const vistos = new Set();
   let lista = tabela(indice, nutriente).filter((x) => {
