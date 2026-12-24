@@ -194,6 +194,7 @@ export function temMarca(l, marca) {
 
 // "Arroz para Cachorros", ração; já o vinho Gato Negro e o molho para cachorro-quente são de gente
 const PARA_BICHO = /\bracao\b|\b(?:para|p) (?:caes|cao|gatos?|cachorros?(?! quente)|pets?)\b/;
+const PEDE_BICHO = /\b(?:racao|caes|cao|gatos?|cachorros?|pets?|dogs?|cats?|filhotes?|animais|animal)\b/;
 /**
  * Aplica um grupo da interpretação ao índice e devolve os produtos em ordem.
  * @param grupo { marca, termos, evitar, substancia? }: com a substância, as outras marcas são só do mesmo remédio
