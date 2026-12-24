@@ -63,3 +63,10 @@ test('a lista de ofertas é de um tipo só, e a loja do outro tipo não filtra n
   assert.equal((await consultas.ofertas({ praca: praca.slug, tipo: 'farmacia', mercado: 'rosario' })).total, 1);
   assert.equal((await consultas.ofertas({ praca: praca.slug, mercado: 'rosario' })).total, 1, 'só a loja já diz o tipo');
 });
+
+test('os números do topo saem separados', async () => {
+  const r = await consultas.resumos(praca.slug);
+  assert.deepEqual([r.mercado.lojas, r.mercado.produtos, r.mercado.ofertas], [4, 2, 2]);
+  assert.deepEqual([r.farmacia.lojas, r.farmacia.produtos, r.farmacia.ofertas], [3, 5, 5]);
+  assert.deepEqual(r.farmacia.cidade, { menor: 1, outro: 1, comparadas: 2 });
+});
