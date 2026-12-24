@@ -22,6 +22,9 @@ const numero = (s) => Number(String(s).replace(',', '.'));
 
 /** Quanto há na embalagem, em gramas ou ml. `un: 'un'` = só se sabe quantas unidades; null = nada. */
 function tamanho(l) {
+  // "Caixa com 10 sachês de 28,5 g": as lojas comparam por sachê, aqui interessa o pó
+  const saches = /(\d{1,3}) saches? (?:de |com )?(\d+(?:[.,]\d+)?) ?g\b/.exec(l.n);
+  if (saches) return { total: numero(saches[1]) * numero(saches[2]), un: 'g' };
   const [, vezes = 1, un = null] = /^(100 )?(kg|l|g|ml)$/i.exec(l.un ?? '') ?? [];
   if (l.unit > 0 && un) {
     const base = /^(?:kg|l)$/i.test(un) ? 1000 : Number(vezes);
