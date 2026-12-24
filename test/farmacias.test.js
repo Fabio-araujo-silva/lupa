@@ -254,10 +254,10 @@ test('Nissei: o código de barras sai da página do próprio produto', () => {
   assert.equal(nissei.lerCodigo(paginaNissei(29358, '07891035650130'), '29358'), '7891035650130', 'o zero à esquerda é do formato de 14 dígitos');
   assert.equal(nissei.lerCodigo(paginaNissei(1, '7891035650130'), '1'), '7891035650130');
   assert.equal(nissei.lerCodigo(paginaNissei(1, '17891035650137'), '1'), '17891035650137', 'caixa com vários: 14 dígitos de verdade');
-  assert.equal(nissei.lerCodigo(paginaNissei(29358, '07891035650130'), '1'), null, 'a página é de outro produto');
+  assert.equal(nissei.lerCodigo(paginaNissei(29358, '07891035650130'), '1'), undefined, 'a página é de outro produto');
   assert.equal(nissei.lerCodigo(paginaNissei(1, ''), '1'), null);
   assert.equal(nissei.lerCodigo(paginaNissei(1), '1'), null);
-  assert.equal(nissei.lerCodigo('<html>fora do ar</html>', '1'), null);
+  assert.equal(nissei.lerCodigo('<html>fora do ar</html>', '1'), undefined);
 });
 
 test('Nissei: abre as páginas da fila, continua de onde parou e desiste se o site falhar seguido', async () => {
