@@ -52,7 +52,7 @@ function ilustracao(tipo) {
 /**
  * @param {object} o
  * @param {() => object} o.estado  o /api/estado da tela (mercados, conta)
- * @param {(fonte:number, item:number) => void} o.abrirProduto
+ * @param {(fonte:number, item:number, previa?:object) => void} o.abrirProduto
  * @param {() => void} o.entrar     login com o Google
  * @param {() => void} [o.aoMudar]  o carrinho ganhou ou perdeu itens
  */
