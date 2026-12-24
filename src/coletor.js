@@ -37,7 +37,7 @@ function nota(v, disponivel) {
 
 export function criarColetor(db) {
   const q = {
-    item: db.prepare('SELECT id, produto_id, categoria FROM itens WHERE mercado = ? AND id_externo = ?'),
+    item: db.prepare('SELECT id, produto_id, categoria, marca FROM itens WHERE mercado = ? AND id_externo = ?'),
     produtoPorEan: db.prepare('SELECT id FROM produtos WHERE ean = ?'),
     // duas lojas podem trazer o mesmo código de barras ao mesmo tempo: quem chega depois fica com o mesmo produto
     novoProdutoEan: db.prepare(`INSERT INTO produtos (ean, nome, marca, criado) VALUES (?, ?, ?, ?)
@@ -87,7 +87,8 @@ export function criarColetor(db) {
 
   /** Grava (ou atualiza) o item. Devolve o id e o tamanho lido do nome. */
   async function salvarItem(mercado, r, dia) {
-    const g = extrairGramatura(r.nome);
+    const tipo = tipoDe(mercado), leitor = leitorDe(tipo);
+    const g = leitor.tamanho(r.nome);
     const gramTotal = g.confianca === 'baixa' ? null : g.total;
     const gramUn = g.confianca === 'baixa' ? null : g.un;
     const marca = arrumarMarca(r.marca);
