@@ -3,10 +3,14 @@
 // dono faz a mesma chamada.
 
 import { config } from './config.js';
+import { MERCADOS } from './mercados/index.js';
 
-const enderecoColeta = (forcar) => {
+const enderecoColeta = ({ forcar, so }) => {
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || new URL(config.origem).host;
-  return `https://${host}/api/cron/coletar${forcar ? '?forcar=1' : ''}`;
+  const url = new URL(`https://${host}/api/cron/coletar`);
+  if (forcar) url.searchParams.set('forcar', '1');
+  if (so?.length) url.searchParams.set('so', so.join(','));
+  return url.href;
 };
 
 /** Chama a função de coleta (que responde na hora e trabalha em segundo plano). */
