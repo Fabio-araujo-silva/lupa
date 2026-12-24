@@ -179,6 +179,13 @@ test('escolhido a dedo que não é comida: a mesma marca e o mesmo tamanho prime
   assert.deepEqual(em('tenda'), ['Refrigerante Guaraná Antarctica 2L', 'Papel Higiênico Personal Folha Simples 12 rolos']);
 });
 
+test('escolhido a dedo que saiu de linha não fica no carrinho', () => {
+  const ind = indice([linha('savegnago', 'Detergente Ypê Coco 500ml', 2.85, { c: 'limpeza', marca: 'Ypê' }), linha('savegnago', 'Detergente Ypê Neutro 500ml', 2.95, { c: 'limpeza', marca: 'Ypê' })]);
+  ind.linhas[0].disp = 0;
+  const itens = limparItens([{ id: 'd', titulo: 'Detergente Ypê Coco 500ml', termos: ['detergente'], fixo: { fonte: ind.linhas[0].fonte, item: ind.linhas[0].item } }]);
+  assert.equal(nomeDe(ind, montarCarrinho(ind, itens, { modo: 'qualquer', mercados: MERCADOS }).linhas[0]), 'Detergente Ypê Neutro 500ml');
+});
+
 test('limpa o que chega da tela', () => {
   const r = limparItens([{ id: 'a', titulo: '  Leite ', quantidade: 500, termos: ['leite integral', ''], marca: '' }, { titulo: 'sem termos' }]);
   assert.equal(r.length, 1);
