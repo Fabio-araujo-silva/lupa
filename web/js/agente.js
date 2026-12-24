@@ -64,6 +64,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
   let cena = null;           // cena animada em curso (para parar quando sai da etapa)
   let escuta = null;         // microfone ligado
   let pilha = [];            // etapas anteriores (botão voltar)
+  let repintar = null;       // o que a etapa na tela refaz quando o carrinho muda por fora dela
   let serie = 0;             // descarta respostas de pedidos abandonados
 
   const sacola = (tipo) => ({
@@ -81,10 +82,13 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
 
   // ---------- troca de etapas (a antiga sai para a esquerda, a nova entra pela direita) ----------
 
-  function mostrar(conteudo, { centro = false, empilhar = true, nome = '' } = {}) {
+  const etapaNaTela = () => palco.querySelector('.ag-etapa:not(.saindo)');
+
+  function mostrar(conteudo, { centro = false, empilhar = true, nome = '', rolagem = 0 } = {}) {
     pararCena();
     pararEscuta();
-    const velha = palco.querySelector('.ag-etapa:not(.saindo)');
+    repintar = null;
+    const velha = etapaNaTela();
     const nova = h('section', { class: `ag-etapa${centro ? ' centro' : ''}`, 'data-etapa': nome }, conteudo);
     if (velha) {
       if (empilhar && velha.dataset.etapa && !/lendo|caixa/.test(velha.dataset.etapa)) pilha.push(velha.dataset.etapa);
