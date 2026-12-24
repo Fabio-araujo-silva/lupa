@@ -63,3 +63,18 @@ test('o nome sem classe, dose e forma', () => {
   assert.equal(nomeCurto('Xarope de Guaco Herbarium 120mL'), 'guaco herbarium');
   assert.equal(nomeCurto('Vitamina C 1g 30 Comprimidos'), 'vitaminac');
 });
+
+test('a dose é comparada como número, não como texto', async () => {
+  const D = 'Medicamentos > Dipirona', V = 'Medicamentos > Vitamina D';
+  const ind = await indice([
+    p('drogariasp', D, 'Dipirona Monoidratada 1.000mg Genérico Cimed 10 Comprimidos'),
+    p('nissei', 'Medicamentos > Dor e febre', 'Dipirona Monoidratada 1 g 10 Comprimidos EMS Genérico'),
+    p('rosario', 'Medicamentos > Analgésicos', 'Dipirona 500Mg 10Comprimidos'),
+    p('drogariasp', V, 'DPrev Vitamina D 2.000UI 30 Comprimidos'),
+    p('drogariasp', V, 'DPrev Vitamina D 7.000UI 30 Comprimidos'),
+    p('drogariasp', 'Vitaminas e suplementos > Vitamina C', 'Vitamina C Drogaria São Paulo 500mg 30 Comprimidos'),
+  ]);
+  assert.deepEqual(achados(ind, ['dipirona 1g']).sort(), ['Dipirona Monoidratada 1 g 10 Comprimidos EMS Genérico', 'Dipirona Monoidratada 1.000mg Genérico Cimed 10 Comprimidos']);
+  assert.deepEqual(achados(ind, ['vitamina d 2000ui']), ['DPrev Vitamina D 2.000UI 30 Comprimidos']);
+  assert.ok(!achados(ind, ['vitamina d']).some((n) => /Vitamina C/.test(n)), 'o "d" não é o começo de "Drogaria"');
+});
