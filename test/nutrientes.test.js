@@ -63,3 +63,10 @@ test('barra e bebida: valem os gramas de proteína escritos no nome', () => {
   assert.ok(garrafa.gramas > 20, '"10g de proteína 1L" é por copo, e não na garrafa inteira');
 });
 
+test('o preço por quilo e o por 100 g, que é o da farmácia, dão a mesma conta', () => {
+  const l = { n: 'whey protein concentrado growth 900g', c: 'vitaminas', preco: 90 };
+  const kg = precoDoNutriente({ ...l, unit: 100, un: 'kg' }, 'proteina', 'farmacia');
+  const cem = precoDoNutriente({ ...l, unit: 10, un: '100 g' }, 'proteina', 'farmacia');
+  perto(kg.valor, cem.valor);
+});
+
