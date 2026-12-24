@@ -212,6 +212,9 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   /** O que a tela diz quando a pessoa pediu uma ordem ("arroz mais barato", "café em promoção"). */
   const ORDENADA = {
     preco: () => ({ rotulo: 'Menor preço', frase: 'Do menor para o maior preço.' }),
+    unidade: (tipo) => (tipo === 'farmacia'
+      ? { rotulo: 'Menor preço por unidade', frase: 'Do menor para o maior preço por unidade.' }
+      : { rotulo: 'Menor preço por kg/L', frase: 'Do menor para o maior preço por quilo, litro ou unidade.' }),
   };
 
   async function buscar(q, { tipo, mercado }, usuario) {
