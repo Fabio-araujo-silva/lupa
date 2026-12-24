@@ -96,7 +96,7 @@ const site = {
 };
 
 /** Categorias de 2º nível (elas somam o catálogo todo), remédio primeiro. */
-export async function planejar(fonte) {
+export async function planejar(fonte, tentadas) {
   const mapa = await abrirPagina(BASE, '/sitemaps/categorias.xml');
   const caminhos = [...mapa.matchAll(/\/categorias\/([a-z0-9-]+\/[a-z0-9-]+)\/?<\/loc>/g)].map((m) => m[1]);
   const ordem = Object.keys(NOME_SETOR);
@@ -104,7 +104,7 @@ export async function planejar(fonte) {
     .sort((a, b) => ordem.indexOf(a.setor) - ordem.indexOf(b.setor) || (a.caminho < b.caminho ? -1 : 1))
     .map((c) => ({ caminho: c.caminho, nome: NOME_SETOR[c.setor] }));
   if (!categorias.length) throw new Error('o mapa de categorias da Rosário veio vazio');
-  return planejarVitrine(fonte, categorias);
+  return planejarVitrine(fonte, categorias, tentadas);
 }
 
 export const executar = (fonte, tarefa, cursor, o) => executarVitrine(site, tarefa, cursor, o);
