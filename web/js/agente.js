@@ -100,6 +100,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
       voltar.hidden = !pilha.length;
       return nova;
     }
+    if (velha?.dataset.etapa === 'achados') s.rolagem = velha.scrollTop;
     if (velha) {
       if (empilhar && velha.dataset.etapa && !/lendo|caixa/.test(velha.dataset.etapa)) pilha.push(velha.dataset.etapa);
       velha.classList.add('saindo');
