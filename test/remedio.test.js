@@ -108,3 +108,10 @@ test('dose: escrita sempre do mesmo jeito', () => {
   assert.equal(lerRemedio('Clexane Enoxaparina Sódica 40mg/0,4ml 6 Seringas + Safety Lock').forma, 'injetavel');
   assert.equal(lerRemedio('Risperidona 1mg/ml 30ml Solução Oral + Seringa Dosadora').forma, 'liquido');
 });
+
+test('preço de cada comprimido, e de 100 ml ou 100 g', () => {
+  assert.deepEqual(precoUnitarioFarmacia(5, tamanhoFarmacia('Dipirona 500mg 10 Comprimidos')), { valor: 0.5, un: 'un' });
+  assert.deepEqual(precoUnitarioFarmacia(10, tamanhoFarmacia('Dipirona 500mg/ml 20ml')), { valor: 50, un: '100 ml' });
+  assert.deepEqual(precoUnitarioFarmacia(6, tamanhoFarmacia('Pomada 30g')), { valor: 20, un: '100 g' });
+  assert.equal(precoUnitarioFarmacia(6, tamanhoFarmacia('Levonorgestrel 1,5mg 1 Comprimido')), null);
+});
