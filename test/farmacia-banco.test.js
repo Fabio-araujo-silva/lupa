@@ -70,3 +70,13 @@ test('os números do topo saem separados', async () => {
   assert.deepEqual([r.farmacia.lojas, r.farmacia.produtos, r.farmacia.ofertas], [3, 5, 5]);
   assert.deepEqual(r.farmacia.cidade, { menor: 1, outro: 1, comparadas: 2 });
 });
+
+test('na ficha: o preço de cada comprimido, a mesma dose em outra caixa e só as farmácias', async () => {
+  const achar = async (nome) => (await consultas.ofertas({ praca: praca.slug, tipo: 'farmacia' })).itens.find((c) => c.nome === nome);
+  const g = await achar('Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos');
+  assert.deepEqual(g.unit, { valor: 0.9, un: 'un' });
+  const ficha = await consultas.produto(g.fonte, g.item, praca.slug);
+  assert.deepEqual(ficha.tamanhos.map((t) => t.nome), ['Dipirona Monoidratada 1g Genérico EMS 20 Comprimidos']);
+  const fralda = await achar('Fralda Pampers XG 58 Unidades');
+  assert.deepEqual((await consultas.produto(fralda.fonte, fralda.item, praca.slug)).mercados.map((m) => m.mercado), ['drogariasp']);
+});
