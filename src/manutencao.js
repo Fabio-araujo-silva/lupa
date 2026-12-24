@@ -8,7 +8,8 @@ import { tipoDe } from './mercados/index.js';
 
 // Sobe quando o leitor de gramatura (src/gramatura.js) passa a dar outro resultado para o mesmo nome.
 //   2: "Shampoo 2x1 650ml" deixou de ser lido como 2 embalagens; idem "23x38cm", "11X15".
-export const VERSAO_GRAMATURA = '2';
+//   3: "Fígado Bovino Congelado Kg" passou a ser lido como 1 kg.
+export const VERSAO_GRAMATURA = '3';
 
 const ler = (mercado, nome) => {
   const g = leitorDe(tipoDe(mercado)).tamanho(nome || '');
