@@ -132,6 +132,12 @@ const REAIS = {
     requeijao-tirolez: Requeijao Tirolez 200g Crem Light
     requeijao: Requeijãp Catupiry 250g 4 Queijos
     cottage: Queijo Cottage Tirolez 200g
+    ricota: Ricota Fresca Tirolez 250g
+    queijo-processado: Queijo Processado Cheddar Polenghi 2,27kg
+    queijo-ralado: Queijo Ralado Teixeira 40g
+    parmesao: Queijo Parmesão Scala Fracionado 180g
+    coalho: Queijo Coalho Espeto Frimesa 380g
+    provolone: Queijo Provolone Pedaço Tirolez 360g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
