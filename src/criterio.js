@@ -74,5 +74,6 @@ const PRATELEIRAS = [
   [/\b(?:(?:de )?origem )?(?:vegeta(?:l|is)|vegan[oa]s?|plant based)\b/g, { fora: DE_ANIMAL, vegano: true, rotulo: 'vegetal', adjetivo: true }],
   [/\bvegetarian[oa]s?\b/g, { fora: CARNES, rotulo: 'sem carne', adjetivo: true }],
   [/\b(?:(?:de )?origem )?anima(?:l|is)\b/g, { classes: DE_ANIMAL, rotulo: 'animal', adjetivo: true }],
+  [/\bmagr[oa]s?\b/g, { magra: true, rotulo: 'magra', adjetivo: true }],
 ];
 
