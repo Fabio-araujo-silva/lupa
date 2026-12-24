@@ -304,6 +304,12 @@ fora('torta tortinha pizza lasanha escondidinho empada empadao pastel coxinha mi
 
 const CRUA = { un: 'g', setor: 'carnes frios outros' };
 const crua = (id, nome, valores, chave, se, o = {}) => a(id, nome, valores, chave, se, { ...CRUA, ...o });
+
+// ---------- peixe e camarão ----------
+classe = 'peixe';
+
+crua('camarao-casca', 'Camarão com casca', '47 10 0 0.5 0', 'camarao', /camarao.*(?:com casca|sem cabeca)/, { nao: /descascado|cozido.*sem casca/, com: 0.81 });
+crua('camarao-cozido', 'Camarão cozido', '65 14 0 1 0', 'camarao', /camarao.*cozido|cozido.*camarao/, { grupo: 'camarao' });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
