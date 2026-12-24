@@ -207,3 +207,17 @@ test('Nissei: cada produto uma vez só, com a categoria do menu e a última pág
     imagem: 'https://www.farmaciasnissei.com.br/media/produtos/Novo%20Projeto%20(1172).webp', categoria: 'Medicamentos > Anti-histamínico',
   });
 });
+
+test('Nissei: preço de quem leva um; o de quantidade vai à parte e o do clube não conta', () => {
+  const p = (publico) => nissei.lerPreco({ publico: { is_disponivel: true, qtd_ini_desc: null, qtd_fim_desc: null, ...publico }, clube: { valor_fim: '1.00' } });
+  assert.deepEqual(p({ valor_ini: '33.98', valor_fim: '26.90', referencia: '26.90', tipo_desc: 'comumValor', qtd_ini_desc: 1 }), {
+    preco: 26.9, precoDe: 33.98, anunciada: true, disponivel: true, selo: null, precoAtacado: null, qtdAtacado: null,
+  });
+  assert.equal(p({ valor_ini: '26.90', valor_fim: '26.90', tipo_desc: null }).anunciada, false);
+  const leve2 = p({ valor_ini: '12.85', valor_fim: '10.95', referencia: '10.95', tipo_desc: 'leve0Valor', qtd_ini_desc: 2 });
+  assert.deepEqual([leve2.preco, leve2.anunciada, leve2.precoAtacado, leve2.qtdAtacado, leve2.selo], [12.85, false, 10.95, 2, 'Leve 2']);
+  const leve4 = p({ valor_ini: '2.60', valor_fim: '0.00', referencia: '1.95', tipo_desc: 'leve0Pague0', qtd_ini_desc: 3, qtd_fim_desc: 4 });
+  assert.deepEqual([leve4.preco, leve4.precoAtacado, leve4.qtdAtacado, leve4.selo], [2.6, 1.95, 4, 'Leve 4, pague 3']);
+  assert.equal(p({ valor_ini: '0.00', valor_fim: '0.00' }), null);
+  assert.equal(nissei.lerPreco(undefined), null);
+});
