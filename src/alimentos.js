@@ -430,6 +430,8 @@ crua('picanha', 'Picanha', '213 18.8 0 14.7 0', 'picanha', /^picanha/);
 crua('alcatra', 'Alcatra', '163 21.6 0 7.8 0', 'alcatra baby', /alcatra|baby beef/);
 crua('aranha', 'Aranha bovina', '148 20.5 0 6.8 0', 'aranha', /^aranha/, { ...ROTULO });
 crua('cordao-mignon', 'Cordão de filé mignon', '216 18 0 16 0', 'cordao', /cordao.*mignon/, { ...ROTULO });
+crua('mignon', 'Filé mignon', '143 21.6 0 5.6 0', 'mignon', /mignon/);
+crua('capa-file', 'Capa de filé', '217 19.2 0 15 0', 'capa', /capa de file/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
