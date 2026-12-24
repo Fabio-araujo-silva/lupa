@@ -258,6 +258,12 @@ const REAIS = {
     panga: Filé de Peixe Panga Congelado Costa Sul 500g
     polaca-salgada: Peixe Salgado Polaca Do Alasca Pul 400g
     polaca: Filé Peixe Polaca Mar E Rio Sem Pele Congelado 800g
+    saithe-posta: Posta de Peixe Congelado Saithe Caxamar - 800g
+    saithe: Peixe Saithe Riberalves Lombo 800g
+    mapara: Filé Mapara Sem Pele Bom Peixe Congelado 500 g
+    pescada-espalmada: Peixe Congelado Pescada Espalmada Costa Sul 800g
+    pescada: Filé de Pescada Congelado Costa Sul 500g
+    cacao-peixe: Cação em Pedaços Congelado Karams Mar 500g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
