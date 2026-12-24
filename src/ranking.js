@@ -54,3 +54,8 @@ function ehOTermo(l, a, termo) {
 /** A palavra do pedido como o catálogo a escreve ("feijaum" -> "feijao"). */
 const certa = (indice, w) => (w === 'prote' || indice.vocab.has(w) ? w : corrigir(indice, w));
 
+/** Os grupos que a IA devolve, no formato das condições de lerComidas. */
+export const comidasDaIA = (grupos) => grupos.map((g) => ({
+  rotulo: g.titulo, marca: normalizar(g.marca || ''), termos: g.termos.map(palavrasDaComida).filter((t) => t.length), evitar: g.evitar.map(normalizar).filter(Boolean),
+}));
+
