@@ -69,3 +69,6 @@ export function alimentoDe({ n, s, un }) {
   return null;
 }
 
+/** Todos os alimentos da tabela. */
+export const ALIMENTOS = REGRAS.filter((r) => r.id);
+
