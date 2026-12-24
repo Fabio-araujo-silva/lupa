@@ -392,6 +392,8 @@ crua('pernil-sem-osso', 'Pernil sem osso', '186 20.1 0 11.1 0', 'pernil', /perni
 crua('pernil-osso-temperado', 'Pernil temperado com osso', '155 14 0.5 11 0', 'pernil', /pernil.*temperado/, { com: 0.72, ...ROTULO });
 crua('pernil', 'Pernil com osso', '193 19.9 0 12 0', 'pernil', /pernil/, { com: 0.72, ...USDA });
 crua('copa-lombo', 'Copa lombo', '186 17.2 0 12.4 0', 'copa sobrepaleta', /copa lombo|sobrepaleta/, { ...USDA });
+crua('paleta-suina-sem-osso', 'Paleta suína sem osso', '236 17.2 0 18 0', 'paleta', /paleta.*suin.*(?:sem osso|\bs osso)/, { ...USDA });
+crua('paleta-suina', 'Paleta suína com osso', '236 17.2 0 18 0', 'paleta', /paleta.*suin/, { com: 0.75, ...USDA });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
