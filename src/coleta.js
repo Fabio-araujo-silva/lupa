@@ -162,7 +162,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
    * @param {{prazo?:number, forcar?:boolean, so?:string[]|null}} [o]
    * @returns {Promise<{falta:boolean, lojas:object}>} falta = ainda há tarefa para a próxima chamada
    */
-  async function trabalhar({ prazo = Date.now() + 240_000, forcar = false, so = null } = {}) {
+  async function trabalhar({ prazo = Date.now() + 240_000, forcar = false, so = null, tolerancia = 35_000 } = {}) {
     const praca = await pracaAtual(db);
     if (!praca) return { falta: false, lojas: {} };
     const dia = hojeSP();
