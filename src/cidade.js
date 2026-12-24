@@ -44,7 +44,8 @@ export function comparavel(a, b) {
 export function comparar(a, grupo) {
   let outro = null;
   for (const b of grupo) {
-    if (b === a || b.mercado === a.mercado || !b.disponivel || !comparavel(a, b)) continue;
+    if (b === a || b.mercado === a.mercado || tipoDe(b.mercado) !== tipoDe(a.mercado)) continue;
+    if (!b.disponivel || !comparavel(a, b)) continue;
     if (!outro || b.preco < outro.preco) outro = b;
   }
   if (!outro) return { cidade: null, outro: null };
@@ -55,8 +56,8 @@ export function comparar(a, grupo) {
 
 /**
  * Refaz a comparação entre mercados nos vereditos de uma praça.
- * @param {{itens?: Iterable<number>}} [o] limita aos produtos destes itens (uma coleta em andamento
- *        grava em lotes); sem isso, a praça inteira
+ * @param {{itens?: Iterable<number>, tipo?: 'mercado'|'farmacia'}} [o] itens: limita aos produtos destes
+ *        itens (uma coleta em andamento grava em lotes); tipo: só as lojas desse tipo; sem nada, a praça inteira
  * @returns {number} quantos vereditos mudaram
  */
 export async function cruzarMercados(db, praca, o = {}) {
