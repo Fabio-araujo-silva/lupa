@@ -303,6 +303,8 @@ html[data-vidro="leve"] .cartao:hover {
 }
 /* a área do dedo é maior que o desenho */
 .mais::after { content: ""; position: absolute; inset: -5px; }
+.mais:hover { background: #eaf1fd; }
+.mais:active { transform: scale(0.86); transition-duration: 0.08s; }
 /* carimbo grande da ficha */
 .carimbo {
   --c-tinta: var(--neutro-tinta); --c-fundo: var(--neutro-fundo);
