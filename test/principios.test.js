@@ -54,3 +54,12 @@ test('o vocabulário aprende que nome comercial é o quê', async () => {
   assert.equal(comercial('Renitec Maleato De Enalapril 5mg 30 Comprimidos'), 'renitec');
   assert.equal(comercial('Maleato de Enalapril 5mg Genérico EMS 30 Comprimidos'), '', 'genérico não tem nome comercial');
 });
+
+test('o nome sem classe, dose e forma', () => {
+  assert.equal(nomeCurto('Analgésico e Antitérmico Novalgina 1g Dipirona Adulto 10 comprimidos'), 'novalgina');
+  assert.equal(nomeCurto('Relaxante Muscular, Analgésico e Antitérmico Dorflex 36 Comprimidos'), 'dorflex');
+  assert.equal(nomeCurto('Analgésico e Relaxante Muscular Lisador Muscular 600mg 16 Comprimidos'), 'lisador muscular');
+  assert.equal(nomeCurto('Flexive Creme 25G'), 'flexive');
+  assert.equal(nomeCurto('Xarope de Guaco Herbarium 120mL'), 'guaco herbarium');
+  assert.equal(nomeCurto('Vitamina C 1g 30 Comprimidos'), 'vitaminac');
+});
