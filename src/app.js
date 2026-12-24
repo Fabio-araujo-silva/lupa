@@ -215,6 +215,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     unidade: (tipo) => (tipo === 'farmacia'
       ? { rotulo: 'Menor preço por unidade', frase: 'Do menor para o maior preço por unidade.' }
       : { rotulo: 'Menor preço por kg/L', frase: 'Do menor para o maior preço por quilo, litro ou unidade.' }),
+    desconto: (tipo) => ({ rotulo: 'Em oferta', frase: tipo === 'farmacia' ? 'Só o que a farmácia anuncia com desconto hoje.' : 'Só o que está em oferta hoje.' }),
   };
 
   async function buscar(q, { tipo, mercado }, usuario) {
