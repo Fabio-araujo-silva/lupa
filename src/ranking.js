@@ -64,9 +64,11 @@ function filtroDe(indice, comidas) {
     .map((c) => (c.classes ? c : { marca: c.marca, evitar: c.evitar ?? [], termos: (c.termos ?? [c.palavras]).map((t) => t.map((w) => certa(indice, w))) }));
   const fora = new Set(comidas.flatMap((c) => c.fora ?? []));
   const tira = comidas.flatMap((c) => c.tira ?? []).map((t) => t.map((w) => certa(indice, w)));
+  const [vegano, magra, lactose, limpa] = ['vegano', 'magra', 'lactose', 'limpa'].map((k) => comidas.some((c) => c[k]));
 
   return ({ l, v: { a } }) => {
     if (fora.has(a.classe)) return false;
+    if (vegano && (DE_BICHO.test(l.n) || (a.classe === 'suplemento' && !DE_PLANTA.test(l.n)))) return false;
     if (tira.some((t) => t.every((w) => temPalavra(l.n, w) || temPalavra(a.busca, w)))) return false;
     if (!dentro.length) return true;
     return dentro.some((c) => {
