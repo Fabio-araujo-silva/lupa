@@ -22,6 +22,12 @@ const REAIS = {
     barra-bold: Barra de Proteína Bold Snacks Doce de Leite 60g
     barra-doctor: Barra de Proteína Max Titanium Doutor Bar Doce de Leite 62g
     barra-max-crisp: Barra Proteica Max Titanium Power Protein Crisp Banoffe 44g
+    barra-max: Barra de Proteína Max Titanium Cookies Recheio Cremoso 41g
+    barra-integralmedica: Barra de Proteína Protein Crisp Bar Integralmedica Avelã 45g
+    barra-charge: Barra Proteica Nutrata Charge Dark 45g
+    barra-caramel: Barra de Proteína Nutrata Dark Caramel Protein 45g
+    barra-yopro: Barra de Proteína Nutrata Yopro Cappuccino 55g
+    barra-nutrata: Barra De Proteína Nutrata Whey Grego Dulce De Leche Havanna 40g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
