@@ -41,6 +41,20 @@ test('mercado: o peso com espaço, com vírgula ou sem a unidade', async () => {
   assert.equal(achar(ind, 'suco uva 1,5l')[0], 'Suco de Uva Integral Aurora 1,5L');
 });
 
+test('mercado: "leite" não é a marca Elite, nem "vinho", Ninho; já "nescal" continua sendo Nescau', async () => {
+  const ind = await indice(guardar([
+    ...['Integral', 'Desnatado', 'Semidesnatado'].map((x) => p('savegnago', 'Bebidas > Leites', `Leite ${x} Italac 1L`, 4.5, 'Italac')),
+    ...['Tinto', 'Branco', 'Rosé'].map((x) => p('tenda', 'Bebidas > Vinhos', `Vinho ${x} San Martin 750ml`, 15.9, 'San Martin')),
+    ...['Hambúrguer', 'Hot Dog', 'Forma'].map((x) => p('atacadao', 'Padaria > Pães', `Pão de ${x} Elite 280g`, 5.29, 'Elite')),
+    ...['Integral', 'Zero Lactose', 'Fases'].map((x) => p('atacadao', 'Mercearia > Leite em Pó', `Composto ${x} Ninho 380g`, 19.9, 'Ninho')),
+    ...['Pote', 'Sachê', 'Lata'].map((x) => p('atacadao', 'Mercearia > Achocolatados', `Achocolatado em Pó Nescau ${x} 370g`, 9.9, 'Nescau')),
+  ]), 'mercado');
+  assert.ok(achar(ind, 'leite').every((n) => n.startsWith('Leite')), achar(ind, 'leite').join(' | '));
+  assert.ok(achar(ind, 'vinho').every((n) => n.startsWith('Vinho')), achar(ind, 'vinho').join(' | '));
+  assert.ok(achar(ind, 'nescal').every((n) => n.includes('Nescau')));
+  assert.equal(achar(ind, 'elite').length, 3, 'a marca escrita certo continua achando');
+});
+
 /** As três farmácias, cada uma do seu jeito: por substância, por classe e só "Medicamentos". */
 const dsp = (folha, nome, preco, marca) => p('drogariasp', `Medicamentos > ${folha}`, nome, preco, marca);
 const ros = (nome, preco, marca) => p('rosario', 'Medicamentos > Analgésicos e antitérmicos', nome, preco, marca);
