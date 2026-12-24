@@ -235,6 +235,10 @@ a('sardinha-file-lata', 'Sardinha em lata', '135 20 0 5.7 0', 'sardinha', /^file
 a('sardinha-tomate', 'Sardinha em lata', '113 16.6 - 3.7 -', 'sardinha', /^sardinha.*tomate/, { un: 'g', tambem: EM_LATA, especial: 'lata', grupo: 'sardinha-lata', ...ROTULO });
 a('sardinha-lata', 'Sardinha em lata', '227 18.6 0 17.3 0', 'sardinha', /^sardinha/, { un: 'g', tambem: EM_LATA, especial: 'lata', grupo: 'sardinha-lata', ...ROTULO });
 
+// ---------- embutidos e industrializados ----------
+classe = 'embutido';
+
+fora('empanado empanada steak queijo aneis', /empanad.*(?:queijo mucarela|stick|vegan)|steak de queijo|aneis|tempura.*legume/, { nao: /frango/ });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
