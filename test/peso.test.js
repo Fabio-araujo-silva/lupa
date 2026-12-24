@@ -1,0 +1,51 @@
+// O que a loja vende por peso (queijo em peça, carne em bandeja, fruta): o site dá o preço do quilo e a Lupa
+// guarda o da unidade, que é o que o carrinho cobra.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { abrirBanco } from '../src/banco.js';
+import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
+import { criarColetor } from '../src/coletor.js';
+import { reprocessarGramaturas } from '../src/manutencao.js';
+import { mapearProduto } from '../src/mercados/vtex.js';
+import { extrairGramatura } from '../src/gramatura.js';
+
+let db, fonte, coletor;
+
+// produto como vem da busca da VTEX
+const daVtex = (preco, medida, vezes, lista = preco) => mapearProduto({
+  productId: '1', productName: 'Produto', categories: ['/Carnes/'],
+  items: [{ measurementUnit: medida, unitMultiplier: vezes, sellers: [{ sellerDefault: true, commertialOffer: { Price: preco, ListPrice: lista, AvailableQuantity: 9 } }] }],
+}, { base: 'https://loja.exemplo' });
+
+// produto como o coletor recebe; `quilo` é o preço do quilo no site
+const porPeso = (id, nome, quilo, peso, extra = {}) => ({
+  idExterno: String(id), nome, marca: 'Marca', categoria: 'Carnes > Bovina', disponivel: true,
+  preco: Math.floor(quilo * peso * 100 + 1e-6) / 100, peso, ...extra,
+});
+const idDe = async (externo) => (await db.prepare("SELECT id FROM itens WHERE mercado = 'savegnago' AND id_externo = ?").get(String(externo))).id;
+const precos = async (externo) => (await db.prepare('SELECT desde, ate, preco, preco_de AS precoDe FROM precos WHERE item_id = ? ORDER BY desde').all(await idDe(externo)));
+const veredito = async (externo) => db.prepare('SELECT preco, unit, unit_un AS un, codigo, em_oferta AS emOferta, reduflacao FROM vereditos WHERE item_id = ?').get(await idDe(externo));
+
+before(async () => {
+  db = await abrirBanco(':memory:');
+  const praca = await garantirPracaPadrao(db);
+  fonte = (await fontesAtivas(db, praca.slug)).find((f) => f.mercado === 'savegnago');
+  coletor = criarColetor(db);
+});
+
+after(() => db.fechar());
+
+test('o preço do quilo vira o da unidade, com a conta que o carrinho da loja faz', () => {
+  // conferido na simulação do carrinho do Savegnago em 24/12/2026
+  assert.equal(daVtex(13.9, 'kg', 2.5).preco, 34.75);
+  assert.equal(daVtex(39.9, 'kg', 4).preco, 159.6);
+  assert.equal(daVtex(19.9, 'kg', 4.1).preco, 81.59);
+  assert.equal(daVtex(21.95, 'kg', 0.5).preco, 10.97, 'a fração de centavo é cortada, não arredondada');
+  assert.equal(daVtex(49.9, 'kg', 0.6).preco, 29.94);
+
+  const comDe = daVtex(20, 'kg', 0.5, 30);
+  assert.equal(comDe.precoDe, 15, 'o preço "de" também é do quilo');
+  assert.equal(comDe.peso, 0.5);
+});
+
