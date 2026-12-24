@@ -412,6 +412,8 @@ crua('rabo', 'Rabo bovino', '218 15.8 0 17.2 0', 'rabo rabada', /\brab(?:o|ada)\
 fora('mocoto', /mocoto/);
 crua('ossobuco', 'Ossobuco', '142 21.6 0 5.5 0', 'ossobuco', /ossobuco/, { com: 0.6 });
 crua('chuleta', 'Chuleta', '223 20.1 0 15.2 0', 'chuleta tibone t', /^chuleta|tibone|t ?bone/, { com: 0.75, ...USDA });
+crua('prime-rib', 'Prime rib', '322 16.3 0 27.9 0', 'prime', /prime ribs?/, { com: 0.83, ...USDA });
+crua('costela-janela', 'Costela janela', '324 16.2 0 28.4 0', 'costela', /costela.*janela/, { com: 0.48, ...USDA });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
