@@ -288,7 +288,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     let aoVivo = false;
     const vazios = grupos.filter((g) => !g.itens.length);
     const chaveVivo = `${hojeSP()}|${tipo}|${normalizar(consulta)}|${mercado || ''}`;
-    if (vazios.length && !config.demo && !tentouAoVivo.has(chaveVivo)) {
+    if (vazios.length && ordenar !== 'desconto' && !config.demo && !tentouAoVivo.has(chaveVivo)) {
       tentouAoVivo.add(chaveVivo);
       const daIA = (interp.grupos || []).filter((g) => vazios.some((v) => v.titulo === g.titulo)).map((g) => g.termos?.[0] || g.marca);
       const termos = [...new Set([...daIA, consulta].filter(Boolean).map((t) => normalizar(t)))].slice(0, 2);
