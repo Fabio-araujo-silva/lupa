@@ -751,6 +751,13 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   /** Quantos desse produto ("fonte-item") há no carrinho. */
   const quantos = (id) => Object.values(sacolas).flatMap((x) => x.linhas).find((l) => l.escolha === id)?.qtd ?? 0;
 
+  /** O carrinho mudou por fora da etapa dele: atualiza o que estiver na tela. */
+  function avisarMudanca() {
+    if (dialogo.open) { repintar?.(); return; } // a página, que está por trás, é atualizada quando ele fecha
+    pintarBotao();
+    aoMudar?.();
+  }
+
 
   // "Picanha Bovina Fatiada 1,2kg" -> ["picanha bovina fatiada", "picanha bovina", "picanha"]: o mesmo produto
   // nos outros mercados (para "um mercado só" e para a troca); o juiz da IA confere o que vier
