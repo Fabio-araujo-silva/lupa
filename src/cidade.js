@@ -68,7 +68,7 @@ const FARMACIAS = doTipo('farmacia').map((m) => `'${m}'`).join(', ');
 export async function cruzarMercados(db, praca, o = {}) {
   let linhas;
   const campos = `v.fonte_id AS fonte, v.item_id AS item, i.produto_id AS produto, f.mercado, v.preco, v.disponivel,
-    i.gram_total AS gramTotal, i.gram_un AS gramUn,
+    i.gram_total AS gramTotal, i.gram_un AS gramUn, CASE WHEN f.mercado IN (${FARMACIAS}) THEN i.nome END AS nome,
     v.cidade, v.outro_preco AS outroPreco, v.outro_fonte AS outroFonte, v.outro_item AS outroItem`;
   if (o.itens) {
     const ids = [...new Set(o.itens)].map(Number).filter(Number.isInteger);
