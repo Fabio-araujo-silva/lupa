@@ -254,6 +254,8 @@ a('paio', 'Paio', '312 15.8 0 27.5 -', 'paio', /\bpaio\b/, { un: 'g', setor: 'ca
 a('linguica-frango', 'Linguiça de frango', '178 13 1.5 13 1.6', 'linguica', /^linguica.*(?:frango|chester)/, { un: 'g', ...ROTULO });
 a('calabresa', 'Linguiça calabresa', '288 16 0.4 25 0', 'linguica', /^linguica.*(?:calabresa|defumad)/, { un: 'g', ...ROTULO });
 a('linguica', 'Linguiça toscana', '206 13.8 1.6 16 0', 'linguica', /^linguica/, { un: 'g', ...ROTULO });
+a('salsicha-lata', 'Salsicha em lata', '80 8.8 - - -', 'salsicha salsichas', /^salsicha.*(?:viena|anglo|bordon|lata|vinagrete)/, { un: 'g', rica: true, ...ROTULO });
+a('salsicha', 'Salsicha', '229 12 2.6 19 -', 'salsicha salsichas salsichao', /^salsich/, { un: 'g', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
