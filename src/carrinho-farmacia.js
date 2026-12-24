@@ -124,3 +124,24 @@ function eleger(linhas, valorDe) {
   return [...votos].sort(([a, x], [b, y]) => y.lojas.size - x.lojas.size || y.n - x.n || (String(a) < String(b) ? -1 : 1))[0]?.[0] ?? null;
 }
 
+/** A referência de um produto que a pessoa escolheu. */
+function doProduto(indice, item, base) {
+  const r = remedioDe(base);
+  const { de, marcaDe, rotuloDe } = principiosDe(indice);
+  const doses = dosesDe(indice, base);
+  const ref = {
+    estrito: estrito(base), doses: doses ?? [], incerta: !doses, rotulo: rotuloDe(base), forma: formaDe(r), prolongada: r.prolongada, variantes: variantesDe(base), tamanho: tamanhoDe(r),
+    // com a dose igual, dizer ou não "infantil" é só rótulo
+    infantil: estrito(base) && !doses?.length ? INFANTIL.test(base.n) : null,
+    substancia: de(base), comercial: marcaDe(base), produto: base.p ?? null, confira: null,
+  };
+  if (!item.fixo) return ref;
+  // Como achar nas outras farmácias o que foi escolhido na ficha quem diz é o catálogo, não as primeiras palavras do
+  // nome ("Analgésico e Antitérmico…"): o nome comercial ou, no genérico, a substância. Os de outro nome com a mesma
+  // substância, dose e forma (e, fora dos remédios, os do mesmo tipo) ficam para a pessoa trocar, se quiser.
+  const nome = nomeCurto(base.nome);
+  const tipo = (item.termos || []).slice(0, 1);
+  if (!ref.estrito) return { ...ref, termos: [comoTermo(nome)], parecidos: tipo };
+  return { ...ref, termos: [comoTermo(ref.comercial || ref.substancia || nome)], parecidos: ref.substancia && doses?.length ? [comoTermo(ref.substancia)] : [] };
+}
+
