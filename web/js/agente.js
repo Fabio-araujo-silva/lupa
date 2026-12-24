@@ -113,6 +113,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
 
   function abrir() {
     if (dialogo.open) return;
+    serie++; // o que ainda estiver chegando é do outro carrinho
     s = sacolas[tipoAtual()];
     pilha = [];
     dialogo.showModal();
