@@ -443,10 +443,10 @@ export function segmentado(el, aoEscolher) {
     const i = visiveis.indexOf(document.activeElement);
     if (i < 0) return;
     let j = i;
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') j = (i + 1) % botoes.length;
-    else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') j = (i - 1 + botoes.length) % botoes.length;
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') j = (i + 1) % visiveis.length;
+    else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') j = (i - 1 + visiveis.length) % visiveis.length;
     else if (ev.key === 'Home') j = 0;
-    else if (ev.key === 'End') j = botoes.length - 1;
+    else if (ev.key === 'End') j = visiveis.length - 1;
     else return;
     ev.preventDefault();
     botoes[j].focus();
