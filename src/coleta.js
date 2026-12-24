@@ -91,9 +91,9 @@ export function criarColeta(db, { aoAtualizar } = {}) {
         const ins = db.prepare(`INSERT INTO tarefas (fonte_id, dia, chave, ordem, tipo, nome, dados) VALUES (?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT DO NOTHING`);
         for (const n of r.novas || []) await ins.run(fonte.id, dia, n.chave, t.ordem, n.tipo, n.nome, JSON.stringify(n.dados ?? null));
-        await db.prepare(`UPDATE tarefas SET cursor = ?, estado = ?, tentativas = 0, paginas = paginas + ?, erros = erros + ?
-          WHERE fonte_id = ? AND dia = ? AND chave = ?`)
-          .run(r.cursor ? JSON.stringify(r.cursor) : null, r.cursor ? 'pendente' : 'feita', r.paginas || 0, r.erros || 0, ...onde);
+        await db.prepare(`UPDATE tarefas SET cursor = ?, estado = ?, tentativas = 0, paginas = paginas + ?, erros = erros + ?,
+            detalhe = COALESCE(?, detalhe) WHERE fonte_id = ? AND dia = ? AND chave = ?`)
+          .run(r.cursor ? JSON.stringify(r.cursor) : null, r.cursor ? 'pendente' : 'feita', r.paginas || 0, r.erros || 0, r.detalhe?.slice(0, 300) ?? null, ...onde);
       });
     } catch (e) {
       const desiste = t.tentativas + 1 >= MAX_TENTATIVAS;
