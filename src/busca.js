@@ -393,6 +393,7 @@ export function interpretarSimples(indice, consulta) {
   // o índice não tem acento; para mostrar, cada palavra volta a ser escrita como nos produtos
   const frase = (t) => t.split(' ').map((w) => indice.escrita?.palavras.get(w) || w).join(' ');
   const nomeMarca = (m) => indice.escrita?.marcas.get(m) || titulo(m);
+  const soMarca = (m) => ({ modo: 'simples', entendi: `Busca simples pela marca ${nomeMarca(m)}.`, grupos: [{ titulo: nomeMarca(m), marca: nomeMarca(m), termos: [], evitar: [] }] });
 
   const marca = acharMarca(indice, texto);
   if (marca) {
@@ -404,7 +405,7 @@ export function interpretarSimples(indice, consulta) {
         grupos: [{ titulo: titulo(tipo.folha), marca: nomeMarca(marca), termos: tipo.termos, evitar: [] }],
       };
     }
-    return { modo: 'simples', entendi: `Busca simples pela marca ${nomeMarca(marca)}.`, grupos: [{ titulo: nomeMarca(marca), marca: nomeMarca(marca), termos: [], evitar: [] }] };
+    return soMarca(marca);
   }
 
   // marca + tipo na mesma busca ("leite italac"): separa os dois
