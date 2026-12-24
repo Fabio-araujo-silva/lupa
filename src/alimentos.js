@@ -382,6 +382,8 @@ crua('rabo-suino', 'Rabo suíno', '377 15.6 0 34.5 0', 'rabo', /rabo.*suin/, { c
 crua('joelho-suino', 'Joelho suíno', '245 17.4 0 18.9 0', 'joelho', /joelho/, { com: 0.5, ...USDA });
 crua('barriga-suina', 'Barriga suína', '518 9.3 0 53 0', 'barriga panceta', /barriga|panceta/, { ...USDA });
 crua('costela-suina-temperada', 'Costela suína temperada', '256 15 0 19.8 0', 'costela costelinha', /costel(?:a|inha).*suin.*(?:temperad|salgad)/, { com: 0.58, ...ROTULO });
+crua('costela-suina', 'Costela suína', '256 18 0 19.8 0', 'costela costelinha', /costel(?:a|inha).*suin|costelinha/, { com: 0.58 });
+crua('bisteca', 'Bisteca suína', '186 20.3 0 11 0', 'bisteca', /bisteca/, { com: 0.66, ...USDA });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
