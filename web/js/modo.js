@@ -71,6 +71,7 @@ const PALAVRAS = {
     exemplos: ['Dipirona, vitamina C e band-aid', 'Fralda XG, lenço umedecido e pomada', 'Kit de primeiros socorros', 'Losartana 50mg, 30 comprimidos'],
     pedidoEx: 'Ex.: losartana 50mg, dipirona em gotas, protetor solar e fralda XG',
     pedidoSub: 'Fale ou escreva os remédios, com a dose, e o resto da lista. Eu acho tudo nas farmácias da cidade.',
+    pesquisas: ['Proteína por kg mais barata', 'Fralda XG mais barata', 'Protetor solar em promoção', 'Vitamina C mais barata'],
     comLogin: 'para a IA entender o pedido e fazer perguntas.',
     nadaNoPedido: 'Não achei itens de farmácia nesse pedido. Tente de outro jeito.',
     onde: {
