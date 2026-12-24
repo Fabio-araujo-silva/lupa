@@ -176,12 +176,14 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
       reduflacao(p.reduflacao),
       grafico.el,
       h('div', { class: 'f-secao f-duas' }, fatos(p), acontecimentos(p)),
-      outrosMercados(p),
+      outrasLojas(p),
       tamanhos(p),
       h('p', { class: 'f-rodape' },
         h('b', null, `Como ${oMercado(p.mercado)} anuncia. `), p.comoAnuncia || '',
         p.ean ? ` Código de barras: ${p.ean}.` : '',
-        p.categoria ? ` Categoria no site: ${p.categoria}.` : ''),
+        p.categoria ? ` Categoria no site: ${p.categoria}.` : '',
+        // a Lupa compara preço; não indica remédio
+        /^medicamentos\b/i.test(p.categoria || '') ? ' Remédio: siga a receita e a bula.' : ''),
     );
     corpo.classList.remove('trocando');
     corpo.scrollTop = 0;
