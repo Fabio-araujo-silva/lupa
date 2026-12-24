@@ -17,3 +17,12 @@ function numero(s) {
   return parseFloat(/^[1-9]\d{0,2}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s);
 }
 
+const N = String.raw`\d+(?:[.,]\d+)*`;
+// o que se conta um a um
+const CONTADOS = 'comprimidos?|compridos?|comprimdios?|comps?|compr|cprs?|cpds?|cps?|tabs?|tabletes?|capsulas?|capsuals|caps?|softgels?|drageas?|drgs?|pastilhas?|gomas?|'
+  + 'saches?|sachets?|envelopes?|envs?|sticks?|flaconetes?|ampolas?|amps?|supositorios?|ovulos?|adesivos?|emplastros?';
+const UNIDADES = 'unidades?|unids?|unds?|uns?|fraldas?|absorventes?|lencos?|preservativos?|curativos?|tiras?|lancetas?|agulhas?|seringas?|canetas?|refis|refil|pares|rolos?|'
+  + 'hastes?|discos?|testes?|bisnagas?|frascos?';
+const re = (s, f = 'g') => new RegExp(s, f);
+const COLADO = re(`(\\d)(?=(?:${CONTADOS}|${UNIDADES})\\b)`); // "30comprimidos" -> "30 comprimidos"
+
