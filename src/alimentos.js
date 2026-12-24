@@ -471,6 +471,8 @@ pote('iogurte', 'Iogurte', '70 2.5 9.7 2.3 0.2', /^(?:iogurte|activia|danone)/);
 a('petit-suisse', 'Petit suisse', '121 5.8 18.5 2.8 0', 'petit danoninho chambinho', /petit (?:suisse|batavinho|chambinho)|^danoninho|^chambinho/, { un: 'g', nao: /ice|gateau/ });
 
 fora('queijo queijos mussarela mucarela requeijao', /^(?!queijos?\b|mussarela|mucarela|mozz?arell?a|requeij|creme (?:de )?queijo|cream|ricota|cottage)|^queijo.*(?:burrata|fondue)|fondue|^creme|tabua|ralador|sorvete/);
+a('cream-cheese', 'Cream cheese', '257 4.7 4 24.7 -', 'cream', /cream cheese/, { un: 'g', setor: 'frios', ...ROTULO });
+a('requeijao-pro', 'Requeijão com mais proteína', '185 17 - - -', 'requeijao', /^requeijao tirolez pro\b/, { un: 'g', fraca: true, ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
