@@ -345,6 +345,12 @@ const REAIS = {
     cupim: Cupim Pedaço 600g Bandeja
     fraldinha: Fraldinha Grill Pul 1,400kg Peca Vacuo
     maminha: Maminha Grill Pul 1,600kg Peca Vacuo
+    picanha: Picanha Pul Selection 1,6kg peça vácuo
+    alcatra: Miolo da Alcatra Bovina Resfriado em Bifes bandeja 400g
+    aranha: Aranha Bovina Peça 1,8kg
+    cordao-mignon: Cordão de Filé Mignon Bovino 1,2kg
+    mignon: Filé Mignon 2,096Kg Peça Vácuo
+    capa-file: Capa de Filé Bovino 1,8kg
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
