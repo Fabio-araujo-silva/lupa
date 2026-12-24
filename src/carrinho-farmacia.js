@@ -221,3 +221,9 @@ export function referencia(indice, item, veto = null) {
   };
 }
 
+/** 0 = a caixa pedida; 1 = parecida (até ~40% de diferença); 2 = outra; 3 = não dá para comparar. */
+function longe(ref, l) {
+  const d = distancia(tamanhoDe(remedioDe(l)), ref.tamanho);
+  return d == null ? 3 : d < 0.02 ? 0 : d <= 0.35 ? 1 : 2;
+}
+
