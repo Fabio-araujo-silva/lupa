@@ -75,6 +75,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
 
   // ---------- trabalho ----------
 
+  /** @returns {Promise<'feita'|'de novo'|'falhou'|'recusada'>} recusada: falhou porque o site não quis responder */
   async function fazerTarefa(fonte, dia, t, prazo) {
     const mod = MERCADOS[fonte.mercado].modulo;
     const onde = [fonte.id, dia, t.chave];
@@ -95,6 +96,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
             detalhe = COALESCE(?, detalhe) WHERE fonte_id = ? AND dia = ? AND chave = ?`)
           .run(r.cursor ? JSON.stringify(r.cursor) : null, r.cursor ? 'pendente' : 'feita', r.paginas || 0, r.erros || 0, r.detalhe?.slice(0, 300) ?? null, ...onde);
       });
+      return 'feita';
     } catch (e) {
       const desiste = t.tentativas + 1 >= MAX_TENTATIVAS;
       await db.prepare(`UPDATE tarefas SET tentativas = tentativas + 1, estado = ?, detalhe = ?
