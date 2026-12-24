@@ -108,8 +108,8 @@ export function criarColetor(db) {
       produtoId = (await q.novoProduto.get(r.nome, marca, dia)).id;
     }
 
-    const campos = [r.nome, normalizar(r.nome), marca, normalizar(marca), categoria, cat, setorDe(cat),
-      r.link ?? null, r.imagem ?? null, gramTotal, gramUn, chaveFamilia(r.nome, r.marca || '')];
+    const campos = [r.nome, normalizar(r.nome), marca, normalizar(marca), categoria, cat, setorDe(cat, tipo),
+      r.link ?? null, r.imagem ?? null, gramTotal, gramUn, leitor.familia(r.nome, marca || '')];
     let id;
     if (existente) {
       id = existente.id;
@@ -157,7 +157,8 @@ export function criarColetor(db) {
     if (!v) return null;
     const ult = periodos[periodos.length - 1];
     const disponivel = ult.disponivel !== 0;
-    const unit = g?.gram_total ? precoUnitario(v.preco, { total: g.gram_total, un: g.gram_un, confianca: 'alta' }) : null;
+    const unit = g?.gram_total
+      ? leitorDe(tipoDe(fonte.mercado)).precoUnitario(v.preco, { total: g.gram_total, un: g.gram_un, confianca: 'alta' }) : null;
     return [
       fonte.id, itemId, dia, v.visto, v.codigo, v.grupo, v.preliminar ? 1 : 0, v.anunciada ? 1 : 0,
       v.emOferta && disponivel ? 1 : 0, disponivel ? 1 : 0,
