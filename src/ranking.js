@@ -69,6 +69,7 @@ function filtroDe(indice, comidas) {
   return ({ l, v: { a } }) => {
     if (fora.has(a.classe)) return false;
     if (vegano && (DE_BICHO.test(l.n) || (a.classe === 'suplemento' && !DE_PLANTA.test(l.n)))) return false;
+    if (magra && !(a.kcal > 0 && (a.proteina * 4) / a.kcal >= 0.5)) return false;
     if (tira.some((t) => t.every((w) => temPalavra(l.n, w) || temPalavra(a.busca, w)))) return false;
     if (!dentro.length) return true;
     return dentro.some((c) => {
