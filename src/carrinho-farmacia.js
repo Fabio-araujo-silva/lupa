@@ -154,6 +154,7 @@ function doProduto(indice, item, base) {
   const r = remedioDe(base);
   const { de, marcaDe, rotuloDe } = principiosDe(indice);
   const doses = dosesDe(indice, base);
+  const variantes = variantesDe(base);
   const ref = {
     estrito: estrito(base), doses: doses ?? [], incerta: !doses, rotulo: rotuloDe(base), forma: formaDe(r), prolongada: r.prolongada, variantes: variantesDe(base), tamanho: tamanhoDe(r),
     // com a dose igual, dizer ou não "infantil" é só rótulo
