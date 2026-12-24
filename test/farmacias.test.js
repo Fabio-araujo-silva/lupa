@@ -9,6 +9,7 @@ import * as drogariasp from '../src/mercados/drogariasp.js';
 import * as rosario from '../src/mercados/rosario.js';
 import * as nissei from '../src/mercados/nissei.js';
 import { doTipo, lerTipo, tipoDe } from '../src/mercados/index.js';
+import { hojeSP, somaDias } from '../src/tempo.js';
 
 const perto = (a, b) => assert.ok(Math.abs(a - b) < 0.006, `${a} x ${b}`);
 
@@ -129,6 +130,14 @@ test('vitrine: na primeira coleta lê o catálogo todo; depois, preço de tudo e
   const depois = planejarVitrine({ primeira_coleta: '2026-12-24' }, categorias);
   assert.equal(depois[0].tipo, 'precos');
   assert.ok(depois.length - 1 >= 2 && depois.length - 1 <= 3, `${depois.length - 1} categorias num dia`);
+});
+
+test('vitrine: loja parada há mais de nove dias volta lendo o catálogo todo', () => {
+  const categorias = Array.from({ length: 20 }, (_, i) => ({ caminho: `medicamentos/c${i}`, nome: 'Medicamentos' }));
+  const parada = (dias) => planejarVitrine({ primeira_coleta: '2026-12-24', ultima_coleta: somaDias(hojeSP(), -dias) }, categorias);
+  assert.equal(parada(9)[0].tipo, 'precos');
+  assert.equal(parada(10).length, 20);
+  assert.ok(parada(10).every((t) => t.tipo === 'lista'));
 });
 
 const conhecido = (id, extra = {}) => ({ id, idExterno: `p${id}`, nome: `Produto ${id}`, marca: 'M', categoria: 'Medicamentos > X', link: 'l', imagem: null, ean: null, disponivel: 1, ...extra });
