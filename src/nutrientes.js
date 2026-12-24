@@ -96,3 +96,5 @@ function declarada(n, a, t) {
   return g && teor >= 3 && teor <= (bebida ? 12 : 40) ? { teor } : null;
 }
 
+const ESPECIAL = { ovo: ovos, lata, conserva, declara: declarada };
+
