@@ -101,6 +101,8 @@ export function criarColeta(db, { aoAtualizar } = {}) {
       const desiste = t.tentativas + 1 >= MAX_TENTATIVAS;
       await db.prepare(`UPDATE tarefas SET tentativas = tentativas + 1, estado = ?, detalhe = ?
         WHERE fonte_id = ? AND dia = ? AND chave = ?`).run(desiste ? 'falhou' : 'pendente', String(e.message).slice(0, 300), ...onde);
+      if (!desiste) return 'de novo';
+      return e.status === 403 || e.status === 429 ? 'recusada' : 'falhou';
     }
   }
 
