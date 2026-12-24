@@ -43,6 +43,12 @@ fora('racao caes cao gatos gato cachorro cachorros filhotes', /\b(?:racao|caes|c
 fora('hidratante desodorante desod shampoo condicionador sabonete locao capilar cabelo cabelos corporal esmalte', /\b(?:hidratante|desodorante|desod|shampoo|condicionador|sabonete|locao|capilar|cabelos?|corporal|esmalte)\b/);
 fora('vegetal vegano vegana incrivel', /\b(?:frango|carne|linguica|kibe|empanado|tiras|hamburguer|burger)\b.*\b(?:vegetal|vegan[oa]|futuro|incrivel)\b|\b(?:vegetal|vegan[oa]|incrivel)\b.*\b(?:frango|carne|linguica|burger)\b/);
 fora('prato pure bowls menu marmita', /^prato pronto|\bpure de\b|hot bowls|meu menu|\bmarmita\b/);
+
+// ---------- suplementos ----------
+classe = 'suplemento';
+
+// colágeno é proteína no rótulo, mas incompleta, e subiria ao topo; e creatina não é proteína
+fora('colageno collagen verisol dermup carnibol semavy equaliv', /\b(?:colageno|collagen|verisol|dermup|carnibol|semavy)\b|body protein/, { nao: /nutren protein|\bbarra\b/ });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
