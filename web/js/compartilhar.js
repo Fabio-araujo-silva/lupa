@@ -102,7 +102,7 @@ export function desenharCupom(c) {
   if (c.economia) {
     y += 60;
     ctx.fillStyle = '#006c10'; ctx.font = `600 28px ${FONTE}`;
-    const e = `Economia de ${brl(c.economia)} contra fazer tudo no mercado mais caro`;
+    const e = `Economia de ${brl(c.economia)} contra ${diz('maisCaro')}`;
     ctx.fillText(cortar(ctx, e, L - 2 * M), M, y);
   }
   y += 70;
