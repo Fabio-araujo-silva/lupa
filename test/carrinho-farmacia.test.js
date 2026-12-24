@@ -121,3 +121,21 @@ test('quem pediu a marca leva a marca; genérico é a pessoa que decide', async 
   assert.match(montar(ind, pedir('Novalgina 1g', { marca: 'Novalgina', termos })).escolha, /Novalgina/);
   assert.match(montar(ind, pedir('Dipirona 1g', { termos })).escolha, /Cimed Genérico/, 'sem marca, vale o mais barato');
 });
+
+test('produto escolhido na ficha é achado nas outras pelo nome de verdade', async () => {
+  const ind = await indice([
+    p('drogariasp', DIPIRONA, 'Analgésico e Antitérmico Novalgina 1g Dipirona Adulto 10 comprimidos', 23.09),
+    p('drogariasp', 'Medicamentos > Paracetamol', 'Analgésico e Antitérmico Tylenol 750mg 20 Comprimidos', 9.9),
+    p('rosario', DOR, 'Novalgina 1G 10Comprimidos', 22.67),
+    p('nissei', DOR, 'Analgésico Novalgina 1g 10 Comprimidos', 22.89),
+    p('nissei', DOR, 'Dipirona 1g 10 Comprimidos Cimed Genérico', 6.98),
+  ]);
+  const base = ind.linhas[0];
+  // a tela manda as primeiras palavras do nome, e na farmácia elas são a classe
+  const r = montar(ind, pedir(base.nome, { termos: ['Analgésico e Antitérmico'], fixo: { fonte: base.fonte, item: base.item } }));
+  assert.equal(r.escolha, base.nome, 'fica o que a pessoa escolheu');
+  assert.equal(r.rosario, 'Novalgina 1G 10Comprimidos');
+  assert.equal(r.nissei, 'Analgésico Novalgina 1g 10 Comprimidos');
+  assert.ok(r.trocas.includes('Dipirona 1g 10 Comprimidos Cimed Genérico'), 'o genérico aparece para trocar');
+  assert.ok(!r.trocas.some((n) => /Tylenol/.test(n)));
+});
