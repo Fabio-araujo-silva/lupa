@@ -77,3 +77,12 @@ test('sem tamanho confiável, ou barato demais para ser verdade, fica de fora', 
   assert.equal(proteina('Detergente Ypê 500ml', 2.5), null);
 });
 
+test('fibra, carboidrato e caloria usam a mesma conta', () => {
+  const aveia = linha('Aveia Kodilar Flocos Finos 500g', 5.99, { s: 'mercearia' });
+  const fibra = precoDoNutriente(aveia, 'fibra');
+  perto(fibra.gramas, 5 * 9.1);
+  const kcal = precoDoNutriente(linha('Óleo de Soja Vila Velha 900ml', 7.99, { s: 'mercearia' }), 'kcal');
+  perto(kcal.gramas, 900 * 0.92 * 8.84); // o óleo pesa menos que a água
+  perto(kcal.valor, (7.99 / kcal.gramas) * 1000);
+});
+
