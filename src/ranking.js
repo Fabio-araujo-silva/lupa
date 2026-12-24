@@ -98,6 +98,34 @@ function umDeCada(xs) {
   return [melhores, outros];
 }
 
+/**
+ * @param indice     da busca (src/busca.js)
+ * @param o.nutriente 'proteina' | 'fibra' | 'carboidrato' | 'kcal'
+ * @param o.comidas  condições de lerComidas ou comidasDaIA; vazio = qualquer comida
+ * @param o.mercado  só dessa loja
+ * @returns {Array<{ titulo: string, total: number, itens: Array<{ l: object, v: object }> }>} vazio = nada com esse nutriente
+ */
+export function rankear(indice, { nutriente, comidas = [], mercado = null }) {
+  const passa = filtroDe(indice, comidas);
+  const vistos = new Set();
+  let lista = tabela(indice, nutriente).filter((x) => {
+    // o mesmo produto em três lojas aparece uma vez, na mais barata
+    if ((mercado && x.l.mercado !== mercado) || vistos.has(x.l.p) || !passa(x)) return false;
+    vistos.add(x.l.p);
+    return true;
+  });
+  if (!lista.length) return [];
+
+  const titulo = tituloDe(indice, nutriente, comidas, mercado);
+  const grupo = (t, xs, max = MAX_POR_GRUPO) => ({ titulo: t, total: xs.length, itens: xs.slice(0, max) });
+
+  const [melhores, outros] = umDeCada(lista.filter((x) => ehFonte(x.v.a, nutriente)));
+  if (melhores.length < POUCAS) return [grupo(titulo, lista)];
+  return [
+    grupo(titulo, melhores),
+  ].filter((g) => g.itens.length);
+}
+
 /** O índice não tem acento; para mostrar, cada palavra volta a ser escrita como nos produtos. */
 const escrever = (indice, t) => t.split(' ').map((w) => certa(indice, w)).map((w) => indice.escrita?.palavras.get(w) || w).join(' ');
 
