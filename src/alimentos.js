@@ -91,6 +91,8 @@ barra('barra-proteina', '- 22 - - -', /^(?:cereal )?barra.*protei|^snack proteic
 // bebidas prontas: o pote de 250 ml quase sempre diz os gramas
 const gole = (id, valores, se, o = {}) => a(id, 'Bebida proteica', valores, 'whey protein proteina proteinas proteica yopro shake wheyfit hydro hidro power play', se, { un: 'ml', grupo: 'bebida-proteica', especial: 'declara', ...ROTULO, ...o });
 fora('lactea amendoas castanha', /bebida (?:vegetal|a base de)|almond/);
+gole('leite-proteico', '- 5 - - -', /^leite\b.*protein/, { nome: 'Leite com mais proteína', classe: 'leite', grupo: 'leite-proteico', rica: true });
+gole('hydro-protein', '18 4 - - -', /h[iy]dro protein/, { fraca: true });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
