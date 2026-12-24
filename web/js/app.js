@@ -468,7 +468,8 @@ function pintarBusca() {
   lista.replaceChildren(...nos);
   janelas = listas.map(([grade, itens]) => {
     guardar(itens);
-    marcarLargos(itens);
+    // na lista por preço da proteína todos os cartões são iguais: compara-se um número só
+    if (!r.criterio?.nutriente) marcarLargos(itens);
     const j = criarJanela(grade, { criar: (c, i, w) => cartaoEm(c, i, itens.length, w), largura: (c) => (c.largo ? 2 : 1) });
     j.definir(itens);
     return j;
