@@ -404,6 +404,8 @@ crua('suino-outros', 'Carne suína', '155 14 0 11 0', 'suina suino', /(?:picanha
 classe = 'carne';
 
 fora('hot sabor', /\bsabor\b/, { setor: 'mercearia padaria bebidas' });
+crua('charque', 'Charque', '215 16 0 16.8 0', 'charque jerked seca', /charque|jerked|carne seca/, { setor: 'carnes frios outros mercearia', ...ROTULO });
+crua('figado', 'Fígado bovino', '141 20.7 1.1 5.4 0', 'figado', /figado/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
