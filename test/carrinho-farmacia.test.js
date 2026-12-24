@@ -70,3 +70,10 @@ test('"pode ser o genérico": sem a marca, os genéricos disputam na mesma dose'
   assert.equal(montar(ind, pedir('Novalgina 1g', { marca: null, termos })).escolha, 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos');
   assert.equal(montar(ind, pedir('Novalgina 1g', { marca: 'Novalgina', termos: ['novalgina 1g', ...termos] })).escolha, 'Novalgina 1G 10Comprimidos');
 });
+
+test('a caixa de 10 não é mais barata que a de 30', async () => {
+  const ind = await indice(losartanas);
+  const r = montar(ind, pedir('Losartana 50mg', { tamanho: '30 comprimidos' }));
+  assert.equal(r.nissei, 'Losartana Potássica 50mg 10 Comprimidos EMS Genérico', 'é o que a Nissei tem');
+  assert.equal(r.escolha, 'Losartana Potássica 50mg Genérico EMS 30 Comprimidos', 'mas quem disputa o preço são as de 30');
+});
