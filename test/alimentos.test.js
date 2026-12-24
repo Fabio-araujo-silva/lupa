@@ -436,3 +436,14 @@ test('o que parece comida da tabela, mas não é', () => {
   for (const nome of FORA) assert.equal(comida(nome), null, nome);
 });
 
+test('o setor da loja: ração e limpeza nunca são comida, e carne crua fica no açougue ou nos frios', () => {
+  assert.equal(comida('Peito de Frango 1kg', 'pet'), null);
+  assert.equal(comida('Aveia 200g', 'limpeza'), null);
+  assert.equal(comida('Filé de Peito de Frango 1kg', 'carnes'), 'peito-frango');
+  assert.equal(comida('Peito de Frango 1kg', 'carnes'), 'peito-com-osso', 'sem dizer que é filé, conta com o osso');
+  assert.equal(comida('Peito de Frango 1kg', 'mercearia'), null, 'na mercearia é tempero, caldo ou sopa');
+  // o Tenda põe muita comida no setor errado
+  assert.equal(comida('Ovos de Codorna 30 Unidades', 'higiene'), 'ovo-codorna');
+  assert.equal(comida('Mandioca Descascada 1kg', 'higiene'), 'mandioca');
+});
+
