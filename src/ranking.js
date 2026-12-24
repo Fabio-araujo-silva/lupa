@@ -34,3 +34,6 @@ function tabela(indice, nutriente) {
 const DE_BICHO = /\b(?:ovos?|leite(?! de soja)|queijo|mel|manteiga|whey|bacon|calabresa|feijoada)\b/;
 const DE_PLANTA = /\b(?:vegan[oa]?|vegetal|soja|ervilha|arroz)\b/;
 const PODE_TER_LACTOSE = new Set(['leite', 'suplemento', 'embutido']);
+/** O rótulo anuncia que não tem: "zero açúcar", "sem adição de sal". */
+const anunciaSem = (n, w) => new RegExp(`\\b(?:sem|zero|livre de) (?:adicao de )?${w}`).test(n) || (w === 'acucar' && /\bdiet\b|\bzero\b(?! (?:lac|gord))/.test(n));
+
