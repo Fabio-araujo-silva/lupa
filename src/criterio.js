@@ -80,3 +80,6 @@ const PRATELEIRAS = [
 const NEGA = /\b(?:sem ser|sem|zero|exceto|menos|tirando|fora|(?:que )?nao (?:seja[m]?|tenha[m]?|e|sao)) (.+)$/;
 // o que a embalagem anuncia que não tem: aí a pessoa quer quem anuncia, e não que se tire um alimento da lista
 const ANUNCIADO = /^(?:adicao de )?(gluten|acucar|sal|sodio|gordura|conservante|corante)(?:e?s)?$/;
+const singular = (w) => (w.length < 4 ? w : w.replace(/oes$|aes$/, 'ao').replace(/ais$/, 'al').replace(/s$/, ''));
+const LIGACAO = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'pra', 'a', 'o', 'ao', 'no', 'na', 'tipo', 'sabor']);
+
