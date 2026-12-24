@@ -28,12 +28,14 @@ export const MERCADOS = {
   tenda: {
     ...tenda.info,
     modulo: tenda,
+    tipo: 'mercado',
     validade: 3, // a listagem do Tenda às vezes pula um produto de um dia para o outro
     comoAnuncia: 'A oferta é o preço especial do app (Descontou!), que vale para qualquer cliente. Preço só no Cartão Tenda não conta como oferta.',
   },
   americanas: {
     ...americanas.info,
     modulo: americanas,
+    tipo: 'mercado',
     validade: 2,
     comoAnuncia: 'Loja on-line: o preço é o do site, para entrega, igual no Brasil todo (não o da loja física). Mostra "de/por". Só entra o que a própria Americanas vende, sem lojista parceiro.',
   },
