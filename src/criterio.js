@@ -20,3 +20,4 @@ const BARATO = /\b(?:mais (?:barat[oa]s?|em conta|economic[oa]s?)|barat(?:o|a|os
 const POR = /\b(?:por|pelo|a cada) (?:cada )?(?:1 ?|100 ?|1000 ?|mil )?(?:kgs?|kilos?|quilos?|gramas?|g|litros?|l|unidades?|real|reais)\b/g;
 // "por grama de proteína", "pela proteína": o que se quer medir está dito com todas as letras
 const MEDIDO = '(?:(?:preco |valor |custo )?(?:por|pelo|a cada) (?:cada )?(?:1 ?|100 ?|1000 ?|mil )?(?:kgs?|kilos?|quilos?|gramas?|g) d[ea]|pel[oa]|por) ';
+const PROMOCAO = /\b(?:(?:em|na|com|de|maior(?:es)?|melhor(?:es)?) )?(?:promoc(?:ao|oes)|ofertas?|descontos?)\b/g;
