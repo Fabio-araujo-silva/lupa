@@ -62,3 +62,8 @@ test('o mesmo produto em duas lojas aparece uma vez, na mais barata; com a loja 
   assert.equal(noTenda.itens.find((x) => x.l.p === 'fp').l.preco, 6.49);
 });
 
+test('fora de estoque, ração e limpeza não entram', () => {
+  const todos = pedir('proteina mais barata').flatMap(nomes);
+  for (const n of ['Feijão Preto Barato Demais 1kg', 'Ração para Cães Sabor Frango 1kg', 'Esponja de Fibra Scotch-Brite']) assert.ok(!todos.includes(n), n);
+});
+
