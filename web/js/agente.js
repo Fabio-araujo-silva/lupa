@@ -773,7 +773,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const etapa = mostrar([
       h('div', { class: 'ag-carrinho' },
         seg, caixaTotal, comparar, ...blocos,
-        h('div', { class: 'ag-adicionar' }, novo, add)),
+        h('div', { class: 'ag-adicionar' }, novo, lupa, add)),
       h('div', { class: 'ag-rodape-acoes' },
         h('button', { class: 'ag-secundario', type: 'button', onclick: novoPedido }, 'Novo pedido'),
         h('span', { class: 'espaco' }), copiar, zap),
