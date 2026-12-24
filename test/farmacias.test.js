@@ -100,3 +100,16 @@ test('Rosário: lê os cartões e pula o molde em JavaScript', () => {
     imagem: 'https://storage.googleapis.com/retailon-publico/rosario/produto/7896004772325_0_200x200.webp',
   });
 });
+
+test('Rosário: preço, código de barras e categoria; convênio e preço por quantidade não contam', () => {
+  const p = { vlr_inicial: 33.48, vlr_final: 30.13, nm_trilha: 'simples', qtd_inicial: null, is_disponivel: true, is_estoque: true, ean: '7891142201638', marca_nome: 'ALIVIUM', categorial_url: 'medicamentos/dores-e-contusoes/analgesicos-e-antitermicos' };
+  assert.deepEqual(rosario.lerPreco([{ ...p, nm_trilha: 'pbm', vlr_final: 9 }, { ...p, qtd_inicial: 3, vlr_final: 20 }, p]), {
+    preco: 30.13, precoDe: 33.48, anunciada: true, disponivel: true, ean: '7891142201638', marca: 'ALIVIUM', categoria: 'Medicamentos > Analgésicos e antitérmicos',
+  });
+  assert.equal(rosario.lerPreco([{ ...p, vlr_inicial: 30.13 }]).anunciada, false);
+  assert.equal(rosario.lerPreco([{ ...p, is_estoque: false }]).disponivel, false);
+  assert.equal(rosario.lerPreco([]), null);
+  assert.equal(rosario.categoriaDe('medicamentos/vitaminas/vitamina-d'), 'Vitaminas e suplementos > Vitamina D');
+  assert.equal(rosario.categoriaDe('cuidados-pessoais/repelentes/spray'), 'Curativos e aparelhos > Repelentes');
+  assert.equal(rosario.categoriaDe('conveniencia/vestuario/chinelos'), 'Outros > Chinelos');
+});
