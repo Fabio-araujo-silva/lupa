@@ -96,6 +96,28 @@ function criarEscrita(linhas) {
   return { palavras, marcas, categorias };
 }
 
+// ---------- o que só existe na farmácia ----------
+
+/** Dose, forma e quantidade de um remédio do índice (lido uma vez, quando alguém precisa). */
+export const remedioDe = (l) => (l.r ??= lerRemedio(l.nome));
+
+/** O vocabulário de princípios ativos do índice (src/principios.js), montado na primeira vez que faz falta. */
+export const principiosDe = (indice) => (indice.principios ??= criarPrincipios(indice.linhas));
+
+/** O nome tem todas essas doses? "1g" acha "1.000mg", e "250mg" acha "250mg/5ml". */
+const temDoses = (l, doses) => { const r = remedioDe(l); return doses.every((d) => r.doses.includes(d) || r.cruas.includes(d)); };
+
+/** Um termo do pedido, pronto para comparar. Na farmácia a dose sai do texto e é comparada como número. */
+function lerTermo(termo, tipo) {
+  if (tipo === 'farmacia') {
+    const { nome, doses } = separarDose(termo);
+    const t = normalizar(nome);
+    if (t && doses.length) return { t, toks: tokens(t), doses };
+  }
+  const t = normalizar(termo);
+  return { t, toks: tokens(t), doses: null };
+}
+
 // ---------- como um produto casa com um termo ----------
 
 function pontosDoTermo(l, termo, toks) {
