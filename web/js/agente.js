@@ -429,7 +429,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     if (!p) {
       return h('div', { class: 'ag-linha falta', style: { '--i': i }, 'data-id': l.id },
         h('div', { class: 'foto' }, l.emoji || '🛒'),
-        h('div', { class: 'meio' }, h('div', { class: 'titulo' }, l.titulo), h('div', { class: 'nome', role: 'text' }, s.modo === 'qualquer' ? 'Não achei em nenhum mercado.' : 'Não achei neste mercado.')),
+        h('div', { class: 'meio' }, h('div', { class: 'titulo' }, l.titulo), h('div', { class: 'nome', role: 'text' }, diz(s.modo === 'qualquer' ? 'emNenhum' : 'neste'))),
         h('div', null, l.alternativas.length ? h('button', { class: 'ag-secundario', type: 'button', onclick: () => abrirTroca(l) }, 'Ver parecidos') : null,
           h('button', { class: 'ag-secundario', type: 'button', onclick: () => { s.linhas = s.linhas.filter((x) => x !== l); etapaCarrinho({ empilhar: false, animar: false }); } }, 'Tirar')));
     }
@@ -450,7 +450,8 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
         h('div', { class: 'titulo' }, l.titulo),
         h('button', { class: 'nome', type: 'button', title: 'Ver o histórico de preço', onclick: () => abrirProduto(p.fonte, p.item) }, p.nome),
         h('div', { class: 'det' }, `${brl(p.preco)}${p.unit ? ` · ${brl(p.unit.valor)}/${p.unit.un}` : ''}`, oferta,
-          l.alternativas.length ? h('button', { class: 'trocar', type: 'button', onclick: () => abrirTroca(l) }, icone('troca'), 'Trocar') : null)),
+          l.alternativas.length ? h('button', { class: 'trocar', type: 'button', onclick: () => abrirTroca(l) }, icone('troca'), 'Trocar') : null),
+        CONFIRA[l.confira] ? h('div', { class: 'confira' }, CONFIRA[l.confira]) : null),
       h('div', { class: 'ag-qtd' }, h('button', { type: 'button', 'aria-label': 'Menos um', onclick: () => mudar(-1) }, '−'), qtd, h('button', { type: 'button', 'aria-label': 'Mais um', onclick: () => mudar(1) }, '+')),
       sub);
   }
