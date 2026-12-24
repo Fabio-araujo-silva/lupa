@@ -3,8 +3,8 @@
 // ordenada: primeiro a marca pedida, depois o mesmo tipo de produto em outras marcas.
 
 import { normalizar, tokens, palavras, distancia, contemFrase, contemPrefixo, setorDe } from './texto.js';
-import { doTipo } from './mercados/index.js';
-import { criarPrincipios } from './principios.js';
+import { MERCADOS, doTipo } from './mercados/index.js';
+import { comoTermo, criarPrincipios } from './principios.js';
 import { lerRemedio, separarDose } from './remedio.js';
 
 const MAX_POR_GRUPO = 96;
@@ -364,6 +364,23 @@ function tipoDaMarca(indice, marca) {
 
 /** Na farmácia a marca do remédio é o nome dele ("Concor"), e não só quem o fabrica ("Merck"). */
 const ehNomeDeRemedio = (indice, t) => indice.tipo === 'farmacia' && principiosDe(indice).conhece(t) && !principiosDe(indice).doNome(t);
+
+/**
+ * De que remédio é a marca: "advil" -> ibuprofeno.
+ * @returns {{ chave: string|null, nome?: string }|null} o nome como a farmácia escreve ("Ibuprofeno"); chave null =
+ *   laboratório, que faz de tudo; null = a marca não é de remédio
+ */
+function remedioDaMarca(indice, marca) {
+  if (indice.tipo !== 'farmacia') return null;
+  const { de, daSubstancia } = principiosDe(indice);
+  const maisComum = (xs) => [...Map.groupBy(xs, (x) => x)].sort((a, b) => b[1].length - a[1].length)[0];
+  const dela = indice.linhas.filter((l) => temMarca(l, marca)).map(de).filter(Boolean);
+  const [chave, votos] = maisComum(dela) ?? [];
+  if (!chave) return null;
+  if (votos.length * 2 <= dela.length) return new Set(dela).size > 4 ? { chave: null } : null;
+  const [folha] = maisComum(daSubstancia(chave).filter((l) => MERCADOS[l.mercado]?.porPrincipio && l.fina).map((l) => l.k)) ?? [];
+  return { chave, nome: indice.escrita?.categorias.get(folha) || comoTermo(chave) };
+}
 
 /** Sem IA: corrige a digitação e, se for uma marca, descobre pelos próprios dados o que ela é. */
 export function interpretarSimples(indice, consulta) {
