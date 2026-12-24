@@ -35,3 +35,14 @@ function tamanho(l) {
   return { total: g.total, un: g.un };
 }
 
+// "56g 36 unidades": até este peso, o que o nome diz é o de cada uma, e não o do pacote
+const CADA = { hamburguer: 130, 'leite-fermentado': 100, 'petit-suisse': 45, pacoca: 30, 'barra-proteina': 70, whey: 45, acucar: 10 };
+
+function acertarPacote(n, a, t) {
+  const g = extrairGramatura(n);
+  const varias = /\b(\d{1,3}) ?(?:unidades?|un|und|barras)\b/.exec(n)
+    ?? (a.grupo === 'leite-fermentado' ? /\b(?:c|com) 0?(\d{1,2})\b/.exec(n) : null) ?? (a.grupo === 'acucar' ? /\b(\d{2,3}) ?x ?\d/.exec(n) : null);
+  if (varias && Number(varias[1]) > 1 && CADA[a.grupo] >= t.total) return t.total * Number(varias[1]);
+  return t.total;
+}
+
