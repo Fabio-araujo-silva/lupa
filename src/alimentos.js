@@ -148,6 +148,8 @@ lataDe('nutridrink-senior', 'Nutridrink Senior', '- 24 - - -', 'nutridrink', /nu
 lataDe('nutridrink-protein', 'Nutridrink Protein', '- 30 - - -', 'nutridrink', /nutridrink protein/, { rica: true });
 lataDe('suprasenior', 'Suprasenior', '- 30 - - -', 'suprasenior', /supravit.*diabetics|suprasenior.*diabetics/, { rica: true });
 a('nutren-senior-pronto', 'Nutren Senior', '- 8 - - -', 'nutren', /nutren senior/, { un: 'ml', grupo: 'nutren-senior', rica: true, ...ROTULO });
+a('nutren-control-pronto', 'Nutren Control', '- 7.5 - - -', 'nutren', /nutren control/, { un: 'ml', grupo: 'nutren-control', rica: true, ...ROTULO });
+a('ensure-pronto', 'Ensure', '150 9.1 - - -', 'ensure', /ensure plus/, { un: 'ml', grupo: 'ensure', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
