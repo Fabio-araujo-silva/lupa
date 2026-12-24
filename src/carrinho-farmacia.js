@@ -179,6 +179,8 @@ function doProduto(indice, item, base) {
   return { ...ref, termos: [comoTermo(ref.comercial || ref.substancia || nome)], parecidos: ref.substancia && doses?.length ? [comoTermo(ref.substancia)] : [] };
 }
 
+// "insulina nph" não está escrito em lugar nenhum: as humanas se chamam Humulin, Novolin e Insunorm, e a ação é a letra do nome
+const HUMANAS = ['insulina humana', 'humulin', 'novolin', 'insunorm'];
 /**
  * O que não pode mudar neste item.
  * @returns {{ estrito, doses, rotulo, incerta, forma, prolongada, variantes, tamanho, substancia, comercial, infantil, produto, confira, exige?, pedido?, termos?, parecidos? }}
