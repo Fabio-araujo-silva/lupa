@@ -214,6 +214,12 @@ const REAIS = {
     macarrao: Macarrão Ovos Renata 500g Pene Tricolori
     aveia: Aveia Jasmine 400g Flocos Finos
     quinoa: Quinoa em Grãos Jasmine 200g
+    farinha-integral: Farinha de Trigo Venturelli Integral 1kg
+    farinha-trigo: Farinha de Trigo Venturelli Pizza 5kg
+    farinha-lactea: Farinha Láctea NESTLÉ Tradicional 600g
+    farinha-rosca: Farinha de Rosca Yoki 500g
+    farinha-mandioca: Farinha Mand Deusa 250g Biju Picanha
+    farinha-milho: Farinha de Milho Campo Belo 1kg
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
