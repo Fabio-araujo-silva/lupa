@@ -60,3 +60,19 @@ function ovos(n) {
   return { comida: total * PESO_DO_OVO.find(([re]) => re.test(n))[1] * 0.88 };
 }
 
+/** A lata vem com óleo, água ou molho, e cada marca escreve no nome ora o peso cheio, ora o peso sem o líquido. */
+function lata(n, a, t) {
+  const pesos = [...n.matchAll(/(\d{2,4}) ?g\b/g)].map((m) => Number(m[1]));
+  if (pesos.length > 1) return { comida: Math.min(...pesos) };
+  let com;
+  if (a.grupo === 'atum-lata') {
+    if (a.id === 'file-atum-lata') com = t.total >= 110 ? 0.672 : 1;
+    else if (t.total < 138) com = 1;
+    else if (/tomate/.test(n)) com = t.total === 140 && /gomes/.test(n) ? 1 : 0.75;
+    else if (/pedaco/.test(n) && t.total < 200) com = /gomes/.test(n) ? 0.706 : /coqueiro/.test(n) ? 0.647 : 0.588;
+    else com = 0.7;
+  } else if (a.id === 'sardinha-ralada') com = t.total < 105 ? 1 : /tomate/.test(n) ? 0.82 : 0.73;
+  else com = [125, 250].includes(Math.round(t.total)) ? 0.6 : 1;
+  return { comida: t.total * com };
+}
+
