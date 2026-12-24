@@ -491,10 +491,12 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
   async function montar({ modo = s.modo, mercado = s.mercado, cenaCurta = false } = {}) {
     const minha = ++serie;
+    const refazendo = etapaNaTela()?.dataset.etapa === 'carrinho'; // o mesmo carrinho: não vira mais uma página no voltar
+    const antes = { modo: s.modo, mercado: s.mercado };
     s.modo = modo; s.mercado = mercado;
     const mercados = mercado ? [mercado] : mercadosDaPraca();
     const c = cenaCaixa(s.itens.map((i) => i.emoji || '🛒'), mercados);
-    mostrar(c.el, { centro: true, nome: 'caixa' });
+    mostrar(c.el, { centro: true, nome: 'caixa', empilhar: !refazendo });
     cena = c;
     const t0 = performance.now();
     try {
@@ -510,7 +512,9 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     } catch (e) {
       if (minha !== serie) return;
       aviso(e.message);
-      etapaOnde({ empilhar: false });
+      Object.assign(s, antes);
+      if (refazendo) etapaCarrinho({ empilhar: false, animar: false });
+      else recuar();
     }
   }
 
