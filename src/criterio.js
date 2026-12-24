@@ -87,3 +87,16 @@ const LIGACAO = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'p
 export const palavrasDaComida = (t) => normalizar(t).replace(/\bwhey proteins?\b/g, 'whey').split(/[ ,]+/).filter((w) => w && !LIGACAO.has(w))
   .map((w) => (/^prot(?:e|ei|i)n/.test(w) || /^proteic/.test(w) ? 'prote' : singular(w)));
 
+function lerPedaco(t) {
+  const achadas = [];
+  let sobra = t;
+  for (const [re, p] of PRATELEIRAS) {
+    const antes = sobra;
+    sobra = sobra.replace(re, ' ');
+    if (sobra !== antes) achadas.push(p);
+  }
+  if (achadas.length && !semMoldura(sobra)) return achadas;
+  const palavras = palavrasDaComida(t);
+  return palavras.length ? [{ palavras, texto: t }] : [];
+}
+
