@@ -333,10 +333,14 @@ export function criarColetor(db) {
       .slice(0, quantos).map(({ id, idExterno, link }) => ({ id, idExterno, link }));
   }
 
-  /** Anota o código de barras achado: o item passa a ser o mesmo produto das outras lojas. Sem código, anota que já olhou. */
-  async function guardarCodigo(fonte, itemId, ean, dia) {
+  /**
+   * Anota o código de barras achado: o item passa a ser o mesmo produto das outras lojas. Sem código, anota que já olhou:
+   * a página que não o traz volta à fila em 60 dias, e a que `falhou` (site fora do ar), em 3.
+   */
+  async function guardarCodigo(fonte, itemId, ean, dia, falhou = false) {
     if (!ean) {
-      await db.prepare('INSERT INTO sem_codigo (item_id, dia) VALUES (?, ?) ON CONFLICT (item_id) DO UPDATE SET dia = excluded.dia').run(itemId, dia);
+      await db.prepare('INSERT INTO sem_codigo (item_id, dia) VALUES (?, ?) ON CONFLICT (item_id) DO UPDATE SET dia = excluded.dia')
+        .run(itemId, falhou ? somaDias(dia, DE_NOVO - SEM_CODIGO) : dia);
       return;
     }
     await transacao(db, async () => {
