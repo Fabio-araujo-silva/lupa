@@ -52,10 +52,10 @@ export function limpar(el) {
 
 // ---------- rótulos vindos do servidor (preenchidos uma vez em app.js) ----------
 
-export const rotulos = { mercados: {}, grupos: {}, codigos: {}, setores: {} };
+export const rotulos = { mercados: {}, tipos: {}, grupos: {}, codigos: {}, setores: {} };
 export const nomeMercado = (m) => rotulos.mercados[m] || m;
-// "no Savegnago", mas "na Americanas"
-const FEMININOS = new Set(['americanas']);
+// "no Savegnago", mas "na Americanas", "na Drogaria São Paulo"
+const FEMININOS = new Set(['americanas', 'drogariasp', 'rosario', 'nissei']);
 export const noMercado = (m) => `${FEMININOS.has(m) ? 'na' : 'no'} ${nomeMercado(m)}`;
 export const doMercado = (m) => `${FEMININOS.has(m) ? 'da' : 'do'} ${nomeMercado(m)}`;
 export const oMercado = (m) => `${FEMININOS.has(m) ? 'a' : 'o'} ${nomeMercado(m)}`;
