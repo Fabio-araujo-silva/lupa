@@ -254,6 +254,8 @@ function tituloDe(t) {
   return String(t || '').replace(/^./, (c) => c.toUpperCase());
 }
 
+const COMO_BUSCOU = { ia: 'Entendido pela IA', simples: 'Busca simples' };
+
 function pintarCabecaBusca(r, visiveis) {
   const ia = r.modo === 'ia';
   const texto = entendido(r);
@@ -265,7 +267,7 @@ function pintarCabecaBusca(r, visiveis) {
   }
   cabeca.dataset.modo = 'busca';
   por(cabeca,
-    h('div', { class: 'entendi', 'data-modo': r.modo, title: ia ? 'Entendido pela IA' : 'Busca simples' }, icone(ia ? 'faisca' : 'lupa'),
+    h('div', { class: 'entendi', 'data-modo': r.criterio?.nutriente ? 'criterio' : r.modo, title: r.nota ?? COMO_BUSCOU[r.modo] }, icone(ia ? 'faisca' : 'lupa'),
       h('p', null, texto || `“${r.consulta}”`), h('span', { class: 'n' }, num(visiveis))),
     extra, ordemEl);
 }
