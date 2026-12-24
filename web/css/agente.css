@@ -431,6 +431,7 @@
 .ag-achado .det { flex-wrap: wrap; gap: 0 10px; margin-top: 1px; }
 .ag-achado .det span { display: inline-flex; align-items: center; gap: 5px; }
 .ag-achado .det b { font-weight: 700; color: var(--tinta-2); }
+.ag-achado .foto .ic { color: var(--apagado); }
 .ag-adicionar { display: flex; gap: 8px; margin-top: 18px; }
 .ag-adicionar input {
   flex: 1; height: 44px; padding: 0 16px; border-radius: 22px; border: 0; font: inherit; font-size: 15px;
