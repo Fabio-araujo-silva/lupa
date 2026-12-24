@@ -130,7 +130,10 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   // ---------- abrir e fechar ----------
 
   function abrir() {
-    if (dialogo.open) return;
+    if (dialogo.open) { // a ficha, aberta por cima, pediu o carrinho
+      if (s.linhas.length && etapaNaTela()?.dataset.etapa !== 'carrinho') etapaCarrinho();
+      return;
+    }
     serie++; // o que ainda estiver chegando é do outro carrinho
     s = sacolas[tipoAtual()];
     pilha = [];
