@@ -457,6 +457,7 @@ a('leite-po', 'Leite em pó', '497 25.2 39.2 26.9 0', 'leite', /^leite (?:em )?p
 a('composto-lacteo', 'Composto lácteo', '447 13 53 20 3.1', 'composto', /composto lacteo/, { un: 'g', ...ROTULO });
 a('leite-fermentado', 'Leite fermentado', '70 1.9 15.7 0.1 0', 'leite yakult chamyto', /leite ferment|^yakult|^chamyto/, { nao: /protein|whey|iogurte/ });
 fora('leite', /sabor|chocolate|achocolatado|morango|cabra/);
+const CAIXA = /^(?:caixa com \d+ )?leite\b/;
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
