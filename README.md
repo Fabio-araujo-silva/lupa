@@ -1,8 +1,14 @@
 # Lupa
 
-Ofertas do Savegnago, do Atacadão, do Tenda e da Americanas (loja on-line) em São Carlos, conferidas contra o histórico de preços
-guardado aqui mesmo. Para cada oferta a Lupa diz se o desconto é de verdade, se o "de" foi inflado, se é o
-preço de sempre, se a embalagem encolheu (reduflação) e se o mesmo produto sai mais barato em outro mercado.
+Ofertas de mercado e de farmácia em São Carlos, conferidas contra o histórico de preços guardado aqui mesmo.
+Para cada oferta a Lupa diz se o desconto é de verdade, se o "de" foi inflado, se é o preço de sempre, se a
+embalagem encolheu (reduflação) e se o mesmo produto sai mais barato em outra loja.
+
+No topo da tela você escolhe o modo. Ofertas, busca, comparação e carrinho são só daquele lado:
+
+- **Mercado**: Savegnago, Atacadão, Tenda e Americanas (loja on-line).
+- **Farmácia**: Drogaria São Paulo (a loja do Centro), Farmácia Rosário e Farmácias Nissei (nas duas últimas, o
+  preço do site, para entrega).
 
 No ar em **https://lupa-fabio-araujo.vercel.app** (ver "Na nuvem", abaixo). Também roda inteira no PC.
 
