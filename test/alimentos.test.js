@@ -278,6 +278,12 @@ const REAIS = {
     nugget: Empanado Chicken Crispy provolone Seara 300g
     almondega: Almôndega Bovina Congelada Brasil Burger 1kg
     kibe: Mini Kibe Congelado Select 1kg
+    hamburguer: Hambúrguer Perdigão Nabrasa Linguiça Suína 150g
+    paio: Linguiça Paio Aurora Pacote 2,5kg
+    linguica-frango: Linguiça Frango Congelada Aurora Pacote 5kg
+    calabresa: Linguiça Calabresa Defumada Aurora 400g
+    linguica: Linguiça Toscana Perdigão Na Brasa 500g
+    salsicha-lata: Salsicha Viena Anglo 180g Lata
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
