@@ -124,6 +124,7 @@ function procurar(indice, { marca, termos = [], evitar }, veto, soPeloNome = fal
   const chave = JSON.stringify([marca || '', termos, evitar || [], soPeloNome]);
   let achados = buscas.get(chave);
   if (!achados) {
+    termos = termos.map((t) => soONome(indice, t));
     const nomes = termos.map((t) => normalizar(separarDose(t).nome || t)).filter(Boolean);
     const fora = negadas({ evitar });
     const serve = (l, { direto }) => l.disp && (direto || !nomes.length || !(soPeloNome || estrito(l))) && !soComoIngrediente(l.n, nomes)
