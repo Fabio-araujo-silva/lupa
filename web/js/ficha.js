@@ -161,9 +161,9 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
 
   function montar(p) {
     grafico?.destruir();
-    // no gráfico entram só os mercados que vendem a mesma embalagem (uma caixa fechada achataria a escala)
+    // no gráfico entram só as lojas que vendem a mesma embalagem (uma caixa fechada achataria a escala)
     const mercados = p.mercados.filter((m) => m.comparavel !== false);
-    // ele vai até o último dia em que algum mercado foi coletado
+    // ele vai até o último dia em que alguma delas foi coletada
     let ultimo = p.dia;
     for (const m of mercados) for (const q of m.periodos) if (q.ate > ultimo) ultimo = q.ate;
     grafico = criarGrafico({
