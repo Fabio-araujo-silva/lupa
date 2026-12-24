@@ -224,3 +224,17 @@ test('fora dos remédios: fralda, protetor, soro e vitamina', async () => {
   assert.deepEqual([soro.escolha, soro.rosario, soro.nissei], ['Soro Fisiológico ADV 0,9% 500ml', null, null]);
   assert.equal(montar(ind, pedir('Vitamina C')).rosario, null, 'creme com vitamina C não é vitamina C');
 });
+
+test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
+  const PELE = 'Pele > Protetor solar';
+  const ind = await indice([
+    p('drogariasp', PELE, 'Protetor Solar Loção FPS 50 Cenoura & Bronze Frasco 110ml', 37.44),
+    p('nissei', PELE, 'Protetor Solar Facial Sunmax Sensitive Pocket FPS 50 25mL', 32.95),
+    p('nissei', PELE, 'Protetor Solar Facial Sunmax Sensitive FPS 50 50mL', 89.9),
+    p('rosario', PELE, 'Mustela Protetor Solar Infantil FPS50 Loção 100Ml', 135.49),
+  ]);
+  const r = montar(ind, pedir('protetor solar fps 50'));
+  assert.equal(r.escolha, 'Protetor Solar Loção FPS 50 Cenoura & Bronze Frasco 110ml');
+  assert.equal(r.nissei, 'Protetor Solar Facial Sunmax Sensitive Pocket FPS 50 25mL', 'lá a normal custa bem mais: fica a mais barata');
+  assert.equal(montar(ind, pedir('protetor solar fps 50 25ml')).escolha, 'Protetor Solar Facial Sunmax Sensitive Pocket FPS 50 25mL', 'pediu a pequena, leva a pequena');
+});
