@@ -357,6 +357,8 @@ crua('passarinho', 'Frango a passarinho', '226 16.4 0 17.3 0', 'passarinho petis
 crua('coxa-sobrecoxa', 'Coxa e sobrecoxa', '214 15.5 0 16 0', 'sobrecoxa sobrecoxas', /coxas? (?:e |com )?sobrecoxa/, { com: 0.69 });
 crua('sobrecoxa', 'Sobrecoxa', '255 15.5 0 20.9 0', 'sobrecoxa sobrecoxas', /sobrecoxa/, { com: 0.76 });
 crua('coxa', 'Coxa de frango', '161 17.1 0 9.8 0', 'coxa coxas', /^coxas?\b/, { com: 0.67 });
+crua('peito-frango', 'Peito de frango', '119 21.5 0 3 0', 'file filezinho filezinhos sassami peito bife cubos frango', PEITO, { nao: /mignon|bovin|suin|peru/ });
+crua('peito-com-osso', 'Peito de frango com osso', '149 20.8 0 6.7 0', 'peito', /^peito/, { com: 0.8, nao: /bovin|peru/ });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
