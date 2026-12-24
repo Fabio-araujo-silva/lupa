@@ -48,3 +48,10 @@ test('ovo: conta por unidade, pelo tamanho e sem a casca', () => {
   assert.equal(comidaDe(linha('Ovo de Páscoa Lacta 1un', 30, s)), null);
 });
 
+test('lata: o peso drenado quando o nome diz, senão a regra da marca', () => {
+  const s = { s: 'mercearia' };
+  assert.equal(comida('Atum Gomes Da Costa 170g Ralado', s), 119);
+  assert.ok(comida('Sardinha 88 Óleo - Abre Fácil 125g', s) < 125);
+  assert.equal(comida('Atum Sólido Coqueiro 170g Peso Drenado 120g', s), 120);
+});
+
