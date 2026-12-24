@@ -535,8 +535,10 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
       const t = novo.value.trim();
       if (!t) return;
       add.disabled = true; novo.disabled = true;
+      const minha = serie;
       try {
         const r = await api.entender(t, s.tipo);
+        if (minha !== serie) return;
         const ids = new Set(s.itens.map((x) => x.id));
         const extras = (r.itens || []).map((x) => { let id = x.id; while (ids.has(id)) id += '2'; ids.add(id); return { ...x, id }; });
         if (!extras.length) { aviso('Não achei itens nisso.'); return; }
