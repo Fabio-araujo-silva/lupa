@@ -91,7 +91,7 @@ export function cenaLendo(texto, { textos = ['Lendo o seu pedido…', 'Separando
   const el = h('div', { class: 'ag-cena' }, papel, status, barra);
   const frases = revezar(status, textos);
   const prog = progresso(barra);
-  return { el, pronto: async () => { prog.fim(); frases.trocar('Entendi!'); await espera(350); }, parar: () => { frases.parar(); prog.parar(); } };
+  return { el, pronto: async () => { prog.fim(); frases.trocar(fim); await espera(350); }, parar: () => { frases.parar(); prog.parar(); } };
 }
 
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
