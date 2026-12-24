@@ -80,3 +80,20 @@ test('histórico gravado pelo quilo é convertido uma vez só, sem virar aumento
   assert.equal((await precos(1)).length, 2);
 });
 
+test('peça que muda de peso com o quilo no mesmo preço não é oferta nem embalagem menor', async () => {
+  for (const dia of ['2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22']) {
+    await coletor.gravarLote(fonte, [porPeso(2, 'Lagarto Bovino Peça', 40, 2)], dia);
+  }
+  await coletor.gravarLote(fonte, [porPeso(2, 'Lagarto Bovino Peça', 40, 1.5)], '2026-11-29');
+  await coletor.avaliarFonte(fonte, '2026-11-29');
+
+  assert.deepEqual(await precos(2), [{ desde: '2026-11-01', ate: '2026-11-29', preco: 60, precoDe: null }]);
+  const v = await veredito(2);
+  assert.equal(v.codigo, 'normal');
+  assert.equal(v.emOferta, 0);
+  assert.equal(v.reduflacao, null);
+  assert.equal(v.unit, 40);
+  const pesos = await db.prepare('SELECT desde, kg FROM pesos WHERE item_id = ? ORDER BY desde').all(await idDe(2));
+  assert.deepEqual(pesos, [{ desde: '2026-11-01', kg: 2 }, { desde: '2026-11-29', kg: 1.5 }], 'os dois pesos ficam anotados');
+});
+
