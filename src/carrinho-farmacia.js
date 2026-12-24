@@ -255,7 +255,7 @@ export function referencia(indice, item, veto = null) {
   if (pedidas.length) {
     // a dose exata; se ninguém tem, a escrita sem o "por ml" ("dipirona gotas 500mg"); e, só na marca pedida, a que
     // é parte da fórmula ("Tylenol DC 500mg" tem também a cafeína)
-    const parte = daMarca.length > 0 || pelaMarca;
+    const parte = daMarca.length > 0 || naMarca;
     linhas = [(d, l) => iguais(d, dosesDe(indice, l)), (d, l) => iguais(d, remedioDe(l).cruas), (d, l) => parte && d.every((x) => remedioDe(l).doses.includes(x) || remedioDe(l).cruas.includes(x))]
       .map((f) => linhas.filter((l) => pedidas.some((d) => f(d, l)))).find((x) => x.length) || [];
   }
