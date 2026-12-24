@@ -154,6 +154,9 @@ export function criarPrincipios(linhas) {
   let porNome = null;
   /** Os remédios vendidos com o mesmo nome, em qualquer dose, forma e farmácia. */
   const irmaos = (l) => { porNome ??= Map.groupBy(remedios, nomeDe); return (nomeDe(l) && porNome.get(nomeDe(l))) || []; };
+  let porSubstancia = null;
+  /** Os remédios de uma substância, com qualquer nome. */
+  const daSubstancia = (chave) => (porSubstancia ??= Map.groupBy(remedios, de)).get(chave) || [];
 
   return { de, doNome, comercial, marcaDe, rotulo, rotuloDe, simples, irmaos, total: chaves.size };
 }
