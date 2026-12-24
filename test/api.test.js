@@ -66,6 +66,8 @@ test('carrinho no modo farmácia: a dose não muda, a tela sabe o que conferir e
   await gravarLote(fontes.drogariasp, [
     item(1, 'Dipirona Monoidratada 500mg Genérico EMS 10 Comprimidos', 3.9), item(2, 'Dipirona Monoidratada 500mg/ml Genérico EMS 20ml Gotas', 6.9),
     item(3, 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos', 9.9),
+    { ...item(6, 'Protetor Solar Ever Care FPS70 200g', 54.99, 'Dermocosméticos > Protetor Solar'), precoDe: 79.99, anunciada: true },
+    item(7, 'Protetor Solar Anasol FPS30 120g', 23.95, 'Dermocosméticos > Protetor Solar'),
   ], '2026-12-24');
   await gravarLote(fontes.rosario, [item(4, 'Dipirona 500Mg 10Comprimidos', 2.9, 'Medicamentos > Analgésicos e antitérmicos')], '2026-12-24');
   await gravarLote(fontes.savegnago, [item(5, 'Dipirona do Mercado 500mg 10 Comprimidos', 0.5, 'Mercearia > Outros')], '2026-12-24');
