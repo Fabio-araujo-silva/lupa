@@ -107,7 +107,7 @@ export async function subcategorias(base, slugDepartamento, params) {
 // ---------- coleta em tarefas ----------
 //
 // A coleta do dia é dividida em tarefas que cabem numa chamada de função (src/coleta.js):
-// uma por departamento. Cada tarefa lê página por página e, se o prazo da chamada acaba no meio,
+// uma por departamento (ou por um caminho qualquer da busca, com limite de páginas em `dados.paginas`). Cada tarefa lê página por página e, se o prazo da chamada acaba no meio,
 // devolve onde parou (cursor) para a próxima chamada continuar dali.
 
 /** Tarefas do dia: uma por departamento do site. */
@@ -144,9 +144,10 @@ export async function executarCatalogo({ base, params, mapear }, tarefa, cursor,
   }
 
   const url = `${base}/api/io/_v/api/intelligent-search/product_search/${caminho}`;
+  const limite = Math.min(tarefa.dados.paginas ?? MAX_PAGINAS, MAX_PAGINAS);
   let pagina = cursor?.pagina ?? 1;
   let lidas = 0;
-  while (pagina <= MAX_PAGINAS) {
+  while (pagina <= limite) {
     const d = await getJson(url, { params: { page: pagina, count: POR_PAGINA, locale: 'pt-BR', ...params } });
     const produtos = d.products || [];
     const paginas = Math.min(Math.ceil((d.recordsFiltered ?? 0) / POR_PAGINA), MAX_PAGINAS);
