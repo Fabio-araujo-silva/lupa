@@ -31,6 +31,14 @@ test('comparável: o tamanho da embalagem tem de bater quando os dois sites info
   assert.equal(comparavel(p('a', 9.99), p('b', 8.99, g(500, 'g'))), true, 'um dos sites não informa o tamanho');
 });
 
+test('comparável: remédio com a mesma caixa nos dois nomes pode custar bem mais de 3 vezes', () => {
+  const g = (total, un) => ({ gramTotal: total, gramUn: un });
+  assert.equal(comparavel(p('drogariasp', 19.99, g(30, 'un')), p('rosario', 5.09, g(30, 'un'))), true, 'enalapril 5 mg, 24/12/2026');
+  assert.equal(comparavel(p('drogariasp', 19.99), p('rosario', 5.09, g(30, 'un'))), false, 'sem o tamanho nos dois, vale o limite de sempre');
+  assert.equal(comparavel(p('drogariasp', 60, g(30, 'un')), p('rosario', 5.09, g(30, 'un'))), false, 'acima disso é cadastro errado');
+  assert.equal(comparavel(p('savegnago', 19.99, g(500, 'g')), p('tenda', 5.09, g(500, 'g'))), false, 'mercado continua em 3 vezes');
+});
+
 test('comparar: acha o concorrente mais barato e diz quem ganha', () => {
   const sav = p('savegnago', 10.9);
   const ten = p('tenda', 9.19);
