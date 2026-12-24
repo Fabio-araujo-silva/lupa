@@ -190,6 +190,25 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     return nao;
   }
 
+  /**
+   * "Proteína por kg mais barata": só os itens, cada um com o preço do quilo do NUTRIENTE (src/ranking.js).
+   * Não gasta IA e não precisa de juiz: quem diz o que é comida é a tabela.
+   */
+  async function porNutriente(ind, { nutriente, comidas, mercado }) {
+    const grupos = await Promise.all(rankear(ind, { nutriente, comidas, mercado }).map(async (g) => {
+      const conta = new Map(g.itens.map(({ l, v }) => [`${l.fonte}-${l.item}`, v]));
+      const cartoes = (await consultas.cartoes(g.itens.map(({ l }) => [l.fonte, l.item]))).filter((c) => c.disponivel && c.preco > 0);
+      const itens = cartoes.map((c) => ({ ...c, nutri: nutriDoCartao(c.preco, nutriente, conta.get(c.id)) })).sort((a, b) => a.nutri.valor - b.nutri.valor);
+      return { titulo: g.titulo, marca: null, total: g.total, daMarca: 0, itens };
+    }));
+    if (!grupos.some((g) => g.itens.length)) return null;
+    const { nome, artigo, comparar, nota } = NUTRIENTES[nutriente];
+    return {
+      modo: 'criterio', entendi: comparar, nota, grupos: grupos.filter((g) => g.itens.length),
+      criterio: { ordenar: 'nutriente', nutriente, mercado, rotulo: `${nome.replace(/^./, (c) => c.toUpperCase())} mais barat${artigo}` },
+    };
+  }
+
   async function buscar(q, { tipo, mercado }, usuario) {
     const praca = await pracaAtual(db);
     const consulta = String(q || '').trim().slice(0, 120);
