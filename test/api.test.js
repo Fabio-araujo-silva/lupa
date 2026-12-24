@@ -19,6 +19,10 @@ const pedir = async (metodo, caminho, corpo) => {
   return r;
 };
 
+// busca que não acha nada pergunta às lojas ao vivo: aqui, nunca
+const tentouRede = [];
+globalThis.fetch = async (url) => { tentouRede.push(String(url)); throw new Error('os testes não usam a rede'); };
+
 before(async () => { app = await criarApp({ publico: false, disparar: (o) => pedidos.push(o) }); });
 after(() => app.db.fechar());
 
