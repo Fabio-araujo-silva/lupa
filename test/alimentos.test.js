@@ -114,6 +114,12 @@ const REAIS = {
     composto-molico: Leite em pó Molico Fibras Lata 260g
     composto-ninho: Leite em Pó Zero Lactose Nestlé 380g Lata Fortificado
     leite-po-semi: Leite em Pó Semidesnatado Ninho Adulto 350g
+    leite-po-desnatado: Leite em Pó Itambé Zero Lactose Desnatado 300g
+    leite-po: Leite em Pó Ninho Integral Instantâneo 380g
+    composto-lacteo: Composto Lácteo Nestonutri 1 a 3 Anos 800g
+    leite-fermentado: Leite Fermentado Desnatado Light Yakult 40 6x80g
+    leite-desnatado: Leite Longa Vida Nilza com Tampa Desnatado 1l
+    leite: Leite Longa Vida Bulnez Integral com Tampa 1L
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
