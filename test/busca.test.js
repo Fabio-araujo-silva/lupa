@@ -60,6 +60,15 @@ test('farmácia: "30Comprimidos" colado é achado por "30 comprimidos"', async (
   assert.deepEqual(achar(ind, 'sinvastatina 20mg 30 comprimidos'), ['Sinvastatina 20Mg 30Comprimidos']);
 });
 
+test('farmácia: a vitamina aparece esteja ela em "Vitaminas" ou em "Medicamentos"', async () => {
+  const D = 'Vitamina D';
+  const ind = await indice(guardar([
+    ...[1000, 2000, 5000].map((ui) => p('drogariasp', `Vitaminas e suplementos > ${D}`, `DPrev Vitamina D ${ui}UI 30 Comprimidos`, 30 + ui / 1000)),
+    ...[7000, 10000].map((ui) => dsp('Colecalciferol', `Addera Vitamina D ${ui}UI 10 Comprimidos`, 60 + ui / 1000, 'Addera')),
+  ]), 'farmacia');
+  assert.equal(achar(ind, 'vitamina d').length, 5);
+});
+
 test('farmácia: o número é a dose, e o genérico puro vem antes da associação', async () => {
   const ind = await indice(guardar([
     p('drogariasp', 'Medicamentos > Hidroclorotiazida + Losartana Potássica', 'Losartana Potássica 50mg + Hidroclorotiazida 12,5mg Genérico EMS 30 Comprimidos', 12.9),
