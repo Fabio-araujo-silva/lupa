@@ -340,6 +340,9 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   async function entenderPedido(texto, tipo, usuario) {
     const limpo = String(texto || '').trim().slice(0, MAX_PEDIDO);
     if (normalizar(limpo).length < 2) throw erro(400, 'Diga o que você quer comprar.');
+    // "proteína por kg mais barata" não é uma lista de compras: a tela mostra os itens, para a pessoa escolher
+    const crit = limpo.length <= 120 && !/[\n;,]/.test(limpo) ? lerCriterio(limpo, tipo) : null;
+    if (crit?.nutriente && rankear(await pegarIndice(tipo), crit).length) return { pesquisa: true, consulta: limpo, resumo: '', itens: [], perguntas: [], modo: 'criterio' };
     const r = await ia.entenderPedido(limpo, { tipo, autorizar: autorizador(usuario) });
     if (r && !r.recusada) return { ...r, modo: 'ia' };
     return { ...pedidoSimples(limpo, tipo), recusada: r?.recusada || null };
