@@ -47,3 +47,32 @@ test('na nuvem, a lista de lojas viaja no endereço da coleta', async (t) => {
   assert.equal(lerSo(null), null);
   assert.equal(lerSo('constructor,outra'), null, 'nome desconhecido não vira filtro');
 });
+
+const linha = async (titulo, extra = {}) => {
+  const r = await pedir('POST', '/api/carrinho/montar', { tipo: 'farmacia', modo: 'qualquer', itens: [{ id: 'a', titulo, termos: [titulo], ...extra }] });
+  const [l] = r.linhas;
+  return { ...l, nome: l.escolha ? r.produtos[`${l.escolha.fonte}-${l.escolha.item}`].nome : null, mercados: r.mercados };
+};
+
+test('carrinho no modo farmácia: a dose não muda, a tela sabe o que conferir e o veto da IA vale', async () => {
+  const fontes = Object.fromEntries((await fontesAtivas(app.db, 'sao-carlos')).map((f) => [f.mercado, f]));
+  const item = (id, nome, preco, categoria = 'Medicamentos > Dipirona') => ({ idExterno: String(id), nome, marca: null, categoria, preco, precoDe: null, anunciada: false, disponivel: true, link: 'l', imagem: null });
+  const { gravarLote } = app.coleta.coletor;
+  await gravarLote(fontes.drogariasp, [
+    item(1, 'Dipirona Monoidratada 500mg Genérico EMS 10 Comprimidos', 3.9), item(2, 'Dipirona Monoidratada 500mg/ml Genérico EMS 20ml Gotas', 6.9),
+    item(3, 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos', 9.9),
+  ], '2026-12-24');
+  await gravarLote(fontes.rosario, [item(4, 'Dipirona 500Mg 10Comprimidos', 2.9, 'Medicamentos > Analgésicos e antitérmicos')], '2026-12-24');
+  await gravarLote(fontes.savegnago, [item(5, 'Dipirona do Mercado 500mg 10 Comprimidos', 0.5, 'Mercearia > Outros')], '2026-12-24');
+
+  const semDose = await linha('Dipirona');
+  assert.deepEqual([semDose.nome, semDose.confira], ['Dipirona 500Mg 10Comprimidos', 'dose']);
+  assert.deepEqual(semDose.mercados, ['drogariasp', 'rosario'], 'o mercado não entra no carrinho da farmácia');
+  const umGrama = await linha('Dipirona 1g');
+  assert.deepEqual([umGrama.nome, umGrama.confira], ['Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos', null]);
+
+  // a IA já disse que nenhum comprimido serve para este pedido: a segunda suposição são as gotas
+  const comprimidos = (await app.db.prepare("SELECT id FROM itens WHERE nome LIKE '%Comprimidos' AND nome LIKE 'Dipirona%'").all()).map((r) => r.id);
+  for (const id of comprimidos) await app.db.prepare("INSERT INTO vereditos_ia (pergunta, item_id, serve, criado) VALUES ('farmacia:item:dipirona|', ?, 0, 'x')").run(id);
+  assert.equal((await linha('Dipirona')).nome, 'Dipirona Monoidratada 500mg/ml Genérico EMS 20ml Gotas');
+});
