@@ -424,9 +424,12 @@ export function interpretarSimples(indice, consulta) {
   // marca + tipo na mesma busca ("leite italac"): separa os dois
   if (toks.length > 1) {
     for (let i = 0; i < toks.length; i++) {
-      const m = indice.marcas.get(toks[i]) >= 3 ? toks[i] : null;
-      if (!m || !toks.some((t, j) => j !== i && /^[a-z]/.test(t))) continue; // "concor 5": o que sobra não diz o que é
+      const m = indice.marcas.get(toks[i]) >= 3 || ehNomeDeRemedio(indice, toks[i]) ? toks[i] : null;
+      if (!m) continue;
       const resto = toks.filter((_, j) => j !== i).join(' ');
+      const remedio = deRemedio(m, resto);
+      if (remedio) return remedio;
+      if (!/(?:^| )[a-z]/.test(resto)) continue; // "omo 5": o que sobra não diz o que é
       return { modo: 'simples', entendi: `Busca simples: ${frase(resto)}, com ${nomeMarca(m)} primeiro.`, grupos: [{ titulo: titulo(frase(resto)), marca: nomeMarca(m), termos: [resto], evitar: [] }] };
     }
   }
