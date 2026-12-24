@@ -113,3 +113,13 @@ test('Rosário: preço, código de barras e categoria; convênio e preço por qu
   assert.equal(rosario.categoriaDe('cuidados-pessoais/repelentes/spray'), 'Curativos e aparelhos > Repelentes');
   assert.equal(rosario.categoriaDe('conveniencia/vestuario/chinelos'), 'Outros > Chinelos');
 });
+
+test('vitrine: na primeira coleta lê o catálogo todo; depois, preço de tudo e um sétimo das categorias por dia', () => {
+  const categorias = Array.from({ length: 20 }, (_, i) => ({ caminho: `medicamentos/c${i}`, nome: 'Medicamentos' }));
+  const primeira = planejarVitrine({ primeira_coleta: null }, categorias);
+  assert.equal(primeira.length, 20);
+  assert.ok(primeira.every((t) => t.tipo === 'lista'));
+  const depois = planejarVitrine({ primeira_coleta: '2026-12-24' }, categorias);
+  assert.equal(depois[0].tipo, 'precos');
+  assert.ok(depois.length - 1 >= 2 && depois.length - 1 <= 3, `${depois.length - 1} categorias num dia`);
+});
