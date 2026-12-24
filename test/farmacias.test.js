@@ -33,3 +33,33 @@ test('promoção por quantidade: quanto sai cada um', () => {
   assert.equal(porQuantidade('FRETE GRÁTIS', 10), null);
   assert.equal(porQuantidade('LEVE 2 PAGUE 2', 10), null);
 });
+
+// ---------- Drogaria São Paulo ----------
+
+const dsp = (extra = {}, oferta = {}) => ({
+  productId: '314625', productName: 'Rosuvastatina Cálcica 20mg Genérico EMS 30 Comprimidos Revestidos', brand: 'EMS',
+  link: '/rosuvastatina-calcica-20mg-generico-30-comprimidos-revestidos/p', categories: ['/Medicamentos/'],
+  properties: [{ name: 'Princípio Ativo', values: ['Com Rosuvastatina Cálcica'] }],
+  items: [{
+    ean: '7896004728858', images: [{ imageUrl: 'https://drogariasp.vtexassets.com/arquivos/ids/957751/x.jpg?v=1' }],
+    sellers: [{ sellerId: '1', sellerDefault: true, commertialOffer: { Price: 22.59, ListPrice: 211.85, AvailableQuantity: 10000, teasers: [{ name: 'LEVE 3 PAGUE 2 ' }], ...oferta } }],
+  }],
+  ...extra,
+});
+
+test('Drogaria São Paulo: remédio arquivado pelo princípio ativo, com o preço por quantidade', () => {
+  const r = drogariasp.mapear(dsp());
+  assert.equal(r.idExterno, '314625');
+  assert.equal(r.ean, '7896004728858');
+  assert.equal(r.categoria, 'Medicamentos > Rosuvastatina Cálcica');
+  assert.equal(r.preco, 22.59);
+  assert.equal(r.precoDe, 211.85);
+  assert.equal(r.selo, 'Leve 3, pague 2');
+  assert.equal(r.qtdAtacado, 3);
+  perto(r.precoAtacado, 15.06);
+  assert.equal(r.link, 'https://www.drogariasaopaulo.com.br/rosuvastatina-calcica-20mg-generico-30-comprimidos-revestidos/p');
+
+  const composto = drogariasp.mapear(dsp({ categories: ['/Remédios/'], properties: [{ name: 'Princípio Ativo', values: ['Com Dipirona', 'Com Citrato De Orfenadrina', 'Com Cafeína'] }] }));
+  assert.equal(composto.categoria, 'Medicamentos > Cafeína + Citrato de Orfenadrina + Dipirona');
+  assert.equal(drogariasp.mapear(dsp({ properties: [] })).categoria, 'Medicamentos > Outros medicamentos');
+});
