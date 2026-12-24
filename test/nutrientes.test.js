@@ -70,3 +70,10 @@ test('o preço por quilo e o por 100 g, que é o da farmácia, dão a mesma cont
   perto(kg.valor, cem.valor);
 });
 
+test('sem tamanho confiável, ou barato demais para ser verdade, fica de fora', () => {
+  assert.equal(proteina('Feijão Preto Vasconcelos', 5.99), null, 'sem peso no nome não há conta');
+  assert.equal(proteina('Feijão Preto Vasconcelos 10kg', 5.99), null, 'R$ 2,81 por quilo de proteína é peso lido errado');
+  assert.equal(proteina('Feijão Preto Vasconcelos 1kg', 0), null);
+  assert.equal(proteina('Detergente Ypê 500ml', 2.5), null);
+});
+
