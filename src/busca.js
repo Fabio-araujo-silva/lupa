@@ -222,6 +222,7 @@ function comidasDitas(termo) {
 function comparador(ordenar, xs) {
   const preco = (a, b) => a.l.preco - b.l.preco;
   if (ordenar === 'preco') return (a, b) => a.nivel - b.nivel || preco(a, b);
+  if (ordenar === 'desconto') return (a, b) => a.nivel - b.nivel || b.l.oferta - a.l.oferta || b.l.ordem - a.l.ordem || preco(a, b);
   return (a, b) => Math.round(b.forca * 10) - Math.round(a.forca * 10) || preco(a, b);
 }
 
