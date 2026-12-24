@@ -721,10 +721,11 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       try {
         const r = await api.entender(t, s.tipo);
         if (minha !== serie) return;
-        const ids = new Set(s.itens.map((x) => x.id));
+        const ficam = s.itens.filter((it) => s.linhas.some((l) => l.id === it.id)); // o que saiu do carrinho não volta
+        const ids = new Set(ficam.map((x) => x.id));
         const extras = (r.itens || []).map((x) => { let id = x.id; while (ids.has(id)) id += '2'; ids.add(id); return { ...x, id }; });
         if (!extras.length) { aviso('Não achei itens nisso.'); return; }
-        s.itens = [...s.itens.map((it) => ({ ...it, quantidade: s.linhas.find((l) => l.id === it.id)?.qtd ?? it.quantidade })), ...extras];
+        s.itens = [...ficam.map((it) => ({ ...it, quantidade: s.linhas.find((l) => l.id === it.id).qtd })), ...extras];
         s.anteriores = null;
         montar({ cenaCurta: true });
       } catch (e) { aviso(e.message); } finally { add.disabled = false; novo.disabled = false; }
