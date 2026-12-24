@@ -516,7 +516,7 @@ export function interpretarSimples(indice, consulta) {
   }
   const corrigiu = texto !== normalizar(consulta);
   return {
-    modo: 'simples',
+    modo: 'simples', generica: !corrigiu, // a frase não diz nada que a pessoa já não saiba
     entendi: corrigiu ? `Busca simples por “${frase(texto)}”.` : 'Busca simples pelas palavras digitadas.',
     grupos: [{ titulo: titulo(frase(texto)), marca: null, termos: [texto], evitar: [] }],
   };
