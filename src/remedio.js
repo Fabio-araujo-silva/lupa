@@ -172,7 +172,7 @@ export function lerRemedio(nome) {
   // "Humulin N 1000UI 10ml" soma o frasco inteiro: é a mesma de 100 UI por ml
   if (INSULINA.test(t) && g.un === 'ml') doses = doses.map((d) => ([100, 300].includes(parseFloat(d) / g.total) ? `${parseFloat(d) / g.total}ui/x` : d));
   return {
-    doses: lerDoses(g.resto, certo && g.un !== 'un'),
+    doses,
     cruas: lerDoses(g.resto, false, true),
     forma,
     prolongada: PROLONGADA.test(t),
