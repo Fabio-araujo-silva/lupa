@@ -50,3 +50,11 @@ test('sem dose no pedido, vale a mais comum da cidade e a tela pede para conferi
   assert.match(r.escolha, /50mg/i);
   assert.equal(r.confira, 'dose');
 });
+
+test('respondeu que não é a de 50mg: vale a outra mais comum, ainda para conferir', async () => {
+  const ind = await indice([...losartanas, p('rosario', PRESSAO, 'Aradois Losartana Potássica 100mg 30 comprimidos', 21.9)]);
+  const r = montar(ind, pedir('Losartana', { evitar: ['hidroclorotiazida', '50mg'] }));
+  assert.match(r.escolha, /100mg/);
+  assert.equal(r.confira, 'dose');
+  assert.ok([r.drogariasp, r.rosario, r.nissei, ...r.trocas].every((n) => !n || !/50 ?mg/i.test(n)));
+});
