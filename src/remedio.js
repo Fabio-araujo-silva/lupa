@@ -183,3 +183,20 @@ export function separarDose(texto) {
   return { nome, doses: lerDoses(t) };
 }
 
+/** O nome sem a quantidade e sem as doses: "Citoneurin 5000 20 Drágeas" -> "citoneurin 5000". */
+export const nomeSemMedidas = (nome) => separarDose(lerEmbalagem(nome).resto).nome;
+
+/** Tira a caixa de um pedido escrito: "Losartana 50mg 30 comprimidos" -> { nome: 'Losartana 50mg', total: 30, un: 'un' }. */
+export function separarTamanho(texto) {
+  const g = lerEmbalagem(texto);
+  if (g.confianca === 'baixa') return { nome: texto.trim(), total: null, un: null };
+  // o resto vem sem acento; o nome volta com as palavras como a pessoa escreveu
+  const ficam = limpar(g.resto).split(' ');
+  const nome = texto.trim().split(/\s+/).filter((w) => {
+    const i = ficam.indexOf(limpar(w));
+    if (i >= 0) ficam.splice(i, 1);
+    return i >= 0;
+  }).join(' ');
+  return { nome, total: g.total, un: g.un };
+}
+
