@@ -22,6 +22,11 @@ const numero = (s) => Number(String(s).replace(',', '.'));
 
 /** Quanto há na embalagem, em gramas ou ml. `un: 'un'` = só se sabe quantas unidades; null = nada. */
 function tamanho(l) {
+  const [, vezes = 1, un = null] = /^(100 )?(kg|l|g|ml)$/i.exec(l.un ?? '') ?? [];
+  if (l.unit > 0 && un) {
+    const base = /^(?:kg|l)$/i.test(un) ? 1000 : Number(vezes);
+    return { total: (l.preco / l.unit) * base, un: /^k?g$/i.test(un) ? 'g' : 'ml' };
+  }
   const g = extrairGramatura(l.n);
   if (g.confianca === 'baixa') return { total: null, un: null };
   return { total: g.total, un: g.un };
