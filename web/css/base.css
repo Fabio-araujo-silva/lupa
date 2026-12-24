@@ -141,6 +141,9 @@ table { border-collapse: collapse; }
 .ponto[data-mercado="atacadao"] { background: var(--atacadao); }
 .ponto[data-mercado="tenda"] { background: var(--tenda); }
 .ponto[data-mercado="americanas"] { background: var(--americanas); }
+.ponto[data-mercado="drogariasp"] { background: var(--drogariasp); }
+.ponto[data-mercado="rosario"] { background: var(--rosario); }
+.ponto[data-mercado="nissei"] { background: var(--nissei); }
 
 .num { font-variant-numeric: tabular-nums; }
 
