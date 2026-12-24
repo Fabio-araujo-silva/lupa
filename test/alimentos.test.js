@@ -380,6 +380,8 @@ const REAIS = {
     lombo-temperado: Lombo suíno Resfriado Pamplona temperado 1,01kg
     lombo: Lombo Suíno Seara 1,100g Congelado
     mignon-suino: Filé Mignon Suíno Resfriado Pamplona Temperado 1,1kg
+    recorte-suino: Recorte Suíno Congelado Nobre 2kg
+    suino-outros: Picanha suína porcionada Seara
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
