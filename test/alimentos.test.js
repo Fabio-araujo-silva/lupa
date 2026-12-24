@@ -303,6 +303,12 @@ const REAIS = {
     ave-natalina: Ave Blesser Preparo Fácil Aurora 3.6kg (Aprox.)
     peru: Peru Temperado Sadia 4.0kg (Aprox.)
     coracao-frango: Coração Frango Sadia 1kg Bandeja
+    moela: Moela Frango Perdigão Congelada 1Kg
+    figado-frango: Fígado de Frango Congelado Perdigão 1kg
+    pe-frango: Pé de Frango Resfriado 2kg
+    frango-moido: Filé de Peito de Frango Moído Congelado Copacol 400 g
+    sobrecoxa-sem-osso: File de Coxa e Sobrecoxa de Frango Congelada 1,5kg
+    coxinha-asa: Coxinha da Asa Temperada Suculentíssimo Seara 1kg
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
