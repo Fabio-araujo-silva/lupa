@@ -73,3 +73,11 @@ test('Drogaria São Paulo: departamento vira setor; lojista parceiro e falta de 
   parceiro.items[0].sellers[0].sellerId = 'lojista99';
   assert.equal(drogariasp.mapear(parceiro), null);
 });
+
+test('Drogaria São Paulo: remédios vão por faixa de preço (a VTEX para em 5.000 por consulta)', () => {
+  const t = drogariasp.planejar();
+  assert.equal(new Set(t.map((x) => x.chave)).size, t.length, 'chaves não se repetem');
+  assert.ok(t[0].dados.caminho.startsWith('category-1/medicamentos/price/0:'), 'remédio primeiro');
+  assert.equal(t.filter((x) => x.dados.caminho.startsWith('category-1/medicamentos')).length, 5);
+  assert.ok(t.every((x) => x.tipo !== 'departamento'), 'nenhuma tarefa cai na divisão por subcategoria');
+});
