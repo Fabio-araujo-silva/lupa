@@ -136,3 +136,11 @@ test('"proteína por kg mais barata": só os itens, cada um com o preço do quil
   assert.equal(r.total, r.grupos.reduce((s, g) => s + g.total, 0));
 });
 
+test('o critério com a loja: pela frase ou pelo filtro da tela', async () => {
+  const naFrase = await buscar('proteína mais barata no tenda');
+  assert.deepEqual([naFrase.criterio.mercado, naFrase.grupos[0].titulo], ['tenda', 'Proteína mais barata · Tenda']);
+  assert.ok(naFrase.grupos.every((g) => g.itens.every((c) => c.mercado === 'tenda')));
+  const noFiltro = await buscar('proteína mais barata', '&mercado=savegnago');
+  assert.ok(noFiltro.grupos.every((g) => g.itens.every((c) => c.mercado === 'savegnago')));
+});
+
