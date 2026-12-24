@@ -139,6 +139,9 @@ function lerTermo(termo, tipo) {
 
 // ---------- como um produto casa com um termo ----------
 
+const numeros = new Map(); // "5kg" -> a expressão que o acha em "5kg" e em "5 Kg"
+const POR_EXTENSO = { kg: 'k(?:gs?|ilos?)?(?![a-z])', g: 'g(?:rs?|ramas?)?(?![a-z])', l: 'l(?:ts?|itros?)?(?![a-z])' };
+
 function pontosDoTermo(l, termo, toks, tipo) {
   if (contemFrase(l.n, termo)) {
     // já o remédio é pedido pela marca: "Dorflex" é o produto, não só quem o fabrica
