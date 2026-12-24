@@ -236,3 +236,33 @@ function miniatura(l, lista) {
   });
 }
 
+/** Os candidatos de um item em cada farmácia, o melhor primeiro. Mesmo formato do mercado (src/carrinho.js). */
+export function candidatosFarmacia(indice, item, veto = null) {
+  const ref = item.ref ?? referencia(indice, item, veto);
+  const termos = ref.termos ?? item.termos ?? [];
+  const bons = procurar(indice, { ...item, termos }, veto, !!ref.termos).filter(({ l }) => combina(indice, ref, l));
+  if (ref.produto != null) {
+    // o mesmo código de barras vale mesmo com o nome escrito de outro jeito
+    const ja = new Set(bons.map((x) => x.l));
+    for (const l of indice.linhas) if (l.p === ref.produto && l.disp && !veto?.has(l.item) && !ja.has(l)) bons.push({ l, faixa: 1 });
+  }
+  const porMercado = new Map();
+  for (const x of bons) { if (!porMercado.has(x.l.mercado)) porMercado.set(x.l.mercado, []); porMercado.get(x.l.mercado).push(x); }
+
+  const nomes = termos.map((t) => normalizar(separarDose(t).nome || t)).filter(Boolean);
+  const gemeo = (l) => ref.produto != null && l.p === ref.produto;
+  for (const [m, lista] of porMercado) {
+    const melhor = Math.min(...lista.map((x) => x.faixa));
+    const linhas = lista.filter((x) => x.faixa === melhor).map((x) => x.l);
+    const comum = ref.tamanho ? null : faixaComum(linhas.map((l) => tamanhoDe(remedioDe(l))));
+    const comeca = (l) => nomes.some((t) => l.n.startsWith(`${t} `) || l.n === t);
+    const nota = ref.tamanho ? (l) => longe(ref, l) : (l) => (comeca(l) ? 0 : 2) + (comum(tamanhoDe(remedioDe(l))) ? 0 : 1);
+    linhas.sort((a, b) => gemeo(b) - gemeo(a) || nota(a) - nota(b) || a.preco - b.preco);
+    // sem tamanho pedido, a de bolso não passa na frente da normal que custa quase o mesmo
+    const topo = linhas.filter((l) => nota(l) === nota(linhas[0]));
+    const pequenas = ref.tamanho || gemeo(linhas[0]) ? new Set() : new Set(topo.filter((l) => miniatura(l, topo)));
+    porMercado.set(m, [...linhas.filter((l) => !pequenas.has(l)), ...pequenas].slice(0, OLHAR));
+  }
+  return porMercado;
+}
+
