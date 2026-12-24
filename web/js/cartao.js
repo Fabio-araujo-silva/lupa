@@ -34,6 +34,9 @@ const DE_CALORIA = (x) => x.nutriente === 'kcal';
 /** "R$ 28,12/kg de proteína" */
 export const precoNutri = (x) => (DE_CALORIA(x) ? `${brl(x.valor)} por ${x.un}` : `${brl(x.valor)}/${x.un} de ${x.nome}`);
 
+/** "R$ 0,028/g · tem 213 g" */
+export const detalheNutri = (x) => (DE_CALORIA(x) ? `tem ${num1(x.gramas)} kcal` : `${brlFino(x.porGrama)}/g · tem ${num1(x.gramas)} g`);
+
 // ---------- mini-gráfico: os últimos 60 dias em degraus ----------
 
 const ML = 200, MA = 26, MP = 4; // caixa do desenho; o SVG estica na largura, o traço não
