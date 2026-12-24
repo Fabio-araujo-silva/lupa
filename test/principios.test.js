@@ -78,3 +78,13 @@ test('a dose é comparada como número, não como texto', async () => {
   assert.deepEqual(achados(ind, ['vitamina d 2000ui']), ['DPrev Vitamina D 2.000UI 30 Comprimidos']);
   assert.ok(!achados(ind, ['vitamina d']).some((n) => /Vitamina C/.test(n)), 'o "d" não é o começo de "Drogaria"');
 });
+
+test('separa a dose de um trecho de busca', () => {
+  assert.deepEqual(separarDose('Losartana 50 mg'), { nome: 'losartana', doses: ['50mg'] });
+  assert.deepEqual(separarDose('amoxicilina 250mg/5ml'), { nome: 'amoxicilina', doses: ['50mg/x'] });
+  assert.deepEqual(separarDose('sal de andrews 5g'), { nome: 'sal de andrews 5g', doses: [] }, '5 g é o peso do envelope');
+  const susp = lerRemedio('Amoxicilina 250mg/5ml Pó para Suspensão 150ml');
+  assert.deepEqual([susp.doses, susp.cruas], [['50mg/x'], ['250mg']]);
+  assert.equal(lerRemedio('Antialérgico Allegra Pediátrico Seringa 6mg/ml 150ml').forma, 'liquido', 'a seringa é para dar o xarope');
+  assert.equal(lerRemedio('Enoxaparina 40mg 2 Seringas 0,4ml').forma, 'injetavel');
+});
