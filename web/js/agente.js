@@ -463,7 +463,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     const c = contas();
     contar(refs.total, c.total, brl, 500);
     refs.eco.hidden = !c.economia;
-    refs.ecoTxt.textContent = `Economia de ${brl(c.economia)} contra o mercado mais caro`;
+    refs.ecoTxt.textContent = `Economia de ${brl(c.economia)} contra ${diz('maisCaro')}`;
     for (const [m, el] of refs.subs) el.textContent = brl(c.porMercado[m] || 0);
   }
 
@@ -475,12 +475,12 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     const eco = h('div', { class: 'eco', hidden: !c.economia }, '💸', ecoTxt);
     const modoTxt = s.modo === 'mercado' ? `Tudo ${noMercado(s.mercado)}` : s.modo === 'um' && s.resp?.mercado ? `Tudo ${noMercado(s.resp.mercado)}` : 'Cada item onde está mais barato';
     const caixaTotal = h('div', { class: 'ag-total-caixa' },
-      h('div', null, h('div', { class: 'rot' }, `${s.linhas.length} itens`), total),
+      h('div', null, h('div', { class: 'rot' }, `${s.linhas.length} ${s.linhas.length === 1 ? 'item' : 'itens'}`), total),
       h('div', { class: 'modo' }, modoTxt), eco);
 
     // trocar o modo refaz o carrinho com as mesmas quantidades
     const seg = h('div', { class: 'ag-seg', role: 'group', 'aria-label': 'Onde comprar' },
-      ...[['um', 'Um mercado só'], ['qualquer', 'Mais barato de cada'], ...mercadosDaPraca().map((m) => [`m:${m}`, nomeMercado(m)])].map(([v, rot]) => {
+      ...[['um', diz('umSo')], ['qualquer', 'Mais barato de cada'], ...mercadosDaPraca().map((m) => [`m:${m}`, nomeMercado(m)])].map(([v, rot]) => {
         const ativo = v === s.modo || (v === `m:${s.mercado}` && s.modo === 'mercado');
         return h('button', { type: 'button', 'aria-pressed': String(ativo), onclick: () => {
           if (ativo) return;
