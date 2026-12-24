@@ -156,7 +156,8 @@ function doProduto(indice, item, base) {
   const doses = dosesDe(indice, base);
   const variantes = variantesDe(base);
   const ref = {
-    estrito: estrito(base), doses: doses ?? [], incerta: !doses, rotulo: rotuloDe(base), forma: formaDe(r), prolongada: r.prolongada, variantes: variantesDe(base), tamanho: tamanhoDe(r),
+    estrito: estrito(base), doses: doses ?? [], cruas: r.cruas, incerta: !doses, vitamina: setor(base) === 'vitaminas', composicao: composicao(base.nome), rotulo: rotuloDe(base), forma: formaDe(r), prolongada: r.prolongada, variantes, tamanho: tamanhoDe(r),
+    exige: ['insulina'].filter((k) => variantes[k].length),
     // com a dose igual, dizer ou não "infantil" é só rótulo
     infantil: estrito(base) && !doses?.length ? INFANTIL.test(base.n) : null,
     substancia: de(base), comercial: marcaDe(base), produto: base.p ?? null, confira: null,
