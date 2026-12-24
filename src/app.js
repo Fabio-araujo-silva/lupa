@@ -223,10 +223,27 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const consulta = String(q || '').trim().slice(0, 120);
     if (normalizar(consulta).length < 2) return { consulta, modo: 'simples', entendi: '', grupos: [], total: 0 };
     let ind = await pegarIndice(tipo);
-    const resp = await ia.interpretar(consulta, { tipo, autorizar: autorizador(usuario) });
+    const responder = async (r) => {
+      const [estadoIA, usados] = await Promise.all([ia.estado(), usoIA(usuario)]);
+      return {
+        consulta, aoVivo: false, recusada: null, criterio: null, nota: null, ...r,
+        total: r.grupos.reduce((s, g) => s + g.total, 0), ia: estadoIA,
+        usoIA: publico ? { limite: config.iaLimiteDia, usados, ilimitada: Boolean(usuario?.admin) } : null,
+      };
+    };
+
+    // o critério dito na busca ("proteína mais barata", "arroz mais barato no Tenda") é lido sem IA
+    const crit = lerCriterio(consulta, tipo);
+    if (crit?.mercado) mercado = crit.mercado;
+    // sem as palavras do critério, a busca é a de sempre: "arroz mais barato" aproveita o que a IA já disse de "arroz"
+    const texto = crit && !crit.nutriente ? crit.texto : consulta;
+    const resp = await ia.interpretar(texto, { tipo, autorizar: autorizador(usuario) });
     const recusada = resp?.recusada || null;
-    let interp = resp?.modo === 'ia' ? resp : interpretarSimples(ind, consulta);
-    let grupos = resolver(ind, interp, { mercado });
+    const simples = () => interpretarSimples(ind, crit?.texto || texto);
+    let interp = resp?.modo === 'ia' ? resp : simples();
+    let ordenar = crit?.nutriente ? 'unidade' : [crit?.ordenar, interp.ordenar].find((o) => ORDENADA[o]) ?? 'relevancia';
+    const resolverEm = (i) => resolver(ind, i, { mercado, ordenar, serve: ordenar === 'desconto' ? (l) => l.anuncia : null });
+    let grupos = resolverEm(interp);
     const vazio = (gs) => gs.every((g) => !g.itens.length);
 
     if (interp.modo === 'ia' && vazio(grupos)) {
@@ -285,13 +302,16 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       const cartoes = await consultas.cartoes(g.itens.map((x) => [x.fonte, x.item]));
       return { titulo: g.titulo, marca: g.marca, total: g.total, daMarca: g.daMarca, itens: cartoes.map((c) => ({ ...c, faixa: faixas.get(c.id) })) };
     }));
-    const [estadoIA, usados] = await Promise.all([ia.estado(), usoIA(usuario)]);
-    return {
-      consulta, modo: interp.modo, entendi: interp.entendi || '', aoVivo, recusada,
-      grupos: saida, total: saida.reduce((s, g) => s + g.total, 0),
-      ia: estadoIA,
-      usoIA: publico ? { limite: config.iaLimiteDia, usados, ilimitada: Boolean(usuario?.admin) } : null,
-    };
+    const ordem = ORDENADA[ordenar]?.(tipo);
+    const jaDisse = interp.modo === 'ia' && interp.ordenar === ordenar; // foi a IA que leu o critério, e ela o explica
+    const entendi = [
+      ordem && interp.generica ? '' : interp.entendi,
+      jaDisse ? '' : ordem?.frase, crit?.mercado ? `Só ${tipo === 'farmacia' || mercado === 'americanas' ? 'na' : 'no'} ${MERCADOS[mercado].nome}.` : '',
+    ].filter(Boolean).join(' ');
+    return responder({
+      modo: interp.modo, entendi, aoVivo, recusada, grupos: saida,
+      criterio: ordem || crit?.mercado ? { ordenar, nutriente: null, mercado, rotulo: ordem?.rotulo ?? null } : null,
+    });
   }
 
   // ---------- o agente do carrinho ----------
