@@ -3,7 +3,7 @@
 import { $, h, por, icone, brl, pct, pctDesconto, plural, diaCurto, diaComAno, quando, nomeMercado, noMercado, doMercado, oMercado } from './util.js';
 import { api } from './api.js';
 import { diz } from './modo.js';
-import { carimbo, mercadoEl, precoEl, unidade, fraseCidade } from './cartao.js';
+import { carimbo, mercadoEl, precoEl, unidade, fraseCidade, precoNutri, detalheNutri, contaNutri } from './cartao.js';
 import { criarGrafico } from './grafico.js';
 
 export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarrinho }) {
@@ -73,6 +73,7 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
         h('div', { class: 'f-onde' }, mercadoEl(p.mercado), p.loja ? h('span', null, p.loja) : null),
         h('h2', { class: 'f-nome', id: 'ficha-nome' }, p.nome),
         h('div', { class: 'f-precos' }, precoEl(p.preco), de, carimbo(p, { grande: true })),
+        p.nutri ? h('p', { class: 'f-nutri num' }, h('b', null, precoNutri(p.nutri)), ` · ${detalheNutri(p.nutri)}`, h('small', null, contaNutri(p.nutri))) : null,
         h('p', { class: 'f-veredito' }, p.resumo || '',
           p.preliminar ? h('small', null, `Veredito preliminar: ${plural(p.diasHist, 'dia', 'dias')} de histórico. Fica firme com 14 dias.`) : null,
           p.codigo === 'sem-historico' ? h('small', null, 'Para dizer se é oferta de verdade a Lupa compara com o preço que o produto costuma ter aqui. Com 5 dias de coleta sai um veredito preliminar; com 14, o firme.') : null),
