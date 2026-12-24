@@ -260,8 +260,14 @@ export function referencia(indice, item, veto = null) {
       .map((f) => linhas.filter((l) => pedidas.some((d) => f(d, l)))).find((x) => x.length) || [];
   }
   if (!linhas.length) return falta;
-  const forma = eleger(linhas, (l) => formaDe(remedioDe(l)));
-  if (forma) so((l) => formaDe(remedioDe(l)) === forma);
+  // creatina: quase nenhum pote diz que é pó, e uns poucos sachês não podem decidir por todos
+  const jeito = (l) => formaDe(remedioDe(l)) ?? `em ${remedioDe(l).un}`;
+  const jeitoComum = eleger(linhas, jeito);
+  const comForma = linhas.filter((l) => remedioDe(l).forma);
+  const forma = comForma.some((l) => jeito(l) === jeitoComum) ? jeitoComum : pedida;
+  // cetoconazol é creme, comprimido e xampu; já o Dorflex em gel é a exceção
+  const variasFormas = !pedida && comForma.filter((l) => jeito(l) === forma).length < comForma.length * 0.75;
+  so((l) => jeito(l) === jeitoComum);
   const doseDe = (l) => dosesDe(indice, l)?.join('+');
   const existem = new Set(linhas.map(doseDe).filter(Boolean));
   const eleita = eleger(linhas, doseDe);
