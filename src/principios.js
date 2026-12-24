@@ -31,3 +31,10 @@ const FORMA = 'comprimidos?|capsulas?|drageas?|gotas?|xarope|solucao|suspensao|s
 const IDADE = 'adulto|infantil|pediatrico';
 const COMECO = new RegExp(`^(?:(?:${CLASSE}|${FORMA}|${IDADE}|e|de|para|em|com) )+(?=[a-z])`);
 const FIM = new RegExp(`(?: (?:${CLASSE}|${FORMA}|${IDADE}|e|de|para|em|com|sabor))+$`);
+// acabamento e vasilha: também não são o nome
+const ENFEITE = new RegExp(`\\b(?:${CLASSE}|${FORMA}|genericos?|revestid[oa]s?|blister|cartelas?|caixas?|embalagem|frascos?|bisnagas?|moles?|duras?|gelatinosas?|aplicador(?:es)?|`
+  + 'seringa dosadora|copo medida|unidades?|cada|e|de|da|do|das|dos|com|para|p|em|o|ao|x)\\b', 'g');
+
+/** "Vitamina C" é uma palavra só: sozinhos, "vitamina" e "c" não dizem nada. */
+const juntar = (t) => t.replace(/\b(vitamina|complexo) ([a-z]\d{0,2})\b/g, '$1$2');
+
