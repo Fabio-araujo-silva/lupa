@@ -49,3 +49,11 @@ test('o preço do quilo vira o da unidade, com a conta que o carrinho da loja fa
   assert.equal(comDe.peso, 0.5);
 });
 
+test('o que é vendido por unidade não muda', () => {
+  const r = daVtex(8.99, 'un', 1);
+  assert.equal(r.preco, 8.99);
+  assert.equal(r.peso, null);
+  assert.equal(daVtex(8.99, 'un', 6).preco, 8.99, 'caixa de 6: o preço já é o da caixa');
+  assert.equal(daVtex(8.99, undefined, undefined).preco, 8.99);
+});
+
