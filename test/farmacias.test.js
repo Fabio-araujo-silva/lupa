@@ -221,3 +221,17 @@ test('Nissei: preço de quem leva um; o de quantidade vai à parte e o do clube 
   assert.equal(p({ valor_ini: '0.00', valor_fim: '0.00' }), null);
   assert.equal(nissei.lerPreco(undefined), null);
 });
+
+const paginaNissei = (id, gtin) => `<h1>Produto</h1><script type="application/ld+json">
+    { "@context": "https://schema.org/", "@type": "Product", "name": "Produto ${id}", ${gtin === undefined ? '' : `"gtin": "${gtin}",`}
+      "brand": { "@type": "Brand", "name": "LUFTA " }, "sku": "${id}", "offers": { "@type": "Offer", "sku": "${id}", "price": "5.90" } }</script>`;
+
+test('Nissei: o código de barras sai da página do próprio produto', () => {
+  assert.equal(nissei.lerCodigo(paginaNissei(29358, '07891035650130'), '29358'), '7891035650130', 'o zero à esquerda é do formato de 14 dígitos');
+  assert.equal(nissei.lerCodigo(paginaNissei(1, '7891035650130'), '1'), '7891035650130');
+  assert.equal(nissei.lerCodigo(paginaNissei(1, '17891035650137'), '1'), '17891035650137', 'caixa com vários: 14 dígitos de verdade');
+  assert.equal(nissei.lerCodigo(paginaNissei(29358, '07891035650130'), '1'), null, 'a página é de outro produto');
+  assert.equal(nissei.lerCodigo(paginaNissei(1, ''), '1'), null);
+  assert.equal(nissei.lerCodigo(paginaNissei(1), '1'), null);
+  assert.equal(nissei.lerCodigo('<html>fora do ar</html>', '1'), null);
+});
