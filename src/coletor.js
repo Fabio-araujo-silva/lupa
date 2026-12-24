@@ -258,8 +258,8 @@ export function criarColetor(db) {
           WHERE v.fonte_id = ? AND v.item_id = x.item`).run(parte.map((m) => m[0]), parte.map((m) => m[1]), fonte.id);
       }
     });
-    // os vereditos desta loja foram refeitos do zero: refaz a comparação com os outros mercados
-    if (fonte.praca) await cruzarMercados(db, fonte.praca);
+    // os vereditos desta loja foram refeitos do zero: refaz a comparação com as outras do mesmo tipo
+    if (fonte.praca) await cruzarMercados(db, fonte.praca, { tipo: tipoDe(fonte.mercado) });
     return vereditos.length;
   }
 
