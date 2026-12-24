@@ -18,6 +18,8 @@ const DE_NUTRIENTE = ['proteina', 'fibra', 'carboidrato', 'kcal'];
 
 const Entendimento = z.object({
   entendi: z.string(),
+  ordenar: z.enum(ORDENS),
+  nutriente: z.enum(DE_NUTRIENTE).nullable(),
   grupos: z.array(z.object({
     titulo: z.string(),
     marca: z.string().nullable(),
