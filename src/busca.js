@@ -3,6 +3,9 @@
 // ordenada: primeiro a marca pedida, depois o mesmo tipo de produto em outras marcas.
 
 import { normalizar, tokens, palavras, distancia, contemFrase, contemPrefixo, setorDe } from './texto.js';
+import { doTipo } from './mercados/index.js';
+import { criarPrincipios } from './principios.js';
+import { lerRemedio, separarDose } from './remedio.js';
 
 const MAX_POR_GRUPO = 96;
 
