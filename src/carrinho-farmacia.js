@@ -30,6 +30,9 @@ const formaDe = (r) => (r.forma === 'capsula' ? 'comprimido' : r.forma);
 // nome que não diz a forma: o que se conta não é xarope, e o que vem em ml não é comprimido
 const MEDIDA_DA_FORMA = { comprimido: 'un', efervescente: 'un', pastilha: 'un', sache: 'un', supositorio: 'un', ovulo: 'un', adesivo: 'un', liquido: 'ml', colirio: 'ml', nasal: 'ml', xampu: 'ml', creme: 'g', 'pomada oftalmica': 'g' };
 const naForma = (r, forma) => !forma || (r.forma ? formaDe(r) === forma : !r.un || !MEDIDA_DA_FORMA[forma] || MEDIDA_DA_FORMA[forma] === r.un);
+// a seringa e o diluente acompanham o remédio; o resto que vem depois do "+" é outra substância
+const ACOMPANHA = /^\W*(?:\d|seringas?|copos?|colher|diluente|canetas?|aplicador|agulhas?|dosador|refil|sistema)/;
+const associacao = (l) => (l.as ??= remedioDe(l).doses.length > 1 || l.nome.split('+').slice(1).some((p) => !ACOMPANHA.test(normalizar(p))));
 const INFANTIL = /\b(?:infantil|pediatric[oa]|bebe|baby|criancas?|kids|junior)\b/;
 const FRALDA = /\bfraldas?\b/;
 const DE_ADULTO = /\b(?:geriatric|adult|idos|incontinencia|bigfral|plenitud|tena\b)/;
