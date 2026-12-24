@@ -158,5 +158,5 @@ export function criarPrincipios(linhas) {
   /** Os remédios de uma substância, com qualquer nome. */
   const daSubstancia = (chave) => (porSubstancia ??= Map.groupBy(remedios, de)).get(chave) || [];
 
-  return { de, doNome, comercial, marcaDe, rotulo, rotuloDe, simples, irmaos, total: chaves.size };
+  return { de, doNome, comercial, marcaDe, rotulo, rotuloDe, simples, irmaos, daSubstancia, conhece, total: chaves.size };
 }
