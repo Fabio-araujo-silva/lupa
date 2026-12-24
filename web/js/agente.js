@@ -338,7 +338,8 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
       marcar();
       if (atual >= perguntas.length) {
         s.pedido.respondido = true;
-        setTimeout(() => montar(), 420);
+        const minha = serie;
+        setTimeout(() => { if (minha === serie) montar(); }, 420);
       } else cartas[atual].querySelector('.ag-sim').focus({ preventScroll: true });
     }
 
