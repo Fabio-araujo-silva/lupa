@@ -76,3 +76,11 @@ test('carrinho no modo farmácia: a dose não muda, a tela sabe o que conferir e
   for (const id of comprimidos) await app.db.prepare("INSERT INTO vereditos_ia (pergunta, item_id, serve, criado) VALUES ('farmacia:item:dipirona|', ?, 0, 'x')").run(id);
   assert.equal((await linha('Dipirona')).nome, 'Dipirona Monoidratada 500mg/ml Genérico EMS 20ml Gotas');
 });
+
+test('pedido escrito sem IA: a dose fica no nome e a caixa vira o tamanho', async () => {
+  const ler = (r) => r.itens.map((i) => [i.quantidade, i.titulo, i.tamanho]);
+  assert.deepEqual(ler(await pedir('POST', '/api/carrinho/entender', { tipo: 'farmacia', texto: 'hidroclorotiazida 12,5mg, 30 comprimidos, 2 caixas de novalgina 1g e soro fisiológico 500ml' })), [
+    [1, 'hidroclorotiazida 12,5mg', '30 un.'], [2, 'novalgina 1g', null], [1, 'soro fisiológico', '500 ml'],
+  ]);
+  assert.deepEqual(ler(await pedir('POST', '/api/carrinho/entender', { texto: '2 leite, 1,5kg de carne e arroz' })), [[2, 'leite', null], [1, '1,5kg de carne', null], [1, 'arroz', null]]);
+});
