@@ -271,7 +271,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   });
 
   async function entenderPedido(texto, tipo, usuario) {
-    const limpo = String(texto || '').trim();
+    const limpo = String(texto || '').trim().slice(0, MAX_PEDIDO);
     if (normalizar(limpo).length < 2) throw erro(400, 'Diga o que você quer comprar.');
     const r = await ia.entenderPedido(limpo, { tipo, autorizar: autorizador(usuario) });
     if (r && !r.recusada) return { ...r, modo: 'ia' };
