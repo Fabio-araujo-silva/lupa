@@ -190,6 +190,7 @@ classe = 'castanha';
 
 a('pasta-dr-peanut', 'Pasta de amendoim com sabor', '556 17 29 43 4', 'pasta', /pasta.*amendoim.*(?:dr\.? peanut|avela|cookies|brigadeiro|leite|cacau e|acucar mascavo)/, { un: 'g', grupo: 'pasta-amendoim', nao: /^(?:tubes|biscoito)/, ...ROTULO });
 a('pasta-amendoim', 'Pasta de amendoim', '600 22 16.7 49.3 8', 'pasta', /pasta (?:de )?amendoim/, { un: 'g', grupo: 'pasta-amendoim', nao: /^(?:tubes|biscoito)/, ...ROTULO });
+a('pacoca', 'Paçoca', '487 11 52.4 26.1 7.3', 'pacoca pacoquinha pacoquita', /^(?:doce (?:de |santa helena )?)?paco(?:ca|quinha|quita)\b/, { un: 'g', nao: /licor|farofa|carne/, ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
