@@ -131,6 +131,8 @@ test('código de barras que chega depois: a fila começa pelo que as outras vend
   assert.equal((await produto(fila[1].id)).ean, '7890000000031');
   assert.deepEqual(await coletor.semCodigo(fontes.nissei, DIA, 10), []);
   assert.deepEqual((await coletor.semCodigo(fontes.nissei, '2027-03-01', 10)).length, 0, 'sumiu do site: não vale abrir');
+  await coletor.guardarCodigo(fontes.nissei, fila[2].id, null, DIA, true);
+  assert.deepEqual([(await coletor.semCodigo(fontes.nissei, '2026-12-26', 10)).length, (await coletor.semCodigo(fontes.nissei, '2026-12-28', 10)).length], [0, 1], 'a página que falhou volta à fila em três dias');
   await coletor.gravarLote(fontes.nissei, [item(51, 'Analgésico Novalgina 1g 10 Comprimidos', 16.5)], '2026-12-25');
   assert.equal((await produto(fila[0].id)).ean, '7890000000024');
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos WHERE item_id = ?').get(fila[0].id)).n, 2, 'o histórico do produto continua com ele');
