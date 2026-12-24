@@ -34,3 +34,8 @@ function daFarmacia(partes) {
   return itens;
 }
 
+export function pedidoSimples(texto, tipo = 'mercado') {
+  const partes = String(texto || '').split(SEPARA).map((s) => s.trim()).filter((s) => normalizar(s).length >= 2).slice(0, 25);
+  const itens = (tipo === 'farmacia' ? daFarmacia : doMercado)(partes).map((it, k) => ({ id: `i${k}`, ...it }));
+  return { resumo: itens.length ? `${itens.length} ${itens.length === 1 ? 'item' : 'itens'} da sua lista.` : '', itens, perguntas: [], modo: 'simples' };
+}
