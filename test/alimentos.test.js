@@ -108,6 +108,12 @@ const REAIS = {
     parmalat-fit-liquido: Iogurte Líquido 10G Protein Parmalat Fit Morango 850g
     parmalat-fit: Iogurte 10G Proteínas Parmalat Fit Tradicional 120g
     vigor-protein: Iogurte Grego Vigor Protein Cappuccino 100g
+    yopro: Iogurte YoPRO Pouch Morango 15g de proteínas 160g
+    iogurte-proteico: Iogurte Verde Campo Natural Whey 250g 21g Prot Coco
+    trio-whey: Leite Fermentado Frutap Trio Whey Zero 160g
+    composto-molico: Leite em pó Molico Fibras Lata 260g
+    composto-ninho: Leite em Pó Zero Lactose Nestlé 380g Lata Fortificado
+    leite-po-semi: Leite em Pó Semidesnatado Ninho Adulto 350g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
