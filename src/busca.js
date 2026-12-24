@@ -148,10 +148,15 @@ export function temMarca(l, marca) {
   return l.m === marca || contemFrase(l.n, marca) || (l.m && (l.m.startsWith(marca + ' ') || l.m.endsWith(' ' + marca)));
 }
 
-/** Aplica um grupo da interpretação ao índice e devolve os produtos em ordem. */
-export function casarGrupo(indice, grupo, { mercado } = {}) {
+/**
+ * Aplica um grupo da interpretação ao índice e devolve os produtos em ordem.
+ * @param o.mercado só os produtos dessa loja
+ * @param o.serve   (linha, { direto, ehMarca }) => boolean: quem monta o carrinho recusa o que não pode entrar
+ * @param o.limite  quantos produtos, no máximo
+ */
+export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_POR_GRUPO } = {}) {
   const marca = normalizar(grupo.marca || '');
-  const termos = (grupo.termos || []).map(normalizar).filter(Boolean).map((t) => ({ t, toks: tokens(t) }));
+  const termos = (grupo.termos || []).map((t) => lerTermo(t, indice.tipo)).filter((x) => x.t);
   const evitar = (grupo.evitar || []).map(normalizar).filter(Boolean);
   const ruim = (l) => evitar.some((e) => contemFrase(l.n, e));
 
