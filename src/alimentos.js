@@ -475,6 +475,7 @@ a('cream-cheese', 'Cream cheese', '257 4.7 4 24.7 -', 'cream', /cream cheese/, {
 a('requeijao-pro', 'Requeijão com mais proteína', '185 17 - - -', 'requeijao', /^requeijao tirolez pro\b/, { un: 'g', fraca: true, ...ROTULO });
 a('requeijao-tirolez', 'Requeijão', '240 5.7 - - -', 'requeijao', /^requeij.*tirolez/, { un: 'g', grupo: 'requeijao', ...ROTULO });
 a('requeijao', 'Requeijão', '257 9.6 2.4 23.4 0', 'requeijao requeijap', /^requeij/, { un: 'g', nao: /amido|culinari|arca de noe|\breke\b|cheddar/ });
+fora('requeijao requeijap', /^requeij/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
