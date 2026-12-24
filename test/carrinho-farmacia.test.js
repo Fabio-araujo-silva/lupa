@@ -186,3 +186,15 @@ test('nome sem dose vale quando a marca só tem uma', async () => {
   assert.equal(montar(ind, pedir('Dorflex Max')).nissei, 'Dorflex Max 8 Comprimidos');
   assert.equal(montar(ind, pedir('Novalgina 1g')).nissei, null, 'pode ser a de 500 mg: na dúvida, não');
 });
+
+test('categoria errada do site não entra no carrinho', async () => {
+  const E = 'Medicamentos > Maleato de Enalapril';
+  const ind = await indice([
+    ...['EMS', 'Biolab', 'Germed'].map((lab) => p('drogariasp', E, `Maleato de Enalapril 5mg Genérico ${lab} 30 Comprimidos`, 19.99)),
+    p('drogariasp', E, 'Olanzapina 5mg Genérico Biolab 30 Comprimidos', 1.99),
+    p('drogariasp', 'Medicamentos > Olanzapina', 'Olanzapina 10mg Genérico Biolab 30 Comprimidos', 30),
+  ]);
+  const r = montar(ind, pedir('Enalapril 5mg'));
+  assert.match(r.escolha, /Enalapril/);
+  assert.ok(!r.trocas.some((n) => /Olanzapina/.test(n)));
+});
