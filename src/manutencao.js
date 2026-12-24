@@ -51,7 +51,7 @@ export async function reprocessarGramaturas(db) {
     // o preço por quilo sai do tamanho; o aviso de reduflação é refeito na próxima coleta
     const atualizaVeredito = db.prepare('UPDATE vereditos SET unit = ?, unit_un = ?, reduflacao = NULL WHERE fonte_id = ? AND item_id = ?');
     for (const i of itens) {
-      const g = ler(i.mercado, i.nome);
+      const g = ler(i.mercado, i.nome, pesos.get(i.id));
       if (mesma(g, i)) continue;
       mudados++;
       await atualizaItem.run(g.total, g.un, i.id);
