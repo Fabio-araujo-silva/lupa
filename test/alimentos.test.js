@@ -453,3 +453,17 @@ test('a mandioca descascada vai inteira para a panela; a com casca, não', () =>
   assert.equal(parte('Mandioca 1kg'), 0.8);
 });
 
+test('os números da tabela fecham', () => {
+  for (const a of ALIMENTOS) {
+    const quem = `${a.id}: ${JSON.stringify([a.kcal, a.proteina, a.carboidrato, a.gordura, a.fibra])}`;
+    assert.ok(a.proteina >= 0 && a.proteina <= 90, quem);
+    assert.ok(a.com > 0 && a.com <= 1, quem);
+    for (const k of ['kcal', 'carboidrato', 'gordura', 'fibra']) assert.ok(a[k] === null || (a[k] >= 0 && Number.isFinite(a[k])), `${k} de ${quem}`);
+    // 4 kcal por grama de proteína e de carboidrato, 9 de gordura; a fibra conta pela metade
+    if ([a.kcal, a.carboidrato, a.gordura].some((v) => v === null)) continue;
+    const alto = 4 * a.proteina + 4 * a.carboidrato + 9 * a.gordura;
+    const baixo = alto - 2 * (a.fibra ?? 0);
+    assert.ok(a.kcal >= baixo * 0.8 - 5 && a.kcal <= alto * 1.2 + 5, `${quem} dá de ${Math.round(baixo)} a ${Math.round(alto)} kcal`);
+  }
+});
+
