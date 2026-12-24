@@ -193,6 +193,7 @@ export function temMarca(l, marca) {
 
 /**
  * Aplica um grupo da interpretação ao índice e devolve os produtos em ordem.
+ * @param grupo { marca, termos, evitar, substancia? }: com a substância, as outras marcas são só do mesmo remédio
  * @param o.mercado só os produtos dessa loja
  * @param o.serve   (linha, { direto, ehMarca }) => boolean: quem monta o carrinho recusa o que não pode entrar
  * @param o.limite  quantos produtos, no máximo
@@ -257,6 +258,7 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     const ehTipo = direto > 0 || porCategoria;
     const ehMarca = temMarca(l, marca);
     if (serve && !serve(l, { direto: direto > 0, ehMarca })) continue;
+    if (grupo.substancia && !ehMarca && setorDaLinha(l) === 'medicamentos' && principiosDe(indice).de(l) !== grupo.substancia) continue;
     let faixa;
     if (!termos.length) faixa = ehMarca ? 1 : 0; // a pessoa só deu a marca
     else if (ehTipo && ehMarca) faixa = 1;
