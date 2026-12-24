@@ -362,6 +362,11 @@ crua('peito-com-osso', 'Peito de frango com osso', '149 20.8 0 6.7 0', 'peito', 
 crua('galinha', 'Galinha', '251 17.5 0 19.5 0', 'galinha', /^galinha/, { com: 0.68, ...USDA });
 crua('frango-inteiro', 'Frango inteiro', '226 16.4 0 17.3 0', 'frango', /^frango.*(?:inteiro|padaria|festivo|caipira|congelado \d|resfriado \d)/, { com: 0.68 });
 
+// ---------- carneiro ----------
+classe = 'carne';
+
+crua('cordeiro-costela', 'Costela de cordeiro', '311 15.9 0 27 0', 'cordeiro', /costela.*cordeiro/, { com: 0.67, ...USDA });
+crua('cordeiro-paleta', 'Paleta de cordeiro', '259 16.6 0 20.9 0', 'cordeiro', /paleta.*cordeiro/, { com: 0.76, ...USDA });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
