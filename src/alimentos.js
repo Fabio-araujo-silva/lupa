@@ -355,6 +355,8 @@ crua('meio-asa', 'Meio da asa', '191 17.5 0 12.9 0', 'meio tulipa', /meio (?:da 
 crua('asa', 'Asa de frango', '191 17.5 0 12.9 0', 'asa asas', /\basas?\b/, { com: 0.54, ...USDA });
 crua('passarinho', 'Frango a passarinho', '226 16.4 0 17.3 0', 'passarinho petisco', /passarinho|petisco.*frango|frango.*petisco/, { com: 0.65 });
 crua('coxa-sobrecoxa', 'Coxa e sobrecoxa', '214 15.5 0 16 0', 'sobrecoxa sobrecoxas', /coxas? (?:e |com )?sobrecoxa/, { com: 0.69 });
+crua('sobrecoxa', 'Sobrecoxa', '255 15.5 0 20.9 0', 'sobrecoxa sobrecoxas', /sobrecoxa/, { com: 0.76 });
+crua('coxa', 'Coxa de frango', '161 17.1 0 9.8 0', 'coxa coxas', /^coxas?\b/, { com: 0.67 });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
