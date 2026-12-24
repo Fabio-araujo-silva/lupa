@@ -1,4 +1,5 @@
 // O mesmo produto (mesmo código de barras) nos outros mercados da praça: quem está mais barato hoje.
+// Mercado só se compara com mercado, e farmácia com farmácia.
 //
 // É a única conferência que já vale no primeiro dia, antes de existir histórico: uma "oferta" que custa
 // mais do que o preço comum do concorrente não compensa, seja qual for o desconto anunciado.
@@ -7,6 +8,7 @@
 // ordena por ele. Quem grava vereditos chama cruzarMercados() logo depois.
 
 import { transacao } from './banco.js';
+import { doTipo, tipoDe } from './mercados/index.js';
 
 export const MENOR = 1;      // nenhum outro mercado vende mais barato (empate conta)
 export const MAIS_CARO = -1; // há outro mercado vendendo o mesmo produto por menos
@@ -16,6 +18,10 @@ export const MAIS_CARO = -1; // há outro mercado vendendo o mesmo produto por m
 // três mercados de São Carlos: de 4.050 produtos em comum, 14 tinham preço 3 vezes maior num deles, e
 // todos eram embalagem diferente; abaixo disso a diferença costuma ser de verdade (atacado x varejo).
 const RAZAO_MAXIMA = 3;
+// Remédio varia mais: em 24/12/2026, de 2.206 produtos vendidos nas duas farmácias, 5 custavam mais de 3
+// vezes o preço da outra, e era a mesma caixa (enalapril a R$ 5,09 e a R$ 19,99). Vale quando o tamanho
+// aparece nos dois nomes e bate; a maior diferença vista foi de 3,9 vezes.
+const RAZAO_FARMACIA = 6;
 // Nomes de catálogo desatualizados passam (pão de 430 g num site e 450 g no outro); embalagens
 // diferentes, não (maionese 500 g x 2 potes de 500 g).
 const FOLGA_GRAMATURA = 0.12;
