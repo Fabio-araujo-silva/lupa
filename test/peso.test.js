@@ -97,3 +97,15 @@ test('peça que muda de peso com o quilo no mesmo preço não é oferta nem emba
   assert.deepEqual(pesos, [{ desde: '2026-11-01', kg: 2 }, { desde: '2026-11-29', kg: 1.5 }], 'os dois pesos ficam anotados');
 });
 
+test('o tamanho é o que a loja cobra, mesmo quando o nome diz outra coisa', async () => {
+  await coletor.gravarLote(fonte, [porPeso(3, 'Coxão Mole Bovino Bandeja 1kg', 50, 0.5)], '2026-12-01');
+  const tamanho = () => idDe(3).then((id) => db.prepare('SELECT gram_total AS total, gram_un AS un FROM itens WHERE id = ?').get(id));
+  assert.deepEqual(await tamanho(), { total: 500, un: 'g' });
+  assert.equal((await veredito(3)).unit, 50);
+
+  // reler os nomes (quando a regra dos tamanhos muda) também respeita o peso
+  await reprocessarGramaturas(db);
+  assert.deepEqual(await tamanho(), { total: 500, un: 'g' });
+  assert.equal((await veredito(3)).unit, 50);
+});
+
