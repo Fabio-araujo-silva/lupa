@@ -440,6 +440,7 @@ crua('peito-bovino', 'Peito bovino', '259 17.6 0 20.4 0', 'peito', /peito.*bovin
 classe = 'leite';
 
 const pote = (id, nome, valores, se, o = {}) => a(id, nome, valores, 'iogurte iogurtes activia danone coalhada skyr yopro', se, o);
+const PROTEICO = { grupo: 'iogurte-proteico', rica: true, ...ROTULO };
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
