@@ -445,6 +445,9 @@ pote('parmalat-fit-liquido', 'Iogurte com proteína', '- 5 - - -', /iogurte liqu
 pote('parmalat-fit', 'Iogurte com proteína', '- 8.3 - - -', /parmalat fit.*\b120 ?g/, PROTEICO);
 pote('vigor-protein', 'Iogurte com proteína', '- 10 - - -', /vigor protein/, PROTEICO);
 pote('yopro', 'Iogurte com proteína', '- 6 - - -', /\byopro\b/, { especial: 'declara', ...PROTEICO });
+pote('iogurte-proteico', 'Iogurte com proteína', '- 5 - - -', /(?:iogurte|danone).*(?:protei|\bprotn?\b|whey|parmalat fit)/, { especial: 'declara', ...PROTEICO });
+a('trio-whey', 'Iogurte com proteína', '- 6.9 - - -', 'whey', /trio whey/, PROTEICO);
+
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
