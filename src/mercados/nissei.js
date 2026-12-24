@@ -57,7 +57,7 @@ export function lerPagina(html, caminho) {
  */
 export function lerCodigo(html, id) {
   const ficha = html.match(/"@type":\s*"Product"[\s\S]*?"offers"/)?.[0] ?? '';
-  if (ficha.match(/"sku":\s*"(\d+)"/)?.[1] !== String(id)) return null;
+  if (ficha.match(/"sku":\s*"(\d+)"/)?.[1] !== String(id)) return undefined;
   return ficha.match(/"gtin":\s*"(?:0(?=\d{13}"))?(\d{8,14})"/)?.[1] ?? null;
 }
 
