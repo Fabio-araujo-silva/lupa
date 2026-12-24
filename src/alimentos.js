@@ -485,6 +485,8 @@ queijo('parmesao', 'Queijo parmesão', '453 35.6 1.7 33.5 0', /parmesao/, { nao:
 queijo('coalho', 'Queijo coalho', '342 22.5 0.7 27 0', /coalho/, { ...ROTULO });
 queijo('provolone', 'Queijo provolone', '363 23 0 30 0', /provolone/, { ...ROTULO });
 queijo('gouda', 'Queijo gouda', '340 23.3 0 27.3 0', /gouda/, { ...ROTULO });
+queijo('gorgonzola', 'Queijo gorgonzola', '369 19 1 32 0', /gorgonzola|\bazul\b|blue/, { nao: /faixa azul/, ...ROTULO });
+queijo('camembert', 'Queijo brie', '300 19.8 0.5 24.3 0', /brie|camembert/, { ...USDA });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
