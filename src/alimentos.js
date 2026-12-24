@@ -416,6 +416,8 @@ crua('prime-rib', 'Prime rib', '322 16.3 0 27.9 0', 'prime', /prime ribs?/, { co
 crua('costela-janela', 'Costela janela', '324 16.2 0 28.4 0', 'costela', /costela.*janela/, { com: 0.48, ...USDA });
 crua('costela', 'Costela bovina', '358 16.7 0 31.8 0', 'costela', /costela/, { com: 0.73 });
 crua('patinho', 'Patinho', '133 21.7 0 4.5 0', 'patinho', /patinho/);
+crua('acem-moido', 'Acém moído', '137 19.4 0 5.9 0', 'acem', /acem.*moid|moid.*acem/);
+crua('coxao-mole', 'Coxão mole', '169 21.2 0 8.7 0', 'coxao', /coxao mole/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
