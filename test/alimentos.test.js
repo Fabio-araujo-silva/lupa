@@ -174,6 +174,14 @@ const REAIS = {
     ervilha-lata: Ervilha Sachê Fugini 170g
     tremoco: Tremoço em Conserva La Violetera 300g
   `,
+  'castanhas e sementes': `
+    pasta-dr-peanut: Pasta de Amendoim Dr. Peanut Cookies 250g
+    pasta-amendoim: Pasta de Amendoim Natural Life 450G Whey Protein Sem Glúten
+    pacoca: Paçoca Rolha Paçoquita - Maçã Amor 120g
+    amendoim-coberto: Amendoim Crocante Sabor Cebola e Salsa 150g
+    amendoim-casca: Amendoim Crock Gold Torrado Com Casca 1Kg
+    amendoim-torrado: Amendoim Frito com Pele Amendupã 50g Vegano
+  `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
 
