@@ -67,6 +67,8 @@ barra('barra-integralmedica', '427 26.7 44 18 -', /^barra.*(?:integralmedica|cri
 barra('barra-charge', '436 24.4 33 22 -', /^barra.*\bcharge\b/);
 barra('barra-caramel', '367 22.2 29 20 8.9', /^barra.*nutrata.*caramel/);
 barra('barra-yopro', '416 27.3 27 20 9', /^barra.*yopro/);
+barra('barra-nutrata', '435 27.5 37.5 18.8 -', /^barra.*nutrata/);
+barra('barra-dux', '368 33.3 23 16.5 14', /^barra.*\bdux\b/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
