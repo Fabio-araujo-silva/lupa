@@ -339,6 +339,12 @@ const REAIS = {
     coxao-mole: Capa de Coxão Mole Bovino 2,2kg
     carne-moida: Carne Moída Bovina Congelada Chuletão 1kg
     acem: Acém Bovino Resfriado Pedaço 1kg
+    coxao-duro: Coxão Duro Para Bife Role 500g Bandeja
+    lagarto: Lagarto Bovino 2,800kg Peca Vacuo
+    musculo: Músculo Traseiro Cubo 500g Bandeja
+    cupim: Cupim Pedaço 600g Bandeja
+    fraldinha: Fraldinha Grill Pul 1,400kg Peca Vacuo
+    maminha: Maminha Grill Pul 1,600kg Peca Vacuo
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
