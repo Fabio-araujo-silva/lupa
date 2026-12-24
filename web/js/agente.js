@@ -109,6 +109,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
 
   function abrir() {
     if (dialogo.open) return;
+    s = sacolas[tipoAtual()];
     pilha = [];
     dialogo.showModal();
     if (s.linhas.length && s.resp) etapaCarrinho({ empilhar: false, animar: false });
@@ -123,7 +124,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
   // ---------- 1. o pedido ----------
 
   function etapaPedido({ empilhar = true } = {}) {
-    const campo = h('textarea', { id: 'ag-texto', placeholder: 'Ex.: quero fazer um bolo de chocolate, e preciso de café, leite e papel higiênico', 'aria-label': 'O que você quer comprar?' });
+    const campo = h('textarea', { id: 'ag-texto', placeholder: diz('pedidoEx'), 'aria-label': 'O que você quer comprar?' });
     campo.value = s.texto;
     const aoVivo = h('div', { class: 'ag-ao-vivo', 'aria-live': 'polite' });
     const motor = h('span', { class: 'ag-mic-motor' });
@@ -166,7 +167,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     });
     continuar.addEventListener('click', () => entender(campo.value.trim()));
 
-    const exemplos = h('div', { class: 'ag-exemplos' }, ...EXEMPLOS.map((x) => h('button', {
+    const exemplos = h('div', { class: 'ag-exemplos' }, ...diz('exemplos').map((x) => h('button', {
       class: 'ag-exemplo', type: 'button', onclick: () => { campo.value = x; s.texto = x; continuar.disabled = false; campo.focus(); },
     }, x)));
 
