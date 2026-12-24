@@ -496,6 +496,11 @@ queijo('mussarela-bufala', 'Queijo muçarela de búfala', '310 13 0 27.6 0', /bu
 queijo('mussarela', 'Queijo muçarela', '330 22.6 3 25.2 0', /mussarela|mucarela|mozz?arell?a/);
 queijo('queijo-prato', 'Queijo prato', '360 22.7 1.9 29.1 0', /\bprato\b|estepe|reino/);
 
+// ---------- cereais, massas e farinhas ----------
+classe = 'cereal';
+
+a('macarrao-lentilha', 'Macarrão de lentilha', '261 24 - 3.1 -', 'macarrao', /macarrao.*lentilha/, { un: 'g', ...ROTULO });
+a('macarrao-grao-de-bico', 'Macarrão de grão-de-bico', '- 15 - - -', 'macarrao', /macarrao.*grao/, { un: 'g', rica: true, ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
