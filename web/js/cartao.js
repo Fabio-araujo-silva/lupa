@@ -193,6 +193,7 @@ export function criarCartao(c, largura = 1) {
     ? h('img', { src: c.img, alt: '', width: 112, height: 112, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' })
     : icone('etiqueta', 'sem-foto');
   const historia = largo && c.serie?.length && c.janela - c.serie[0][0] >= 2 ? miniGrafico(c) : null;
+  const n = c.nutri;
   return h('article', { class: `cartao${largo ? ' largo' : ''}${c.disponivel ? '' : ' indisponivel'}`, 'data-id': c.id },
     h('div', { class: 'foto' }, img, pilulaDesconto(c), selo(c, false), h('span', { class: 'onde', title: nomeMercado(c.mercado) }, h('i', { class: 'ponto', 'data-mercado': c.mercado }), nomeMercado(c.mercado))),
     h('div', { class: 'info' },
@@ -200,7 +201,7 @@ export function criarCartao(c, largura = 1) {
       h('h3', { class: 'nome' }, h('a', { class: 'abre', href: `?p=${c.id}`, 'data-fonte': c.fonte, 'data-item': c.item }, c.nome)),
       h('div', { class: 'precos' }, precoEl(c.preco), de, c.disponivel ? null : h('span', { class: 'de' }, 'sem estoque')),
       // o preço por quilo (ou litro): é por ele que se compara carne, granel e embalagens de tamanhos diferentes
-      c.unit ? h('div', { class: 'por-un num' }, unidade(c.unit)) : null,
+      n ? h('div', { class: 'por-un nutri num', title: contaNutri(n) }, precoNutri(n)) : c.unit ? h('div', { class: 'por-un num' }, unidade(c.unit)) : null,
       largo ? porque(c) : null,
       historia,
       // no largo, a frase já conta a comparação entre mercados: o pé só fica com o que ela não disse
