@@ -163,3 +163,12 @@ test('o que uma vitamina tem, pelo nome', () => {
   assert.ok(outra('Addera D3 1000UI', 'Addera Cal 1.000 UI'));
   assert.ok(!outra('Vitamina D 1000UI', 'DPrev 1000UI 30 Comprimidos'), 'nome que não diz nada não desmente');
 });
+
+test('diclofenaco de sódio é o sódico; xampu e pomada oftálmica são formas à parte', () => {
+  const batem = (a, b) => variantesBatem(lerVariantes(a), lerVariantes(b));
+  assert.ok(batem('Diclofenaco de Sódio 50Mg', 'Diclofenaco Sódico 50mg'));
+  assert.ok(!batem('Diclofenaco de Potassio 50Mg', 'Diclofenaco Sódico 50mg'));
+  assert.equal(lerRemedio('Shampoo Cetoconazol 20mg/ml Genérico 100ml').forma, 'xampu');
+  assert.equal(lerRemedio('Epitezan Pomada Oftálmica 3,5g').forma, 'pomada oftalmica');
+  assert.equal(lerRemedio('Prolopa Hbs 100/25mg Com 30 Cápsulas').prolongada, true);
+});
