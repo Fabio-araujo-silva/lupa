@@ -159,7 +159,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
 
   /**
    * Trabalha na coleta de hoje até o prazo. Os mercados andam ao mesmo tempo (sites diferentes).
-   * @param {{prazo?:number, forcar?:boolean, so?:string[]|null}} [o]
+   * @param {{prazo?:number, forcar?:boolean, so?:string[]|null, tolerancia?:number}} [o] tolerancia: quanto esperar, depois do prazo, uma loja travada
    * @returns {Promise<{falta:boolean, lojas:object}>} falta = ainda há tarefa para a próxima chamada
    */
   async function trabalhar({ prazo = Date.now() + 240_000, forcar = false, so = null, tolerancia = 35_000 } = {}) {
