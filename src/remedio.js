@@ -89,7 +89,7 @@ function lerEmbalagem(nome) {
   // "Kit creme 40g + vitamina 30 comprimidos": o preço é dos dois, não de cada comprimido
   if (/\bkit\b/.test(t) && / \+ /.test(t)) return { ...baixa, resto: t };
   const contados = ache(CONTAGEM).filter((x) => Number(x[1]) > 0).sort((a, b) => b[1] - a[1]);
-  if (contados.length) return alta(Number(contados[0][1]), 'un', sem(contados[0]));
+  if (contados.length) return alta(Number(contados[0][1]) * Number(t.match(CAIXAS_DO_KIT)?.[1] || 1), 'un', sem(contados[0]));
   if ((m = !objeto && t.match(MULTIPLO)) && Number(m[1]) > 1) {
     const [v, un] = emBase(numero(m[2]), m[3]);
     return alta(Number(m[1]) * v, un, sem(m));
