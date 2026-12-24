@@ -20,6 +20,7 @@ const CONFIRA = {
   associado: 'Vem junto com outra substância: confira se serve.',
   dose: 'Você não disse a dose: confira se é esta.',
   sal: 'Existe mais de um tipo com essa dose (sódico, potássico…): confira se é este.',
+  forma: 'Existe em mais de uma forma: confira se é esta.',
   liberacao: 'Existe a comum e a de liberação prolongada (XR): confira se é esta.',
 };
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
