@@ -89,6 +89,19 @@ test('interpreta a busca, guarda no banco e não chama a API de novo', async () 
   assert.equal((await ia.estado()).salvas, 1);
 });
 
+test('duas listas compridas que só mudam no fim são dois pedidos', async () => {
+  const { criarIA } = await import('../src/ia.js');
+  const ia = criarIA(await bancoVazio(), { modelo: 'claude-opus-5-5' });
+  pedidos = [];
+  responder = () => mensagem({ resumo: 'Compra', itens: [{ id: 'a', titulo: 'Arroz', emoji: '🍚', quantidade: 1, tamanho: null, marca: null, termos: ['arroz'], evitar: [], parecidos: [] }], perguntas: [] });
+  const comeco = 'arroz tipo um agulhinha, '.repeat(30); // 750 letras
+  await ia.entenderPedido(`${comeco} feijão`);
+  await ia.entenderPedido(`${comeco} café`);
+  assert.equal(pedidos.length, 2);
+  assert.equal((await ia.entenderPedido(`${comeco} café`)).doCache, true);
+  assert.equal(pedidos.length, 2, 'a lista já lida sai do banco');
+});
+
 test('no modo farmácia as instruções são outras e a mesma busca é guardada à parte', async () => {
   const { criarIA } = await import('../src/ia.js');
   pedidos = [];
