@@ -52,6 +52,12 @@ const REAIS = {
     yopro-recovery: Bebida Láctea UHT Shake Yopro + Recovery Boost Baunilha Zero Lactose 250mL
     piracanjuba-23g: Bebida Láctea Whey Piracanjuba Sem Lactose Cacau 250ml
     danone-proteina: Danone Iogurte Líquido com proteína Morango 220ml
+    whey-drink: Whey Drink Max Titanium Morango com Limão 300mL
+    nutren-protein-pronto: Bebida Láctea Nutren Protein 15g de proteínas Baunilha 260ml
+    ensure-protein-pronto: Suplemento Adulto Ensure Protein Baunilha 220mL
+    nutridrink-pronto: Suplemento Nutridrink Protein Chocolate 200mL
+    power-whey: Bebida Láctea Cappuccino Power Whey 15g Chocolate 3 Corações 250ml
+    bebida-proteica: YoPRO Bebida Láctea UHT Chocolate 15g de proteínas 250ml
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
