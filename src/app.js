@@ -261,9 +261,9 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     }
 
     if (interp.modo === 'ia' && vazio(grupos)) {
-      const simples = interpretarSimples(ind, consulta);
-      const gs = resolver(ind, simples, { mercado });
-      if (!vazio(gs)) { grupos = gs; interp = { ...simples, modo: 'ia', entendi: interp.entendi }; }
+      const outra = simples();
+      const gs = resolverEm(outra);
+      if (!vazio(gs)) { grupos = gs; interp = { ...outra, modo: 'ia', entendi: interp.entendi }; }
     }
 
     // o Claude confere o que o nome achou: miojo sabor picanha não é picanha
