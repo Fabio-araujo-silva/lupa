@@ -2,6 +2,7 @@
 // em itens e faz perguntas de sim ou não; a pessoa diz onde quer comprar; o servidor monta o carrinho mais barato.
 // Depois dá para trocar cada item por um similar, mudar quantidades, mandar a imagem no WhatsApp e, numa
 // próxima vez, repetir a compra vendo o que mudou de preço.
+// Ou só pesquisar ("proteína por kg mais barata"): os itens vêm soltos, e a pessoa escolhe o que vai para o carrinho.
 // Mercado e farmácia têm cada um o seu carrinho: trocar de modo na tela não mistura nem perde o outro.
 
 import { $, h, por, icone, brl, num, nomeMercado, noMercado, aviso, entendido } from './util.js';
@@ -161,14 +162,19 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   // ---------- 1. o pedido ----------
 
   function etapaPedido({ empilhar = true } = {}) {
-    const campo = h('textarea', { id: 'ag-texto', placeholder: diz('pedidoEx'), 'aria-label': 'O que você quer comprar?' });
-    campo.value = s.texto;
+    const pesquisando = () => s.fazer === 'pesquisar';
+    const lembrar = () => { s[pesquisando() ? 'procura' : 'texto'] = campo.value; };
+    const campo = h('textarea', { id: 'ag-texto' });
+    campo.value = pesquisando() ? s.procura : s.texto;
     const aoVivo = h('div', { class: 'ag-ao-vivo', 'aria-live': 'polite' });
     const motor = h('span', { class: 'ag-mic-motor' });
     const mic = h('button', { class: 'ag-mic', type: 'button', 'aria-label': 'Falar o pedido', title: 'Falar o pedido' }, icone('mic'));
-    const continuar = h('button', { class: 'ag-primario', type: 'button', disabled: !campo.value.trim() }, 'Continuar', icone('seta'));
-    campo.addEventListener('input', () => { s.texto = campo.value; continuar.disabled = !campo.value.trim(); });
-    campo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) continuar.click(); });
+    const continuar = h('button', { class: 'ag-primario', type: 'button', disabled: !campo.value.trim() });
+    campo.addEventListener('input', () => { lembrar(); continuar.disabled = !campo.value.trim(); });
+    campo.addEventListener('keydown', (ev) => {
+      // a pesquisa é uma frase só: o Enter já procura. No pedido ele quebra a linha da lista
+      if (ev.key === 'Enter' && !ev.isComposing && (ev.ctrlKey || ev.metaKey || (pesquisando() && !ev.shiftKey))) { ev.preventDefault(); continuar.click(); }
+    });
 
     // microfone: o texto confirmado entra no campo; o trecho que ainda está mudando aparece embaixo, mais claro
     let base = '';
@@ -181,7 +187,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         escuta = await ouvir({
           aoTexto: (confirmado, parcial) => {
             campo.value = [base, confirmado].filter(Boolean).join(base && confirmado ? ', ' : '');
-            s.texto = campo.value;
+            lembrar();
             continuar.disabled = !campo.value.trim();
             aoVivo.textContent = parcial;
           },
@@ -202,11 +208,13 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         aviso(e.message);
       }
     });
-    continuar.addEventListener('click', () => entender(campo.value.trim()));
+    continuar.addEventListener('click', () => (pesquisando() ? pesquisar : entender)(campo.value.trim()));
 
-    const exemplos = h('div', { class: 'ag-exemplos' }, ...diz('exemplos').map((x) => h('button', {
-      class: 'ag-exemplo', type: 'button', onclick: () => { campo.value = x; s.texto = x; continuar.disabled = false; campo.focus(); },
-    }, x)));
+    const exemplos = h('div', { class: 'ag-exemplos' });
+    const exemplo = (x) => h('button', {
+      class: 'ag-exemplo', type: 'button',
+      onclick: () => { campo.value = x; lembrar(); continuar.disabled = false; if (pesquisando()) pesquisar(x); else campo.focus(); },
+    }, x);
 
     const aDedo = escolhidosADedo().length;
     const antigas = aDedo ? [] : compras(s.tipo).slice(0, 6); // repetir uma compra trocaria o que já foi escolhido
@@ -235,12 +243,33 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const semLogin = !logado() ? h('p', { class: 'ag-nota' }, 'Sem entrar, cada linha vira um item. ',
       h('button', { class: 'lnk', type: 'button', onclick: entrar }, 'Entre com o Google'), ` ${diz('comLogin')}`) : null;
 
+    const ficam = aDedo ? h('p', { class: 'ag-nota' }, aDedo === 1 ? 'O item que você já escolheu continua no carrinho.' : `Os ${aDedo} itens que você já escolheu continuam no carrinho.`) : null;
+
+    // montar o carrinho de um pedido ou pesquisar itens soltos: a mesma tela, com outras palavras
+    const titulo = h('h2', { class: 'ag-h' });
+    const sub = h('p', { class: 'ag-sub' });
+    const entrada = h('div', { class: 'ag-entrada' }, campo, aoVivo, mic, motor);
+    const seg = h('div', { class: 'ag-seg', role: 'group', 'aria-label': 'O que fazer' }, ...[['montar', 'Montar carrinho'], ['pesquisar', 'Pesquisar itens']].map(([v, rot]) => h('button', {
+      type: 'button', 'data-fazer': v, onclick: () => { s.fazer = v; lembrar(); pintar(); campo.focus(); },
+    }, rot)));
+    const pintar = () => {
+      const p = pesquisando();
+      for (const b of seg.children) b.setAttribute('aria-pressed', String(b.dataset.fazer === s.fazer));
+      titulo.textContent = p ? 'O que você quer achar?' : 'O que vamos comprar?';
+      sub.textContent = p ? 'Mostro só os itens, em ordem. Você escolhe o que vai para o carrinho.' : diz('pedidoSub');
+      campo.placeholder = diz(p ? 'pesquisaEx' : 'pedidoEx');
+      campo.setAttribute('aria-label', titulo.textContent);
+      entrada.classList.toggle('curta', p);
+      por(exemplos, diz(p ? 'pesquisas' : 'exemplos').map(exemplo));
+      por(continuar, p ? [icone('lupa'), 'Pesquisar'] : ['Continuar', icone('seta')]);
+      for (const el of [repetir, semLogin, ficam]) if (el) el.hidden = p;
+    };
+    pintar();
+
     mostrar([
-      h('h2', { class: 'ag-h' }, 'O que vamos comprar?'),
-      h('p', { class: 'ag-sub' }, diz('pedidoSub')),
-      h('div', { class: 'ag-entrada' }, campo, aoVivo, mic, motor),
-      exemplos, semLogin,
-      h('div', { class: 'ag-acoes' }, h('span', { class: 'espaco' }), continuar),
+      seg, titulo, sub, entrada, exemplos, semLogin, ficam,
+      h('div', { class: 'ag-acoes' }, s.linhas.length ? h('button', { class: 'ag-secundario', type: 'button', onclick: () => etapaCarrinho() }, `Ver carrinho · ${s.linhas.length}`) : null,
+        h('span', { class: 'espaco' }), continuar),
       repetir,
     ], { empilhar, nome: 'pedido' });
     requestAnimationFrame(() => campo.focus());
