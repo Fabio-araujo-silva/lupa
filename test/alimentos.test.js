@@ -157,6 +157,12 @@ const REAIS = {
     farinha-soja: Farinha de Soja Mais Vita 400g
     tofu: Tofu Orgânico Ecobras 250g
     feijoada: Feijoada Bordon 830g
+    feijao-vapza: Feijão Carioca Vapza 200g
+    feijao-pronto: Feijão Pronto Branco Camil 247g TP
+    feijao-preto: Feijão preto Vasconcelos 1kg
+    feijao-carioca: Feijão Carioca Tipo 1 Máximo 1kg
+    feijao-fradinho: Feijão Fradinho Camil Tipo 1 2kg
+    feijao-rajado: Feijão Rajado Kicaldo Tipo 1 1kg
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
