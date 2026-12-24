@@ -111,6 +111,7 @@ function lerNegado(t) {
     if (p === 'lactose') c.lactose = true;
     else if (/^(?:ossos?|peles?|espinhas?|cascas?)$/.test(p)) c.limpa = true;
     else if (ANUNCIADO.test(p)) c.exige.push(ANUNCIADO.exec(p)[1]);
+    else if (/^leites?$/.test(p)) c.fora.push('leite');
     else {
       for (const x of lerPedaco(p)) {
         if (x.classes) c.fora.push(...(x.rotulo === 'carne' ? CARNES : x.classes));
