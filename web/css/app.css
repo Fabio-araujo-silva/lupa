@@ -331,6 +331,8 @@ html[data-vidro="leve"] .cartao:hover {
 .preco small { font-size: 13px; font-weight: 600; margin-right: 2px; letter-spacing: 0; }
 .de { color: var(--tinta-3); font-size: 13px; }
 .por-un { font-size: 13px; line-height: 17px; font-weight: 600; color: var(--tinta-2); }
+/* o quilo da proteína: é o número que a pessoa pediu e a ordem da lista */
+.por-un.nutri { font-weight: 700; color: var(--acento); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cartao.largo .porque { -webkit-line-clamp: 2; }
 
 .porque {
