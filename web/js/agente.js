@@ -74,6 +74,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     produtos: new Map(),     // id -> cartão enxuto
     compraId: null, origem: null, anteriores: null,
     fazer: 'montar',         // 'montar' o carrinho de um pedido ou 'pesquisar' itens soltos
+    procura: '', achados: null, abertos: [], rolagem: 0, // a última pesquisa: texto, resposta, quantos de cada grupo à vista
   });
   const sacolas = { mercado: sacola('mercado'), farmacia: sacola('farmacia') };
   let s = sacolas.mercado;   // a do modo em que a pessoa está
