@@ -114,3 +114,16 @@ test('duas chamadas ao mesmo tempo: só uma lê o site', async () => {
   assert.deepEqual(resultados, ['ocupada', 'ok']);
   assert.equal(lidas.length - antes, 6, 'o catálogo foi lido uma vez só');
 });
+
+test('loja que aceita a conexão e não responde não segura as outras', async () => {
+  const tenda = MERCADOS.tenda.modulo;
+  let soltar;
+  MERCADOS.tenda.modulo = { info: tenda.info, planejar: () => new Promise((r) => { soltar = r; }) };
+  try {
+    const r = await criarColeta(db).trabalhar({ prazo: Date.now() + 1500, so: ['savegnago', 'tenda'], tolerancia: 100 });
+    assert.deepEqual(r, { falta: false, lojas: { savegnago: 'em dia', tenda: 'presa' } }, 'e não chama a próxima só por causa dela');
+  } finally {
+    soltar([]);
+    MERCADOS.tenda.modulo = tenda;
+  }
+});
