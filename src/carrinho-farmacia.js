@@ -198,6 +198,10 @@ export function referencia(indice, item, veto = null) {
   // a dose está no título ou, depois de uma pergunta ("é a de 50mg?"), nos termos
   const nosTermos = (item.termos || []).map((t) => separarDose(t).doses).filter((d) => d.length);
   const pedidas = lido.doses.length && (!nosTermos.length || nosTermos.some((d) => iguais(d, lido.doses))) ? [lido.doses] : nosTermos;
+  const achados = procurar(indice, item, veto);
+  // "losartana potássica" aceita quem não diz o sal, porque só há esse; "succinato de metoprolol" não aceita
+  const salDe = (l) => [...variantesDe(l).sal].sort().join('+');
+  const outroSal = variantes.sal.length > 0 && achados.some(({ l }) => variantesDe(l).sal.some((s) => !variantes.sal.includes(s)));
   const comum = {
     estrito: false, doses: pedidas.length === 1 ? pedidas[0] : null, forma: null, prolongada: null, infantil: null, substancia: null, comercial: null, produto: null, confira: null,
     variantes, exige: ['tam', 'fps'].filter((k) => variantes[k].length), tamanho: pedido, pedido,
