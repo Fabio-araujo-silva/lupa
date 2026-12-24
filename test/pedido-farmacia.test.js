@@ -193,3 +193,12 @@ test('o que as lojas arquivam em "pele" ainda precisa ser a substância e a form
   assert.match(um(ind, 'dexpantenol creme').nome, /Bepantriz/, 'não o descongestionante, que tem dexpantenol na fórmula');
   assert.match(um(ind, 'dexpantenol pomada').nome, /Bepantriz/);
 });
+
+test('poucos sachês não decidem a forma de um suplemento que quase todos vendem em pote', async () => {
+  const V = 'Vitaminas e suplementos > Nutrição esportiva';
+  const ind = await indice([
+    p('rosario', V, 'Creatina Suport 100% Pura 300G', 59.99), p('nissei', V, 'Creatina Monohidratada Dux 300g', 89.9), p('drogariasp', V, 'Creatina Max Titanium 300g', 99.9),
+    p('nissei', V, 'Suplemento Alimentar Creatina Colflex Curcuma 7,3g com 30 Sachês', 219.95),
+  ]);
+  assert.equal(um(ind, 'creatina').nome, 'Creatina Suport 100% Pura 300G');
+});
