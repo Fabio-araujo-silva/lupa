@@ -129,7 +129,7 @@ test('vitrine: na primeira coleta lê o catálogo todo; depois, preço de tudo e
   assert.ok(primeira.every((t) => t.tipo === 'lista'));
   const depois = planejarVitrine({ primeira_coleta: '2026-12-24' }, categorias);
   assert.equal(depois[0].tipo, 'precos');
-  assert.ok(depois.length - 1 >= 2 && depois.length - 1 <= 3, `${depois.length - 1} categorias num dia`);
+  assert.equal(depois.length - 1, 3);
 });
 
 test('vitrine: loja parada há mais de nove dias volta lendo o catálogo todo', () => {
