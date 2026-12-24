@@ -30,3 +30,10 @@ const formaDe = (r) => (r.forma === 'capsula' ? 'comprimido' : r.forma);
 const INFANTIL = /\b(?:infantil|pediatric[oa]|bebe|baby|criancas?|kids|junior)\b/;
 const FRALDA = /\bfraldas?\b/;
 const DE_ADULTO = /\b(?:geriatric|adult|idos|incontinencia|bigfral|plenitud|tena\b)/;
+/** Fralda de bebê e de adulto têm os mesmos tamanhos no nome (P, M, G, XG) e não são a mesma compra. */
+const publico = (texto, adulto = DE_ADULTO.test(texto)) => (FRALDA.test(texto) ? [adulto ? 'adulto' : 'bebe'] : []);
+const variantesDe = (l) => (l.v ??= { ...lerVariantes(l.nome), publico: publico(`${l.n} ${l.c || ''}`, setor(l) !== 'bebe' || DE_ADULTO.test(l.n)) });
+
+/** Quantas vezes um tamanho é o outro, em log; null = não dá para comparar. ml e g valem igual (protetor de 200 ml ou 200 g). */
+const distancia = (a, b) => (!a || !b || (a.u === 'un') !== (b.u === 'un') ? null : Math.abs(Math.log(a.v / b.v)));
+
