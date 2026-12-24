@@ -124,6 +124,15 @@ test('mercado: o molho de tomate não passa na frente do tomate', async () => {
   assert.match(maisBarato(ind, 'molho de tomate')[0], /^Molho de Tomate/);
 });
 
+test('mercado: preço de um décimo dos outros é caixa anunciada com o preço de uma unidade', async () => {
+  const C = 'Mercearia > Chocolates';
+  const ind = await indice(guardar([
+    kg(p('americanas', C, 'Chocolate ao Leite Lacta Caixa 40x100g', 3.8), 0.95), kg(p('tenda', C, 'Chocolate ao Leite Garoto 80g', 5.2), 65),
+    kg(p('savegnago', C, 'Chocolate Branco Nestlé 80g', 5.6), 70), kg(p('atacadao', C, 'Chocolate Meio Amargo 1kg', 39.9), 39.9),
+  ]), 'mercado');
+  assert.deepEqual(maisBarato(ind, 'chocolate'), ['Chocolate Meio Amargo 1kg', 'Chocolate ao Leite Garoto 80g', 'Chocolate Branco Nestlé 80g', 'Chocolate ao Leite Lacta Caixa 40x100g']);
+});
+
 /** As três farmácias, cada uma do seu jeito: por substância, por classe e só "Medicamentos". */
 const dsp = (folha, nome, preco, marca) => p('drogariasp', `Medicamentos > ${folha}`, nome, preco, marca);
 const ros = (nome, preco, marca) => p('rosario', 'Medicamentos > Analgésicos e antitérmicos', nome, preco, marca);
