@@ -39,6 +39,28 @@ export const MERCADOS = {
     validade: 2,
     comoAnuncia: 'Loja on-line: o preço é o do site, para entrega, igual no Brasil todo (não o da loja física). Mostra "de/por". Só entra o que a própria Americanas vende, sem lojista parceiro.',
   },
+  drogariasp: {
+    ...drogariasp.info,
+    modulo: drogariasp,
+    tipo: 'farmacia',
+    validade: 2,
+    porPrincipio: true, // arquiva cada remédio pela substância, e não pela classe (src/principios.js)
+    comoAnuncia: 'Mostra "de/por" em quase tudo. Nos remédios, o "de" costuma ser o preço máximo da tabela do governo, bem acima do que se cobra: desconto alto aí é o normal.',
+  },
+  rosario: {
+    ...rosario.info,
+    modulo: rosario,
+    tipo: 'farmacia',
+    validade: 3,
+    comoAnuncia: 'O preço é o do site, para entrega. Mostra "de/por" em boa parte dos produtos; preço de convênio (PBM) não conta como oferta.',
+  },
+  nissei: {
+    ...nissei.info,
+    modulo: nissei,
+    tipo: 'farmacia',
+    validade: 3,
+    comoAnuncia: 'O preço é o do site, para entrega. Mostra "de/por" e "leve mais, pague menos"; preço do clube e de convênio (PBM) não conta como oferta.',
+  },
 };
 
 export const ORDEM = ['savegnago', 'atacadao', 'tenda', 'americanas'];
