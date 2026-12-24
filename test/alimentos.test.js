@@ -76,6 +76,12 @@ const REAIS = {
     essential-immuno: Whey Protein Immuno Whey Pro-Glutathione Essential Nutrition Chocolate 465g
     essential-cacao: Whey Protein Essential Nutrition Cacao 15 Doses 420g
     essential-baunilha: Whey Protein Essential Nutrition Baunilha 375g
+    whey-isolado: Whey Protein Isolado Integralmédica Iso Triple Zero Chocolate 900g
+    whey-concentrado: Whey Protein Integralmedica 100% Pure Chocolate 907g
+    whey-concentrado-outros: Whey Protein Concentrado Growth Baunilha 1kg
+    whey-outros: Whey Protein Growth Morango 900g
+    nutren-kids: Alimento Nutren Kids Nestlé Chocolate 350g
+    nutren-senior: Complemento Alimentar Nutren Senior Chocolate 740g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
