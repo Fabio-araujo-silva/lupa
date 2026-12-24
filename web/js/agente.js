@@ -41,7 +41,8 @@ function ilustracao(tipo) {
   ];
   if (tipo === 'um') return svg([...predio(10, 28, '#1f5fd0'), ['path', { d: 'M24 4l2.5 5 5.5.8-4 3.9.9 5.5L24 16.6 19.1 19.2l.9-5.5-4-3.9 5.5-.8z', fill: '#fbb315' }]]);
   if (tipo === 'mercado') return svg([...predio(10, 28, '#0b8f6a'), ['path', { d: 'M24 2c-4 0-7 3-7 7 0 5 7 11 7 11s7-6 7-11c0-4-3-7-7-7z', fill: '#dc3c3d' }], ['circle', { cx: 24, cy: 9, r: 2.6, fill: '#fff' }]]);
-  return svg([...predio(3, 13, '#257de0'), ...predio(17.5, 13, '#f47230'), ...predio(32, 13, '#00b894'), ['path', { d: 'M8 8h32', stroke: '#0aac23', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': '1 6' }]]);
+  const [a, b, c] = diz('predios');
+  return svg([...predio(3, 13, a), ...predio(17.5, 13, b), ...predio(32, 13, c), ['path', { d: 'M8 8h32', stroke: '#0aac23', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': '1 6' }]]);
 }
 
 /**
