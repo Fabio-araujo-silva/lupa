@@ -148,7 +148,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
       const s = await situacao(fonte, dia, forcar);
       if (!s) return 'em dia';
       if (s === 'planejar') await planejar(fonte, dia);
-      for (;;) {
+      for (let recusas = 0; ;) {
         if (Date.now() >= prazo) return 'continua';
         const t = await db.prepare(`SELECT * FROM tarefas WHERE fonte_id = ? AND dia = ? AND estado = 'pendente'
           ORDER BY ordem, chave LIMIT 1`).get(fonte.id, dia);
@@ -162,7 +162,9 @@ export function criarColeta(db, { aoAtualizar } = {}) {
           aoAtualizar?.(fonte, status);
           return status;
         }
-        await fazerTarefa(fonte, dia, t, prazo);
+        const fim = await fazerTarefa(fonte, dia, t, prazo);
+        recusas = fim === 'recusada' ? recusas + 1 : fim === 'feita' ? 0 : recusas;
+        if (recusas === RECUSAS) await deixarEmPaz(fonte, dia);
         aoAtualizar?.(fonte, 'coletando');
       }
     } finally {
