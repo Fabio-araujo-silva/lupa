@@ -57,3 +57,21 @@ export function lerCodigo(html, id) {
   return ficha.match(/"gtin":\s*"(?:0(?=\d{13}"))?(\d{8,14})"/)?.[1] ?? null;
 }
 
+/** Um preço do site -> o que a Lupa guarda. O do clube e o de convênio (PBM) não entram: não valem para qualquer um. */
+export function lerPreco(p) {
+  const a = p?.publico;
+  const cheio = numero(a?.valor_ini);
+  if (!cheio) return null;
+  const disponivel = Boolean(a.is_disponivel);
+  const base = { preco: cheio, precoDe: null, anunciada: false, disponivel, selo: null, precoAtacado: null, qtdAtacado: null };
+  const minimo = Number(a.qtd_ini_desc) || 1;
+  const leve = Number(a.qtd_fim_desc) || minimo;
+  if (leve > 1) { // "leve 3 por X cada", "leve 4 pague 3": quem leva um paga o preço cheio
+    const cada = numero(a.referencia);
+    if (!cada || cada >= cheio) return base;
+    return { ...base, precoAtacado: cada, qtdAtacado: leve, selo: leve > minimo ? `Leve ${leve}, pague ${minimo}` : `Leve ${leve}` };
+  }
+  const preco = numero(a.valor_fim) ?? cheio;
+  return preco < cheio / 1.005 ? { ...base, preco, precoDe: cheio, anunciada: true } : base;
+}
+
