@@ -17,6 +17,7 @@ import { lerMeta } from './banco.js';
 import { hojeSP, horaSP } from './tempo.js';
 
 const MAX_TENTATIVAS = 3;      // falhas seguidas antes de desistir de uma tarefa
+const RECUSAS = 3;             // tarefas seguidas que o site recusou (403, 429): por hoje, chega
 const MAX_COLETAS_DIA = 3;     // tentativas de coletar a mesma loja num dia
 export const HORA_MINIMA = 6;  // os sites viram os preços de madrugada; antes das 6h ainda é "ontem"
 const FIM = 1_000_000;         // ordem da tarefa final (conferir os preços)
