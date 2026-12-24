@@ -55,6 +55,21 @@ test('mercado: "leite" não é a marca Elite, nem "vinho", Ninho; já "nescal" c
   assert.equal(achar(ind, 'elite').length, 3, 'a marca escrita certo continua achando');
 });
 
+test('mercado: comida de cachorro não aparece na busca de comida, e o vinho Gato Negro não é de gato', async () => {
+  const ind = await indice(guardar([
+    ...['Camil', 'Tio João', 'Prato Fino', 'Namorado'].map((m) => p('savegnago', 'Mercearia > Arroz', `Arroz Tipo 1 ${m} 5kg`, 25, m)), p('tenda', 'Pet Shop > Cães', 'Arroz para Cachorros Au Au 5kg', 12),
+    ...['Tinto', 'Branco', 'Rosé'].map((x) => p('tenda', 'Bebidas > Vinhos', `Vinho ${x} San Martin 750ml`, 15.9)), p('atacadao', 'Bebidas > Vinhos', 'Vinho Chileno Gato Negro 750ml', 34.9),
+    ...['Monange', 'Seda', 'Pantene', 'Skala', 'Palmolive', 'Dove'].map((m) => p('savegnago', 'Higiene > Shampoo', `Shampoo ${m} 325ml`, 9.9, m)), ...['Neutro', 'Antipulgas'].map((x) => p('atacadao', 'Pet Shop > Shampoo', `Shampoo Sanol Dog ${x} 500ml`, 15.9, 'Sanol')),
+    p('atacadao', 'Pet Shop > Areia', 'Areia Higiênica para Gatos Pipicat 4kg', 8.98), p('savegnago', 'Pet Shop > Areia', 'Areia Sanitária Baw Waw 4kg', 13.3),
+  ]), 'mercado');
+  assert.ok(!achar(ind, 'arroz').some((n) => /Cachorro/.test(n)));
+  assert.ok(achar(ind, 'arroz para cachorro').includes('Arroz para Cachorros Au Au 5kg'), 'quem pede, acha');
+  assert.ok(achar(ind, 'vinho').includes('Vinho Chileno Gato Negro 750ml'));
+  assert.equal(achar(ind, 'areia').length, 2, 'onde quase tudo é de bicho, fica');
+  assert.ok(!achar(ind, 'shampoo').some((n) => /Dog/.test(n)));
+  assert.equal(achar(ind, 'sanol').filter((n) => /Dog/.test(n)).length, 2, 'a marca que a pessoa pediu nunca sai');
+});
+
 /** As três farmácias, cada uma do seu jeito: por substância, por classe e só "Medicamentos". */
 const dsp = (folha, nome, preco, marca) => p('drogariasp', `Medicamentos > ${folha}`, nome, preco, marca);
 const ros = (nome, preco, marca) => p('rosario', 'Medicamentos > Analgésicos e antitérmicos', nome, preco, marca);
