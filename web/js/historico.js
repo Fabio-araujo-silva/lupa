@@ -15,7 +15,7 @@ const tipoDa = (c) => c.tipo || 'mercado'; // as compras de antes das farmácias
 export function compras(tipo = null) {
   try {
     const v = JSON.parse(guarda.ler(CHAVE) || '[]');
-    return Array.isArray(v) ? v.filter((c) => c && Array.isArray(c.linhas) && Array.isArray(c.itens)) : [];
+    return Array.isArray(v) ? v.filter((c) => c && Array.isArray(c.linhas) && Array.isArray(c.itens) && (!tipo || tipoDa(c) === tipo)) : [];
   } catch {
     return [];
   }
@@ -23,9 +23,9 @@ export function compras(tipo = null) {
 
 /** Guarda (ou atualiza, pelo id) uma compra; a mais recente fica primeiro. */
 export function guardarCompra(compra) {
-  const lista = compras().filter((c) => c.id !== compra.id);
-  lista.unshift(compra);
-  guarda.gravar(CHAVE, JSON.stringify(lista.slice(0, MAXIMO)));
+  const quantas = {};
+  const cabe = (c) => (quantas[tipoDa(c)] = (quantas[tipoDa(c)] || 0) + 1) <= MAXIMO;
+  guarda.gravar(CHAVE, JSON.stringify([compra, ...compras().filter((c) => c.id !== compra.id)].filter(cabe)));
 }
 
 export function esquecerCompra(id) {
