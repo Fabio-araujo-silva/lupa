@@ -227,9 +227,10 @@ export function criarColetor(db) {
       a = b;
     }
 
-    // reduflação (b): embalagem menor entrou no lugar da maior
+    // reduflação (b): embalagem menor entrou no lugar da maior. Farmácia vende o mesmo remédio em caixas de
+    // 10, 20 e 30: uma acabar e outra chegar não quer dizer nada.
     const inicio = fonte.primeira_completa_dia || fonte.ultima_completa || fonte.primeira_coleta;
-    if (inicio) {
+    if (inicio && tipoDe(fonte.mercado) === 'mercado') {
       const fam = await db.prepare(`SELECT id, nome, familia, gram_total AS total, gram_un AS un, visto_primeiro AS primeiro, visto_ultimo AS ultimo
         FROM itens WHERE mercado = ? AND gram_total IS NOT NULL AND familia IN (
           SELECT familia FROM itens WHERE mercado = ? AND gram_total IS NOT NULL GROUP BY familia HAVING COUNT(*) > 1)
