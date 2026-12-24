@@ -75,7 +75,7 @@ export async function cruzarMercados(db, praca, o = {}) {
   } else {
     linhas = await db.prepare(`SELECT ${campos}
       FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
-      WHERE f.praca = ? AND f.ativa = 1`).all(praca);
+      WHERE f.praca = ? AND f.ativa = 1${o.tipo ? ' AND f.mercado = ANY(?::text[])' : ''}`).all(praca, ...(o.tipo ? [doTipo(o.tipo)] : []));
   }
 
   const grupos = new Map();
@@ -115,8 +115,8 @@ export async function cruzarMercados(db, praca, o = {}) {
   return mudancas.length;
 }
 
-/** Quantas ofertas da praça dá para comparar com outro mercado, e como se saem. */
-export async function resumoDaCidade(db, praca) {
+/** Quantas ofertas da praça dá para comparar com outra loja do mesmo tipo, e como se saem. */
+export async function resumoDaCidade(db, praca, tipo = 'mercado') {
   const r = await db.prepare(`SELECT COUNT(*) FILTER (WHERE v.cidade = 1) AS menor, COUNT(*) FILTER (WHERE v.cidade = -1) AS outro
     FROM vereditos v JOIN fontes f ON f.id = v.fonte_id
     WHERE f.praca = ? AND f.ativa = 1 AND v.em_oferta = 1`).get(praca);
