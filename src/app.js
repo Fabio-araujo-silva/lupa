@@ -186,8 +186,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const praca = await pracaAtual(db);
     const consulta = String(q || '').trim().slice(0, 120);
     if (normalizar(consulta).length < 2) return { consulta, modo: 'simples', entendi: '', grupos: [], total: 0 };
-    let ind = await pegarIndice();
-    const resp = await ia.interpretar(consulta, { autorizar: autorizador(usuario) });
+    let ind = await pegarIndice(tipo);
+    const resp = await ia.interpretar(consulta, { tipo, autorizar: autorizador(usuario) });
     const recusada = resp?.recusada || null;
     let interp = resp?.modo === 'ia' ? resp : interpretarSimples(ind, consulta);
     let grupos = resolver(ind, interp, { mercado });
@@ -201,7 +201,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
 
     // o Claude confere o que o nome achou: miojo sabor picanha não é picanha
     const pode = interp.modo === 'ia' && (!publico || Boolean(usuario?.sub));
-    const chaveDe = (g) => `busca:${normalizar(consulta)}|${normalizar(g.titulo)}`;
+    const chaveDe = (g) => `${prefixo(tipo)}busca:${normalizar(consulta)}|${normalizar(g.titulo)}`;
     const peneirar = async (gs) => {
       const nao = await conferir(gs.map((g) => ({
         chave: chaveDe(g), itens: g.itens.map((x) => x.item),
