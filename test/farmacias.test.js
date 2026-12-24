@@ -269,21 +269,24 @@ test('Nissei: abre as páginas da fila, continua de onde parou e desiste se o si
   await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
   const base = `http://127.0.0.1:${servidor.address().port}`;
   const guardados = [];
-  const o = { semCodigo: async () => [1, 2, 3].map((id) => ({ id, idExterno: String(id), link: `${base}/p-${id}` })), guardarCodigo: async (id, ean) => { guardados.push([id, ean]); } };
+  const o = { semCodigo: async () => [1, 2, 3].map((id) => ({ id, idExterno: String(id), link: `${base}/p-${id}` })), guardarCodigo: async (id, ean, falhou) => { guardados.push([id, ean, falhou]); } };
   const tarefa = { tipo: 'codigos', dados: null };
   try {
     let r = await nissei.executar({}, tarefa, null, { ...o, prazo: 0 });
     assert.deepEqual([r.cursor.fila.map((x) => x.id), r.paginas], [[2, 3], 1]);
     r = await nissei.executar({}, tarefa, r.cursor, { ...o, semCodigo: () => assert.fail('a fila do dia já existe'), prazo: Infinity });
     assert.equal(r.cursor, null);
-    assert.deepEqual(guardados, [[1, '7890000000011'], [2, null], [3, null]], 'página que sumiu ou sem código é anotada, para não voltar amanhã');
+    assert.deepEqual(guardados, [[1, '7890000000011', false], [2, null, false], [3, null, false]], 'página que sumiu ou sem código é anotada, para não voltar amanhã');
+    guardados.length = 0;
+    r = await nissei.executar({}, tarefa, { fila: [7, 8, 9, 6].map((id) => ({ id, idExterno: `outro${id}`, link: `${base}/p-${id}` })) }, { ...o, prazo: Infinity });
+    assert.deepEqual([r.cursor, guardados], [null, [[7, null, true], [8, null, true], [9, null, true]]], 'aviso de manutenção no lugar da página também é falha');
   } finally {
     servidor.close();
   }
   guardados.length = 0;
   const fora = Array.from({ length: 5 }, (_, i) => ({ id: i, idExterno: String(i), link: 'http://127.0.0.1:1/p' }));
   const r = await nissei.executar({}, tarefa, { fila: fora }, { ...o, prazo: Infinity });
-  assert.deepEqual([r.cursor, r.erros, guardados.length], [null, 0, 2], 'três falhas seguidas: o site está fora, o resto fica para amanhã');
+  assert.deepEqual([r.cursor, r.erros, guardados], [null, 0, [[0, null, true], [1, null, true], [2, null, true]]], 'três falhas seguidas: o site está fora, o resto fica para amanhã');
 });
 
 test('Nissei: lê as pontas da árvore de categorias', () => {
