@@ -125,6 +125,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       praca: { slug: praca.slug, nome: praca.nome, uf: praca.uf },
       fontes, coletando: coletando() || fontes.some((f) => f.coleta?.status === 'coletando'),
       resumos,
+      resumo: resumos.mercado, // quem estava com a página aberta antes dos dois modos ainda lê este
       ia: estadoIA,
       conta: {
         publico,
