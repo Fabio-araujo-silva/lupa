@@ -183,3 +183,4 @@ test('no carrinho, "proteína mais barata" vira pesquisa; lista de compras conti
   }
 });
 
+test('nenhuma destas buscas precisou perguntar às lojas ao vivo', () => assert.deepEqual(tentouRede, []));
