@@ -153,6 +153,8 @@ function temNumero(nome, t) {
   }
   return r.test(nome);
 }
+// letra solta só vale como palavra inteira: "vitamina d" não é "Vitamina C Drogaria"
+const temPedaco = (nome, t) => (/^\d/.test(t) ? temNumero(nome, t) : t.length > 1 ? contemPrefixo(nome, t) : ` ${nome} `.includes(` ${t} `));
 
 function pontosDoTermo(l, termo, toks, tipo) {
   if (contemFrase(l.n, termo)) {
