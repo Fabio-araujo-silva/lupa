@@ -323,7 +323,7 @@ function doPedido(indice, item, veto) {
     ...comum, ...(sal && { variantes: { ...variantes, sal: sal.split('+') } }), achou: true, pedidas: pedidas.length > 0, estrito: true, doses: doses ?? [], incerta: !doses, rotulo: rotulos.includes(dito) ? dito : eleger(linhas, rotuloDe) ?? '', forma, prolongada, infantil: separou ? infantil : null,
     substancia: eleger(linhas, de), comercial: eleger(linhas, marcaDe), tamanho: pedido || (v ? { v: Number(v), u } : null),
     vitamina, composicao: comum.composicao.length ? comum.composicao : vitamina ? composicao(linhas[0].nome) : [],
-    confira: vago ? 'remedio' : junto ? 'associado' : !pedidas.length && (existem.size > 1 || negadas(item).length) ? 'dose'
+    confira: vago ? 'remedio' : junto ? 'associado' : !pedidas.length && (existem.size > 1 || (!doses && !pelaMarca) || negadas(item).length) ? 'dose'
       : sal ? 'sal' : variasFormas && !vitamina ? 'forma' : duasLiberacoes ? 'liberacao' : null,
   };
 }
