@@ -210,6 +210,7 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
     } else corpo.classList.add('trocando');
     try {
       const p = await api.produto(fonte, item, pedido.signal);
+      p.nutri = previa?.nutri; // veio da lista da proteína mais barata: a conta continua à vista
       if (atual === chave) montar(p);
     } catch (e) {
       if (e.name === 'AbortError' || atual !== chave) return;
