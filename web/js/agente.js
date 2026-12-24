@@ -291,6 +291,11 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     try {
       const r = await api.entender(texto, s.tipo);
       if (minha !== serie) return;
+      if (r.pesquisa) { // "proteína por kg mais barata" não é uma lista de compras: mostra os itens
+        s.texto = '';
+        pesquisar(r.consulta);
+        return;
+      }
       await c.pronto();
       if (minha !== serie) return;
       if (!r.itens?.length) { aviso(diz('nadaNoPedido')); recuar(); return; }
