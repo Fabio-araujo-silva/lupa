@@ -746,7 +746,11 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     })();
   }
 
-  // ---------- produto escolhido na ficha ----------
+  // ---------- produto escolhido na ficha, na busca ou na pesquisa ----------
+
+  /** Quantos desse produto ("fonte-item") há no carrinho. */
+  const quantos = (id) => Object.values(sacolas).flatMap((x) => x.linhas).find((l) => l.escolha === id)?.qtd ?? 0;
+
 
   // "Picanha Bovina Fatiada 1,2kg" -> ["picanha bovina fatiada", "picanha bovina", "picanha"]: o mesmo produto
   // nos outros mercados (para "um mercado só" e para a troca); o juiz da IA confere o que vier
