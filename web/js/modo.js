@@ -88,3 +88,8 @@ const PALAVRAS = {
   },
 };
 
+let atual = 'mercado';
+
+export const tipoAtual = () => atual;
+export const definirTipo = (tipo) => { atual = Object.hasOwn(PALAVRAS, tipo) ? tipo : 'mercado'; };
+
