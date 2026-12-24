@@ -204,10 +204,10 @@ export function referencia(indice, item, veto = null) {
   const outroSal = variantes.sal.length > 0 && achados.some(({ l }) => variantesDe(l).sal.some((s) => !variantes.sal.includes(s)));
   const comum = {
     estrito: false, doses: pedidas.length === 1 ? pedidas[0] : null, forma: null, prolongada: null, infantil: null, substancia: null, comercial: null, produto: null, confira: null,
-    variantes, exige: ['tam', 'fps'].filter((k) => variantes[k].length), tamanho: pedido, pedido,
+    variantes, exige: ['tam', 'fps', 'insulina', ...(outroSal ? ['sal'] : [])].filter((k) => variantes[k].length), tamanho: pedido, pedido, composicao: composicao(titulo),
   };
 
-  const casaram = procurar(indice, item, veto).filter(({ l }) => variantesBatem(variantes, variantesDe(l)));
+  const casaram = achados.filter(({ l }) => variantesBatem(variantes, variantesDe(l)));
   const daMarca = item.marca ? casaram.filter((x) => x.faixa === 1) : [];
   const todas = (daMarca.length ? daMarca : casaram).map((x) => x.l);
   let linhas = todas.filter(estrito);
