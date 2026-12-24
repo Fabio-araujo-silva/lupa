@@ -303,6 +303,7 @@ fora('torta tortinha pizza lasanha escondidinho empada empadao pastel coxinha mi
   /^(?:torta|tortinha|pizza|lasanha|escondidinho|empada|empadao|pastel|mini|bolinhos?|bolinha|croquete|risole|esfiha|enroladinho|salgadinho|biscoito|massa|ravioli|capeletti|canelloni|nhoque|sopa|caldo|molho|tempero|amaciante|creme|farofa|batata|snack|pao|sanduiche|lanche|hot|prato|marmita|fricasse|strogonoff|moqueca|paella|bacalhoada|espeto|espetinho|salada|fettuccine|yakisoba|polpetone|extrato|sal|mistura|mix|pipoca)\b|^coxinha (?!(?:da )?asa)|^arroz carreteiro|barbecue/);
 
 const CRUA = { un: 'g', setor: 'carnes frios outros' };
+const crua = (id, nome, valores, chave, se, o = {}) => a(id, nome, valores, chave, se, { ...CRUA, ...o });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
