@@ -330,7 +330,7 @@ async function maisOfertas() {
   const serie = st.serie;
   $('.grade.janela', lista)?.setAttribute('aria-busy', 'true');
   try {
-    const r = await api.ofertas({ mercado: st.mercado, grupo: st.grupo, setor: st.setor, cidade: st.cidade, ordem: st.ordem, pagina: st.pagina + 1, tamanho: TAMANHO }, cancelar?.signal);
+    const r = await api.ofertas({ tipo: tipoAtual(), mercado: st.mercado, grupo: st.grupo, setor: st.setor, cidade: st.cidade, ordem: st.ordem, pagina: st.pagina + 1, tamanho: TAMANHO }, cancelar?.signal);
     if (serie !== st.serie) return;
     st.pagina++;
     st.temMais = r.temMais;
@@ -372,7 +372,7 @@ async function carregarBusca(serie) {
   form.classList.add('pensando');
   let r;
   try {
-    r = await api.busca(st.q, st.mercado, cancelar.signal);
+    r = await api.busca({ tipo: tipoAtual(), q: st.q, mercado: st.mercado }, cancelar.signal);
   } finally {
     if (serie === st.serie) form.classList.remove('pensando');
   }
@@ -386,7 +386,7 @@ async function carregarBusca(serie) {
   pintarBusca();
 }
 
-// Na busca os filtros valem sobre o que já veio do servidor (o veredito e a comparação entre mercados).
+// Na busca os filtros valem sobre o que já veio do servidor (o veredito e a comparação entre lojas).
 const passaGrupo = (c) => !st.grupo || (st.grupo === 'reduflacao' ? Boolean(c.reduflacao) : st.grupo === 'absurdo' ? c.emOferta && Boolean(c.absurdez) : c.emOferta && c.grupo === st.grupo);
 const passaCidade = (c) => !st.cidade || (st.cidade === 'menor' ? c.cidade === 1 : c.cidade === -1);
 
