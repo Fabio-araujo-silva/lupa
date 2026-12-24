@@ -30,13 +30,10 @@ const EMPATE = 0.004;
 /** Dá para comparar o preço de `a` com o de `b`? Os dois têm { mercado, preco, gramTotal, gramUn }. */
 export function comparavel(a, b) {
   if (!(a.preco > 0) || !(b.preco > 0)) return false;
+  const conferido = a.gramTotal > 0 && b.gramTotal > 0 && a.gramUn === b.gramUn;
+  if (conferido && Math.abs(a.gramTotal - b.gramTotal) / Math.max(a.gramTotal, b.gramTotal) > FOLGA_GRAMATURA) return false;
   const razao = a.preco > b.preco ? a.preco / b.preco : b.preco / a.preco;
-  if (razao >= RAZAO_MAXIMA) return false;
-  if (a.gramTotal > 0 && b.gramTotal > 0 && a.gramUn === b.gramUn) {
-    const maior = Math.max(a.gramTotal, b.gramTotal);
-    if (Math.abs(a.gramTotal - b.gramTotal) / maior > FOLGA_GRAMATURA) return false;
-  }
-  return true;
+  return razao < (conferido && tipoDe(a.mercado) === 'farmacia' ? RAZAO_FARMACIA : RAZAO_MAXIMA);
 }
 
 /**
