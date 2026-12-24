@@ -11,3 +11,9 @@ const limpar = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/
   .replace(/[µμ]g/g, 'mcg').replace(/\bu\s?\.\s?i\b\.?/g, 'ui').replace(/\s*\/\s*/g, '/').replace(/[®™()[\],;:!?]+(?=\s|$)/g, ' ')
   .replace(COLADO, '$1 ').replace(/\s+/g, ' ').trim();
 
+/** "10.000" -> 10000; "12,5" -> 12.5; "0.125" -> 0.125 */
+function numero(s) {
+  if (s.includes(',')) return parseFloat(s.replace(/\./g, '').replace(',', '.'));
+  return parseFloat(/^[1-9]\d{0,2}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s);
+}
+
