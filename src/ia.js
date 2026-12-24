@@ -13,6 +13,9 @@ import { BUSCA_FARMACIA, JUIZ_FARMACIA, PEDIDO_FARMACIA } from './ia-farmacia.js
 /** Duas listas compridas que começam igual não são o mesmo pedido: do que passa de 600 letras fica a assinatura. */
 const resumir = (t) => (t.length <= 600 ? t : `${t.slice(0, 550)}#${createHash('sha256').update(t).digest('base64url')}`);
 
+const ORDENS = ['relevancia', 'preco', 'unidade', 'desconto', 'nutriente'];
+const DE_NUTRIENTE = ['proteina', 'fibra', 'carboidrato', 'kcal'];
+
 const Entendimento = z.object({
   entendi: z.string(),
   grupos: z.array(z.object({
