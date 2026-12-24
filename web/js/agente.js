@@ -17,6 +17,7 @@ const MINIMO_REPETIR = 2600;
 // o que o carrinho da farmácia supôs e a pessoa precisa conferir
 const CONFIRA = {
   remedio: 'O pedido serve a mais de um remédio: confira se é este.',
+  associado: 'Vem junto com outra substância: confira se serve.',
   dose: 'Você não disse a dose: confira se é esta.',
   liberacao: 'Existe a comum e a de liberação prolongada (XR): confira se é esta.',
 };
