@@ -18,3 +18,5 @@ const NUTRIENTE = [
 // a resposta é uma lista em ordem de preço
 const BARATO = /\b(?:mais (?:barat[oa]s?|em conta|economic[oa]s?)|barat(?:o|a|os|as|inh[oa]s?|issim[oa]s?)|(?:menor|melhor)(?:es)? (?:precos?|valor(?:es)?)|custo beneficio|que (?:mais )?vale[m]? (?:mais )?a pena|gastando (?:pouco|menos)|que custam? (?:menos|pouco))\b/g;
 const POR = /\b(?:por|pelo|a cada) (?:cada )?(?:1 ?|100 ?|1000 ?|mil )?(?:kgs?|kilos?|quilos?|gramas?|g|litros?|l|unidades?|real|reais)\b/g;
+// "por grama de proteína", "pela proteína": o que se quer medir está dito com todas as letras
+const MEDIDO = '(?:(?:preco |valor |custo )?(?:por|pelo|a cada) (?:cada )?(?:1 ?|100 ?|1000 ?|mil )?(?:kgs?|kilos?|quilos?|gramas?|g) d[ea]|pel[oa]|por) ';
