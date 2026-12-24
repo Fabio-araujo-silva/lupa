@@ -122,3 +122,18 @@ function lerNegado(t) {
   return nomes.length ? { ...c, texto: `sem ${nomes.join(' e ')}` } : null;
 }
 
+/**
+ * De quais comidas a pessoa quer a lista: "frango ou ovo", "vegetal", "feijão", "sem carne".
+ * @returns {Array<object>} as condições. As de `classes` e `palavras` se somam (basta uma); as outras valem todas:
+ *   `fora` (prateleiras que não), `tira` (comidas que não), `exige` (o que o rótulo diz não ter), `lactose` (sem),
+ *   `limpa` (sem osso nem pele), `vegano`, `magra`.
+ *   `rotulo` ou `texto` é como a tela chama a condição; `adjetivo`, se ela vem logo depois de "Proteína"
+ */
+export function lerComidas(texto) {
+  const nega = NEGA.exec(texto);
+  const saida = nega ? [lerNegado(nega[1])].filter(Boolean) : [];
+  const t = semMoldura(nega ? texto.slice(0, nega.index) : texto);
+  for (const pedaco of t.split(/ (?:e|ou|x|vs|versus|,) /)) if (semMoldura(pedaco)) saida.push(...lerPedaco(semMoldura(pedaco)));
+  return saida;
+}
+
