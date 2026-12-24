@@ -40,8 +40,11 @@ let janelas = []; // as listas na página (só as fileiras perto da tela existem
 
 // ---------- endereço da página <-> filtros ----------
 
-function lerEndereco() {
+/** @param {boolean} [partida] a página acabou de abrir: endereço limpo volta no modo da última visita */
+function lerEndereco(partida = false) {
   const p = new URLSearchParams(location.search);
+  const limpo = !NO_ENDERECO.some((k) => p.has(k));
+  definirTipo(partida && limpo ? tipoLembrado() : p.get('modo'));
   st.q = (p.get('q') || '').trim().slice(0, 120);
   st.mercado = p.get('mercado') || '';
   st.grupo = GRUPOS.includes(p.get('grupo')) ? p.get('grupo') : '';
