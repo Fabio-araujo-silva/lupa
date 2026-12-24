@@ -88,3 +88,26 @@ function combina(indice, ref, l) {
   return !ref.forma || !r.forma || ref.forma === formaDe(r);
 }
 
+/** "A losartana é a de 50mg?" Não: a dose chega na lista do que evitar. */
+const negadas = (item) => (item.evitar || []).map(separarDose).filter((x) => !x.nome && x.doses.length).map((x) => x.doses);
+
+/**
+ * Os produtos à venda que casam com o pedido: [{ l, faixa }]. Remédio só entra pelo nome, nunca pela categoria.
+ * A mesma busca serve à referência, às perguntas para a IA e à montagem, então fica lembrada no índice.
+ */
+function procurar(indice, { marca, termos = [], evitar }, veto, soPeloNome = false) {
+  const buscas = (indice.buscas ??= new Map());
+  const chave = JSON.stringify([marca || '', termos, evitar || [], soPeloNome]);
+  let achados = buscas.get(chave);
+  if (!achados) {
+    const nomes = termos.map((t) => normalizar(separarDose(t).nome || t)).filter(Boolean);
+    const fora = negadas({ evitar });
+    const serve = (l, { direto }) => l.disp && (direto || !nomes.length || !(soPeloNome || estrito(l))) && !soComoIngrediente(l.n, nomes)
+      && !(fora.length && fora.some((d) => iguais(d, dosesDe(indice, l))));
+    achados = casarGrupo(indice, { marca, termos, evitar }, { serve, limite: Infinity }).itens.map((x) => ({ l: linhaDe(indice, x), faixa: x.faixa }));
+    if (buscas.size >= GUARDAR) buscas.clear();
+    buscas.set(chave, achados);
+  }
+  return veto?.size ? achados.filter((x) => !veto.has(x.l.item)) : achados;
+}
+
