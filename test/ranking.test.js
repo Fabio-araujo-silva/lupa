@@ -106,3 +106,10 @@ test('digitado errado, a palavra é corrigida pela do catálogo', () => {
   assert.equal(g.titulo, 'Proteína mais barata: feijão');
 });
 
+test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
+  const pela = (...grupos) => rankear(ind, { nutriente: 'proteina', comidas: comidasDaIA(grupos) }).flatMap(nomes);
+  assert.deepEqual(pela({ titulo: 'Feijão', marca: null, termos: ['feijao'], evitar: ['carioca'] }), ['Feijão Preto Vasconcelos 1kg', 'Feijão Preto Camil 1kg']);
+  assert.deepEqual(pela({ titulo: 'Camil', marca: 'Camil', termos: ['feijao'], evitar: [] }), ['Feijão Preto Camil 1kg']);
+  assert.equal(rankear(ind, { nutriente: 'proteina', comidas: comidasDaIA([]) })[0].titulo, 'Proteína mais barata da cidade');
+});
+
