@@ -136,6 +136,15 @@ test('código de barras que chega depois: a fila começa pelo que as outras vend
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos WHERE item_id = ?').get(fila[0].id)).n, 2, 'o histórico do produto continua com ele');
 });
 
+test('a página geral do site não apaga a categoria fina que outra página deu', async () => {
+  const categoria = async () => (await db.prepare("SELECT categoria FROM itens WHERE mercado = 'nissei' AND id_externo = '60'").get()).categoria;
+  await coletor.gravarLote(fontes.nissei, [item(60, 'Ritalina 10mg 30 Comprimidos', 45.9, { categoria: 'Medicamentos > Neurológico' })], DIA);
+  await coletor.gravarLote(fontes.nissei, [item(60, 'Ritalina 10mg 30 Comprimidos', 45.9, { categoria: 'Medicamentos' })], DIA);
+  assert.equal(await categoria(), 'Medicamentos > Neurológico');
+  await coletor.gravarLote(fontes.nissei, [item(60, 'Ritalina 10mg 30 Comprimidos', 45.9, { categoria: 'Vitaminas e suplementos' })], DIA);
+  assert.equal(await categoria(), 'Vitaminas e suplementos', 'outra seção é mudança de verdade');
+});
+
 test('os produtos já conhecidos, para perguntar só o preço de hoje', async () => {
   const r = await coletor.conhecidos(fontes.drogariasp, DIA, 0, 2);
   assert.equal(r.length, 2);
