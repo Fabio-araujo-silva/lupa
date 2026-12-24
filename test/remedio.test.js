@@ -148,3 +148,8 @@ test('duas doses se negam, a não ser que uma seja a soma, uma parte ou a mesma 
   assert.ok(!negam('Neosaldina Dipirona 300mg 20 Drágeas', 'Neosaldina 30mg + 300mg + 30mg 20 Drágeas'), 'parte da fórmula');
   assert.ok(!negam('Dorflex 36 Comprimidos', 'Dorflex 300mg + 35mg + 50mg 36 Comprimidos'), 'um deles não diz');
 });
+
+test('kit de caixas: conta os comprimidos de todas', () => {
+  assert.equal(tamanhoFarmacia('Kit Losartana Potássica 50mg Genérico EMS 30 Comprimidos 10 Unidades').total, 300);
+  assert.equal(tamanhoFarmacia('Losartana Potássica 50mg Genérico EMS 30 Comprimidos').total, 30);
+});
