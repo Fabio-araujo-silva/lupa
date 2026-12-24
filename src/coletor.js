@@ -63,6 +63,13 @@ export function criarColetor(db) {
     periodos: db.prepare(`SELECT desde, ate, preco, preco_de AS precoDe, anunciada, disponivel, selo, preco_atacado, qtd_atacado
       FROM precos WHERE fonte_id = ? AND item_id = ? AND ate >= ? ORDER BY desde`),
     gram: db.prepare('SELECT gram_total, gram_un FROM itens WHERE id = ?'),
+    peso: db.prepare('SELECT kg FROM pesos WHERE item_id = ? ORDER BY desde DESC LIMIT 1'),
+    guardaPeso: db.prepare(`INSERT INTO pesos (item_id, desde, kg) VALUES (?, ?, ?)
+      ON CONFLICT (item_id, desde) DO UPDATE SET kg = excluded.kg`),
+    // a mesma conta de src/mercados/vtex.js: corta a fração de centavo que sobra
+    precosPeloPeso: db.prepare(`UPDATE precos SET preco = floor(preco * ?1::float8 * 100 + 1e-6::float8) / 100,
+      preco_de = floor(preco_de * ?1::float8 * 100 + 1e-6::float8) / 100 WHERE item_id = ?2`),
+    embalagensPeloPeso: db.prepare("UPDATE embalagens SET gram_total = ?, gram_un = 'g' WHERE item_id = ?"),
   };
 
   const COLUNAS_VEREDITO = ['fonte_id', 'item_id', 'dia', 'visto', 'codigo', 'grupo', 'preliminar', 'anunciada', 'em_oferta', 'disponivel',
