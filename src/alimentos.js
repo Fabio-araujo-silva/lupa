@@ -50,6 +50,7 @@ classe = 'suplemento';
 // colágeno é proteína no rótulo, mas incompleta, e subiria ao topo; e creatina não é proteína
 fora('colageno collagen verisol dermup carnibol semavy equaliv', /\b(?:colageno|collagen|verisol|dermup|carnibol|semavy)\b|body protein/, { nao: /nutren protein|\bbarra\b/ });
 fora('creatina creatine bcaa glutamina capsulas comprimidos gomas gummy gummies multivitaminico vitamina', /\b(?:creatin[ae]|bcaa|glutamina|capsulas?|comprimidos?|gomas?|gummy|gummies|multivitaminico)\b/, { nao: /\bbar(?:ra)?\b/ });
+fora('formula infantil lactentes aptamil aptanutri milnutri fortini papinha mucilon', /formula (?:infantil|para nutricao|nutricional|pediatrica)|lactentes|aptamil|aptanutri|milnutri|fortini|papinha|mucilon|neslac|nestonutri|\bfases\b|nutriadvance/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
