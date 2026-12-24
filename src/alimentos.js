@@ -113,6 +113,8 @@ po('just-protein', '347 86.7 - - -', /just protein/);
 po('super-whey', '383 25 66 2.3 -', /super whey|whey (?:protein )?super|super max|whey max\b(?! titanium)/, { nao: /pure|integralmedica/ });
 po('whey-pro', '408 37.5 50 7.5 -', /whey (?:protein )?pro max|whey pro (?!glutat)/);
 po('whey-one', '373 33.3 50 3.8 -', /whey one/);
+po('whey-tasty', '400 50 32.5 7.5 -', /whey.*(?:dr\.? peanut|double tasty|maltad|pistache)/);
+po('whey-hd-gourmet', '- 40 - - -', /whey.*hd gourmet/, { rica: true });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
