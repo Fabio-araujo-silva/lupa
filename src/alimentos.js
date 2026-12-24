@@ -264,6 +264,8 @@ a('mortadela', 'Mortadela', '269 12 5.8 21.6 0', 'mortadela', /^mortadela/, { un
 a('salame', 'Salame', '398 22.5 2.9 30.6 0', 'salame salaminho salamitos', /^(?:mini )?sala(?:me|minho|mitos)\b/, { un: 'g' });
 a('copa', 'Copa', '338 28 0.75 23.75 0', 'copa', /^copa\b/, { un: 'g', setor: 'frios', nao: /lombo|copo/, ...ROTULO });
 a('pate', 'Patê', '248 8 4 20 -', 'pate', /^pate\b/, { un: 'g', nao: /cao|gato|maionese|alho|beringela|pimenta|proni/, ...ROTULO });
+a('peito-peru', 'Peito de peru', '87 16 1.5 1.1 0', 'peru', /^(?:embutido (?:de )?)?peito (?:de )?peru|^blanquet/, { un: 'g', setor: 'carnes frios outros', ...ROTULO });
+a('fiambre', 'Carne enlatada', '170 12 - - -', 'fiambre kitut', /fiambre|kitut/, { un: 'g', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
