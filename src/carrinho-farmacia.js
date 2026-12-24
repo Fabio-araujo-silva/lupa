@@ -253,7 +253,7 @@ export function candidatosFarmacia(indice, item, veto = null) {
   for (const x of bons) { if (!porMercado.has(x.l.mercado)) porMercado.set(x.l.mercado, []); porMercado.get(x.l.mercado).push(x); }
 
   const nomes = termos.map((t) => normalizar(separarDose(t).nome || t)).filter(Boolean);
-  const gemeo = (l) => ref.produto != null && l.p === ref.produto;
+  const gemeo = (l) => gemeoDe(ref, l);
   for (const [m, lista] of porMercado) {
     const melhor = Math.min(...lista.map((x) => x.faixa));
     const linhas = lista.filter((x) => x.faixa === melhor).map((x) => x.l);
