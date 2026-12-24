@@ -92,7 +92,22 @@ export function criarColetor(db) {
 
   // ---------- gravação ----------
 
-  /** Grava (ou atualiza) o item. Devolve o id e o tamanho lido do nome. */
+  /**
+   * Anota quantos quilos leva uma unidade do que é vendido por peso e põe o histórico dela nessa medida.
+   *
+   * A loja cobra o quilo: se a peça muda de peso, o preço da unidade muda junto sem ninguém ter mexido no preço. E,
+   * até 24/12/2026, a Lupa guardava o preço do quilo como se fosse o da unidade. Para nada disso parecer oferta ou
+   * aumento, o histórico fica todo no peso de hoje. Nada se perde: dividido pelo peso, volta a ser o preço do quilo.
+   */
+  async function acertarPeso(itemId, kg, dia) {
+    const antes = (await q.peso.get(itemId))?.kg;
+    if (antes && Math.abs(antes - kg) < 0.0005) return;
+    await q.guardaPeso.run(itemId, dia, kg);
+    await q.precosPeloPeso.run(kg / (antes ?? 1), itemId);
+    await q.embalagensPeloPeso.run(Math.round(kg * 1000), itemId);
+  }
+
+  /** Grava (ou atualiza) o item. Devolve o id e o tamanho lido do nome (ou o peso que a loja cobra). */
   async function salvarItem(mercado, r, dia) {
     const tipo = tipoDe(mercado), leitor = leitorDe(tipo);
     const g = leitor.tamanho(r.nome);
