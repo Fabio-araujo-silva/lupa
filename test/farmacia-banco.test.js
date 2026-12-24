@@ -1,0 +1,44 @@
+// Mercado e farmácia no mesmo banco, sem se misturar: ofertas, números do topo, ficha, busca e comparação.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { abrirBanco } from '../src/banco.js';
+import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
+import { criarColetor } from '../src/coletor.js';
+import { criarConsultas } from '../src/consulta.js';
+import { criarIndice, interpretarSimples, resolver } from '../src/busca.js';
+import { repetirCarrinho } from '../src/carrinho.js';
+
+const DIA = '2026-12-24';
+const REMEDIO = 'Medicamentos > Dipirona';
+let db, praca, fontes, coletor, consultas;
+const item = (id, nome, preco, extra = {}) => ({
+  idExterno: String(id), nome, marca: null, categoria: REMEDIO, preco, precoDe: preco * 1.5, anunciada: true, disponivel: true, link: 'l', imagem: null, ...extra,
+});
+
+before(async () => {
+  db = await abrirBanco(':memory:');
+  praca = await garantirPracaPadrao(db);
+  fontes = Object.fromEntries((await fontesAtivas(db, praca.slug)).map((f) => [f.mercado, f]));
+  coletor = criarColetor(db);
+  consultas = criarConsultas(db);
+  const fralda = '7890000000017', novalgina = '7890000000024';
+  await coletor.gravarLote(fontes.savegnago, [
+    item(1, 'Fralda Pampers XG 58 Unidades', 80, { ean: fralda, categoria: 'Bebês > Fraldas' }),
+    item(2, 'Creme de Leite Nestlé 200g', 4, { categoria: 'Mercearia > Cremes' }),
+  ], DIA);
+  await coletor.gravarLote(fontes.drogariasp, [
+    item(1, 'Fralda Pampers XG 58 Unidades', 95, { ean: fralda, categoria: 'Mãe e bebê > Fraldas' }),
+    item(2, 'Analgésico Novalgina 1g Dipirona 10 Comprimidos', 22, { ean: novalgina, marca: 'Novalgina' }),
+    item(3, 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos', 9, { marca: 'EMS' }),
+    item(4, 'Dipirona Monoidratada 1g Genérico EMS 20 Comprimidos', 16, { marca: 'EMS' }),
+  ], DIA);
+  await coletor.gravarLote(fontes.rosario, [
+    item(7, 'Novalgina 1G 10Comprimidos', 18.5, { ean: novalgina, marca: 'NOVALGINA', categoria: 'Medicamentos > Analgésicos e antitérmicos' }),
+  ], DIA);
+});
+after(() => db.fechar());
+
+test('a praça já vem com as farmácias, cada uma com o seu tipo', async () => {
+  assert.deepEqual(Object.keys(fontes), ['savegnago', 'atacadao', 'tenda', 'americanas', 'drogariasp', 'rosario', 'nissei']);
+});
