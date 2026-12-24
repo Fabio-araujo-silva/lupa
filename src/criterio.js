@@ -72,5 +72,6 @@ const PRATELEIRAS = [
   [/\b(?:graos?|leguminosas?)\b/g, { classes: ['grao'], rotulo: 'grãos' }],
   [/\b(?:castanhas|oleaginosas?|sementes)\b/g, { classes: ['castanha'], rotulo: 'castanhas e sementes' }],
   [/\b(?:(?:de )?origem )?(?:vegeta(?:l|is)|vegan[oa]s?|plant based)\b/g, { fora: DE_ANIMAL, vegano: true, rotulo: 'vegetal', adjetivo: true }],
+  [/\bvegetarian[oa]s?\b/g, { fora: CARNES, rotulo: 'sem carne', adjetivo: true }],
 ];
 
