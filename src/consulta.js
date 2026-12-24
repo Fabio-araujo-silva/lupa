@@ -1,9 +1,9 @@
 // Leituras para a tela: lista de ofertas, detalhe de um produto e os números do topo.
 
-import { MERCADOS, ORDEM } from './mercados/index.js';
+import { doTipo, MERCADOS, ORDEM, TIPOS, tipoDe } from './mercados/index.js';
 import { avaliar, eventos, GRUPOS, ROTULOS } from './veredito.js';
 import { NOME_SETOR } from './texto.js';
-import { fontesAtivas, descreverFonte } from './pracas.js';
+import { fontesAtivas } from './pracas.js';
 import { somaDias, diaNum } from './tempo.js';
 import { comparavel, resumoDaCidade } from './cidade.js';
 
@@ -114,8 +114,10 @@ export function criarConsultas(db, { foto = () => null } = {}) {
   }
 
   function filtro(o, ignorar) {
-    const onde = ['f.praca = ?', 'f.ativa = 1'];
-    const args = [o.praca];
+    // sem o tipo no pedido, vale o da loja escolhida; loja do outro tipo não filtra nada
+    const tipo = TIPOS.includes(o.tipo) ? o.tipo : tipoDe(o.mercado);
+    const onde = ['f.praca = ?', 'f.ativa = 1', 'f.mercado = ANY(?::text[])'];
+    const args = [o.praca, doTipo(tipo)];
     if (o.grupo === 'reduflacao') onde.push('v.reduflacao IS NOT NULL');
     else if (o.grupo === 'absurdo') onde.push('v.em_oferta = 1', `${ABSURDEZ} >= ${ABSURDO}`);
     else {
