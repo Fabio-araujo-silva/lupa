@@ -158,6 +158,8 @@ lataDe('caseina', 'Caseína', '431 66.7 23 8 0', 'caseina', /caseina/);
 classe = 'grao';
 
 fora('farofa hidratada', /^farofa/);
+a('pts', 'Proteína de soja', '300 50 20 0 20', 'soja pts', /protein.*(?:texturizada|soja)|\bpts\b|soja texturizada/, { un: 'g', nao: /molho|pronta|hidratada/, ...ROTULO });
+a('soja', 'Soja em grão', '446 36.5 30.2 19.9 9.3', 'soja', /^soja\b/, { un: 'g', nao: /molho|bebida|suco|oleo/, ...USDA });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
