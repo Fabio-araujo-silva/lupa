@@ -88,6 +88,8 @@ barra('wafer-naked', '- 13.1 - - -', /^wafer proteico/);
 barra('chocolate-proteico', '520 21 37 32 -', /chocolate proteico/);
 barra('barra-proteina', '- 22 - - -', /^(?:cereal )?barra.*protei|^snack proteico/, { rica: true });
 
+// bebidas prontas: o pote de 250 ml quase sempre diz os gramas
+const gole = (id, valores, se, o = {}) => a(id, 'Bebida proteica', valores, 'whey protein proteina proteinas proteica yopro shake wheyfit hydro hidro power play', se, { un: 'ml', grupo: 'bebida-proteica', especial: 'declara', ...ROTULO, ...o });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
