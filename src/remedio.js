@@ -4,3 +4,10 @@
 //
 // Na dúvida (kit, "90g 3 unidades"), não diz tamanho nenhum: melhor sem preço por unidade do que com um errado.
 
+import { normalizar } from './texto.js';
+
+/** Minúsculas, sem acento, mas com a barra e o "+", que na farmácia querem dizer alguma coisa ("50mg/ml"). */
+const limpar = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[µμ]g/g, 'mcg').replace(/\bu\s?\.\s?i\b\.?/g, 'ui').replace(/\s*\/\s*/g, '/').replace(/[®™()[\],;:!?]+(?=\s|$)/g, ' ')
+  .replace(COLADO, '$1 ').replace(/\s+/g, ' ').trim();
+
