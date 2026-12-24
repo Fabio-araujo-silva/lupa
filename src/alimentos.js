@@ -108,6 +108,9 @@ gole('bebida-proteica', '47 5.6 5.1 0.3 -', /whey|protein|yopro|pro play/);
 const po = (id, valores, se, o = {}) => a(id, 'Whey', valores, 'whey protein iso', se, { un: 'g', grupo: 'whey', ...ROTULO, ...o });
 po('iso-clear', '322 74.1 6.7 0 -', /iso clear/);
 po('wheyfit', '- 67.7 - - -', /wheyfit/, { chave: ['wheyfit'], rica: true });
+po('just-protein', '347 86.7 - - -', /just protein/);
+// o "Whey Max" do Atacadão tem o código de barras do Super Whey: 30 g de proteína em 120 g de pó
+po('super-whey', '383 25 66 2.3 -', /super whey|whey (?:protein )?super|super max|whey max\b(?! titanium)/, { nao: /pure|integralmedica/ });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
