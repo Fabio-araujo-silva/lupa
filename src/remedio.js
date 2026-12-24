@@ -205,3 +205,14 @@ const SAL = /\b(?:succinato|dipropionato|propionato|valerato|furoato|butirato|ac
 const TAMANHOS = /(?<![\d.,] ?)\b(rn|x{0,3}g|eg|gg|pp?|m)\b/g;
 const FPS = /\b(?:fps|pfs) ?(\d{2,3})/g; // "PFS30" está escrito assim no site
 
+/** O que separa dois produtos de nome parecido: o sal do remédio, o tamanho da fralda, o FPS do protetor. */
+export function lerVariantes(nome) {
+  const t = limpar(nome);
+  const todos = (r) => [...new Set([...t.matchAll(r)].map((m) => m[1] ?? m[0]))];
+  return {
+    sal: todos(SAL).map((s) => s.replace(/[ao]$/, '')),
+    tam: VESTE.test(t) ? todos(TAMANHOS) : [],
+    fps: todos(FPS),
+  };
+}
+
