@@ -89,6 +89,10 @@ function combina(indice, ref, l) {
   if (ref.doses && !mesmaDose) return false;
   if (ref.composicao && (ref.vitamina || setor(l) === 'vitaminas') && outraComposicao(ref.composicao, composicao(l.nome))) return false;
   if (ref.variantes.insulina?.length && v.insulina.length) return true; // a ação e a dose já dizem tudo
+  if (ref.substancia && !de(l) && setor(l) === 'medicamentos' && !(ref.comercial && marcaDe(l) === ref.comercial)) {
+    // ninguém sabe o que é: só vale se a substância estiver escrita no nome ("Dore" não é paracetamol)
+    if (!ref.substancia.split(' ').every((w) => l.n.includes(w.slice(0, 7)))) return false;
+  }
   if (ref.substancia && de(l) && de(l) !== ref.substancia) {
     // "Neosaldina Dipirona" só conta parte da fórmula: com as mesmas três doses, a mesma marca é o mesmo remédio, e
     // também o genérico em que um dos nomes está incompleto ou escrito errado
