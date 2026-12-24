@@ -462,6 +462,8 @@ a('leite-desnatado', 'Leite desnatado', '31 3 4.7 0 0', 'leite', CAIXA, { un: 'm
 a('leite', 'Leite', '57 3 4.5 3 0', 'leite', CAIXA, { un: 'ml', ...ROTULO });
 
 fora('iogurte danone activia', /^(?:biscoito|barra|sorvete|bala|creme|hidratante|bebida|composto|papinha)/);
+pote('skyr', 'Skyr', '74 9.4 4.2 2 -', /skyr/, { ...ROTULO });
+pote('grego-vigor-zero', 'Iogurte grego', '67 6.7 - - -', /grego.*(?:vigor zero|zero.*vigor)/, { grupo: 'iogurte-grego', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
