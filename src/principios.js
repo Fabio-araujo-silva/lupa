@@ -47,3 +47,12 @@ export const essencia = (texto) => {
   return [...new Set(juntar(t).split(' '))].filter((w) => w && !LIGACAO.has(w) && !SAIS.has(w));
 };
 
+/** O nome do produto sem dose, quantidade, classe e forma: "Analgésico Novalgina 1g 10 Comprimidos" -> "novalgina". */
+export function nomeCurto(nome) {
+  const ws = juntar(palavras(nome).join(' ').replace(/(?<=[a-z]{3}) sabor .*$/, '')).split(' ');
+  const numero = ws.findIndex((w) => /^\d/.test(w));
+  const inteiro = (numero > 0 ? ws.slice(0, numero) : ws.filter((w) => !/^\d/.test(w))).join(' ');
+  const curto = inteiro.replace(COMECO, '').replace(FIM, '');
+  return essencia(curto || inteiro).join(' ');
+}
+
