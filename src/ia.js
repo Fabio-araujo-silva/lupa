@@ -234,7 +234,7 @@ export function criarIA(db, { modelo, desligada = false }) {
       pedido = emCurso.get(chave); // alguém pode ter começado enquanto a autorização era conferida
       if (!pedido) {
         pedido = chamar({
-          chave, sistema: SISTEMA, esquema: Entendimento, limpar, maxTokens: 16000,
+          chave, sistema: modo.busca, esquema: Entendimento, limpar, maxTokens: 16000,
           conteudo: `Busca digitada: «${consulta.slice(0, 120)}»`, vazio: (r) => !r.grupos.length,
         }).then((r) => r && { modo: 'ia', ...r, doCache: false }).finally(() => emCurso.delete(chave));
         emCurso.set(chave, pedido);
@@ -292,14 +292,14 @@ export function criarIA(db, { modelo, desligada = false }) {
    * O juiz: para cada pergunta { quer, nomes }, quais nomes servem. Quem guarda os vereditos é o app.
    * @returns {Promise<Set<number>[] | null>} índices (0..n-1) que servem, na ordem das perguntas; null = sem IA agora
    */
-  async function julgar(perguntas) {
+  async function julgar(perguntas, { tipo = 'mercado' } = {}) {
     if (!perguntas.length) return [];
     if (desligada || (bloqueio && Date.now() < bloqueio.ate)) return null;
     const corta = (t) => String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, 140);
     const conteudo = perguntas.map((p, k) =>
       `Pergunta ${k + 1}: ${corta(p.quer)}${p.substituto ? ' (vale substituto)' : ''}\n${p.nomes.map((n, i) => `${i + 1}. ${corta(n)}`).join('\n')}`).join('\n\n');
     const r = await chamar({
-      chave: null, sistema: SISTEMA_JUIZ, esquema: Veredito, maxTokens: 8000, conteudo,
+      chave: null, sistema: INSTRUCOES[tipo].juiz, esquema: Veredito, maxTokens: 8000, conteudo,
       limpar: (e) => e, vazio: (e) => !Array.isArray(e?.respostas),
     });
     if (!r) return null;
