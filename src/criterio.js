@@ -78,3 +78,5 @@ const PRATELEIRAS = [
 ];
 
 const NEGA = /\b(?:sem ser|sem|zero|exceto|menos|tirando|fora|(?:que )?nao (?:seja[m]?|tenha[m]?|e|sao)) (.+)$/;
+// o que a embalagem anuncia que não tem: aí a pessoa quer quem anuncia, e não que se tire um alimento da lista
+const ANUNCIADO = /^(?:adicao de )?(gluten|acucar|sal|sodio|gordura|conservante|corante)(?:e?s)?$/;
