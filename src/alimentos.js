@@ -476,6 +476,8 @@ a('requeijao-pro', 'Requeijão com mais proteína', '185 17 - - -', 'requeijao',
 a('requeijao-tirolez', 'Requeijão', '240 5.7 - - -', 'requeijao', /^requeij.*tirolez/, { un: 'g', grupo: 'requeijao', ...ROTULO });
 a('requeijao', 'Requeijão', '257 9.6 2.4 23.4 0', 'requeijao requeijap', /^requeij/, { un: 'g', nao: /amido|culinari|arca de noe|\breke\b|cheddar/ });
 fora('requeijao requeijap', /^requeij/);
+a('cottage', 'Cottage', '73 9.5 3.1 2.5 -', 'cottage', /cottage/, { un: 'g', ...ROTULO });
+a('ricota', 'Ricota', '140 12.6 3.8 8.1 0', 'ricota', /^(?:queijo )?ricota/, { un: 'g' });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
