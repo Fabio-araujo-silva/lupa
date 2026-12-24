@@ -306,8 +306,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       if (aoVivo) {
         indices.delete(tipo);
         ind = await pegarIndice(tipo);
-        grupos = await peneirar(resolver(ind, interp, { mercado }));
-        if (vazio(grupos)) grupos = resolver(ind, interpretarSimples(ind, consulta), { mercado });
+        grupos = await peneirar(resolverEm(interp));
+        if (vazio(grupos)) grupos = resolverEm(simples());
       }
     }
 
