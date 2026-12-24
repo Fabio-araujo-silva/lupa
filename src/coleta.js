@@ -168,7 +168,9 @@ export function criarColeta(db, { aoAtualizar } = {}) {
     const dia = hojeSP();
     let fontes = await fontesAtivas(db, praca.slug);
     if (so) fontes = fontes.filter((f) => so.includes(f.mercado));
-    const res = await Promise.all(fontes.map((f) => trabalharFonte(f, dia, prazo, forcar).catch((e) => `erro: ${e.message}`)));
+    // site que aceita a conexão e não responde não segura os outros: a função da nuvem morreria antes de chamar a próxima
+    const presa = new Promise((r) => { setTimeout(r, Math.min(Math.max(prazo - Date.now(), 0) + tolerancia, 2 ** 31 - 1), 'presa').unref(); });
+    const res = await Promise.all(fontes.map((f) => Promise.race([trabalharFonte(f, dia, prazo, forcar).catch((e) => `erro: ${e.message}`), presa])));
     const lojas = Object.fromEntries(fontes.map((f, i) => [f.mercado, res[i]]));
     return { falta: res.some((r) => r === 'continua' || r === 'ocupada'), lojas };
   }
