@@ -45,6 +45,9 @@ const mensagem = (objeto, extra = {}) => ({
   },
 });
 
+/** Uma busca entendida pela IA; sem critério, a não ser que o teste diga. */
+const busca = (campos) => mensagem({ ordenar: 'relevancia', nutriente: null, ...campos });
+
 /** O mesmo Postgres embutido para todos os testes, sem nenhuma busca guardada. */
 async function bancoVazio() {
   await banco.prepare('DELETE FROM buscas_ia').run();
@@ -54,7 +57,7 @@ async function bancoVazio() {
 test('interpreta a busca, guarda no banco e não chama a API de novo', async () => {
   const { criarIA } = await import('../src/ia.js');
   pedidos = [];
-  responder = () => mensagem({
+  responder = () => busca({
     entendi: 'Nescau é achocolatado em pó: mostro o Nescau primeiro e depois as outras marcas.',
     grupos: [{ titulo: 'Achocolatado em pó', marca: 'Nescau', termos: ['achocolatado'], evitar: [] }],
   });
