@@ -70,6 +70,12 @@ const REAIS = {
     whey-mu: Whey Concentrado +Mu Sabor Cookies 31g
     best-whey: Blend de Proteínas Atlhetica Best Whey Dadinho Sachê 40g
     fresh-whey: Fresh Whey Dux Nutrition Lab Chocolate e Avelã 900g
+    cleanpro: Whey Protein Integralmedica Nutrify Zero Lactose CleanPro Baunilha 450g
+    colflex-whey: Whey Protein Colflex 20g de Proteína Sabor Chocolate Caixa com 10 Sachês de 28,5g Cada
+    bold-whey: Suplemento Proteico Bold Whey Mousse de Morango 30g em Pó
+    essential-immuno: Whey Protein Immuno Whey Pro-Glutathione Essential Nutrition Chocolate 465g
+    essential-cacao: Whey Protein Essential Nutrition Cacao 15 Doses 420g
+    essential-baunilha: Whey Protein Essential Nutrition Baunilha 375g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
