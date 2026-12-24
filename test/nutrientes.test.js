@@ -86,3 +86,11 @@ test('fibra, carboidrato e caloria usam a mesma conta', () => {
   perto(kcal.valor, (7.99 / kcal.gramas) * 1000);
 });
 
+test('fonte de verdade: um quinto das calorias vem da proteína, e colágeno não conta', () => {
+  const de = (id) => ALIMENTOS.find((x) => x.id === id);
+  for (const id of ['peito-frango', 'ovo', 'feijao-preto', 'whey-concentrado', 'leite-desnatado', 'atum-lata', 'pts']) assert.ok(ehFonte(de(id)), id);
+  for (const id of ['arroz', 'farinha-trigo', 'macarrao', 'amendoim-cru', 'pe-suino', 'orelha-suina', 'oleo', 'acucar']) assert.ok(!ehFonte(de(id)), id);
+  assert.ok(ehFonte(de('aveia'), 'fibra') && !ehFonte(de('arroz'), 'fibra'));
+  assert.ok(ehFonte(de('arroz'), 'carboidrato') && !ehFonte(de('ovo'), 'carboidrato'));
+});
+
