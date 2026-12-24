@@ -34,3 +34,8 @@ test('dobrar o pacote e o preço não muda nada; dobrar só o preço dobra', () 
   perto(proteina('Feijão Carioca Tipo 1 Máximo 1kg', 14).valor, um * 2);
 });
 
+test('o osso vai no peso e no preço, mas não é comida', () => {
+  assert.ok(comida('Coxa de frango congelada Sadia 1kg') < 800);
+  assert.equal(comida('Filé de Peito de Frango Congelado Aurora 1kg'), 1000);
+});
+
