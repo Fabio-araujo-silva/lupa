@@ -111,3 +111,16 @@ function procurar(indice, { marca, termos = [], evitar }, veto, soPeloNome = fal
   return veto?.size ? achados.filter((x) => !veto.has(x.l.item)) : achados;
 }
 
+/** O valor mais comum: primeiro o que está em mais farmácias, depois o que tem mais produtos. */
+function eleger(linhas, valorDe) {
+  const votos = new Map();
+  for (const l of linhas) {
+    const k = valorDe(l);
+    if (k == null || k === '') continue;
+    const v = votos.get(k) || votos.set(k, { lojas: new Set(), n: 0 }).get(k);
+    v.lojas.add(l.mercado);
+    v.n++;
+  }
+  return [...votos].sort(([a, x], [b, y]) => y.lojas.size - x.lojas.size || y.n - x.n || (String(a) < String(b) ? -1 : 1))[0]?.[0] ?? null;
+}
+
