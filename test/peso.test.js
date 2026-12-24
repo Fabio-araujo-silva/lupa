@@ -57,3 +57,26 @@ test('o que é vendido por unidade não muda', () => {
   assert.equal(daVtex(8.99, undefined, undefined).preco, 8.99);
 });
 
+test('histórico gravado pelo quilo é convertido uma vez só, sem virar aumento', async () => {
+  // como era: o preço do quilo guardado como se fosse o da peça
+  for (const dia of ['2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22']) {
+    await coletor.gravarLote(fonte, [{ ...porPeso(1, 'Queijo Mussarela Primo Peça 4kg', 39.9, 1), peso: null }], dia);
+  }
+  await coletor.gravarLote(fonte, [{ ...porPeso(1, 'Queijo Mussarela Primo Peça 4kg', 34.9, 1), peso: null, precoDe: 39.9, anunciada: true }], '2026-11-29');
+
+  await coletor.gravarLote(fonte, [porPeso(1, 'Queijo Mussarela Primo Peça 4kg', 34.9, 4, { precoDe: 159.6, anunciada: true })], '2026-11-30');
+  assert.deepEqual(await precos(1), [
+    { desde: '2026-11-01', ate: '2026-11-22', preco: 159.6, precoDe: null },
+    { desde: '2026-11-29', ate: '2026-11-30', preco: 139.6, precoDe: 159.6 },
+  ]);
+  const v = await veredito(1);
+  assert.equal(v.preco, 139.6);
+  assert.equal(v.unit, 34.9, 'o preço por quilo continua o do site');
+  assert.equal(v.un, 'kg');
+  assert.equal(v.codigo, 'oferta-real');
+
+  await coletor.gravarLote(fonte, [porPeso(1, 'Queijo Mussarela Primo Peça 4kg', 34.9, 4, { precoDe: 159.6, anunciada: true })], '2026-12-01');
+  assert.equal((await precos(1))[0].preco, 159.6, 'a segunda coleta não converte de novo');
+  assert.equal((await precos(1)).length, 2);
+});
+
