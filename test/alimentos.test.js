@@ -374,6 +374,12 @@ const REAIS = {
     pernil-sem-osso: Pernil Suíno Sem Osso Resfriado 500g
     pernil-osso-temperado: Pernil Temperado c/ Osso Aurora 6.5kg (Aprox.)
     pernil: Pernil Suíno com Osso 1,300Kg Congelado
+    copa-lombo: Sobrepaleta Suína Resfriada Pamplona temperada 1,1kg
+    paleta-suina-sem-osso: Paleta Suína Sem Osso Resfriado 500g
+    paleta-suina: Paleta Suína Com Osso Resfriado 500g
+    lombo-temperado: Lombo suíno Resfriado Pamplona temperado 1,01kg
+    lombo: Lombo Suíno Seara 1,100g Congelado
+    mignon-suino: Filé Mignon Suíno Resfriado Pamplona Temperado 1,1kg
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
