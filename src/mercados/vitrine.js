@@ -57,3 +57,9 @@ export const semHtml = (s) => String(s ?? '')
     (dec ? String.fromCodePoint(Number(dec)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : ENTIDADES[nome.toLowerCase()] ?? m))
   .replace(/\s+/g, ' ').trim();
 
+/** O setor do endereço mais específico que estiver na tabela "seção/subseção" -> setor (null = não entra na Lupa). */
+export function setorDoCaminho(caminho, tabela) {
+  for (let c = caminho; c; c = c.slice(0, Math.max(c.lastIndexOf('/'), 0))) if (c in tabela) return tabela[c];
+  return null;
+}
+
