@@ -364,7 +364,7 @@
   animation: ag-entra 0.55s var(--mola-suave) both;
 }
 .ag-total-caixa .rot { font-size: 13px; font-weight: 650; opacity: 0.85; }
-.ag-total-caixa .v { font-size: 40px; font-weight: 820; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ag-total-caixa .v { font-size: 40px; white-space: nowrap; font-weight: 820; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .ag-total-caixa .eco {
   grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 6px; justify-self: start;
   padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, 0.18);
@@ -380,6 +380,9 @@
 .ag-barra-m[data-mercado="atacadao"] .ag-trilho i { background: var(--atacadao); }
 .ag-barra-m[data-mercado="tenda"] .ag-trilho i { background: var(--tenda); }
 .ag-barra-m[data-mercado="americanas"] .ag-trilho i { background: var(--americanas); }
+.ag-barra-m[data-mercado="drogariasp"] .ag-trilho i { background: var(--drogariasp); }
+.ag-barra-m[data-mercado="rosario"] .ag-trilho i { background: var(--rosario); }
+.ag-barra-m[data-mercado="nissei"] .ag-trilho i { background: var(--nissei); }
 .ag-barra-m .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
 .ag-barra-m .v small { display: block; font-weight: 500; color: var(--critico-tinta); font-size: 11px; }
 .ag-barra-m.melhor .v { color: var(--bom-tinta); }
