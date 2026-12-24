@@ -63,3 +63,14 @@ export function setorDoCaminho(caminho, tabela) {
   return null;
 }
 
+// ---------- coleta em tarefas ----------
+
+/** Tarefas do dia. `categorias`: [{ caminho, nome }] do catálogo todo. */
+export function planejarVitrine(fonte, categorias) {
+  const primeira = !fonte.primeira_coleta;
+  const vez = diaNum(hojeSP()) % RODIZIO;
+  const lista = categorias.filter((_, i) => primeira || i % RODIZIO === vez)
+    .map((c) => ({ chave: `lista:${c.caminho}`, tipo: 'lista', nome: c.nome, dados: { caminho: c.caminho } }));
+  return primeira ? lista : [{ chave: 'precos', tipo: 'precos', nome: 'Preços de hoje', dados: null }, ...lista];
+}
+
