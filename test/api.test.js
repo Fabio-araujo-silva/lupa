@@ -166,3 +166,10 @@ test('na farmácia, "em promoção" mostra o desconto anunciado, como a página 
   assert.equal(r.entendi, 'Só o que a farmácia anuncia com desconto hoje.');
 });
 
+test('busca comum continua igual, sem critério', async () => {
+  const r = await buscar('arroz');
+  assert.equal(r.criterio, null);
+  assert.equal(r.modo, 'simples');
+  assert.equal(r.grupos[0].itens.length, 2);
+});
+
