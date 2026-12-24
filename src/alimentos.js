@@ -196,6 +196,8 @@ a('amendoim-coberto', 'Amendoim crocante', '448 16.8 44 22.8 4.8', 'amendoim ame
 a('amendoim-casca', 'Amendoim com casca', '544 25.8 20.3 43.9 8', 'amendoim', /^amendoim.*com casca/, { un: 'g', com: 0.69, nao: /\bfrito\b/ });
 a('amendoim-torrado', 'Amendoim torrado', '606 22.5 18.7 54 7.8', 'amendoim', /^amendoim.*(?:torrad|salgad|frit|grelhad|sem pele|boteco|despeliculado|com sal|sem sal|vo delia|elma)/, { un: 'g' });
 a('amendoim-cru', 'Amendoim cru', '544 25.8 20.3 43.9 8', 'amendoim', /^amendoim.*(?:\bcru\b|branco|runner|graos?|tipo 2|com pele)/, { un: 'g' });
+a('amendoim-sabor', 'Amendoim crocante', '448 16.8 44 22.8 4.8', 'amendoim', /^amendoim\b/, { un: 'g', grupo: 'amendoim-coberto', ...ROTULO });
+a('ovinhos-amendoim', 'Amendoim crocante', '448 11 - - -', 'ovinhos', /^ovinhos (?:de )?amendoim/, { un: 'g', grupo: 'amendoim-coberto', ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
