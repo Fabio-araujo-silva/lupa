@@ -798,6 +798,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     s.resp ??= { porMercado: [], linhas: [] };
     s.alterado = true;
     s.anteriores = null;
+    avisarMudanca();
+    if (!dialogo.open) botao.animate([{ transform: 'none' }, { transform: 'scale(1.1)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
     return linha.qtd;
   }
 
