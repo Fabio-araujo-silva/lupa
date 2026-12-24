@@ -30,6 +30,7 @@ const PALAVRAS = {
     exemplos: ['Bolo de chocolate pra 8 pessoas', 'Churrasco pra 10', 'Café da manhã da semana', 'Arroz, feijão, café, leite e papel higiênico'],
     pedidoEx: 'Ex.: quero fazer um bolo de chocolate, e preciso de café, leite e papel higiênico',
     pedidoSub: 'Fale ou escreva uma lista, uma receita ou só o que você quer fazer. Eu acho tudo nos mercados da cidade.',
+    pesquisas: ['Proteína por kg mais barata', 'Proteína vegetal mais barata', 'Fibra por kg mais barata', 'Arroz mais barato', 'Café em promoção'],
     comLogin: 'para a IA entender receitas e fazer perguntas.',
     nadaNoPedido: 'Não achei itens de mercado nesse pedido. Tente de outro jeito.',
     onde: {
