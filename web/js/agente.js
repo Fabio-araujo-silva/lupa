@@ -171,7 +171,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
       class: 'ag-exemplo', type: 'button', onclick: () => { campo.value = x; s.texto = x; continuar.disabled = false; campo.focus(); },
     }, x)));
 
-    const antigas = compras().slice(0, 6);
+    const antigas = compras(s.tipo).slice(0, 6);
     const repetir = antigas.length ? h('div', { class: 'ag-repetir' },
       h('h3', null, icone('atualiza'), 'Compras passadas'),
       h('div', { class: 'ag-compras' }, ...antigas.map((c) => {
@@ -195,11 +195,11 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
       }))) : null;
 
     const semLogin = !logado() ? h('p', { class: 'ag-nota' }, 'Sem entrar, cada linha vira um item. ',
-      h('button', { class: 'lnk', type: 'button', onclick: entrar }, 'Entre com o Google'), ' para a IA entender receitas e fazer perguntas.') : null;
+      h('button', { class: 'lnk', type: 'button', onclick: entrar }, 'Entre com o Google'), ` ${diz('comLogin')}`) : null;
 
     mostrar([
       h('h2', { class: 'ag-h' }, 'O que vamos comprar?'),
-      h('p', { class: 'ag-sub' }, 'Fale ou escreva uma lista, uma receita ou só o que você quer fazer. Eu acho tudo nos mercados da cidade.'),
+      h('p', { class: 'ag-sub' }, diz('pedidoSub')),
       h('div', { class: 'ag-entrada' }, campo, aoVivo, mic, motor),
       exemplos, semLogin,
       h('div', { class: 'ag-acoes' }, h('span', { class: 'espaco' }), continuar),
