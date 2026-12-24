@@ -85,3 +85,16 @@ test('o número solto é a dose, na unidade daquele remédio', async () => {
   assert.equal(um(ind, 'puran t4 50').nome, 'Puran T4 Levotiroxina Sódica 50mcg 30 Comprimidos');
   assert.equal(um(ind, 'vitamina d 2000').nome, 'DPrev Vitamina D 2.000UI 30 Comprimidos');
 });
+
+test('o número solto que não é dose de ninguém pede para conferir', async () => {
+  const ind = await indice([
+    dsp('Nicotina', 'Para Parar De Fumar NiQuitin 21mg 7 Adesivos Transparentes', 121.99),
+    dsp('Nicotina', 'Para Parar De Fumar NiQuitin 14mg 7 Adesivos Transparentes', 133.12),
+    dsp('Nicotina', 'Para Parar De Fumar NiQuitin 7mg 7 Adesivos Transparentes', 127.14),
+    nis('NiQuitin Adesivo 21mg com 7 Adesivos de Nicotina', 117.89),
+    dsp('Cafeína + Citrato de Orfenadrina + Dipirona', 'Analgésico e Relaxante Muscular Dorflex 300mg + 35mg + 50mg 36 Comprimidos', 19.9),
+    dsp('Cafeína + Citrato de Orfenadrina + Dipirona', 'Analgésico e Relaxante Muscular Dorflex 300mg + 35mg + 50mg 10 Comprimidos', 8.9),
+  ]);
+  assert.equal(um(ind, 'nicotina 7').confira, 'dose', 'só o de 21 mg tem "nicotina" no nome, mas há de 7 e de 14');
+  assert.deepEqual(um(ind, 'dorflex 36'), { titulo: 'dorflex 36', nome: 'Analgésico e Relaxante Muscular Dorflex 300mg + 35mg + 50mg 36 Comprimidos', confira: null }, 'aqui o número é a caixa');
+});
