@@ -16,6 +16,7 @@ const MINIMO_CAIXA = 4200;     // a cena do caixa dura pelo menos isso (é rápi
 const MINIMO_REPETIR = 2600;
 // o que o carrinho da farmácia supôs e a pessoa precisa conferir
 const CONFIRA = {
+  remedio: 'O pedido serve a mais de um remédio: confira se é este.',
   dose: 'Você não disse a dose: confira se é esta.',
   liberacao: 'Existe a comum e a de liberação prolongada (XR): confira se é esta.',
 };
