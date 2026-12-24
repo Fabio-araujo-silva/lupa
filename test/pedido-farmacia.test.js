@@ -124,6 +124,16 @@ test('infantil é a gota ou o xarope, não o antigripal que escreve "infantil"',
   assert.match(um(ind, 'dipirona infantil').nome, /Novalgina Pediátrico/, 'a seringa que vem junto não é outra substância');
 });
 
+test('o nome não diz a dose, e quem pediu também não: a tela manda conferir', async () => {
+  // a de bebê tem 100 mg por ml e a de criança, 32: aqui só se sabe que é "Bebe"
+  const ind = await indice([
+    ros('Paracetamol Bebe 15Ml', 17.35),
+    dsp('Paracetamol', 'Paracetamol 750mg Genérico EMS 20 Comprimidos', 7.9),
+  ]);
+  assert.deepEqual(um(ind, 'paracetamol infantil'), { titulo: 'paracetamol infantil', nome: 'Paracetamol Bebe 15Ml', confira: 'dose' });
+  assert.equal(um(ind, 'paracetamol bebe').confira, null, 'pediu esse mesmo, pelo nome');
+});
+
 test('quem pede uma substância não leva outra junto; se só existe junto, a tela avisa', async () => {
   const ind = await indice([
     dsp('Latanoprosta', 'Latanoprosta 50mcg/ml Genérico EMS 2,5ml Solução Oftalmica', 96.59),
