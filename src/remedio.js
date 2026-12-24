@@ -250,6 +250,19 @@ export function outraComposicao(este, outro) {
 /** Só é conflito quando os dois dizem e dizem coisas diferentes. */
 export const variantesBatem = (a, b) => Object.keys(a).every((k) => !a[k].length || !b[k]?.length || a[k].some((v) => b[k].includes(v)));
 
+/**
+ * As doses de dois nomes se contradizem? "Brasart 160mg" e "Brasart 80mg", sim. "Daflon 1000mg" e "900mg + 100mg" (a
+ * soma), "40mg" e "40mg/0,4ml" (a mesma, sem o volume) e um nome que só diz parte da fórmula, não.
+ * @param a, b o que lerRemedio devolve
+ */
+export function dosesSeNegam(a, b) {
+  if (!a.doses.length || !b.doses.length) return false;
+  const [menos, mais] = a.doses.length <= b.doses.length ? [a, b] : [b, a];
+  if (menos.doses.every((d) => mais.doses.includes(d)) || menos.cruas.every((d) => mais.cruas.includes(d))) return false;
+  const soma = (r) => (r.cruas.every((d) => /mg$/.test(d)) ? r.cruas.reduce((s, d) => s + parseFloat(d), 0) : NaN);
+  return !(Math.abs(soma(a) - soma(b)) < 0.001);
+}
+
 /** Preço de cada comprimido (ou fralda, ou sachê) e, no que se mede, de 100 ml ou 100 g. */
 export function precoUnitarioFarmacia(preco, g) {
   if (!g || !(g.total > 0) || g.confianca === 'baixa') return null;
