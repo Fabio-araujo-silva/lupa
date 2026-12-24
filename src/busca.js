@@ -394,6 +394,17 @@ export function interpretarSimples(indice, consulta) {
   const frase = (t) => t.split(' ').map((w) => indice.escrita?.palavras.get(w) || w).join(' ');
   const nomeMarca = (m) => indice.escrita?.marcas.get(m) || titulo(m);
   const soMarca = (m) => ({ modo: 'simples', entendi: `Busca simples pela marca ${nomeMarca(m)}.`, grupos: [{ titulo: nomeMarca(m), marca: nomeMarca(m), termos: [], evitar: [] }] });
+  /** Marca de remédio: as outras marcas são as da mesma substância, na mesma dose ou forma (`resto`). */
+  const deRemedio = (m, resto = '') => {
+    const r = remedioDaMarca(indice, m);
+    if (!r?.chave) return r && !resto ? soMarca(m) : null;
+    if (r.chave.startsWith('vitamina')) resto = resto.replace(/(?:^| )[a-k]\d{0,2}(?= |$)/g, '').trim(); // "addera d3" já é a vitamina D
+    return {
+      modo: 'simples',
+      entendi: `Busca simples: ${nomeMarca(m)} primeiro, depois outras marcas de ${r.nome.toLowerCase()}.`,
+      grupos: [{ titulo: titulo([r.nome.toLowerCase(), frase(resto)].filter(Boolean).join(' ')), marca: nomeMarca(m), termos: [comoTermo(r.chave), m].map((t) => `${t} ${resto}`.trim()), evitar: [], substancia: r.chave }],
+    };
+  };
 
   const marca = acharMarca(indice, texto);
   if (marca) {
