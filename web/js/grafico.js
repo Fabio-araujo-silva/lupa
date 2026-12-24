@@ -366,7 +366,7 @@ export function criarGrafico(dados) {
     tabela.replaceChildren(h('table', { class: 'tabela' },
       h('caption', { class: 'so-leitor' }, 'Períodos de preço, do mais recente para o mais antigo'),
       h('thead', null, h('tr', null,
-        h('th', { scope: 'col' }, 'Mercado'), h('th', { scope: 'col' }, 'Período'), h('th', { scope: 'col', class: 'num' }, 'Dias'),
+        h('th', { scope: 'col' }, diz('loja')), h('th', { scope: 'col' }, 'Período'), h('th', { scope: 'col', class: 'num' }, 'Dias'),
         h('th', { scope: 'col', class: 'num' }, 'Preço'), h('th', { scope: 'col', class: 'num' }, '“De” anunciado'), h('th', { scope: 'col' }, 'Situação'))),
       h('tbody', null, corpo)));
   }
