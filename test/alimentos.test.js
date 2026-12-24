@@ -416,6 +416,14 @@ test('o que parece comida da tabela, mas não é', () => {
     Bebida de Arroz Jasmine 1L
     Arroz Doce Pronto Ferla 200g
     Leite de Coco Sococo 200ml
+    Leite Condensado Moça 395g
+    Doce de Leite Aviação 400g
+    Chocolate ao Leite Lacta 80g
+    Sorvete de Iogurte Kibon 1,5L
+    Colágeno Hidrolisado Sanavita 300g
+    Creatina Monohidratada Max Titanium 300g
+    Fórmula Infantil Aptamil 1 800g
+    Papinha Nestlé Carne com Legumes 115g
   `.trim().split('\n').map((x) => x.trim());
   for (const nome of FORA) assert.equal(comida(nome), null, nome);
 });
