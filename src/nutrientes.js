@@ -51,3 +51,12 @@ function acertarPacote(n, a, t) {
 // ---------- quem não se resolve com "peso × teor" ----------
 
 const PESO_DO_OVO = [[/codorna/, 10], [/jumbo/, 68], [/extra/, 58], [/medio/, 38], [/./, 48]]; // com a casca, em gramas
+/** Ovo se vende por unidade, e o tamanho está no tipo. */
+function ovos(n) {
+  const quantos = /(\d{1,3}) ?(?:unidades|un|und|ovos)\b/.exec(n) ?? /\b(?:com|c) (\d{1,3})\b(?! ?duzia)/.exec(n);
+  const duzias = /(\d{1,2}) ?duzias?\b/.exec(n);
+  const total = quantos ? Number(quantos[1]) : duzias ? Number(duzias[1]) * 12 : 0;
+  if (total < 4) return null;
+  return { comida: total * PESO_DO_OVO.find(([re]) => re.test(n))[1] * 0.88 };
+}
+
