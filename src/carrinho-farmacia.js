@@ -80,6 +80,7 @@ function combina(indice, ref, l) {
   if (!estrito(l)) {
     // "Vitamina C" não é o creme facial com vitamina C; já a pomada Hipoglós pode estar em "bebê" numa delas
     if (ref.estrito && !(ref.comercial && marcaDe(l) === ref.comercial)) return false;
+    if (!ref.estrito && ref.forma && formaDe(r) !== ref.forma) return false;
     return !ref.doses?.length || !r.doses.length || iguais(ref.doses, r.doses);
   }
   // a mesma dose ou, quando nenhum dos dois diz, o mesmo rótulo
