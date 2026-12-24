@@ -18,3 +18,16 @@ const SAIS = new Set(('succinato tartarato hemitartarato bitartarato maleato bes
   + 'decanoato enantato undecilato cipionato oxalato pamoato lactato gliconato sodico sodica dissodico dissodica potassico potassica calcica calcico magnesico magnesica '
   + 'benzoato fendizoato isetionato mucato trometamina trometamol dietilamonio monoidratado monoidratada hemi sesqui di diidratado diidratada tri hidratado hidratada anidro anidra micronizado micronizada '
   + 'medoxomila cilexetila etexilato extrato seco').split(' '));
+// a mesma substância com dois nomes: cada farmácia usa um
+const SINONIMOS = [[/\bcolecalciferol\b|\bvitamina d3\b/g, 'vitamina d'], [/\bacido ascorbico\b/g, 'vitamina c'], [/\bclavulanato (?:de )?potassio\b/g, 'acido clavulanico']];
+
+// o que os sites põem em volta do nome: a classe ("Analgésico e Antitérmico Novalgina") e a forma ("Flexive Creme")
+const CLASSE = 'analgesicos?|antitermicos?|anti ?inflamatorios?|anti ?alergicos?|antiacidos?|antigripa(?:l|is)|antissepticos?|antifungicos?|antimicoticos?|anti ?gases|antiespas?modicos?|'
+  + 'antitussigenos?|antidiarreicos?|antiemeticos?|anti ?hipertensivos?|anti ?hemorroidarios?|anticoncepciona(?:l|is)|descongestionantes?(?: nasal)?|expectorantes?|laxantes?|calmantes?|'
+  + 'digestivos?|probioticos?|hepatoprotetor|protetor hepatico|anestesicos?|relaxantes? musculares?|relaxante muscular|cicatrizantes?|reidratantes?(?: oral)?|fitoterapicos?|homeopaticos?|'
+  + 'medicamento|suplemento(?: alimentar| vitaminico| mineral| nutricional)*|polivitaminicos?|regulador intestinal|lubrificante(?: ocular| oftalmico)?|topico|garganta|tosse';
+const FORMA = 'comprimidos?|capsulas?|drageas?|gotas?|xarope|solucao|suspensao|spray|aeross?ol|creme|pomada|gel|locao|pastilhas?|saches?|envelopes?|granulado|po|colirio|ampolas?|injetavel|'
+  + 'oral|nasal|oftalmic[ao]|vaginal|dermatologic[ao]';
+const IDADE = 'adulto|infantil|pediatrico';
+const COMECO = new RegExp(`^(?:(?:${CLASSE}|${FORMA}|${IDADE}|e|de|para|em|com) )+(?=[a-z])`);
+const FIM = new RegExp(`(?: (?:${CLASSE}|${FORMA}|${IDADE}|e|de|para|em|com|sabor))+$`);
