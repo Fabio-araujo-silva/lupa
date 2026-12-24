@@ -520,7 +520,7 @@
   .ag-botao .rot { display: none; }
   .ag-linha { grid-template-columns: 48px 1fr auto; }
   .ag-linha .sub { grid-column: 3; grid-row: 1; }
-  .ag-linha .ag-qtd { grid-column: 2 / -1; justify-self: end; }
+  .ag-linha:not(.ag-achado) .ag-qtd { grid-column: 2 / -1; justify-self: end; }
   .ag-barra-m { grid-template-columns: 82px 1fr 92px; }
   .ag-loja { transform: scale(0.82); transform-origin: top center; }
   .ag-rodape-acoes { bottom: -20px; margin: 18px -16px -20px; padding: 12px 16px 16px; }
