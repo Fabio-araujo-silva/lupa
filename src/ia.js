@@ -192,7 +192,7 @@ export function criarIA(db, { modelo, desligada = false }) {
   async function entenderPedido(texto, { tipo = 'mercado', autorizar } = {}) {
     const modo = INSTRUCOES[tipo];
     const limpo = String(texto || '').replace(/\s+/g, ' ').trim().slice(0, 1500);
-    const chave = `pedido:${modo.prefixo}${normalizar(limpo).slice(0, 600)}`;
+    const chave = `pedido:${modo.prefixo}${resumir(normalizar(limpo))}`;
     if (normalizar(limpo).length < 2) return null;
     const salvo = await ler.get(chave);
     if (salvo) return { ...JSON.parse(salvo.resposta), doCache: true };
