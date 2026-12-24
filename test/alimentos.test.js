@@ -88,6 +88,12 @@ const REAIS = {
     nutren-control: Complemento Alimentar Nutren Control Sabor Baunilha 740g
     nutren-fortify: Complemento Alimentar Nutren Fortify Sem Sabor 360g
     sustagen-kids: Complemento Alimentar Sustagen Kids Sabor Chocolate 350g
+    sustagen-senior: Sustagen Senior Complemento Alimentar 50+ Sem Sabor Lata 370g
+    sustagen-fit: Sustagen Fit Protein Baunilha 450g
+    sustagen: Complemento Alimentar Sustagen Baunilha Adultos+ 400g
+    ensure: Suplemento Adulto Ensure Pó Sabor Baunilha 400g
+    nutridrink-senior: Suplemento Alimentar Nutridrink Protein Senior Chocolate 750g
+    nutridrink-protein: Suplemento Danone Nutridrink Protein Pó sem Sabor 350g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
