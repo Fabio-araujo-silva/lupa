@@ -64,6 +64,7 @@ function filtroDe(indice, comidas) {
     .map((c) => (c.classes ? c : { marca: c.marca, evitar: c.evitar ?? [], termos: (c.termos ?? [c.palavras]).map((t) => t.map((w) => certa(indice, w))) }));
   const fora = new Set(comidas.flatMap((c) => c.fora ?? []));
   const tira = comidas.flatMap((c) => c.tira ?? []).map((t) => t.map((w) => certa(indice, w)));
+  const exige = comidas.flatMap((c) => c.exige ?? []);
   const [vegano, magra, lactose, limpa] = ['vegano', 'magra', 'lactose', 'limpa'].map((k) => comidas.some((c) => c[k]));
 
   return ({ l, v: { a } }) => {
@@ -72,6 +73,7 @@ function filtroDe(indice, comidas) {
     if (magra && !(a.kcal > 0 && (a.proteina * 4) / a.kcal >= 0.5)) return false;
     if (lactose && PODE_TER_LACTOSE.has(a.classe) && !/\blactose\b|\bzero lac\b/.test(l.n) && !DE_PLANTA.test(l.n)) return false;
     if (limpa && (a.com < 0.9 || /\bcom (?:osso|pele|casca)\b/.test(l.n))) return false;
+    if (!exige.every((w) => anunciaSem(l.n, w))) return false;
     if (tira.some((t) => t.every((w) => temPalavra(l.n, w) || temPalavra(a.busca, w)))) return false;
     if (!dentro.length) return true;
     return dentro.some((c) => {
