@@ -97,3 +97,8 @@ test('as palavras da comida saem no singular e sem as de ligação', () => {
   assert.deepEqual(palavrasDaComida('Whey Protein Isolado'), ['whey', 'isolado']);
 });
 
+test('frase enorme ou estranha não prende o servidor', () => {
+  const t0 = performance.now();
+  for (const q of ['proteina '.repeat(200), `proteina sem ${'carne e '.repeat(100)}`, '((((', 'proteina \\ [', `mais barato ${'a '.repeat(500)}`, 'por '.repeat(300)]) lerCriterio(q);
+  assert.ok(performance.now() - t0 < 500, `${Math.round(performance.now() - t0)} ms`);
+});
