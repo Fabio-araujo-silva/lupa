@@ -44,14 +44,14 @@ export const login = {
 export const api = {
   estado: () => pedir('/api/estado'),
   ofertas: (p, signal) => pedir(`/api/ofertas${consulta(p)}`, { signal }),
-  busca: (q, mercado, signal) => pedir(`/api/busca${consulta({ q, mercado })}`, { signal }),
+  busca: (p, signal) => pedir(`/api/busca${consulta(p)}`, { signal }),
   produto: (fonte, item, signal) => pedir(`/api/produto${consulta({ fonte, item })}`, { signal }),
   cidades: () => pedir('/api/cidades'),
   lojas: (cidade) => pedir(`/api/lojas${consulta({ cidade })}`),
   praca: (corpo) => enviar('/api/praca', corpo),
   coletar: (corpo) => enviar('/api/coletar', corpo),
   // agente do carrinho
-  entender: (texto) => enviar('/api/carrinho/entender', { texto }),
+  entender: (texto, tipo) => enviar('/api/carrinho/entender', { texto, tipo }),
   montar: (corpo) => enviar('/api/carrinho/montar', corpo),
   tokenDeVoz: () => enviar('/api/voz/token'),
 };
