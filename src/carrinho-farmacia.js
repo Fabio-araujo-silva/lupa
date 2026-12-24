@@ -247,7 +247,7 @@ export function candidatosFarmacia(indice, item, veto = null) {
   if (ref.produto != null) {
     // o mesmo código de barras vale mesmo com o nome escrito de outro jeito
     const ja = new Set(bons.map((x) => x.l));
-    for (const l of indice.linhas) if (l.p === ref.produto && l.disp && !veto?.has(l.item) && !ja.has(l)) bons.push({ l, faixa: 1 });
+    for (const l of indice.linhas) if (l.p === ref.produto && l.disp && !veto?.has(l.item) && !ja.has(l) && gemeoDe(ref, l)) bons.push({ l, faixa: 1 });
   }
   const porMercado = new Map();
   for (const x of bons) { if (!porMercado.has(x.l.mercado)) porMercado.set(x.l.mercado, []); porMercado.get(x.l.mercado).push(x); }
