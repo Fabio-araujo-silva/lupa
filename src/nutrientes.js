@@ -14,3 +14,7 @@ export const NUTRIENTES = {
   kcal: { nome: 'caloria', artigo: 'a', comparar: 'Quanto custam 1.000 calorias de cada alimento.', nota: TEOR },
 };
 
+// Mais barato que isto por quilo de proteína não existe (o feijão, o mais barato de todos, passa de R$ 25):
+// é peso lido errado, e um erro desses iria direto para o topo da lista.
+const PISO = 12;
+
