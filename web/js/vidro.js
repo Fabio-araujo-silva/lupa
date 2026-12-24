@@ -439,7 +439,8 @@ export function segmentado(el, aoEscolher) {
     if (b && el.contains(b)) marcar(b);
   });
   el.addEventListener('keydown', (ev) => {
-    const i = botoes.indexOf(document.activeElement);
+    const visiveis = botoes.filter((b) => !b.hidden);
+    const i = visiveis.indexOf(document.activeElement);
     if (i < 0) return;
     let j = i;
     if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') j = (i + 1) % botoes.length;
