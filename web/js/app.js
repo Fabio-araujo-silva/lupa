@@ -517,7 +517,10 @@ const ficha = criarFicha({
 
 const agente = criarAgente({
   estado: () => st.dados,
-  abrirProduto: (fonte, item) => abrirProduto(`${fonte}-${item}`),
+  abrirProduto: (fonte, item, previa) => {
+    if (previa) st.cartoes.set(previa.id, previa);
+    abrirProduto(`${fonte}-${item}`);
+  },
   entrar: () => login.entrar(),
 });
 
