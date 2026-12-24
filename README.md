@@ -29,7 +29,7 @@ Windows ("ao fazer logon", rodando o `iniciar.bat`), mas isso não vem configura
 - `node coletar.js`: coleta uma vez e sai (`--so=rosario,nissei` limita às lojas citadas).
 - `npm run demo`: abre com 120 dias de histórico **simulado** (banco separado em `dados/pg-demo`, faixa "SIMULADO" na tela).
   Use `LUPA_PORTA=4142` para rodar ao lado do servidor real.
-- `npm test`: os testes (57).
+- `npm test`: os testes.
 
 ## Como o veredito sai
 
