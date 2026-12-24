@@ -281,6 +281,8 @@ a('pao-proteico', 'Pão com mais proteína', '261 14 39 5.4 6.8', 'pao', /^pao.*
 a('pao-integral', 'Pão integral', '253 9.4 49.9 3.7 6.9', 'pao', /^pao.*integral/, { un: 'g' });
 a('pao-frances', 'Pão francês', '300 8 58.6 3.1 2.3', 'pao', /^pao frances/, { un: 'g', grupo: 'pao', nao: /congelado|torrada/ });
 a('pao', 'Pão', '266 8 49.4 3.3 2.3', 'pao bisnaga bisnaguinha bisnaguito', /^pao\b|^bisnagu(?:inha|ito)\b|^bisnaga (?:panco|pullman)/, { un: 'g', ...USDA });
+a('torrada', 'Torrada', '377 10.5 74.6 3.3 3.4', 'torrada', /^torrada\b/, { un: 'g', nao: /cacau|queijo|salame|peru|alho|canap/ });
+
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
