@@ -1,0 +1,34 @@
+// Que comida é cada produto. Os nomes são reais, copiados das lojas de São Carlos (umas vinte comidas não estavam à venda no dia, e o nome é inventado),
+// um para cada comida da tabela: assim uma regra nova não pode tomar o lugar de outra sem ninguém ver.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ALIMENTOS, alimentoDe, ehComida } from '../src/alimentos.js';
+import { extrairGramatura } from '../src/gramatura.js';
+import { normalizar } from '../src/texto.js';
+
+/** O id da comida, ou null se a tabela não a conhece. */
+function comida(nome, s) {
+  const n = normalizar(nome);
+  const { un } = extrairGramatura(n);
+  return alimentoDe({ n, s, un: un === 'un' ? null : un })?.id ?? null;
+}
+
+const REAIS = {
+  'suplementos': `
+    hipercalorico: Suplemento em Pó Probiótica Massa Nitro Baunilha Refil 2,52kg
+    barra-bold-crunch: Barra de Proteína Cookies & Cream Bold Crunch Pacote 60g
+    barra-bold-wafer: Barra de Proteína Pistache Bold Tube Pacote 40g
+    barra-bold: Barra de Proteína Bold Snacks Doce de Leite 60g
+    barra-doctor: Barra de Proteína Max Titanium Doutor Bar Doce de Leite 62g
+    barra-max-crisp: Barra Proteica Max Titanium Power Protein Crisp Banoffe 44g
+  `,
+};
+const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
+
+for (const secao of Object.keys(REAIS)) {
+  test(`cada produto na sua comida: ${secao}`, () => {
+    for (const [s, id, nome] of lista) if (s === secao) assert.equal(comida(nome), id, nome);
+  });
+}
+
