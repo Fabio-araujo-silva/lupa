@@ -123,6 +123,7 @@ export function rankear(indice, { nutriente, comidas = [], mercado = null }) {
   if (melhores.length < POUCAS) return [grupo(titulo, lista)];
   return [
     grupo(titulo, melhores),
+    grupo('Outras marcas e tamanhos', outros),
   ].filter((g) => g.itens.length);
 }
 
