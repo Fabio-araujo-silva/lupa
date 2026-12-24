@@ -298,6 +298,9 @@ raiz('inhame', 'Inhame', '97 2.1 23.2 0.2 1.7', /^inhame\b/, 0.85);
 raiz('cenoura', 'Cenoura', '34 1.3 7.7 0.2 3.2', /^cenoura\b/, 0.85);
 raiz('beterraba', 'Beterraba', '49 1.9 11.1 0.1 3.4', /^beterraba\b/, 0.85);
 
+// daqui para baixo é carne de verdade: prato pronto, salgado e tempero saem antes
+fora('torta tortinha pizza lasanha escondidinho empada empadao pastel coxinha mini bolinho bolinha croquete risole esfiha enroladinho salgadinho biscoito massa ravioli capeletti canelloni nhoque sopa caldo molho tempero amaciante creme farofa batata snack pao sanduiche lanche hot prato marmita arroz fricasse strogonoff moqueca paella bacalhoada espeto espetinho salada alimento macarrao fettuccine yakisoba polpetone extrato sal mistura mix costela pipoca',
+  /^(?:torta|tortinha|pizza|lasanha|escondidinho|empada|empadao|pastel|mini|bolinhos?|bolinha|croquete|risole|esfiha|enroladinho|salgadinho|biscoito|massa|ravioli|capeletti|canelloni|nhoque|sopa|caldo|molho|tempero|amaciante|creme|farofa|batata|snack|pao|sanduiche|lanche|hot|prato|marmita|fricasse|strogonoff|moqueca|paella|bacalhoada|espeto|espetinho|salada|fettuccine|yakisoba|polpetone|extrato|sal|mistura|mix|pipoca)\b|^coxinha (?!(?:da )?asa)|^arroz carreteiro|barbecue/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
