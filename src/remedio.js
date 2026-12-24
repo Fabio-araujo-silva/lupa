@@ -8,7 +8,7 @@ import { normalizar } from './texto.js';
 
 /** Minúsculas, sem acento, mas com a barra e o "+", que na farmácia querem dizer alguma coisa ("50mg/ml"). */
 const limpar = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-  .replace(/[µμ]g/g, 'mcg').replace(/\bu\s?\.\s?i\b\.?/g, 'ui').replace(/(\d) ?u(?=\s*\/\s*ml\b)/g, '$1ui').replace(/\s*\/\s*/g, '/').replace(/[®™()[\],;:!?]+(?=\s|$)/g, ' ')
+  .replace(/[µμ]g/g, 'mcg').replace(/\bu\s?\.\s?i\b\.?/g, 'ui').replace(/(\d) ?u(?=\s*\/\s*ml\b)/g, '$1ui').replace(/\s*\/\s*/g, '/').replace(/(?<![®™()[\],;:!?])[®™()[\],;:!?]+(?=\s|$)/g, ' ')
   .replace(COLADO, '$1 ').replace(/\s+/g, ' ').trim();
 
 /** "10.000" -> 10000; "12,5" -> 12.5; "0.125" -> 0.125 */
