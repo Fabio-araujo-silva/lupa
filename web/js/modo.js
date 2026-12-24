@@ -9,7 +9,7 @@ const PALAVRAS = {
   mercado: {
     titulo: (cidade) => `Lupa · ofertas em ${cidade}`,
     loja: 'Mercado',
-    campo: 'nescal, bombril, coisa pra brigadeiro…',
+    campo: 'nescal, proteína mais barata, coisa pra brigadeiro…',
     porUnidade: 'Menor preço por kg/L',
     // o mesmo produto em outra loja
     mesmoProduto: 'O mesmo produto nos outros mercados',
