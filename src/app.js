@@ -268,7 +268,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
 
     // o Claude confere o que o nome achou: miojo sabor picanha não é picanha
     const pode = interp.modo === 'ia' && (!publico || Boolean(usuario?.sub));
-    const chaveDe = (g) => `${prefixo(tipo)}busca:${normalizar(consulta)}|${normalizar(g.titulo)}`;
+    const chaveDe = (g) => `${prefixo(tipo)}busca:${normalizar(texto)}|${normalizar(g.titulo)}`;
     const peneirar = async (gs) => {
       const nao = await conferir(gs.map((g) => ({
         chave: chaveDe(g), itens: g.itens.map((x) => x.item),
