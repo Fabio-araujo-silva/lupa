@@ -355,6 +355,14 @@ const REAIS = {
     paleta: Maça Da Paleta Sem Osso Bife 500g Bandeja
     peito-bovino: Peito Bovino Resfriado 1kg
   `,
+  'porco': `
+    carne-desfiada: Carne Seca Desfiada Vapza 400g
+    jerked-suino: Jerked suíno Seara 400g
+    suina-moida: Carne Suína Moída Congelada Pamplona 500g
+    pe-suino: Pé Suíno Salgado Vog 500g
+    orelha-suina: Orelha Suína Salgada Vog 500g
+    rabo-suino: Rabo Suíno Salgado Vog 500g
+  `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
 
