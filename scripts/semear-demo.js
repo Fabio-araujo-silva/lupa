@@ -115,13 +115,14 @@ function catalogoInventado() {
   ];
   const itens = [];
   let n = 0;
-  for (const mercado of ['savegnago', 'atacadao', 'tenda']) {
-    for (const [nome, marca, categoria, preco] of base) {
-      n++;
-      itens.push({ mercado, idExterno: `demo-${n}`, nome, marca, categoria, link: null, imagem: null, ean: `789000000${String(base.findIndex((b) => b[0] === nome)).padStart(4, '0')}`,
-        preco: gondola(preco * (mercado === 'atacadao' ? 0.93 : mercado === 'tenda' ? 0.96 : 1)), precoDe: null, anunciada: 0, selo: null });
+  const vender = (mercado, produtos, codigo, fator) => {
+    for (const [i, [nome, marca, categoria, preco]] of produtos.entries()) {
+      itens.push({ mercado, idExterno: `demo-${++n}`, nome, marca, categoria, link: null, imagem: null, ean: `${codigo}${String(i).padStart(4, '0')}`,
+        preco: gondola(preco * fator), precoDe: null, anunciada: 0, selo: null });
     }
-  }
+  };
+  for (const [mercado, fator] of [['savegnago', 1], ['atacadao', 0.93], ['tenda', 0.96]]) vender(mercado, base, '789000000', fator);
+  for (const [mercado, fator] of [['drogariasp', 1], ['rosario', 0.94], ['nissei', 1.05]]) vender(mercado, remedios, '789000001', fator);
   return { itens, lojas: [] };
 }
 
