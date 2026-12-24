@@ -79,3 +79,36 @@ async function pedir(url, o, ler) {
   }
   throw erro;
 }
+
+const ACEITA_JSON = 'application/json, text/plain, */*';
+
+function lerJson(texto, r, alvo) {
+  try {
+    return JSON.parse(texto);
+  } catch {
+    throw new ErroHttp(r.status, alvo, 'resposta não é JSON: ' + texto.slice(0, 120));
+  }
+}
+
+/**
+ * GET que devolve JSON.
+ * @param {string} url
+ * @param {{params?:object, headers?:object, intervalo?:number, tentativas?:number, timeout?:number, vazioOk?:boolean}} o
+ *   vazioOk: resposta 200 sem corpo devolve null em vez de erro (há API que termina a lista assim)
+ */
+export const getJson = (url, o = {}) => pedir(url, { ...o, corpo: undefined, headers: { Accept: ACEITA_JSON, ...o.headers } },
+  (texto, r, alvo) => (o.vazioOk && !texto.trim() ? null : lerJson(texto, r, alvo)));
+
+/** GET de uma página: o HTML e os cookies que ela deu ("nome=valor"), para o pedido seguinte da mesma visita. */
+export const getPagina = (url, o = {}) => pedir(url, { ...o, corpo: undefined, headers: { Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', ...o.headers } },
+  (texto, r) => ({ texto, cookies: r.headers.getSetCookie().map((c) => c.split(';')[0]) }));
+
+/** POST que devolve JSON. `corpo`: URLSearchParams vai como formulário; o resto, como JSON. */
+export function postJson(url, corpo, o = {}) {
+  const form = corpo instanceof URLSearchParams;
+  return pedir(url, {
+    ...o,
+    corpo: form ? corpo.toString() : JSON.stringify(corpo),
+    headers: { Accept: ACEITA_JSON, 'Content-Type': form ? 'application/x-www-form-urlencoded; charset=UTF-8' : 'application/json', ...o.headers },
+  }, lerJson);
+}
