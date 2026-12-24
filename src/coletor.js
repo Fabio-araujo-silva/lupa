@@ -99,12 +99,12 @@ export function criarColetor(db) {
    * até 24/12/2026, a Lupa guardava o preço do quilo como se fosse o da unidade. Para nada disso parecer oferta ou
    * aumento, o histórico fica todo no peso de hoje. Nada se perde: dividido pelo peso, volta a ser o preço do quilo.
    */
-  async function acertarPeso(itemId, kg, dia) {
+  async function acertarPeso(itemId, kg, dia, gramas) {
     const antes = (await q.peso.get(itemId))?.kg;
     if (antes && Math.abs(antes - kg) < 0.0005) return;
     await q.guardaPeso.run(itemId, dia, kg);
     await q.precosPeloPeso.run(kg / (antes ?? 1), itemId);
-    await q.embalagensPeloPeso.run(Math.round(kg * 1000), itemId);
+    await q.embalagensPeloPeso.run(gramas, itemId);
   }
 
   /** Grava (ou atualiza) o item. Devolve o id e o tamanho lido do nome (ou o peso que a loja cobra). */
@@ -139,7 +139,7 @@ export function criarColetor(db) {
     } else {
       id = (await q.novoItem.get(produtoId, mercado, r.idExterno, ...campos, dia, dia)).id;
     }
-    if (r.peso) await acertarPeso(id, r.peso, dia);
+    if (r.peso) await acertarPeso(id, r.peso, dia, gramTotal);
 
     if (gramTotal != null) {
       const e = await q.ultimaEmbalagem.get(id);
