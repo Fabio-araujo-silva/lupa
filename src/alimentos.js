@@ -201,6 +201,8 @@ a('ovinhos-amendoim', 'Amendoim crocante', '448 11 - - -', 'ovinhos', /^ovinhos 
 fora('castanha castanhas', /castanha (?:da |de )?(?:india|portuguesa)|^(?:mix|barra|bebida|torrone|biscoito|leite|oleo|bolo|granola|cookie|chocolate)/);
 a('castanha-para-casca', 'Castanha-do-pará com casca', '643 14.3 15.1 63.5 7.9', 'castanha', /castanha.*(?:para|brasil).*com casca/, { un: 'g', com: 0.46 });
 a('castanha-para', 'Castanha-do-pará', '643 14.3 15.1 63.5 7.9', 'castanha', /^castanha.*(?:\bpara\b|brasil)/, { un: 'g' });
+a('castanha-caju', 'Castanha-de-caju', '570 17.7 29.1 46.3 3.7', 'castanha', /^castanha.*caju/, { un: 'g', nao: /caramel/ });
+a('amendoa', 'Amêndoa', '581 18.6 29.5 47.3 11.6', 'amendoa amendoas', /^amendoas?\b/, { un: 'g' });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
