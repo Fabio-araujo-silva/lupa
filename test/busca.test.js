@@ -41,6 +41,20 @@ test('mercado: o peso com espaço, com vírgula ou sem a unidade', async () => {
   assert.equal(achar(ind, 'suco uva 1,5l')[0], 'Suco de Uva Integral Aurora 1,5L');
 });
 
+/** As três farmácias, cada uma do seu jeito: por substância, por classe e só "Medicamentos". */
+const dsp = (folha, nome, preco, marca) => p('drogariasp', `Medicamentos > ${folha}`, nome, preco, marca);
+const ros = (nome, preco, marca) => p('rosario', 'Medicamentos > Analgésicos e antitérmicos', nome, preco, marca);
+const nis = (nome, preco, marca) => p('nissei', 'Medicamentos', nome, preco, marca);
+const analgesicos = () => guardar([
+  dsp('Ibuprofeno', 'Analgésico e Anti-inflamatório Advil 400mg 8 Cápsulas', 17.9, 'Advil'), dsp('Ibuprofeno', 'Ibuprofeno 400mg Genérico Cimed 10 Cápsulas', 8.9),
+  dsp('Ibuprofeno', 'Ibuprofeno 600mg Genérico EMS 20 Comprimidos', 12.9), dsp('Ibuprofeno', 'Alivium Ibuprofeno 400mg 10 Cápsulas', 19.9, 'Alivium'),
+  dsp('Dipirona', 'Analgésico e Antitérmico Novalgina 1g Dipirona 10 Comprimidos', 23.09, 'Novalgina'), dsp('Dipirona', 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos', 9.9),
+  dsp('Dipirona', 'Analgésico e Antitérmico Maxalgina 500mg Dipirona 10 Comprimidos', 7.9, 'Maxalgina'), dsp('Secnidazol', 'Secnidazol 1g Genérico EMS 2 Comprimidos', 11.9),
+  dsp('Secnidazol', 'Secnidazol 1g Genérico Medley 4 Comprimidos', 14.9),
+  ros('Advil 400Mg 20Capsulas', 29.9, 'Advil'), ros('Novalgina 1G 10Comprimidos', 22.67, 'Novalgina'), ros('Maxalgina 500Mg 10Comprimidos', 6.9, 'Maxalgina'), ros('Sinvastatina 20Mg 30Comprimidos', 9.9),
+  nis('Advil Extra Alívio 400mg 16 Cápsulas', 27.9, 'Advil'), nis('Novalgina Dipirona 1g 20 comprimidos', 39.9, 'Novalgina'),
+]);
+
 test('farmácia: o número é a dose, e o genérico puro vem antes da associação', async () => {
   const ind = await indice(guardar([
     p('drogariasp', 'Medicamentos > Hidroclorotiazida + Losartana Potássica', 'Losartana Potássica 50mg + Hidroclorotiazida 12,5mg Genérico EMS 30 Comprimidos', 12.9),
