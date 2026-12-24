@@ -82,3 +82,17 @@ const conserva = (n, a, t) => ({
   comida: t.total * (/drenado|vapza|congelad/.test(n) || (t.total <= 270 && a.classe !== 'ovo') ? 1 : 0.6),
 });
 
+/**
+ * Barra e bebida costumam dizer os gramas de proteína no nome ("15g de proteínas 250ml"): vale o que está escrito.
+ * Em garrafa grande não: "10g de proteína 1L" é por copo.
+ */
+function declarada(n, a, t) {
+  if (!(t.total <= 350)) return null;
+  const bebida = t.un === 'ml' || a.classe === 'leite';
+  const dito = /(\d{1,2}(?:[.,]\d+)?) ?g(?:r|ramas?)? (?:de )?(?:[a-z]+ ){0,2}?(?:prot(?:ei?n?i?|einas?)?|whey(?:fit)?)\b/.exec(n)
+    ?? /\bwhey (\d{1,2}) ?g\b/.exec(n) ?? (t.un === 'ml' ? /\b(\d{1,2}) ?g\b/.exec(n) : null);
+  const g = dito && numero(dito[1]);
+  const teor = (g / t.total) * 100;
+  return g && teor >= 3 && teor <= (bebida ? 12 : 40) ? { teor } : null;
+}
+
