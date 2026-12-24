@@ -199,6 +199,9 @@ export function temMarca(l, marca) {
 const SO_ELA = new Set(['leite', 'ovo', 'batata']);
 // e estas não são nome de comida: "creme" não é o de ricota, nem "barra" a de proteína
 const VAGAS = new Set(['creme', 'barra', 'pasta', 'bebida', 'composto', 'complemento', 'semente']);
+const nomeDaComida = (t) => `${palavrasDaComida(t).join(' ')} `;
+const NOMES = ALIMENTOS.map((a) => [nomeDaComida(a.nome), a]);
+
 // "Arroz para Cachorros", ração; já o vinho Gato Negro e o molho para cachorro-quente são de gente
 const PARA_BICHO = /\bracao\b|\b(?:para|p) (?:caes|cao|gatos?|cachorros?(?! quente)|pets?)\b/;
 const PEDE_BICHO = /\b(?:racao|caes|cao|gatos?|cachorros?|pets?|dogs?|cats?|filhotes?|animais|animal)\b/;
