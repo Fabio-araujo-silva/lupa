@@ -23,3 +23,14 @@ const SETORES = {
   dermocosmeticos: 'pele', 'dermocosmeticos/nutricosmeticos': 'vitaminas',
 };
 
+// O site só dá o endereço da categoria, sem acento: "infeccao-urinaria" -> "Infecção urinária"
+const COM_ACENTO = new Map(`acessórios adoçantes água algodão alimentação analgésicos anestésicos antiácidos antialérgicos antiglicêmicos
+  antiparasitário antipsicóticos antissépticos antitérmicos articulações balanças balanço bebê coagulação colágeno colônias compressão contusão contusões convulsão coração
+  cutâneo dentição depilação depilatórios depressão dermatológica digestão disfunção distúrbios diuréticos ejaculação elétricos erétil
+  esterilização flexíveis fórmulas genético geriátricos ginecológica ginecológicos higiênico hormônios inalação infecção infecções
+  íntimas íntimo irritações lápis lenços líquido loção loções má mãos náuseas nootrópicos óleos ortopédicos oxímetro pés pinças pó
+  polivitamínicos pós pressão próstata reposição respiratória termômetros triglicérides úlcera urinária`.split(/\s+/).map((p) => [normalizar(p), p]));
+const TROCAS = {
+  antiinflamatorio: 'anti-inflamatório', antiinflamatorios: 'anti-inflamatórios', antiidade: 'anti-idade', antihipertensivo: 'anti-hipertensivo',
+  gastroinstestinal: 'gastrointestinal', umidecidos: 'umedecidos', umidecidas: 'umedecidas', hiv: 'HIV', c: 'C', d: 'D',
+};
