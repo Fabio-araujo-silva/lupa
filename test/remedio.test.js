@@ -55,3 +55,11 @@ test('tamanho: líquido em ml, creme em g; o que vem depois da barra é dose', (
   };
   for (const [nome, certo] of Object.entries(casos)) assert.equal(tamanho(nome), certo, nome);
 });
+
+test('tamanho: fralda pela quantidade (o kg é o do bebê) e objeto sem ml', () => {
+  assert.equal(tamanho('Fralda Huggies Máxima Proteção G 9 a 12,5kg 92 Unidades'), '92 un');
+  assert.equal(tamanho('Fralda Huggies Little Swimmers Praia e Piscina P/M 11 Fraldas'), '11 un');
+  assert.equal(tamanho('Seringa Descartável 5ml 10 Unidades'), '10 un');
+  assert.equal(tamanho('Mamadeira Avent 260ml'), null);
+  assert.equal(tamanho('Balança Digital 180kg'), null);
+});
