@@ -38,3 +38,10 @@ let classe = null; // a prateleira das próximas regras: é o que "proteína de 
 const ROTULO = { fonte: 'rótulo' };
 const USDA = { fonte: 'USDA' };
 
+/** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
+const POR_PALAVRA = new Map();
+REGRAS.forEach((r, i) => {
+  r.i = i;
+  for (const w of r.chave) POR_PALAVRA.set(w, [...(POR_PALAVRA.get(w) ?? []), r]);
+});
+
