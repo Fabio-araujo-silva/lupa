@@ -189,6 +189,8 @@ export function lerCriterio(consulta, tipo = 'mercado') {
 
   const texto = semMoldura(t.trim());
   if (!texto) return null;
+  // no whey, custo-benefício é o preço da proteína
+  if (custo && /\bwhey\b|\bprote/.test(texto)) return { ordenar: 'nutriente', nutriente: 'proteina', texto, comidas: lerComidas(texto), mercado };
   if (barato || por) return { ordenar: 'unidade', nutriente: null, texto, comidas: [], mercado };
   if (promocao) return { ordenar: 'desconto', nutriente: null, texto, comidas: [], mercado };
   // "café no atacadão": sem critério, mas só naquela loja
