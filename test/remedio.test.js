@@ -115,3 +115,11 @@ test('preço de cada comprimido, e de 100 ml ou 100 g', () => {
   assert.deepEqual(precoUnitarioFarmacia(6, tamanhoFarmacia('Pomada 30g')), { valor: 20, un: '100 g' });
   assert.equal(precoUnitarioFarmacia(6, tamanhoFarmacia('Levonorgestrel 1,5mg 1 Comprimido')), null);
 });
+
+test('família: a quantidade sai da chave, a dose fica', () => {
+  const f = (n) => familiaFarmacia(n, 'EMS');
+  assert.equal(f('Losartana Potássica 50mg Genérico EMS 30 Comprimidos'), f('Losartana Potássica 50mg Genérico EMS 60 Comprimidos Revestidos'));
+  assert.notEqual(f('Losartana Potássica 50mg Genérico EMS 30 Comprimidos'), f('Losartana Potássica 100mg Genérico EMS 30 Comprimidos'));
+  assert.equal(f('Fralda Huggies Máxima Proteção G 92 Unidades'), f('Fralda Huggies Máxima Proteção G 48 Unidades'));
+  assert.notEqual(f('Fralda Huggies Máxima Proteção G 92 Unidades'), f('Fralda Huggies Máxima Proteção XG 82 Unidades'));
+});
