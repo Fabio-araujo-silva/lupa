@@ -43,3 +43,10 @@ test('a dose pedida não muda, nem para sair mais barato', async () => {
   const falta = montar(ind, pedir('Losartana 75mg'));
   assert.deepEqual([falta.drogariasp, falta.rosario, falta.nissei, falta.escolha], [null, null, null, null], 'não tem 75 mg: não achei, em vez de outra dose');
 });
+
+test('sem dose no pedido, vale a mais comum da cidade e a tela pede para conferir', async () => {
+  const ind = await indice(losartanas);
+  const r = montar(ind, pedir('Losartana'));
+  assert.match(r.escolha, /50mg/i);
+  assert.equal(r.confira, 'dose');
+});
