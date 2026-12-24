@@ -436,6 +436,10 @@ crua('contra-file', 'Contrafilé', '206 21.2 0 12.8 0', 'contra contrafile ancho
 crua('paleta', 'Paleta bovina', '141 21 0 5.7 0', 'paleta peixinho', /paleta|peixinho/);
 crua('peito-bovino', 'Peito bovino', '259 17.6 0 20.4 0', 'peito', /peito.*bovin/);
 
+// ---------- leite, iogurte e queijo ----------
+classe = 'leite';
+
+const pote = (id, nome, valores, se, o = {}) => a(id, nome, valores, 'iogurte iogurtes activia danone coalhada skyr yopro', se, o);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
