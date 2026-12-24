@@ -370,7 +370,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       }));
       return { praca: praca.slug, lojas: lista, fontes: ativas.map(descreverFonte) };
     },
-    'POST /api/carrinho/entender': (p, corpo, u) => entenderPedido(corpo.texto, u),
+    'POST /api/carrinho/entender': (p, corpo, u) => entenderPedido(corpo.texto, lerTipo(corpo.tipo), u),
     'POST /api/carrinho/montar': (p, corpo, u) => montar(corpo, u),
     'POST /api/voz/token': (p, c, u) => tokenDeVoz(u),
     'POST /api/praca': async (p, corpo, u) => {
@@ -379,14 +379,15 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       else if (corpo.mercado && corpo.ref) await trocarLoja(db, (await pracaAtual(db)).slug, corpo.mercado, String(corpo.ref));
       else throw erro(400, 'Informe a cidade ou a loja.');
       await cruzarMercados(db, (await pracaAtual(db)).slug); // outra loja na praça: a comparação entre mercados muda
-      indice = null;
+      indices.clear();
       disparar({}); // a loja nova começa a ser acompanhada já
       return estado(u);
     },
     'POST /api/coletar': async (p, corpo, u) => {
       if (config.demo) throw erro(400, 'A demonstração não coleta.');
       soDono(u);
-      disparar({ forcar: Boolean(corpo.forcar) });
+      // o botão da tela coleta as lojas do modo em que a pessoa está; sem tipo, todas
+      disparar({ forcar: Boolean(corpo.forcar), so: TIPOS.includes(corpo.tipo) ? doTipo(corpo.tipo) : null });
       return estado(u);
     },
   };
