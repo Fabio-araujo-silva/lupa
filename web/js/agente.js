@@ -55,7 +55,7 @@ function ilustracao(tipo) {
  * @param {(fonte:number, item:number) => void} o.abrirProduto
  * @param {() => void} o.entrar     login com o Google
  */
-export function criarAgente({ estado, abrirProduto, entrar }) {
+export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   const dialogo = $('#agente');
   const palco = $('#ag-palco');
   const voltar = $('#ag-voltar');
