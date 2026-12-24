@@ -377,7 +377,7 @@ export function interpretarSimples(indice, consulta) {
   if (toks.length > 1) {
     for (let i = 0; i < toks.length; i++) {
       const m = indice.marcas.get(toks[i]) >= 3 ? toks[i] : null;
-      if (!m) continue;
+      if (!m || !toks.some((t, j) => j !== i && /^[a-z]/.test(t))) continue; // "concor 5": o que sobra não diz o que é
       const resto = toks.filter((_, j) => j !== i).join(' ');
       return { modo: 'simples', entendi: `Busca simples: ${frase(resto)}, com ${nomeMarca(m)} primeiro.`, grupos: [{ titulo: titulo(frase(resto)), marca: nomeMarca(m), termos: [resto], evitar: [] }] };
     }
