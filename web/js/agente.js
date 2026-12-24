@@ -801,5 +801,5 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     return linha.qtd;
   }
 
-  return { abrir, fechar: () => dialogo.close(), adicionarProduto };
+  return { abrir, fechar: () => dialogo.close(), adicionarProduto, quantos, pintarBotao };
 }
