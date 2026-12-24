@@ -309,6 +309,12 @@ const REAIS = {
     frango-moido: Filé de Peito de Frango Moído Congelado Copacol 400 g
     sobrecoxa-sem-osso: File de Coxa e Sobrecoxa de Frango Congelada 1,5kg
     coxinha-asa: Coxinha da Asa Temperada Suculentíssimo Seara 1kg
+    meio-asa: Meio da Asa de Frango Congelada Aurora 1kg
+    asa: Asa de Frango Resfriada bandeja 600g
+    passarinho: Frango à Passarinho Congelado Aurora 1kg
+    coxa-sobrecoxa: Coxa Sobrecoxa Frango Copacol Congelada Com Osso 1kg
+    sobrecoxa: Sobrecoxa congelada bandeja Seara 1kg
+    coxa: Coxa de frango congelada Sadia 1kg
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
