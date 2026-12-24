@@ -73,3 +73,13 @@ export function planejar() {
   return tarefas;
 }
 
+export const executar = (fonte, tarefa, cursor, o) =>
+  executarCatalogo({ base: BASE, params: params(fonte), mapear }, tarefa, cursor, o);
+
+export async function buscarAoVivo(fonte, termo) {
+  const out = [];
+  for await (const pg of paginarBusca(BASE, '', { ...params(fonte), query: termo }, { maxPaginas: 1 })) {
+    out.push(...pg.produtos.map(mapear).filter(Boolean));
+  }
+  return out;
+}
