@@ -51,7 +51,7 @@ const PALAVRAS = {
   farmacia: {
     titulo: (cidade) => `Lupa · farmácias em ${cidade}`,
     loja: 'Farmácia',
-    campo: 'novalgna, fralda xg, dor de garganta…',
+    campo: 'novalgna, whey mais barato, dor de garganta…',
     porUnidade: 'Menor preço por unidade',
     mesmoProduto: 'O mesmo produto nas outras farmácias',
     ninguemMenos: 'Nenhuma outra farmácia vende o mesmo código de barras por menos',
