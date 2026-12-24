@@ -26,3 +26,9 @@ const UNIDADES = 'unidades?|unids?|unds?|uns?|fraldas?|absorventes?|lencos?|pres
 const re = (s, f = 'g') => new RegExp(s, f);
 const COLADO = re(`(\\d)(?=(?:${CONTADOS}|${UNIDADES})\\b)`); // "30comprimidos" -> "30 comprimidos"
 
+const LEVE = re(String.raw`\bleve\s*(${N})\s*(kg|g|ml|l|${CONTADOS}|${UNIDADES})?\s*(?:e\s*)?pague\s*(?:apenas\s*|so\s*)?${N}\s*(kg|g|ml|l|${CONTADOS}|${UNIDADES})?\b`, '');
+const CARTELAS = re(String.raw`\b(\d{1,2})\s*(?:x|cartelas?\s*(?:de|com|c/)?|blister(?:e?s)?\s*(?:de|com|c/)?)\s*(\d{1,3})\s*(?:${CONTADOS})\b`, '');
+const MULTIPLO = re(String.raw`\b(\d{1,3})\s*x\s*(${N})\s*(kg|g|gr|ml|l)\b`, '');
+const SOMA = re(String.raw`(?<![\d.,])(\d{1,3})\s*\+\s*(\d{1,3})\s*(?:${CONTADOS})\b`, '');
+// "21 comprimidos revestidos + 7 comprimidos"
+const PARTES = re(String.raw`(?<![\d.,/])(\d{1,3}) (?:${CONTADOS})(?: [a-z]+){0,2} \+ (\d{1,3}) (?:${CONTADOS})\b`, '');
