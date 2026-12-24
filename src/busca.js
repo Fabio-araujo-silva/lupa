@@ -141,6 +141,18 @@ function lerTermo(termo, tipo) {
 
 const numeros = new Map(); // "5kg" -> a expressão que o acha em "5kg" e em "5 Kg"
 const POR_EXTENSO = { kg: 'k(?:gs?|ilos?)?(?![a-z])', g: 'g(?:rs?|ramas?)?(?![a-z])', l: 'l(?:ts?|itros?)?(?![a-z])' };
+function temNumero(nome, t) {
+  let r = numeros.get(t);
+  if (!r) {
+    const [, n, un] = /^([\d.,]+)(.*)$/.exec(t);
+    // "2000" também está escrito "2.000"
+    const escrito = n.replace(/^(\d{1,3})[.,]?(\d{3})$/, '$1[.,]?$2').replace(/(\d)[.,](\d)/g, '$1[.,]$2');
+    if (numeros.size > 500) numeros.clear();
+    // sem unidade no pedido vale qualquer uma: "arroz 5" acha "5kg", mas nem "50" nem "2,5"
+    numeros.set(t, (r = new RegExp(`(?:^| )${escrito}(?![\\d.,]) ?${POR_EXTENSO[un] || un}`)));
+  }
+  return r.test(nome);
+}
 
 function pontosDoTermo(l, termo, toks, tipo) {
   if (contemFrase(l.n, termo)) {
