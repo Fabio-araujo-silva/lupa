@@ -55,6 +55,16 @@ const analgesicos = () => guardar([
   nis('Advil Extra Alívio 400mg 16 Cápsulas', 27.9, 'Advil'), nis('Novalgina Dipirona 1g 20 comprimidos', 39.9, 'Novalgina'),
 ]);
 
+test('farmácia: as outras marcas do remédio são as da mesma substância', async () => {
+  const ind = await indice(analgesicos(), 'farmacia');
+  const advil = achar(ind, 'advil');
+  assert.equal(advil.filter((n) => /Advil/.test(n)).length, 3, 'o Advil das três farmácias');
+  assert.ok(advil.slice(0, 3).every((n) => /Advil/.test(n)), 'a marca pedida vem primeiro');
+  assert.ok(advil.some((n) => /Alivium/.test(n)));
+  assert.ok(!advil.some((n) => /Dipirona|Maxalgina|Secnidazol/.test(n)), 'dipirona não é outra marca de Advil');
+  assert.match(interpretarSimples(ind, 'advil').entendi, /outras marcas de ibuprofeno/);
+});
+
 test('farmácia: "30Comprimidos" colado é achado por "30 comprimidos"', async () => {
   const ind = await indice(analgesicos(), 'farmacia');
   assert.deepEqual(achar(ind, 'sinvastatina 20mg 30 comprimidos'), ['Sinvastatina 20Mg 30Comprimidos']);
