@@ -118,3 +118,21 @@ async function gravarComida() {
 const buscar = (q, extra = '') => pedir('GET', `/api/busca?tipo=mercado&q=${encodeURIComponent(q)}${extra}`);
 const nomesDe = (g) => g.itens.map((c) => c.nome);
 
+test('"proteína por kg mais barata": só os itens, cada um com o preço do quilo da proteína, e sem IA', async () => {
+  await gravarComida();
+  const r = await buscar('proteína por kg mais barato da cidade');
+  assert.equal(r.modo, 'criterio');
+  assert.deepEqual([r.criterio.ordenar, r.criterio.nutriente, r.criterio.rotulo], ['nutriente', 'proteina', 'Proteína mais barata']);
+  assert.match(r.entendi, /1 kg da proteína .* e não 1 kg da comida/);
+  assert.match(r.nota, /estimativa/);
+  assert.equal(r.recusada, null, 'não pede login nem gasta IA');
+  const [top] = r.grupos;
+  assert.equal(top.titulo, 'Proteína mais barata da cidade');
+  assert.deepEqual(nomesDe(top).slice(0, 2), ['Feijão Preto Vasconcelos 1kg', 'Fígado de Frango Congelado Perdigão 1kg']);
+  assert.deepEqual(top.itens.map((c) => c.nutri.valor), top.itens.map((c) => c.nutri.valor).sort((a, b) => a - b));
+  const f = top.itens[0];
+  assert.deepEqual([f.preco, f.unit.valor, f.nutri.valor, f.nutri.un, f.nutri.gramas], [5.99, 5.99, 28.12, 'kg', 213], 'o quilo do feijão e o quilo da proteína são contas diferentes');
+  assert.equal(r.grupos.flatMap(nomesDe).filter((n) => n.startsWith('Feijão Preto')).length, 1, 'o mesmo código de barras em duas lojas é um item só');
+  assert.equal(r.total, r.grupos.reduce((s, g) => s + g.total, 0));
+});
+
