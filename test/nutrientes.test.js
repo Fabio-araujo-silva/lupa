@@ -1,0 +1,30 @@
+// O preço do quilo da PROTEÍNA, que não é o do quilo da comida: as contas, uma a uma, com produtos reais.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { comidaDe, ehFonte, NUTRIENTES, precoDoNutriente } from '../src/nutrientes.js';
+import { ALIMENTOS } from '../src/alimentos.js';
+import { extrairGramatura, precoUnitario } from '../src/gramatura.js';
+import { normalizar } from '../src/texto.js';
+
+/** Uma linha do índice, como a busca a monta: o preço por quilo já vem calculado do nome. */
+function linha(nome, preco, extra = {}) {
+  const u = precoUnitario(preco, extrairGramatura(nome));
+  return { n: normalizar(nome), c: 'mercearia', s: 'carnes', preco, unit: u?.valor ?? null, un: u?.un ?? null, ...extra };
+}
+const proteina = (nome, preco, extra) => precoDoNutriente(linha(nome, preco, extra), 'proteina');
+const perto = (v, esperado, folga = 0.01) => assert.ok(Math.abs(v - esperado) <= esperado * folga, `${v} devia ser perto de ${esperado}`);
+/** Quantos gramas de comida (sem osso, casca e líquido) há na embalagem. */
+const comida = (nome, extra) => Math.round(comidaDe(linha(nome, 10, extra)).comida);
+
+test('o quilo da proteína não é o quilo da comida', () => {
+  // 1 kg de feijão preto custa R$ 5,99 e tem 213 g de proteína: o quilo da PROTEÍNA sai por R$ 28,12
+  const f = proteina('Feijão preto Vasconcelos 1kg', 5.99);
+  perto(f.gramas, 213);
+  perto(f.valor, 28.12);
+  assert.notEqual(Math.round(f.valor), 6);
+  // o frango custa 3 vezes o feijão por quilo de comida, e a conta por proteína é outra
+  const p = proteina('Filé de Peito de Frango Congelado Aurora 1kg', 21.9);
+  assert.ok(p.valor > 80 && p.valor < 130, `${p.valor}`);
+});
+
