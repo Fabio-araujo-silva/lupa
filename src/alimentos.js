@@ -65,6 +65,8 @@ barra('barra-max-crisp', '415 34.1 36 19 -', /^barra.*\bmax\b.*44 ?g/);
 barra('barra-max', '- 29.3 - - -', /^barra.*\b(?:max titanium|doutor bar milk)\b/, { rica: true });
 barra('barra-integralmedica', '427 26.7 44 18 -', /^barra.*(?:integralmedica|crisp bar)/);
 barra('barra-charge', '436 24.4 33 22 -', /^barra.*\bcharge\b/);
+barra('barra-caramel', '367 22.2 29 20 8.9', /^barra.*nutrata.*caramel/);
+barra('barra-yopro', '416 27.3 27 20 9', /^barra.*yopro/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
