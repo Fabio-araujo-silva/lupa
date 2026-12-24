@@ -284,6 +284,12 @@ const REAIS = {
     calabresa: Linguiça Calabresa Defumada Aurora 400g
     linguica: Linguiça Toscana Perdigão Na Brasa 500g
     salsicha-lata: Salsicha Viena Anglo 180g Lata
+    salsicha: Salsicha Hot Dog Nobre 2,5kg
+    bacon: Bacon em fatias 250g Perdigão
+    presunto: Presunto cozido fatiado Perdigão 200g
+    apresuntado: Apresuntado Frimesa Fatiado 200g
+    mortadela: Mortadela Sadilar Familiar 1kg
+    salame: Salame Sweet Chili Salamito Sadia 36g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
