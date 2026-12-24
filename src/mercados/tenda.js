@@ -129,14 +129,14 @@ export async function executar(fonte, tarefa, cursor, { prazo, aoLote, acompanha
   if (tarefa.tipo === 'acompanhar') {
     const lista = cursor?.lista ?? ((await acompanhar?.()) || []).slice(0, MAX_ACOMPANHAR).map((x) => x.token);
     let i = cursor?.i ?? 0;
-    let erros = 0;
+    let erros = 0, detalhe;
     while (i < lista.length) {
       try {
         const p = await getJson(`${API}/public/store/product/${encodeURIComponent(lista[i])}`, { intervalo: INTERVALO, tentativas: 2 });
         const reg = mapear(p, fonte.ref, '');
         if (reg) await aoLote([reg]);
       } catch (e) {
-        if (e.status !== 404 && e.status !== 400) erros++;
+        if (e.status !== 404 && e.status !== 400) { erros++; detalhe = e.message; }
       }
       i++;
       if (Date.now() >= prazo && i < lista.length) return { cursor: { lista, i }, paginas: i - (cursor?.i ?? 0), erros };
