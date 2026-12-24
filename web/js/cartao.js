@@ -171,6 +171,12 @@ export function pintarMais(b, n) {
   b.setAttribute('aria-label', `${n ? `${n} no carrinho. Pôr mais um` : 'Pôr no carrinho'}: ${b.title}`);
 }
 
+function botaoMais(c, n) {
+  const b = h('button', { class: 'mais', type: 'button', title: c.nome, 'data-mais': c.id });
+  pintarMais(b, n);
+  return b;
+}
+
 /** Uma dica só, a mais útil: embalagem menor, comparação com os outros mercados ou preço de atacado. */
 function dica(c) {
   if (c.reduflacao) return h('span', { class: 'pista', 'data-tom': 'encolheu', title: 'A embalagem ficou menor' }, icone('encolheu'), `encolheu ${pct(c.reduflacao.variacao)}`);
