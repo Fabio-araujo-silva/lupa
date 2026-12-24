@@ -284,9 +284,14 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     if (!it) return;
     if (r.acao === 'remover') s.itens = s.itens.filter((x) => x.id !== p.item);
     else if (r.acao === 'ajustar') {
-      if (r.marca) it.marca = r.marca;
       if (r.termos?.length) it.termos = r.termos;
-      if (r.evitar?.length) it.evitar = [...new Set([...(it.evitar || []), ...r.evitar])];
+      if (s.tipo === 'farmacia') { // vale como veio: "pode ser o genérico" tira a marca, "é o XR" deixa de evitar o XR
+        it.marca = r.marca || null;
+        it.evitar = r.evitar || [];
+      } else {
+        if (r.marca) it.marca = r.marca;
+        if (r.evitar?.length) it.evitar = [...new Set([...(it.evitar || []), ...r.evitar])];
+      }
     }
   }
 
