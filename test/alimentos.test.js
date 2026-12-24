@@ -150,6 +150,14 @@ const REAIS = {
     mussarela: Queijo Mussarela Monte Castelo 0.5 Kg
     queijo-prato: Queijo Prato Ipanema Fatiado 200g
   `,
+  'grãos': `
+    pts: Proteína de Soja Texturizada para Carne Camil 400g
+    soja: Soja Grao Siamar 500g
+    soja-po: Leite de Soja em Pó Natu's 500g
+    farinha-soja: Farinha de Soja Mais Vita 400g
+    tofu: Tofu Orgânico Ecobras 250g
+    feijoada: Feijoada Bordon 830g
+  `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
 
