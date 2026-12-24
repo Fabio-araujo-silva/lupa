@@ -378,6 +378,8 @@ crua('jerked-suino', 'Jerked suíno', '105 16 0 4.5 0', 'jerked', /jerked.*suin/
 crua('suina-moida', 'Carne suína moída', '263 16.9 0 21.2 0', 'moida', /suin.*moida|moida.*suin/, { ...USDA });
 crua('pe-suino', 'Pé suíno', '305 15.8 0 26.3 0', 'pe pes', /^pes? suin/, { com: 0.26, fraca: true, ...USDA });
 crua('orelha-suina', 'Orelha suína', '258 18.5 0 19.9 0', 'orelha', /orelha.*suin/, { com: 0.95, fraca: true });
+crua('rabo-suino', 'Rabo suíno', '377 15.6 0 34.5 0', 'rabo', /rabo.*suin/, { com: 0.68, fraca: true });
+crua('joelho-suino', 'Joelho suíno', '245 17.4 0 18.9 0', 'joelho', /joelho/, { com: 0.5, ...USDA });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
