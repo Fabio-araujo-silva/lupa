@@ -164,12 +164,15 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
   const diretos = new Map();
   const votos = new Map();
   for (const l of indice.linhas) {
-    let p = 0;
-    for (const { t, toks } of termos) { const x = pontosDoTermo(l, t, toks); if (x > p) p = x; }
-    if (p > 0 && !ruim(l)) {
-      diretos.set(l, p);
-      if (l.fina) votos.set(l.k, (votos.get(l.k) || 0) + 1);
+    let p = 0, peloNome = false;
+    for (const { t, toks, doses } of termos) {
+      const x = pontosDoTermo(l, t, toks, indice.tipo);
+      if (x > 0) peloNome = true;
+      if (x > p && (!doses || temDoses(l, doses))) p = x;
     }
+    if (!peloNome || ruim(l)) continue;
+    if (p > 0) diretos.set(l, p);
+    if (l.fina) votos.set(l.k, (votos.get(l.k) || 0) + 1); // a categoria é do remédio, em qualquer dose
   }
   // 2) categorias em que a maioria casa: os demais produtos delas são do mesmo tipo
   const dominantes = new Set();
