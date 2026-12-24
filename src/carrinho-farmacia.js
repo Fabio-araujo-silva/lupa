@@ -25,3 +25,8 @@ const estrito = (l) => setor(l) === 'medicamentos' || setor(l) === 'vitaminas';
 const linhaDe = (indice, x) => (indice.porChave ??= new Map(indice.linhas.map((l) => [`${l.fonte}-${l.item}`, l]))).get(`${x.fonte}-${x.item}`);
 const tamanhoDe = (r) => (r.total ? { v: r.total, u: r.un } : null);
 
+// quem pede "comprimido" aceita cápsula, e as farmácias chamam o mesmo produto ora de um, ora de outro
+const formaDe = (r) => (r.forma === 'capsula' ? 'comprimido' : r.forma);
+const INFANTIL = /\b(?:infantil|pediatric[oa]|bebe|baby|criancas?|kids|junior)\b/;
+const FRALDA = /\bfraldas?\b/;
+const DE_ADULTO = /\b(?:geriatric|adult|idos|incontinencia|bigfral|plenitud|tena\b)/;
