@@ -9,6 +9,7 @@
 
 import { transacao } from './banco.js';
 import { doTipo, tipoDe } from './mercados/index.js';
+import { dosesSeNegam, lerRemedio } from './remedio.js';
 
 export const MENOR = 1;      // nenhum outro mercado vende mais barato (empate conta)
 export const MAIS_CARO = -1; // há outro mercado vendendo o mesmo produto por menos
@@ -27,9 +28,11 @@ const RAZAO_FARMACIA = 6;
 const FOLGA_GRAMATURA = 0.12;
 const EMPATE = 0.004;
 
-/** Dá para comparar o preço de `a` com o de `b`? Os dois têm { mercado, preco, gramTotal, gramUn }. */
+/** Dá para comparar o preço de `a` com o de `b`? Os dois têm { mercado, preco, gramTotal, gramUn } e, na farmácia, o nome. */
 export function comparavel(a, b) {
   if (!(a.preco > 0) || !(b.preco > 0)) return false;
+  // o mesmo código de barras no Brasart de 160 mg e no de 80 mg é cadastro errado
+  if (a.nome && b.nome && tipoDe(a.mercado) === 'farmacia' && dosesSeNegam(lerRemedio(a.nome), lerRemedio(b.nome))) return false;
   const conferido = a.gramTotal > 0 && b.gramTotal > 0 && a.gramUn === b.gramUn;
   if (conferido && Math.abs(a.gramTotal - b.gramTotal) / Math.max(a.gramTotal, b.gramTotal) > FOLGA_GRAMATURA) return false;
   const razao = a.preco > b.preco ? a.preco / b.preco : b.preco / a.preco;
