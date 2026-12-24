@@ -205,6 +205,8 @@ a('castanha-caju', 'Castanha-de-caju', '570 17.7 29.1 46.3 3.7', 'castanha', /^c
 a('amendoa', 'Amêndoa', '581 18.6 29.5 47.3 11.6', 'amendoa amendoas', /^amendoas?\b/, { un: 'g' });
 a('nozes', 'Nozes', '620 14 18.4 59.4 7.2', 'nozes noz', /^noz(?:es)?\b/, { un: 'g', nao: /moscada/ });
 a('chia', 'Chia', '486 16.5 42.1 30.7 34.4', 'chia', /^(?:semente (?:de )?)?chia\b/, { un: 'g', ...USDA });
+a('linhaca', 'Linhaça', '495 14.1 43.3 32.3 33.5', 'linhaca', /^(?:semente (?:de )?)?linhaca|^farinha de linhaca/, { un: 'g' });
+a('gergelim', 'Gergelim', '584 21.2 21.6 50.4 11.9', 'gergelim', /^(?:semente (?:de )?)?gergelim/, { un: 'g' });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
