@@ -324,6 +324,8 @@ crua('saithe-posta', 'Saithe em posta', '85 18.3 0 1.3 0', 'saithe', /posta.*sai
 crua('saithe', 'Saithe', '85 18.3 0 1.3 0', 'saithe', /\bsaithe\b/, { ...ROTULO });
 crua('mapara', 'Filé de mapará', '- 12.8 0 17.2 0', 'mapara', /\bmapara\b/, { ...ROTULO });
 crua('pescada-espalmada', 'Pescada espalmada', '76 15.5 0 1.1 0', 'pescada', /pescada.*espalmad/, { com: 0.75 });
+crua('pescada', 'Filé de pescada', '107 16.7 0 4 0', 'pescada', /pescada/);
+crua('cacao-peixe', 'Cação', '49 10.5 0 0.8 0', 'cacao', /\bcacao\b.*(?:post|pedaco|peixe|congelado)|peixe cacao/, { com: 0.76, setor: 'carnes frios' });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
