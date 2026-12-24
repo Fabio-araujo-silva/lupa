@@ -27,3 +27,9 @@ test('o estado diz o tipo de cada loja e traz os números dos dois modos', async
   assert.deepEqual(e.fontes.filter((f) => f.tipo === 'farmacia').map((f) => f.mercado), FARMACIAS);
   assert.deepEqual([e.resumos.mercado.lojas, e.resumos.farmacia.lojas], [4, 3]);
 });
+
+test('"Coletar agora" vale para as lojas do modo da tela; sem dizer o modo, para todas', async () => {
+  await pedir('POST', '/api/coletar', { forcar: true, tipo: 'farmacia' });
+  await pedir('POST', '/api/coletar', { forcar: true });
+  assert.deepEqual(pedidos, [{ forcar: true, so: FARMACIAS }, { forcar: true, so: null }]);
+});
