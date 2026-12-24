@@ -518,6 +518,8 @@ a('arroz', 'Arroz', '358 7.2 78.8 0.3 1.6', 'arroz', /^arroz/, { un: 'g', nao: /
 a('canjica', 'Canjica', '358 7.2 78.1 1 5.5', 'canjica', /^canjica/, { un: 'g', nao: /vapza|cozida|doce/ });
 a('acucar', 'Açúcar', '387 0.3 99.5 0 0', 'acucar', /^acucar/, { un: 'g', nao: /baunilha|confeit|light|impalpavel|colorido|mascarado/ });
 a('oleo', 'Óleo vegetal', '884 0 0 100 0', 'oleo', /^oleo (?:de )?(?:soja|girassol|milho|canola|algodao)/, { un: 'ml', densidade: 0.92, nao: /ozonizado/ });
+a('azeite', 'Azeite', '884 0 0 100 0', 'azeite', /^azeite/, { un: 'ml', densidade: 0.92, nao: /dende|composto/ });
+
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
