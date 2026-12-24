@@ -11,3 +11,10 @@ import { palavras, setorDe } from './texto.js';
 import { nomeSemMedidas } from './remedio.js';
 import { MERCADOS } from './mercados/index.js';
 
+const LIGACAO = new Set('de da do das dos e com c para p em a o ao x'.split(' '));
+// o sal e a água da molécula não mudam o nome do remédio ("Cloridrato de Tansulosina" = "Tansulosina")
+const SAIS = new Set(('succinato tartarato hemitartarato bitartarato maleato besilato mesilato dimesilato cloridrato dicloridrato bromidrato hidrobrometo '
+  + 'hemifumarato fumarato fosfato difosfato sulfato hemissulfato nitrato mononitrato dinitrato citrato acetato valerato dipropionato propionato butirato furoato '
+  + 'decanoato enantato undecilato cipionato oxalato pamoato lactato gliconato sodico sodica dissodico dissodica potassico potassica calcica calcico magnesico magnesica '
+  + 'benzoato fendizoato isetionato mucato trometamina trometamol dietilamonio monoidratado monoidratada hemi sesqui di diidratado diidratada tri hidratado hidratada anidro anidra micronizado micronizada '
+  + 'medoxomila cilexetila etexilato extrato seco').split(' '));
