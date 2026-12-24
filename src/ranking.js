@@ -37,3 +37,5 @@ const PODE_TER_LACTOSE = new Set(['leite', 'suplemento', 'embutido']);
 /** O rótulo anuncia que não tem: "zero açúcar", "sem adição de sal". */
 const anunciaSem = (n, w) => new RegExp(`\\b(?:sem|zero|livre de) (?:adicao de )?${w}`).test(n) || (w === 'acucar' && /\bdiet\b|\bzero\b(?! (?:lac|gord))/.test(n));
 
+const temPalavra = (texto, w) => (w.length > 3 ? contemPrefixo(texto, w) : contemFrase(texto, w)); // "pé" não é "peito"
+
