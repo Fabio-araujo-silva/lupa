@@ -22,10 +22,11 @@ npm start          # http://127.0.0.1:4141
 Ou dê dois cliques em `iniciar.bat`.
 
 Com o servidor ligado, a coleta roda uma vez por dia, a partir das 6h, em pedaços que continuam de onde
-pararam (se o PC desligar no meio, ela retoma). Uma coleta completa dos três mercados leva uns 30 minutos. O histórico só se forma se o servidor ficar ligado: dá para pô-lo no
-Agendador de Tarefas do Windows ("ao fazer logon", rodando o `iniciar.bat`), mas isso não vem configurado.
+pararam (se o PC desligar no meio, ela retoma). A primeira coleta de todas as lojas leva uns 30 minutos; as
+seguintes, menos. O histórico só se forma se o servidor ficar ligado: dá para pô-lo no Agendador de Tarefas do
+Windows ("ao fazer logon", rodando o `iniciar.bat`), mas isso não vem configurado.
 
-- `node coletar.js`: coleta uma vez e sai.
+- `node coletar.js`: coleta uma vez e sai (`--so=rosario,nissei` limita às lojas citadas).
 - `npm run demo`: abre com 120 dias de histórico **simulado** (banco separado em `dados/pg-demo`, faixa "SIMULADO" na tela).
   Use `LUPA_PORTA=4142` para rodar ao lado do servidor real.
 - `npm test`: os testes (57).
