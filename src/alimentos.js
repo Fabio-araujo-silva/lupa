@@ -169,6 +169,8 @@ a('feijoada', 'Feijoada pronta', '104 6.3 5.4 6.2 -', 'feijoada', /^feijoada/, {
 a('feijao-vapza', 'Feijão pronto', '95 5.3 - - -', 'feijao', /^feijao.*vapza/, { un: 'g', grupo: 'feijao-pronto', ...ROTULO });
 a('feijao-pronto', 'Feijão pronto', '74 3.3 10 1 4.1', 'feijao', /^feijao.*(?:pronto|vapza|cozido|fugini|bonare|temperad)/, { un: 'g', ...ROTULO });
 fora('feijao', /^feijao.*(?:tropeiro|broto de)|feijao (?:bacon|e carne)/);
+a('feijao-preto', 'Feijão preto', '324 21.3 58.8 1.2 21.8', 'feijao', /^feijao.*preto/, { un: 'g' });
+a('feijao-carioca', 'Feijão carioca', '329 20 61.2 1.3 18.4', 'feijao', /^feijao.*cario/, { un: 'g' });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
