@@ -167,10 +167,11 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
     const pool = doMercado(c).filter((l) => l !== escolha).slice(0, ALTERNATIVAS);
     const vistos = new Set([escolha, ...pool]);
     // substituto fica no setor do item (carne troca por carne, nunca por produto de limpeza)
-    const setores = new Set([...c.values()].flat().map((l) => setorDe(l.c)));
-    const subst = it.parecidos?.length
-      ? doMercado(candidatos(indice, { termos: it.parecidos, evitar: it.evitar, tamanho: it.tamanho }, vetoDe(vetoParecidos, it)))
-        .filter((l) => !vistos.has(l) && (!setores.size || setores.has(setorDe(l.c)))).slice(0, ALTERNATIVAS)
+    const setores = new Set([...c.values()].flat().map((l) => setorDe(l.c, indice.tipo)));
+    const outro = substituto(it);
+    const subst = outro
+      ? doMercado(candidatos(indice, outro, vetoDe(vetoParecidos, it)))
+        .filter((l) => !vistos.has(l) && (!setores.size || setores.has(setorDe(l.c, indice.tipo)))).slice(0, ALTERNATIVAS)
       : [];
     const alternativas = [...pool.map((l) => ({ l, tipo: 'mesmo' })), ...subst.map((l) => ({ l, tipo: 'parecido' }))];
     const qtd = qtdDe(it);
