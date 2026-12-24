@@ -94,6 +94,12 @@ const REAIS = {
     ensure: Suplemento Adulto Ensure Pó Sabor Baunilha 400g
     nutridrink-senior: Suplemento Alimentar Nutridrink Protein Senior Chocolate 750g
     nutridrink-protein: Suplemento Danone Nutridrink Protein Pó sem Sabor 350g
+    suprasenior: Suplemento Alimentar Proteico Supravit Nutri Diabetics Baunilha Suprasenior 400g
+    nutren-senior-pronto: Complemento Alimentar Nutren Senior Chocolate Zero Lactose 200ml
+    nutren-control-pronto: Bebida Nutricional Nutren Control Café com Leite 200mL
+    ensure-pronto: Ensure Plus Advance 220ml Sabor Baunilha
+    albumina: Albumina Naturovos Natural 500g
+    caseina: Caseína Micelar Probiótica Chocolate 900g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
