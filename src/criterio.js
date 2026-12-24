@@ -77,3 +77,4 @@ const PRATELEIRAS = [
   [/\bmagr[oa]s?\b/g, { magra: true, rotulo: 'magra', adjetivo: true }],
 ];
 
+const NEGA = /\b(?:sem ser|sem|zero|exceto|menos|tirando|fora|(?:que )?nao (?:seja[m]?|tenha[m]?|e|sao)) (.+)$/;
