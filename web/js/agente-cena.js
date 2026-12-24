@@ -89,7 +89,7 @@ export function cenaLendo(texto, { textos = ['Lendo o seu pedido…', 'Separando
   const status = h('div', { class: 'ag-status', role: 'status' });
   const barra = h('div', { class: 'ag-barra' }, h('i'));
   const el = h('div', { class: 'ag-cena' }, papel, status, barra);
-  const frases = revezar(status, ['Lendo o seu pedido…', 'Separando os itens…', 'Pensando nas quantidades…', 'Vendo o que vale perguntar…', diz('traduzindo')]);
+  const frases = revezar(status, textos);
   const prog = progresso(barra);
   return { el, pronto: async () => { prog.fim(); frases.trocar('Entendi!'); await espera(350); }, parar: () => { frases.parar(); prog.parar(); } };
 }
