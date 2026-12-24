@@ -534,6 +534,11 @@ function abrirProduto(id, { empurrar = true } = {}) {
 }
 
 lista.addEventListener('click', (ev) => {
+  const mais = ev.target.closest('button.mais');
+  if (mais) {
+    agente.adicionarProduto(st.cartoes.get(mais.dataset.mais));
+    return;
+  }
   const a = ev.target.closest('a.abre');
   if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) return;
   ev.preventDefault();
