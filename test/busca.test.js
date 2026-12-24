@@ -40,3 +40,18 @@ test('mercado: o peso com espaço, com vírgula ou sem a unidade', async () => {
   assert.ok(achar(ind, 'arroz 5').includes('Arroz Agulhinha Tipo 1 Camil 5kg'));
   assert.equal(achar(ind, 'suco uva 1,5l')[0], 'Suco de Uva Integral Aurora 1,5L');
 });
+
+test('farmácia: o número é a dose, e o genérico puro vem antes da associação', async () => {
+  const ind = await indice(guardar([
+    p('drogariasp', 'Medicamentos > Hidroclorotiazida + Losartana Potássica', 'Losartana Potássica 50mg + Hidroclorotiazida 12,5mg Genérico EMS 30 Comprimidos', 12.9),
+    p('drogariasp', 'Medicamentos > Losartana Potássica', 'Losartana Potássica 50mg Genérico EMS 30 Comprimidos', 3.99),
+    p('drogariasp', 'Medicamentos > Losartana Potássica', 'Losartana Potássica 100mg Genérico EMS 30 Comprimidos', 9.99),
+    p('rosario', 'Medicamentos > Anti-hipertensivo', 'Concor 5Mg 30Comprimidos', 79.89), p('rosario', 'Curativos e aparelhos > Curativo', 'Gaze Estéril 5 Unidades', 1.9),
+    p('drogariasp', 'Vitaminas e suplementos > Vitamina D', 'DPrev Vitamina D 2.000UI 30 Comprimidos', 37.9),
+  ]), 'farmacia');
+  const losartana = achar(ind, 'losartana 50');
+  assert.equal(losartana[0], 'Losartana Potássica 50mg Genérico EMS 30 Comprimidos');
+  assert.ok(!losartana.some((n) => /100mg/.test(n)));
+  assert.deepEqual(achar(ind, 'concor 5'), ['Concor 5Mg 30Comprimidos'], 'e não a gaze com 5');
+  assert.equal(achar(ind, 'vitamina d 2000')[0], 'DPrev Vitamina D 2.000UI 30 Comprimidos', '"2000" é o "2.000" do nome');
+});
