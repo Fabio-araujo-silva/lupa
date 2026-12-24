@@ -258,6 +258,8 @@ a('salsicha-lata', 'Salsicha em lata', '80 8.8 - - -', 'salsicha salsichas', /^s
 a('salsicha', 'Salsicha', '229 12 2.6 19 -', 'salsicha salsichas salsichao', /^salsich/, { un: 'g', ...ROTULO });
 a('bacon', 'Bacon', '417 12 0 41 -', 'bacon', /^bacon\b/, { un: 'g', setor: 'carnes frios outros', ...ROTULO });
 fora('presunto', /presunto (?:cru|serrano|parma|iberico|royale)|^(?!presunto|pate)/);
+a('presunto', 'Presunto', '94 14.3 2.1 2.7 0', 'presunto', /^presunto/, { un: 'g' });
+a('apresuntado', 'Apresuntado', '129 13 2.9 6.7 0', 'apresuntado', /^apresuntado/, { un: 'g' });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
