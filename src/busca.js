@@ -235,6 +235,8 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
   const termos = (grupo.termos || []).map((t) => lerTermo(t, indice.tipo)).filter((x) => x.t);
   const evitar = (grupo.evitar || []).map(normalizar).filter(Boolean);
   const ruim = (l) => evitar.some((e) => contemFrase(l.n, e));
+  const ditas = indice.tipo !== 'farmacia' && termos.length === 1 ? comidasDitas(termos[0].t) : null;
+  const ehDita = (l) => ditas !== null && ditas.has(alimentoDaLinha(l));
 
   // 1) quem casa direto com o tipo de produto
   const diretos = new Map();
