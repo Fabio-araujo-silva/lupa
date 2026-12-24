@@ -145,3 +145,79 @@ function doProduto(indice, item, base) {
   return { ...ref, termos: [comoTermo(ref.comercial || ref.substancia || nome)], parecidos: ref.substancia && doses?.length ? [comoTermo(ref.substancia)] : [] };
 }
 
+/**
+ * O que não pode mudar neste item.
+ * @returns {{ estrito, doses, rotulo, incerta, forma, prolongada, variantes, tamanho, substancia, comercial, infantil, produto, confira, exige?, pedido?, termos?, parecidos? }}
+ *   null em doses, forma, prolongada ou infantil = tanto faz; doses [] = o nome não diz, compara-se o rótulo.
+ *   `confira`: 'dose' (a pessoa não disse e há mais de uma), 'liberacao' (existe a comum e a prolongada) ou null
+ */
+export function referencia(indice, item, veto = null) {
+  const sumiu = (nome) => ({ nome, n: normalizar(nome), c: 'medicamentos', p: null, disp: 0 }); // a compra passada só guardou o nome
+  const base = (item.antes && (linhaDe(indice, item.antes) || sumiu(item.antes.nome || ''))) || (item.fixo && linhaDe(indice, item.fixo));
+  if (base) return doProduto(indice, item, base);
+
+  const titulo = item.titulo || '';
+  const n = normalizar(titulo);
+  const lido = lerRemedio(titulo);
+  const variantes = { ...lerVariantes(titulo), publico: publico(n) };
+  const pedido = tamanhoDe(lerRemedio(item.tamanho || '')) || tamanhoDe(lido);
+  // a dose está no título ou, depois de uma pergunta ("é a de 50mg?"), nos termos
+  const nosTermos = (item.termos || []).map((t) => separarDose(t).doses).filter((d) => d.length);
+  const pedidas = lido.doses.length && (!nosTermos.length || nosTermos.some((d) => iguais(d, lido.doses))) ? [lido.doses] : nosTermos;
+  const comum = {
+    estrito: false, doses: pedidas.length === 1 ? pedidas[0] : null, forma: null, prolongada: null, infantil: null, substancia: null, comercial: null, produto: null, confira: null,
+    variantes, exige: ['tam', 'fps'].filter((k) => variantes[k].length), tamanho: pedido, pedido,
+  };
+
+  const casaram = procurar(indice, item, veto).filter(({ l }) => variantesBatem(variantes, variantesDe(l)));
+  const daMarca = item.marca ? casaram.filter((x) => x.faixa === 1) : [];
+  const todas = (daMarca.length ? daMarca : casaram).map((x) => x.l);
+  let linhas = todas.filter(estrito);
+  if (linhas.length * 2 <= todas.length) return comum;
+
+  /** Fica só com estas, se houver alguma. */
+  const so = (f) => { const x = linhas.filter(f); if (x.length) linhas = x; return x.length > 0; };
+  const { de, marcaDe, doNome, comercial, rotulo, rotuloDe } = principiosDe(indice);
+
+  // 1) de que remédio se fala: a substância escrita, a marca escrita ou, sem nenhuma, a mais comum entre os achados
+  const infantil = INFANTIL.test(n);
+  const separou = so((l) => INFANTIL.test(l.n) === infantil);
+  const substancia = doNome(titulo)?.chave, marca = comercial(titulo), dito = rotulo(titulo);
+  const pelaSubstancia = !!substancia && so((l) => de(l) === substancia);
+  // "Dorflex" é o comum, não o Max; "Naridrin 12 horas" é só esse
+  const pelaMarca = !!dito && (so((l) => rotuloDe(l) === dito) || so((l) => { const ws = rotuloDe(l).split(' '); return dito.split(' ').every((w) => ws.includes(w)); }) || (!!marca && so((l) => marcaDe(l) === marca)));
+  if (!pelaSubstancia && !pelaMarca) { const s = eleger(linhas, de); if (s) so((l) => de(l) === s); }
+
+  // 2) em que forma, dose e liberação
+  const pedida = formaDe(lido);
+  linhas = linhas.filter((l) => { const r = remedioDe(l); return (!pedida || !r.forma || formaDe(r) === pedida) && (!lido.prolongada || r.prolongada); });
+  const falta = { ...comum, estrito: true, doses: pedidas[0] ?? ['?'] }; // ninguém tem o que foi pedido
+  if (pedidas.length) {
+    // a dose exata; se ninguém tem, a escrita sem o "por ml" ("dipirona gotas 500mg"); e, só na marca pedida, a que
+    // é parte da fórmula ("Tylenol DC 500mg" tem também a cafeína)
+    const parte = daMarca.length > 0 || pelaMarca;
+    linhas = [(d, l) => iguais(d, dosesDe(indice, l)), (d, l) => iguais(d, remedioDe(l).cruas), (d, l) => parte && d.every((x) => remedioDe(l).doses.includes(x) || remedioDe(l).cruas.includes(x))]
+      .map((f) => linhas.filter((l) => pedidas.some((d) => f(d, l)))).find((x) => x.length) || [];
+  }
+  if (!linhas.length) return falta;
+  const forma = eleger(linhas, (l) => formaDe(remedioDe(l)));
+  if (forma) so((l) => formaDe(remedioDe(l)) === forma);
+  const doseDe = (l) => dosesDe(indice, l)?.join('+');
+  const existem = new Set(linhas.map(doseDe).filter(Boolean));
+  const eleita = eleger(linhas, doseDe);
+  if (eleita) so((l) => doseDe(l) === eleita);
+  const prolongada = eleger(linhas, (l) => remedioDe(l).prolongada);
+  const duasLiberacoes = !lido.prolongada && linhas.some((l) => remedioDe(l).prolongada !== prolongada);
+  so((l) => remedioDe(l).prolongada === prolongada);
+
+  // 3) em que caixa
+  const doses = dosesDe(indice, linhas[0]);
+  const rotulos = linhas.map(rotuloDe);
+  const [v, u] = eleger(linhas, (l) => { const t = tamanhoDe(remedioDe(l)); return t && `${t.v} ${t.u}`; })?.split(' ') ?? [];
+  return {
+    ...comum, estrito: true, doses: doses ?? [], incerta: !doses, rotulo: rotulos.includes(dito) ? dito : eleger(linhas, rotuloDe) ?? '', forma, prolongada, infantil: separou ? infantil : null,
+    substancia: eleger(linhas, de), comercial: eleger(linhas, marcaDe), tamanho: pedido || (v ? { v: Number(v), u } : null),
+    confira: !pedidas.length && (existem.size > 1 || negadas(item).length) ? 'dose' : duasLiberacoes ? 'liberacao' : null,
+  };
+}
+
