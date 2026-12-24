@@ -274,6 +274,30 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
   // ---------- pesquisar: só os itens, para a pessoa escolher ----------
 
+  async function pesquisar(texto) {
+    if (!texto) return;
+    const minha = ++serie;
+    s.fazer = 'pesquisar';
+    s.procura = texto;
+    const c = cenaLendo(texto, { textos: diz('procurandoItens'), fim: 'Pronto!' });
+    mostrar(c.el, { centro: true, nome: 'lendo' });
+    cena = c;
+    try {
+      const r = await api.busca({ tipo: s.tipo, q: texto });
+      if (minha !== serie) return;
+      await c.pronto();
+      if (minha !== serie) return;
+      r.grupos = r.grupos.map((g) => ({ ...g, itens: g.itens.filter((x) => x.disponivel) })).filter((g) => g.itens.length);
+      if (!r.grupos.length) { aviso(`Não achei nada para “${texto}”. Tente de outro jeito.`); recuar(); return; }
+      Object.assign(s, { achados: r, abertos: r.grupos.map(() => PRIMEIROS), rolagem: 0 });
+      etapaAchados();
+    } catch (e) {
+      if (minha !== serie) return;
+      aviso(e.message);
+      recuar();
+    }
+  }
+
   /** Uma linha da pesquisa: o número que a pessoa pediu em destaque, o resto embaixo, e o "+" que vira "− 2 +". */
   function achadoEl(c, i, criterio) {
     const n = c.nutri;
