@@ -126,6 +126,12 @@ const REAIS = {
     iogurte-grego: Iogurte Grego Carolina Tradicional 450g
     iogurte-natural: Iogurte Natural Desnatado Batavo 170g
     iogurte: Iogurte Líquido Zero Frutap Ameixa - 850g
+    petit-suisse: Danoninho Petit Suisse Morango 480g 12 unidades
+    cream-cheese: Cream Cheese Bisnaga Sulminas 1,2Kg
+    requeijao-pro: Requeijão Tirolez Pro+ 180g
+    requeijao-tirolez: Requeijao Tirolez 200g Crem Light
+    requeijao: Requeijãp Catupiry 250g 4 Queijos
+    cottage: Queijo Cottage Tirolez 200g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
