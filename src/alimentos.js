@@ -40,6 +40,7 @@ const USDA = { fonte: 'USDA' };
 
 fora('kit combo cesta', /\b(?:kit|combo|cesta)\b/);
 fora('racao caes cao gatos gato cachorro cachorros filhotes', /\b(?:racao|caes|cao|(?<!lingua de )gatos?|cachorros?|filhotes)\b/);
+fora('hidratante desodorante desod shampoo condicionador sabonete locao capilar cabelo cabelos corporal esmalte', /\b(?:hidratante|desodorante|desod|shampoo|condicionador|sabonete|locao|capilar|cabelos?|corporal|esmalte)\b/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
