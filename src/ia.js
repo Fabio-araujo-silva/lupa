@@ -185,9 +185,10 @@ export function criarIA(db, { modelo, desligada = false }) {
    * O pedido do agente do carrinho: mesma regra da busca (guardado no banco; novo só se autorizar).
    * @returns {Promise<{resumo, itens, perguntas, doCache:boolean} | {recusada:string} | null>}
    */
-  async function entenderPedido(texto, { autorizar } = {}) {
+  async function entenderPedido(texto, { tipo = 'mercado', autorizar } = {}) {
+    const modo = INSTRUCOES[tipo];
     const limpo = String(texto || '').replace(/\s+/g, ' ').trim().slice(0, 1500);
-    const chave = `pedido:${normalizar(limpo).slice(0, 600)}`;
+    const chave = `pedido:${modo.prefixo}${normalizar(limpo).slice(0, 600)}`;
     if (normalizar(limpo).length < 2) return null;
     const salvo = await ler.get(chave);
     if (salvo) return { ...JSON.parse(salvo.resposta), doCache: true };
