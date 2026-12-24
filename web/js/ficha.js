@@ -128,7 +128,7 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
       evs.length ? lista : h('p', { class: 'pop-nota' }, 'Nada ainda: o histórico deste produto começa agora.'), mais);
   }
 
-  function outrosMercados(p) {
+  function outrasLojas(p) {
     // primeiro o que dá para comparar, do mais barato ao mais caro
     const outros = p.mercados.filter((m) => !m.atual)
       .sort((a, b) => (b.comparavel - a.comparavel) || (b.disponivel - a.disponivel) || a.preco - b.preco);
