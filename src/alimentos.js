@@ -39,6 +39,7 @@ const ROTULO = { fonte: 'rótulo' };
 const USDA = { fonte: 'USDA' };
 
 fora('kit combo cesta', /\b(?:kit|combo|cesta)\b/);
+fora('racao caes cao gatos gato cachorro cachorros filhotes', /\b(?:racao|caes|cao|(?<!lingua de )gatos?|cachorros?|filhotes)\b/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
