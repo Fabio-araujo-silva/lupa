@@ -114,6 +114,16 @@ test('mercado: "carne", "peixe" e "ovo" trazem os cortes, os peixes e os ovos, q
   assert.equal(maisBarato(ind, 'ovo')[0], 'Ovos Brancos Grandes 30 Unidades');
 });
 
+test('mercado: o molho de tomate não passa na frente do tomate', async () => {
+  const T = 'Mercearia > Tomate';
+  const ind = await indice(guardar([
+    ...['Val', 'Quero', 'Pomarola', 'Fugini'].map((m) => kg(p('atacadao', T, `Molho de Tomate ${m} 300g`, 1.19), 3.97)),
+    kg(p('savegnago', 'Hortifruti > Legumes', 'Tomate Italiano 1kg', 13.9), 13.9), kg(p('tenda', T, 'Tomate Pelado Inteiro 400g', 4.49), 11.23), kg(p('tenda', 'Hortifruti > Legumes', 'Tomate Cereja 300g', 8.99), 29.97),
+  ]), 'mercado');
+  assert.deepEqual(maisBarato(ind, 'tomate').slice(0, 3), ['Tomate Pelado Inteiro 400g', 'Tomate Italiano 1kg', 'Tomate Cereja 300g']);
+  assert.match(maisBarato(ind, 'molho de tomate')[0], /^Molho de Tomate/);
+});
+
 /** As três farmácias, cada uma do seu jeito: por substância, por classe e só "Medicamentos". */
 const dsp = (folha, nome, preco, marca) => p('drogariasp', `Medicamentos > ${folha}`, nome, preco, marca);
 const ros = (nome, preco, marca) => p('rosario', 'Medicamentos > Analgésicos e antitérmicos', nome, preco, marca);
