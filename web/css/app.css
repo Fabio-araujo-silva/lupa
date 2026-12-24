@@ -391,7 +391,7 @@ html[data-vidro="leve"] .cartao:hover {
 
 /* ---------- fim da lista ---------- */
 
-.fim { display: grid; place-items: center; min-height: 80px; color: var(--tinta-3); text-align: center; }
+.fim { display: grid; place-items: center; min-height: 80px; color: var(--tinta-3); text-align: center; text-wrap: balance; }
 .vazio { grid-column: 1 / -1; padding: 48px 16px; text-align: center; color: var(--tinta-2); }
 .vazio h2 { font-size: 18px; color: var(--tinta); margin-bottom: 6px; }
 .vazio .acoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
