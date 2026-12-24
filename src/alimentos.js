@@ -192,6 +192,8 @@ a('pasta-dr-peanut', 'Pasta de amendoim com sabor', '556 17 29 43 4', 'pasta', /
 a('pasta-amendoim', 'Pasta de amendoim', '600 22 16.7 49.3 8', 'pasta', /pasta (?:de )?amendoim/, { un: 'g', grupo: 'pasta-amendoim', nao: /^(?:tubes|biscoito)/, ...ROTULO });
 a('pacoca', 'Paçoca', '487 11 52.4 26.1 7.3', 'pacoca pacoquinha pacoquita', /^(?:doce (?:de |santa helena )?)?paco(?:ca|quinha|quita)\b/, { un: 'g', nao: /licor|farofa|carne/, ...ROTULO });
 fora('amendoim', /^(?:creme|doce|confeito|disqueti|batida|mix|barra|bombom|tubes)\b|amendoim.*(?:doce|praline|caramel|nesquik|colorido|pe de moleque)/);
+a('amendoim-coberto', 'Amendoim crocante', '448 16.8 44 22.8 4.8', 'amendoim amendoins', /^amendo.*(?:japones|crocante|pettiz|mendorato|crokissimo|ovinho|hitt nuts|cebola)/, { un: 'g', nao: /sem pele|boteco/, ...ROTULO });
+a('amendoim-casca', 'Amendoim com casca', '544 25.8 20.3 43.9 8', 'amendoim', /^amendoim.*com casca/, { un: 'g', com: 0.69, nao: /\bfrito\b/ });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
