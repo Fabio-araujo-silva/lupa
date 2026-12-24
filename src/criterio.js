@@ -172,6 +172,21 @@ export function lerCriterio(consulta, tipo = 'mercado') {
     const texto = semMoldura(t.trim());
     return { ordenar: 'nutriente', nutriente: medido, texto, comidas: lerComidas(texto), mercado };
   }
+  const produto = PRODUTO.test(t);
+  for (const [nutriente, re] of NUTRIENTE) {
+    if (!t.match(re)) continue;
+    if (new RegExp(`\\b${SEM}(?:de |em )?(?:${re.source})`).test(t)) break;
+    const comum = semMoldura(t.trim());
+    const rico = tirar(new RegExp(`\\b${RICO}(?:${re.source})`, 'g'));
+    if (!rico && !(nutriente === 'proteina' && produto)) tirar(re);
+    const comidas = lerComidas(semMoldura(t.trim()));
+    const pede = barato || por || promocao || rico || COMPARA.test(t);
+    // só "proteína", ou "proteína do ovo": sem mais nada, é a lista que se quer. "Fibra" sozinha pode ser a de limpeza
+    const sozinha = nutriente === 'proteina' && !produto && comidas.every((c) => !c.palavras || c.palavras.every(ehComida));
+    if (!pede && !sozinha) break;
+    return { ordenar: 'nutriente', nutriente, texto: comum, comidas, mercado };
+  }
+
   const texto = semMoldura(t.trim());
   if (!texto) return null;
   if (barato || por) return { ordenar: 'unidade', nutriente: null, texto, comidas: [], mercado };
