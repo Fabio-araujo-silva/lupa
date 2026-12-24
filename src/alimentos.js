@@ -332,6 +332,7 @@ crua('sardinha-limpa', 'Sardinha limpa', '114 19.3 0 2.7 0', 'sardinha', /sardin
 crua('sardinha', 'Sardinha inteira', '114 19.3 0 2.7 0', 'sardinha', /sardinha/, { com: 0.54 });
 crua('manjuba', 'Manjuba', '117 17.7 0 5.1 0', 'manjuba', /manjuba/, { com: 0.73, ...USDA });
 crua('kani', 'Kani', '105 7.5 20 0.5 -', 'kani', /\bkani\b/, { ...ROTULO });
+fora('peixe', /^(?:file de )?peixe/, { setor: 'carnes frios' });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
