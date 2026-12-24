@@ -398,3 +398,17 @@ test('toda comida da tabela tem um exemplo aqui, e um só id', () => {
   assert.equal(comExemplo.size, lista.length);
 });
 
+test('o que parece comida da tabela, mas não é', () => {
+  const FORA = `
+    Torta de Frango com Catupiry Sadia 500g
+    Pão de Queijo Congelado Forno de Minas 400g
+    Pão de Alho Tradicional Santa Massa 300g
+    Pão de Forma Schar Sem Glúten Sem Lactose 200g
+    Torrada Schar 87g Sem Glúten Clássica
+    Caldo de Galinha Knorr 57g
+    Tempero para Carne Kitano 60g
+    Macarrão Instantâneo Nissin Galinha Caipira 85g
+  `.trim().split('\n').map((x) => x.trim());
+  for (const nome of FORA) assert.equal(comida(nome), null, nome);
+});
+
