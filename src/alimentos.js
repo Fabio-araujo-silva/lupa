@@ -489,6 +489,8 @@ queijo('gorgonzola', 'Queijo gorgonzola', '369 19 1 32 0', /gorgonzola|\bazul\b|
 queijo('camembert', 'Queijo brie', '300 19.8 0.5 24.3 0', /brie|camembert/, { ...USDA });
 queijo('emmental', 'Queijo suíço', '393 27 1.4 31 0', /emmental|suico|gruyere/, { ...USDA });
 queijo('minas-frescal', 'Queijo minas frescal', '264 17.4 3.2 20.2 0', /frescal/);
+queijo('minas-meia-cura', 'Queijo meia cura', '321 21.2 3.6 24.6 0', /meia cura|colonial|montanhes/);
+queijo('minas-padrao', 'Queijo minas padrão', '373 21.2 3.6 32 0', /minas/, { ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
