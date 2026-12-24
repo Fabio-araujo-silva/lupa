@@ -227,3 +227,12 @@ function longe(ref, l) {
   return d == null ? 3 : d < 0.02 ? 0 : d <= 0.35 ? 1 : 2;
 }
 
+/** Miniatura: na mesma lista há uma com mais que o dobro do conteúdo por quase o mesmo preço. */
+function miniatura(l, lista) {
+  const t = tamanhoDe(remedioDe(l));
+  return !!t && lista.some((o) => {
+    const outro = tamanhoDe(remedioDe(o));
+    return o.preco <= l.preco * 1.25 && outro?.v > t.v * 2.4 && distancia(t, outro) != null;
+  });
+}
+
