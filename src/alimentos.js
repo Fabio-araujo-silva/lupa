@@ -268,6 +268,10 @@ a('peito-peru', 'Peito de peru', '87 16 1.5 1.1 0', 'peru', /^(?:embutido (?:de 
 a('fiambre', 'Carne enlatada', '170 12 - - -', 'fiambre kitut', /fiambre|kitut/, { un: 'g', ...ROTULO });
 a('lombo-cozido', 'Lombo cozido', '105 16 1.5 3.5 0', 'lombo mignoneto', /^embutido.*(?:lombo|mignon)|^lombo.*(?:cozido|canadense)/, { un: 'g', setor: 'carnes frios outros', ...ROTULO });
 fora('embutido levissimo mignoneto lombo canadense', /^embutido|levissimo|mignoneto|canadense|lombo.*(?:cozido|defumado)/);
+
+a('creme-ricota-light', 'Creme de ricota', '145 9 - - -', 'creme', /^creme (?:de )?(?:queijo )?ricota.*light/, { un: 'g', classe: 'leite', grupo: 'creme-ricota', ...ROTULO });
+a('creme-ricota', 'Creme de ricota', '213 8.5 - - -', 'creme', /^creme (?:de )?(?:queijo )?(?:ricota|minas frescal)/, { un: 'g', classe: 'leite', ...ROTULO });
+
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
