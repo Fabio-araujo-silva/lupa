@@ -88,3 +88,13 @@ test('separa a dose de um trecho de busca', () => {
   assert.equal(lerRemedio('Antialérgico Allegra Pediátrico Seringa 6mg/ml 150ml').forma, 'liquido', 'a seringa é para dar o xarope');
   assert.equal(lerRemedio('Enoxaparina 40mg 2 Seringas 0,4ml').forma, 'injetavel');
 });
+
+test('sal, tamanho de fralda e FPS separam produtos de nome parecido', () => {
+  const batem = (a, b) => variantesBatem(lerVariantes(a), lerVariantes(b));
+  assert.ok(!batem('Diclofenaco Sódico 50mg', 'Diclofenaco Potássico 50mg'));
+  assert.ok(batem('Losartana Potássica 50mg', 'Losartana 50mg'), 'quem não diz o sal não é conflito');
+  assert.ok(!batem('Fralda Pampers XG 58 un', 'Fralda Huggies G 60 un'));
+  assert.ok(batem('Fralda Plenitud G/XG 8 un', 'Fralda Bigfral XG 8 un'));
+  assert.ok(!batem('Protetor Solar Nivea FPS30 200ml', 'Protetor Solar Nivea FPS 50 200ml'));
+  assert.deepEqual(lerVariantes('Lenço Umedecido 100 g').tam, [], 'grama não é tamanho');
+});
