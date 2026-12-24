@@ -44,10 +44,28 @@ Ninguém precisa fazer nada para o veredito mudar: a coleta diária grava o pre�
 (o preço que valeu na maior parte dos dias). Dois casos já saem como "Só no cartaz" antes dos 5 dias: o
 mesmo preço visto antes de a loja chamá-lo de oferta, e o preço "de" que subiu de um dia para o outro.
 
-**Comparação entre mercados** (útil já no primeiro dia): o mesmo código de barras nos outros mercados.
+**Comparação entre lojas** (útil já no primeiro dia): o mesmo código de barras nas outras lojas do mesmo modo.
 Para não comparar coisas diferentes com o mesmo código, os preços só entram na comparação se a diferença
-for menor que 3 vezes e, quando as duas embalagens têm peso no nome, se o peso diferir no máximo 12%.
+for menor que 3 vezes e, quando as duas embalagens têm peso no nome, se o peso diferir no máximo 12%. Em
+farmácia o limite é de 6 vezes, com o tamanho igual nos dois nomes: genérico varia muito de uma para a outra.
 Ainda assim, um mesmo código de barras pode ser uma embalagem diferente: a ficha mostra o nome de cada uma.
+
+## Modo farmácia
+
+- **"De" de remédio quase sempre é alto.** Ele costuma ser o preço máximo da tabela do governo, então "60% off" é
+  o normal. A Lupa só chama de oferta confirmada o que caiu em relação ao que a própria farmácia cobrava.
+- **Remédio se acha pela substância.** A Drogaria São Paulo arquiva cada um pelo princípio ativo; a Lupa aprende
+  daí que Novalgina é dipirona e usa isso para ler os nomes das outras (`src/principios.js`, `src/remedio.js`).
+- **O carrinho não troca remédio.** Dose, forma (comprimido, gotas, pomada), liberação prolongada e versão infantil
+  têm de bater; se não houver igual, ele diz que não achou. Sem dose no pedido, usa a mais comum e avisa para
+  conferir (`src/carrinho-farmacia.js`). A Lupa compara preços: não indica remédio nem substitui a receita.
+- **Preço de clube e de convênio (PBM) fica de fora**: não vale para qualquer pessoa.
+- **Como se lê cada site**: a Drogaria São Paulo tem a API de catálogo da VTEX, como o Savegnago; a Rosário e a
+  Nissei têm a página da categoria e um pedido JSON só de preços, para até 180 produtos de uma vez
+  (`src/mercados/vitrine.js`). Depois da primeira coleta, o preço do que já é conhecido se atualiza todo dia, e o
+  catálogo é relido em rodízio, um sétimo por dia, atrás de produto novo.
+- **Quem não entrou**: Drogasil e Droga Raia recusam leitura automática; a Pague Menos pede, no `robots.txt`, que
+  robôs não usem a API dela.
 
 ## Busca com IA
 
