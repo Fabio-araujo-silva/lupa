@@ -351,6 +351,8 @@ crua('frango-moido', 'Frango moído', '143 17.4 0 8.1 0', 'moido moida', /(?:fra
 const PEITO = /sassami|(?:file|filezinhos?|bifes?|iscas?|cubos?).*(?:frango|peito)|peito.*(?:file|bife|cubo|sem osso|desossad)|frango.*(?:file|bife)\b/;
 crua('sobrecoxa-sem-osso', 'Coxa e sobrecoxa sem osso', '162 17.6 0 9.6 0', 'coxa sobrecoxa coxas sobrecoxas', /(?:file|sem osso|desossad).*coxa|coxa.*(?:sem osso|desossad|file)/);
 crua('coxinha-asa', 'Coxinha da asa', '191 17.5 0 12.9 0', 'coxinha drumette', /coxinha (?:da )?asa|drumette/, { com: 0.68, ...USDA });
+crua('meio-asa', 'Meio da asa', '191 17.5 0 12.9 0', 'meio tulipa', /meio (?:da )?asa|tulipa/, { com: 0.73, ...USDA });
+crua('asa', 'Asa de frango', '191 17.5 0 12.9 0', 'asa asas', /\basas?\b/, { com: 0.54, ...USDA });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
