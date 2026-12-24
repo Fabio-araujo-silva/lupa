@@ -326,6 +326,8 @@ crua('mapara', 'Filé de mapará', '- 12.8 0 17.2 0', 'mapara', /\bmapara\b/, { 
 crua('pescada-espalmada', 'Pescada espalmada', '76 15.5 0 1.1 0', 'pescada', /pescada.*espalmad/, { com: 0.75 });
 crua('pescada', 'Filé de pescada', '107 16.7 0 4 0', 'pescada', /pescada/);
 crua('cacao-peixe', 'Cação', '49 10.5 0 0.8 0', 'cacao', /\bcacao\b.*(?:post|pedaco|peixe|congelado)|peixe cacao/, { com: 0.76, setor: 'carnes frios' });
+crua('salmao', 'Salmão', '170 19.3 0 9.7 0', 'salmao', /salmao/, { nao: /pate|tempero/ });
+crua('sardinha-file', 'Filé de sardinha', '114 19.3 0 2.7 0', 'sardinha', /sardinha.*file|file.*sardinha/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
