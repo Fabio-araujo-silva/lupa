@@ -102,6 +102,9 @@ function combina(indice, ref, l) {
 const negadas = (item) => (item.evitar || []).map(separarDose).filter((x) => !x.nome && x.doses.length).map((x) => x.doses);
 
 const ATRIBUTO = /^(?:infantil|pediatric[oa]|adulto|gotas?|xarope|comprimidos?|capsulas?|drageas?|pomada|creme|gel|colirio|injetavel|ampolas?|spray|suspensao|solucao|oral|nasal|oftalmic[ao]|topic[ao]|efervescentes?|saches?|supositorios?)$/;
+/** O sal ("sódico"; no diclofenaco, também "de sódio") e a água da molécula, que cada farmácia escreve de um jeito. */
+const ehSal = (w, termo) => lerVariantes(w).sal.length > 0 || (/^(?:sodio|potassio)$/.test(normalizar(w)) && /diclofenaco/i.test(termo))
+  || /^(?:(?:mono|di|tri|sesqui)?[hi]?idratad[ao]|anidr[ao]|calcic[ao]|cilexetila|medoxomila|etexilato)$/.test(normalizar(w));
 
 /**
  * Os produtos à venda que casam com o pedido: [{ l, faixa }]. Remédio só entra pelo nome, nunca pela categoria.
