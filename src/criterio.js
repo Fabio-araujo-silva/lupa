@@ -8,3 +8,7 @@ import { normalizar } from './texto.js';
 
 // ---------- as palavras do pedido ----------
 
+const NUTRIENTE = [
+  ['proteina', /\b(?:prot(?:e|ei|i)nas?|proteic[oa]s?|protein)\b/g],
+];
+
