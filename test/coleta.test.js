@@ -115,6 +115,44 @@ test('duas chamadas ao mesmo tempo: só uma lê o site', async () => {
   assert.equal(lidas.length - antes, 6, 'o catálogo foi lido uma vez só');
 });
 
+test('site que recusa um pedido atrás do outro: para por hoje e guarda o que ficou sem vez', async () => {
+  const rosario = MERCADOS.rosario.modulo;
+  const pedidas = [];
+  let recebido;
+  MERCADOS.rosario.modulo = {
+    info: rosario.info,
+    planejar: async (f, tentadas) => {
+      recebido = tentadas;
+      return ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((c) => ({ chave: `lista:${c}`, tipo: 'lista', nome: c, dados: { c } }));
+    },
+    async executar(f, tarefa, cursor, { aoLote }) {
+      pedidas.push(tarefa.dados.c);
+      if (tarefa.dados.c === 'b') throw Object.assign(new Error('HTTP 403 em b'), { status: 403 });
+      if (tarefa.dados.c > 'c') throw Object.assign(new Error('HTTP 403'), { status: 403 });
+      await aoLote(pagina(tarefa.dados.c, 1));
+      return { cursor: null, paginas: 1, erros: tarefa.dados.c === 'c' ? 1 : 0, detalhe: tarefa.dados.c === 'c' ? 'uma página falhou' : undefined };
+    },
+  };
+  try {
+    const coleta = criarColeta(db);
+    const r = await coleta.trabalhar({ prazo: Date.now() + 120_000, so: ['rosario'] });
+    assert.deepEqual(r, { falta: false, lojas: { rosario: 'parcial' } });
+    assert.equal([...new Set(pedidas)].join(''), 'abcdef', 'b recusada sozinha não para nada; d, e, f seguidas param a loja antes de g');
+    const { id } = await db.prepare("SELECT id FROM fontes WHERE mercado = 'rosario'").get();
+    const t = Object.fromEntries((await db.prepare("SELECT nome, estado, tentativas, detalhe FROM tarefas WHERE fonte_id = ? AND tipo = 'lista'").all(id)).map((x) => [x.nome, x]));
+    assert.deepEqual([t.c.estado, t.c.detalhe], ['feita', 'uma página falhou'], 'o motivo do erro fica anotado');
+    assert.deepEqual([t.f.estado, t.f.tentativas, t.f.detalhe], ['falhou', 3, 'HTTP 403']);
+    assert.deepEqual([t.g.estado, t.g.tentativas], ['falhou', 0]);
+    await coleta.trabalhar({ prazo: Date.now() + 120_000, so: ['rosario'], forcar: true });
+    const hoje = hojeSP();
+    assert.equal(recebido.get('lista:a'), `${hoje} feita`);
+    assert.equal(recebido.get('lista:b'), hoje, 'a que falhou conta como mais antiga que as lidas no mesmo dia');
+    assert.equal(recebido.has('lista:g'), false, 'e a que nem foi pedida, como nunca lida');
+  } finally {
+    MERCADOS.rosario.modulo = rosario;
+  }
+});
+
 test('loja que aceita a conexão e não responde não segura as outras', async () => {
   const tenda = MERCADOS.tenda.modulo;
   let soltar;
