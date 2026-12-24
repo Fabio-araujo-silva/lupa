@@ -140,9 +140,9 @@ export function criarPaineis({ estado, aoMudar }) {
       h('p', { class: 'pop-nota' }, est.demo
         ? 'Demonstração: os preços de hoje são reais, mas o histórico foi simulado para mostrar todos os tipos de veredito. Nada é coletado neste modo.'
         : est.conta?.publico
-          ? 'Todo dia de manhã a Lupa visita os três sites sozinha e guarda o preço de cada produto. É desse histórico que saem os vereditos.'
-          : 'Uma vez por dia, enquanto este servidor estiver ligado, a Lupa visita os três sites e guarda o preço de cada produto. É desse histórico que saem os vereditos.'),
-      h('div', null, est.fontes.map((f) => {
+          ? `Todo dia de manhã a Lupa visita ${diz('sites')} sozinha e guarda o preço de cada produto. É desse histórico que saem os vereditos.`
+          : `Uma vez por dia, enquanto este servidor estiver ligado, a Lupa visita ${diz('sites')} e guarda o preço de cada produto. É desse histórico que saem os vereditos.`),
+      h('div', null, fontesDoModo(est).map((f) => {
         const sit = situacao(f, est);
         return h('div', { class: 'coleta-linha' },
           h('i', { class: 'ponto', 'data-mercado': f.mercado }),
