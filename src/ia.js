@@ -249,7 +249,8 @@ export function criarIA(db, { modelo, desligada = false }) {
       if (!pedido) {
         pedido = chamar({
           chave, sistema: modo.busca, esquema: Entendimento, limpar, maxTokens: 16000,
-          conteudo: `Busca digitada: «${consulta.slice(0, 120)}»`, vazio: (r) => !r.grupos.length,
+          conteudo: `Busca digitada: «${consulta.slice(0, 120)}»`,
+          vazio: (r) => !r.grupos.length && r.ordenar !== 'nutriente', // sem grupo, o nutriente vale para qualquer comida
         }).then((r) => r && { modo: 'ia', ...r, doCache: false }).finally(() => emCurso.delete(chave));
         emCurso.set(chave, pedido);
       }
