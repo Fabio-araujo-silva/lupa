@@ -28,3 +28,9 @@ test('o quilo da proteína não é o quilo da comida', () => {
   assert.ok(p.valor > 80 && p.valor < 130, `${p.valor}`);
 });
 
+test('dobrar o pacote e o preço não muda nada; dobrar só o preço dobra', () => {
+  const um = proteina('Feijão Carioca Tipo 1 Máximo 1kg', 7).valor;
+  perto(proteina('Feijão Carioca Tipo 1 Máximo 2kg', 14).valor, um);
+  perto(proteina('Feijão Carioca Tipo 1 Máximo 1kg', 14).valor, um * 2);
+});
+
