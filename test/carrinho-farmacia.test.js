@@ -198,3 +198,29 @@ test('categoria errada do site não entra no carrinho', async () => {
   assert.match(r.escolha, /Enalapril/);
   assert.ok(!r.trocas.some((n) => /Olanzapina/.test(n)));
 });
+
+test('fora dos remédios: fralda, protetor, soro e vitamina', async () => {
+  const BEBE = 'Mãe e bebê > Fraldas', SOL = 'Pele > Protetor solar', SORO = 'Curativos e aparelhos > Soro Fisiológico';
+  const ind = await indice([
+    p('drogariasp', BEBE, 'Fralda Huggies Máxima Proteção XG 58 Unidades', 103.99),
+    p('drogariasp', BEBE, 'Fralda Huggies Máxima Proteção G 66 Unidades', 63.99),
+    p('rosario', 'Higiene pessoal > Fralda adulto', 'Fralda Bigfral Moviment Unissex G/XG 7 unidades', 28.49),
+    p('rosario', 'Higiene pessoal > Fralda adulto', 'Roupa Íntima Plenitud Protect Plus G/XG 8 unidades', 39.9),
+    p('drogariasp', SOL, 'Protetor Solar Sundown Praia e Piscina FPS50 200ml', 29.99),
+    p('rosario', SOL, "Protetor Solar Expertise Facial L'Oréal PFS30 Antirrugas 40G", 26.99),
+    p('drogariasp', SORO, 'Soro Fisiológico ADV 0,9% 500ml', 10.99),
+    p('nissei', SORO, 'Soro Fisiológico 0.9% ADV 10 Ampolas de 5ml', 6.9),
+    p('rosario', SORO, 'Soro Fisiologico Ampola 10ML', 1.99),
+    p('drogariasp', 'Vitaminas e suplementos > Vitamina C', 'Vitamina C 1g Genérico EMS 10 Comprimidos Efervescentes', 9.9),
+    p('nissei', 'Vitaminas e suplementos > Vitamina C', 'Vitamina C 1g 10 Comprimidos Efervescentes', 8.9),
+    p('rosario', 'Pele > Rosto', 'Garnier Skinactive Facial Uniform&Matte Vitamina C 15G', 5.99),
+  ]);
+  const fralda = montar(ind, pedir('Fralda XG', { termos: ['fralda'] }));
+  assert.match(fralda.escolha, /Huggies Máxima Proteção XG/);
+  assert.equal(fralda.rosario, null, 'fralda de adulto tem o mesmo tamanho no nome');
+  assert.match(montar(ind, pedir('Fralda geriátrica G', { termos: ['fralda'] })).escolha, /Bigfral|Plenitud/);
+  assert.equal(montar(ind, pedir('Protetor solar FPS 50', { termos: ['protetor solar'] })).rosario, null);
+  const soro = montar(ind, pedir('Soro fisiológico', { tamanho: '500ml' }));
+  assert.deepEqual([soro.escolha, soro.rosario, soro.nissei], ['Soro Fisiológico ADV 0,9% 500ml', null, null]);
+  assert.equal(montar(ind, pedir('Vitamina C')).rosario, null, 'creme com vitamina C não é vitamina C');
+});
