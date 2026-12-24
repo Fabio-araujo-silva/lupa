@@ -426,6 +426,8 @@ crua('musculo', 'Músculo', '142 21.6 0 5.5 0', 'musculo', /musculo/);
 crua('cupim', 'Cupim', '221 19.5 0 15.3 0', 'cupim', /cupim/);
 crua('fraldinha', 'Fraldinha', '221 17.6 0 16.1 0', 'fraldinha', /fraldinha/);
 crua('maminha', 'Maminha', '153 20.9 0 7 0', 'maminha', /^maminha/);
+crua('picanha', 'Picanha', '213 18.8 0 14.7 0', 'picanha', /^picanha/);
+crua('alcatra', 'Alcatra', '163 21.6 0 7.8 0', 'alcatra baby', /alcatra|baby beef/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
