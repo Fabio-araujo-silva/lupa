@@ -296,6 +296,14 @@ const REAIS = {
     fiambre: Fiambre Bovino Kitut 320g
     lombo-cozido: Embutido Lombo Cozido Levíssimo Seara 210g
   `,
+  'aves': `
+    frango-desfiado: Frango Desfiado Temperado Cozido Sadia 400G
+    ave-sem-osso: Chester Temperado Desossado Perdigão 2.3kg (Aprox.)
+    chester-assa-facil: Ave Chester Assa Fácil 3,5 Kg Perdigão
+    ave-natalina: Ave Blesser Preparo Fácil Aurora 3.6kg (Aprox.)
+    peru: Peru Temperado Sadia 4.0kg (Aprox.)
+    coracao-frango: Coração Frango Sadia 1kg Bandeja
+  `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
 
