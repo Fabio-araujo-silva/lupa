@@ -285,7 +285,8 @@ const guardar = (itens) => { for (const c of itens) st.cartoes.set(c.id, c); };
 
 // cartão de uma lista em janela: sabe a própria posição, porque nem todos estão na página ao mesmo tempo
 function cartaoEm(c, indice, total, largura) {
-  const el = criarCartao(c, largura);
+  // na busca, o cartão põe no carrinho sem abrir a ficha
+  const el = criarCartao(c, largura, { noCarrinho: st.q ? agente.quantos(c.id) : null });
   el.setAttribute('aria-posinset', String(indice + 1));
   el.setAttribute('aria-setsize', String(total || -1));
   return el;
