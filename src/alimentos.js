@@ -41,6 +41,7 @@ const USDA = { fonte: 'USDA' };
 fora('kit combo cesta', /\b(?:kit|combo|cesta)\b/);
 fora('racao caes cao gatos gato cachorro cachorros filhotes', /\b(?:racao|caes|cao|(?<!lingua de )gatos?|cachorros?|filhotes)\b/);
 fora('hidratante desodorante desod shampoo condicionador sabonete locao capilar cabelo cabelos corporal esmalte', /\b(?:hidratante|desodorante|desod|shampoo|condicionador|sabonete|locao|capilar|cabelos?|corporal|esmalte)\b/);
+fora('vegetal vegano vegana incrivel', /\b(?:frango|carne|linguica|kibe|empanado|tiras|hamburguer|burger)\b.*\b(?:vegetal|vegan[oa]|futuro|incrivel)\b|\b(?:vegetal|vegan[oa]|incrivel)\b.*\b(?:frango|carne|linguica|burger)\b/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
