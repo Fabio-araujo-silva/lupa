@@ -671,6 +671,7 @@ async function iniciar() {
     lista.replaceChildren(h('div', { class: 'grade' }, vazio('A Lupa não conseguiu falar com o servidor', e.message, [h('button', { type: 'button', class: 'botao', onclick: () => location.reload() }, 'Tentar de novo')])));
     return;
   }
+  if (!produtoAberto) gravarEndereco(); // o modo lembrado da última visita aparece no endereço
   sincronizarControles();
   await carregar();
   if (produtoAberto) abrirProduto(produtoAberto, { empurrar: false });
