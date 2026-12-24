@@ -4,7 +4,7 @@
 // próxima vez, repetir a compra vendo o que mudou de preço.
 // Mercado e farmácia têm cada um o seu carrinho: trocar de modo na tela não mistura nem perde o outro.
 
-import { $, h, por, icone, brl, nomeMercado, noMercado, aviso } from './util.js';
+import { $, h, por, icone, brl, num, nomeMercado, noMercado, aviso, entendido } from './util.js';
 import { api } from './api.js';
 import { precoNutri, detalheNutri, contaNutri, unidade } from './cartao.js';
 import { ouvir, vozDisponivel } from './voz.js';
@@ -301,6 +301,44 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
           c.grupo === 'real' ? h('span', { class: 'selo-o' }, 'oferta de verdade') : null)),
       passo);
     return { el, pintar };
+  }
+
+  function etapaAchados({ empilhar = true } = {}) {
+    const r = s.achados;
+    const linhas = [];
+    // com um assunto só, o título da página já é o do grupo
+    const umSo = r.grupos.length === 1 || Boolean(r.criterio?.nutriente);
+    const blocos = r.grupos.map((g, k) => {
+      const lista = h('div', { class: 'ag-linhas' });
+      const mais = h('button', { class: 'ag-secundario ag-ver-mais', type: 'button' });
+      const por_ = (de, ate) => {
+        const novas = g.itens.slice(de, ate).map((c, i) => achadoEl(c, Math.min(i, PRIMEIROS), r.criterio));
+        linhas.push(...novas);
+        lista.append(...novas.map((x) => x.el));
+        mais.hidden = ate >= g.itens.length;
+        mais.textContent = `Ver mais ${num(Math.min(MAIS, g.itens.length - ate))}`;
+      };
+      mais.addEventListener('click', () => { const de = s.abertos[k]; s.abertos[k] += MAIS; por_(de, s.abertos[k]); });
+      por_(0, s.abertos[k]);
+      return h('div', { class: 'ag-grupo-m' }, umSo && k === 0 ? null : h('h3', null, g.titulo), lista, mais);
+    });
+
+    const ver = h('button', { class: 'ag-primario', type: 'button', onclick: () => etapaCarrinho() });
+    const pintarVer = () => {
+      ver.hidden = !s.linhas.length;
+      por(ver, `Ver carrinho · ${s.linhas.length}`, icone('seta'));
+    };
+    pintarVer();
+
+    mostrar([
+      h('h2', { class: 'ag-h' }, umSo ? r.grupos[0].titulo : `“${r.consulta}”`),
+      h('p', { class: 'ag-sub' }, entendido(r)),
+      r.recusada === 'login' ? h('p', { class: 'ag-nota' }, h('button', { class: 'lnk', type: 'button', onclick: entrar }, 'Entre com o Google'), ' para a IA entender o que você quer.') : null,
+      ...blocos,
+      r.nota ? h('p', { class: 'ag-nota' }, r.nota) : null,
+      h('div', { class: 'ag-rodape-acoes' }, h('button', { class: 'ag-secundario', type: 'button', onclick: novaPesquisa }, icone('lupa'), 'Nova pesquisa'), h('span', { class: 'espaco' }), ver),
+    ], { empilhar, nome: 'achados', rolagem: s.rolagem });
+    repintar = () => { for (const l of linhas) l.pintar(); pintarVer(); };
   }
 
   function novaPesquisa() {
