@@ -4,8 +4,8 @@ import { rotuloGramatura } from './gramatura.js';
 import { lerRemedio, nomeSemMedidas, separarTamanho } from './remedio.js';
 import { normalizar } from './texto.js';
 
-// a vírgula de "12,5mg" e de "1,5kg" não separa itens
-const SEPARA = /[\n;]+|(?<!\d),|,(?!\d)|\s+e\s+/;
+// a vírgula de "12,5mg" e de "1,5kg" não separa itens, nem o "e" de "vitamina e"
+const SEPARA = /[\n;]+|(?<!\d),|,(?!\d)|(?<!\bvitamina)\s+e\s+/i;
 const QUANTIDADE = /^(\d{1,2})(?![\d.,])\s*(?:x\s*)?(.+)$/i;
 const VASILHA = /^(?:caixas?|cxs?|frascos?|vidros?|pacotes?|cartelas?|tubos?|potes?|latas?)\s+(?:de\s+)?/i;
 
