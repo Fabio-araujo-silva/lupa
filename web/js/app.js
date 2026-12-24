@@ -614,13 +614,12 @@ function receberEstado(dados) {
   Object.assign(rotulos, dados.rotulos);
   $('#praca-nome').textContent = dados.praca.nome;
   $('#faixa-demo').hidden = !dados.demo;
-  document.title = `Lupa · ofertas em ${dados.praca.nome}`;
-  // só aparecem no seletor os mercados que têm loja nesta cidade
-  for (const b of $$('#seg-mercado button[data-valor]')) {
-    if (b.dataset.valor) b.hidden = !dados.fontes.some((f) => f.mercado === b.dataset.valor);
-  }
-  if (st.mercado && !dados.fontes.some((f) => f.mercado === st.mercado)) st.mercado = '';
-  paineis.atualizar();
+  // cidade sem farmácia acompanhada: a tela é só de mercado, como antes
+  const tipos = new Set(dados.fontes.map((f) => f.tipo));
+  $('#seg-modo').hidden = tipos.size < 2;
+  if (!tipos.has(tipoAtual())) definirTipo('mercado');
+  if (st.mercado && !dados.fontes.some((f) => f.mercado === st.mercado && f.tipo === tipoAtual())) st.mercado = '';
+  aplicarModo();
   pintarIa();
   pintarConta(dados.conta);
 }
