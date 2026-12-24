@@ -52,3 +52,64 @@ const VESTE = /\b(?:fraldas?|roupas? intimas?|roupa descartavel|absorventes?|cal
 const baixa = { valor: 1, un: 'un', qtd: 1, total: 1, confianca: 'baixa' };
 const alta = (total, un, resto) => ({ valor: total, un, qtd: 1, total: Math.round(total * 1000) / 1000, confianca: 'alta', resto });
 
+/** O tamanho e o nome sem ele. */
+function lerEmbalagem(nome) {
+  const t = limpar(nome);
+  const sem = (m) => `${t.slice(0, m.index)} ${t.slice(m.index + m[0].length)}`;
+  const ache = (r) => { r.lastIndex = 0; return [...t.matchAll(r)]; };
+  const emBase = (v, u) => (/^k/.test(u) ? [v * 1000, 'g'] : /^g/.test(u) ? [v, 'g'] : u === 'ml' ? [v, 'ml'] : [v * 1000, 'ml']);
+
+  const objeto = OBJETO.test(t), veste = VESTE.test(t);
+  const pesos = objeto || veste ? [] : ache(PESO).map((m) => ({ m, v: emBase(numero(m[1]), m[2])[0], un: 'g' })).filter((x) => x.v >= 3 && x.v < 10_000);
+  const volumes = objeto || veste ? [] : ache(VOLUME).map((m) => ({ m, v: emBase(numero(m[1]), m[2])[0], un: 'ml' })).filter((x) => x.v > 0);
+
+  const leve = t.match(LEVE);
+  if (leve) {
+    const un = leve[2] || leve[3] || '';
+    const n = numero(leve[1]);
+    if (/^(kg|g|ml|l)$/.test(un)) return alta(...emBase(n, un), sem(leve));
+    if (re(`^(?:${CONTADOS})$`, '').test(un) || (!pesos.length && !volumes.length)) return alta(n, 'un', sem(leve));
+    return { ...baixa, resto: sem(leve) };
+  }
+  let m = t.match(CARTELAS);
+  if (m) return alta(Number(m[1]) * Number(m[2]), 'un', sem(m));
+  // "21+7 comprimidos" soma; em "Select Mulher 50+ 30 comprimidos" o 50+ é a idade de quem toma
+  if ((m = t.match(SOMA)) && !(/\d\+ /.test(m[0]) && Number(m[1]) + Number(m[2]) > 35)) return alta(Number(m[1]) + Number(m[2]), 'un', sem(m));
+  if ((m = t.match(PARTES))) return alta(Number(m[1]) + Number(m[2]), 'un', sem(m));
+  if ((m = !objeto && t.match(DE_CADA)) && Number(m[1]) > 1 && (m[2] || m[5])) {
+    const [, n, , cada, un = '', repete] = m;
+    if (/^(?:kg|g|gr|ml|l)$/.test(un)) {
+      const [v, base] = emBase(numero(cada), un);
+      return APLICADORES.test(m[0]) ? alta(Number(n), 'un', sem(m)) : alta(Number(n) * v, base, sem(m));
+    }
+    if (repete) return alta(Number(n) * numero(cada), 'un', sem(m));
+  }
+  // "Kit creme 40g + vitamina 30 comprimidos": o preço é dos dois, não de cada comprimido
+  if (/\bkit\b/.test(t) && / \+ /.test(t)) return { ...baixa, resto: t };
+  const contados = ache(CONTAGEM).filter((x) => Number(x[1]) > 0).sort((a, b) => b[1] - a[1]);
+  if (contados.length) return alta(Number(contados[0][1]), 'un', sem(contados[0]));
+  if ((m = !objeto && t.match(MULTIPLO)) && Number(m[1]) > 1) {
+    const [v, un] = emBase(numero(m[2]), m[3]);
+    return alta(Number(m[1]) * v, un, sem(m));
+  }
+  if ((m = t.match(PASTILHA_X))) return alta(Number(m[1]), 'un', sem(m));
+  if ((m = !objeto && t.match(APLICADORES)) && Number(m[1]) > 1) return alta(Number(m[1]), 'un', sem(m));
+  const doses = ache(DOSES);
+  if (doses.length && !pesos.some((p) => p.v >= 50)) return alta(Number(doses[0][1]), 'un', sem(doses[0]));
+
+  const soltos = ache(CONTAGEM_SOLTA).map((x) => ({ m: x, v: Number(x[1] ?? x[3]), un: x[2] || '' })).filter((x) => x.v > 0);
+  const medidas = volumes.length ? volumes : pesos;
+  if (medidas.length) {
+    // dois frascos no mesmo nome (kit), ou "90g 3 unidades" (é cada uma ou as três?): não dá para saber
+    const varios = soltos.filter((x) => x.v > 1);
+    const kit = medidas.some((x) => x.v !== medidas[0].v) || /\bkit\b/.test(t);
+    if (!kit && varios.length === 1 && RECIPIENTE.test(varios[0].un)) return alta(varios[0].v * medidas[0].v, medidas[0].un, sem(medidas[0].m));
+    return kit || varios.length ? { ...baixa, resto: sem(medidas[0].m) } : alta(medidas[0].v, medidas[0].un, sem(medidas[0].m));
+  }
+  if (soltos.length) {
+    const maior = soltos.sort((a, b) => b.v - a.v)[0];
+    return alta(maior.v, 'un', sem(maior.m));
+  }
+  return { ...baixa, resto: t };
+}
+
