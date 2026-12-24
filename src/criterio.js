@@ -164,8 +164,10 @@ export function lerCriterio(consulta, tipo = 'mercado') {
   const custo = /\bcusto beneficio\b/.test(t);
   const barato = tirar(BARATO);
   const por = tirar(POR);
+  const promocao = tirar(PROMOCAO);
 
   const texto = semMoldura(t.trim());
   if (!texto) return null;
   if (barato || por) return { ordenar: 'unidade', nutriente: null, texto, comidas: [], mercado };
+  if (promocao) return { ordenar: 'desconto', nutriente: null, texto, comidas: [], mercado };
 }
