@@ -1,0 +1,39 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { familiaFarmacia, lerRemedio, precoUnitarioFarmacia, tamanhoFarmacia } from '../src/remedio.js';
+
+const tamanho = (nome) => { const g = tamanhoFarmacia(nome); return g.confianca === 'baixa' ? null : `${g.total} ${g.un}`; };
+
+test('tamanho: comprimidos contam, dose não', () => {
+  const casos = {
+    'Dipirona 500mg 10 Comprimidos': '10 un',
+    'Dipirona 1g 10cpr Medley Genérico': '10 un',
+    'Analgésico, Antitérmico e Anti-inflamatório Neosaldina 30mg + 300mg + 30mg 10 Drágeas': '10 un',
+    'Vitamina D3 50.000 UI 8 Cápsulas': '8 un',
+    'Koli D3 7.000Ui 10Comprimidos Revestidos': '10 un',
+    'Dprev 2.000UI 60 Comp rev': '60 un',
+    'Puran T4 Levotiroxina Sódica 88mcg 30 Comprimidos': '30 un',
+    'Diad Levonorgestrel 1,5mg 1 Comprimido': '1 un',
+    'Alginac 1000 15 Comprimidos Revestidos': '15 un',
+    'Liromag 50/2,8Mg 30 Saches 1G': '30 un',
+    'Carti Master Colágeno Hidrolisado em Pó 30 Sachês 12g cada': '30 un',
+    'Pidomag Flac 12 Flaconetes 10ML': '12 un',
+    'Lavitan A-Z Leve 90 Pague 60 Comprimidos': '90 un',
+    'Yasmin 3 Cartelas de 21 Comprimidos': '63 un',
+    'Centrum 60 + 30 comprimidos': '90 un',
+    'Aerolin 100mcg Spray 200 Doses': '200 un',
+    // nomes como os sites escrevem: número colado na palavra, abreviação, erro de digitação
+    'Propranolol 40MG 30Comprimidos': '30 un',
+    'Hidraplex Po Natural 4Env': '4 un',
+    'Plenance Rosuvastatina Cálcica 10mg 90 Comprimdios Revestidos': '90 un',
+    'Flogoral Pastilha X 12 Menta': '12 un',
+    // somas: a cartela do anticoncepcional soma; "50+" é a idade de quem toma
+    'Yasmin 21+7 Comprimidos': '28 un',
+    'Yaz Drospirenona 3mg + Etinilestradiol 0,02mg 24 Comprimidos Revestidos + 4 Comprimidos Placebos': '28 un',
+    'Adoless Gestodeno 0,060mg + Etinilestradiol 0,015mg 3 blísteres 28 Comprimidos Revestidos': '84 un',
+    'Polivitamínico Centrum Select Mulher 50+ 30 comprimidos': '30 un',
+    'Mounjaro Tirzepatida 7,5mg 4 Canetas preenchidas de 0,5ml Solução Injetável Subcutâneo': '4 un',
+    'Volare 40MG Solução Injetável 6 Seringas 0,4ML Cada': '6 un',
+  };
+  for (const [nome, certo] of Object.entries(casos)) assert.equal(tamanho(nome), certo, nome);
+});
