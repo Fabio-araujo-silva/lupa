@@ -530,13 +530,16 @@ window.addEventListener('popstate', () => {
   if (tipoAntes !== tipoAtual()) { agente.fechar(); aplicarModo(); }
   if (p) abrirProduto(p, { empurrar: false });
   else ficha.fechar({ avisar: false });
-  if (Object.keys(antes).some((k) => antes[k] !== st[k])) {
+  if (tipoAntes !== tipoAtual() || Object.keys(antes).some((k) => antes[k] !== st[k])) {
     sincronizarControles();
     carregar();
   }
 });
 
 // ---------- estado do servidor ----------
+
+/** Os números do modo atual (produtos, ofertas, dias de histórico, última coleta). */
+const resumo = (dados = st.dados) => dados.resumos[tipoAtual()];
 
 const paineis = criarPaineis({
   estado: () => st.dados,
