@@ -721,6 +721,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       try {
         const r = await api.entender(t, s.tipo);
         if (minha !== serie) return;
+        if (r.pesquisa) { pesquisar(r.consulta); return; }
         const ficam = s.itens.filter((it) => s.linhas.some((l) => l.id === it.id)); // o que saiu do carrinho não volta
         const ids = new Set(ficam.map((x) => x.id));
         const extras = (r.itens || []).map((x) => { let id = x.id; while (ids.has(id)) id += '2'; ids.add(id); return { ...x, id }; });
