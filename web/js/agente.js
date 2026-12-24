@@ -618,6 +618,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         h('span', { class: 'espaco' }), copiar, zap),
     ], { empilhar, nome: 'carrinho' });
     refs = { total, eco, ecoTxt, subs, etapa };
+    repintar = () => etapaCarrinho({ empilhar: false, animar: false });
     ecoTxt.textContent = `Economia de ${brl(c.economia)} contra ${diz('maisCaro')}`;
     if (animar) {
       contar(total, c.total, brl, 1100);
