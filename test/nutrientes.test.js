@@ -94,3 +94,9 @@ test('fonte de verdade: um quinto das calorias vem da proteína, e colágeno nã
   assert.ok(ehFonte(de('arroz'), 'carboidrato') && !ehFonte(de('ovo'), 'carboidrato'));
 });
 
+test('cada nutriente diz o que está comparando, sem confundir com o quilo da comida', () => {
+  for (const [k, n] of Object.entries(NUTRIENTES)) {
+    assert.ok(n.nome && n.artigo && n.comparar && n.nota, k);
+    if (k !== 'kcal') assert.match(n.comparar, /e não 1 kg da comida/);
+  }
+});
