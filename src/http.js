@@ -39,12 +39,13 @@ export class ErroHttp extends Error {
 }
 
 /**
- * GET que devolve JSON.
+ * Um pedido: espera a vez do site, tenta de novo quando ele reclama e entrega o corpo a `ler`.
+ * Erro dentro de `ler` (resposta que não é o que se esperava) também conta como tentativa.
  * @param {string} url
- * @param {{params?:object, headers?:object, intervalo?:number, tentativas?:number, timeout?:number, vazioOk?:boolean}} o
- *   vazioOk: resposta 200 sem corpo devolve null em vez de erro (há API que termina a lista assim)
+ * @param {{params?:object, headers?:object, corpo?:string, intervalo?:number, tentativas?:number, timeout?:number}} o corpo: manda como POST
+ * @param {(texto:string, resposta:Response, alvo:string) => any} ler
  */
-export async function getJson(url, o = {}) {
+async function pedir(url, o, ler) {
   const alvo = comQuery(url, o.params);
   const host = new URL(alvo).host;
   const tentativas = o.tentativas ?? 3;
