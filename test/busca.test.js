@@ -65,6 +65,15 @@ test('farmácia: as outras marcas do remédio são as da mesma substância', asy
   assert.match(interpretarSimples(ind, 'advil').entendi, /outras marcas de ibuprofeno/);
 });
 
+test('farmácia: marca com dose procura a mesma dose da mesma substância', async () => {
+  const ind = await indice(analgesicos(), 'farmacia');
+  const n = achar(ind, 'novalgina 1g');
+  assert.deepEqual(n.filter((x) => /Novalgina/.test(x)).length, 3);
+  assert.ok(n.includes('Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos'));
+  assert.ok(!n.some((x) => /Secnidazol|500mg/i.test(x)), 'nem outro remédio de 1g, nem outra dose');
+  assert.deepEqual(achar(ind, 'novalgna'), achar(ind, 'novalgina'), 'erro de digitação ainda é a marca');
+});
+
 test('farmácia: "30Comprimidos" colado é achado por "30 comprimidos"', async () => {
   const ind = await indice(analgesicos(), 'farmacia');
   assert.deepEqual(achar(ind, 'sinvastatina 20mg 30 comprimidos'), ['Sinvastatina 20Mg 30Comprimidos']);
