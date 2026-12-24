@@ -22,3 +22,11 @@ const SETORES = {
   'mercearia/nutricao-saudavel/nutricao-esportiva': 'vitaminas', 'mercearia/nutricao-saudavel/proteicos': 'vitaminas',
 };
 
+const numero = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
+
+/** O nome da categoria como o próprio menu da página escreve. */
+function nomeNoMenu(html, caminho) {
+  const i = html.indexOf(`href="/categorias/${caminho}"`);
+  return i < 0 ? null : semHtml(html.slice(html.indexOf('>', i) + 1, html.indexOf('</a>', i))) || null;
+}
+
