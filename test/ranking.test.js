@@ -1,0 +1,39 @@
+// A lista de "proteína mais barata": o que entra, em que ordem, e o que cada cartão mostra.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { criarIndice } from '../src/busca.js';
+import { lerCriterio } from '../src/criterio.js';
+import { extrairGramatura, precoUnitario } from '../src/gramatura.js';
+import { comidasDaIA, nutriDoCartao, rankear } from '../src/ranking.js';
+import { normalizar } from '../src/texto.js';
+
+const FONTE = { savegnago: 1, atacadao: 2, tenda: 3, americanas: 4, drogariasp: 5 };
+let item = 0;
+/** Um produto à venda. `mesmo` = o código de barras: dois iguais são o mesmo produto em lojas diferentes. */
+function p(mercado, categoria, nome, preco, { mesmo, disp = 1, marca = null } = {}) {
+  const u = precoUnitario(preco, extrairGramatura(nome));
+  return {
+    fonte: FONTE[mercado], item: ++item, mercado, nome, marca, categoria, n: normalizar(nome), m: normalizar(marca || ''), c: categoria.split(' > ').map(normalizar).join(' > '),
+    preco, unit: u?.valor ?? null, un: u?.un ?? null, ordem: 0, oferta: 0, disp, p: mesmo ?? `x${item}`,
+  };
+}
+const G = 'Mercearia > Grãos', C = 'Carnes > Aves', F = 'Frios > Iogurtes', L = 'Bebidas > Leites', H = 'Hortifruti > Ovos', S = 'Mercearia > Suplementos';
+const LINHAS = [
+  p('savegnago', G, 'Feijão Preto Vasconcelos 1kg', 5.99, { mesmo: 'fp' }), p('tenda', G, 'Feijão Preto Vasconcelos 1kg', 6.49, { mesmo: 'fp' }),
+  p('tenda', G, 'Feijão Preto Camil 1kg', 8.49, { marca: 'Camil' }), p('tenda', G, 'Feijão Carioca 5 Estrelas 1kg', 6.99),
+  p('atacadao', G, 'Proteína de Soja Texturizada Sora 400g', 6.49), p('atacadao', G, 'Arroz Tipo 1 Camil 5kg', 16.89, { marca: 'Camil' }), p('atacadao', G, 'Farinha de Trigo Suprema 5kg', 9.99),
+  p('tenda', G, 'Aveia em Flocos Quaker 500g', 7.99, { marca: 'Quaker' }), p('tenda', G, 'Lentilha Kisabor 400g', 7.99),
+  p('tenda', C, 'Filé de Peito de Frango Seara 1kg', 19.9, { marca: 'Seara' }), p('savegnago', C, 'Coxa de Frango Congelada Sadia 1kg', 11.9, { marca: 'Sadia' }),
+  p('tenda', C, 'Fígado de Frango Congelado Perdigão 1kg', 4.99, { marca: 'Perdigão' }), p('atacadao', C, 'Pé de Frango Congelado 1kg', 4.5),
+  p('savegnago', H, 'Ovos Brancos Grandes com 30 Unidades', 16.9), p('savegnago', F, 'Iogurte Natural Desnatado Frutap 150g', 2.79), p('savegnago', F, 'Queijo Mussarela Fatiado Frimesa 200g', 11.9),
+  p('savegnago', L, 'Leite Longa Vida Desnatado Nilza 1L', 3.85), p('tenda', L, 'Leite UHT Zero Lactose Italac 1L', 5.49),
+  p('atacadao', S, 'Whey Protein Concentrado Integralmedica 900g', 149), p('tenda', 'Frios > Empanados', 'Empanado de Frango Sabor Queijo Sadia 300g', 9.9),
+  p('savegnago', G, 'Feijão Preto Barato Demais 1kg', 1.5, { disp: 0 }), p('savegnago', 'Pet > Cães', 'Ração para Cães Sabor Frango 1kg', 5), p('tenda', 'Limpeza > Cozinha', 'Esponja de Fibra Scotch-Brite', 3.5),
+];
+const indice = (linhas = LINHAS, tipo = 'mercado') => criarIndice({ prepare: () => ({ all: async () => linhas }) }, 'sao-carlos', tipo);
+const ind = await indice();
+const nomeDe = new Map(LINHAS.map((l) => [l.item, l.nome]));
+const pedir = (frase, i = ind) => rankear(i, lerCriterio(frase, i.tipo));
+const nomes = (g) => g.itens.map((x) => nomeDe.get(x.l.item));
+
