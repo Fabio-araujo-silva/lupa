@@ -266,12 +266,12 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     preco: c.preco, precoDe: c.precoDe, unit: c.unit, grupo: c.grupo, rotulo: c.rotulo, emOferta: c.emOferta, descReal: c.descReal, absurdez: c.absurdez,
   });
 
-  async function entenderPedido(texto, usuario) {
+  async function entenderPedido(texto, tipo, usuario) {
     const limpo = String(texto || '').trim();
     if (normalizar(limpo).length < 2) throw erro(400, 'Diga o que você quer comprar.');
-    const r = await ia.entenderPedido(limpo, { autorizar: autorizador(usuario) });
+    const r = await ia.entenderPedido(limpo, { tipo, autorizar: autorizador(usuario) });
     if (r && !r.recusada) return { ...r, modo: 'ia' };
-    return { ...pedidoSimples(limpo), recusada: r?.recusada || null };
+    return { ...pedidoSimples(limpo, tipo), recusada: r?.recusada || null };
   }
 
   async function montar(corpo, usuario) {
