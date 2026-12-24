@@ -81,7 +81,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
         acompanhar: () => coletor.pendentesDoTenda(fonte, dia),
         conhecidos: (depois, quantos) => coletor.conhecidos(fonte, dia, depois, quantos),
         semCodigo: (quantos) => coletor.semCodigo(fonte, dia, quantos),
-        guardarCodigo: (itemId, ean) => coletor.guardarCodigo(fonte, itemId, ean, dia),
+        guardarCodigo: (itemId, ean, falhou) => coletor.guardarCodigo(fonte, itemId, ean, dia, falhou),
       });
       await db.transacao(async () => {
         const ins = db.prepare(`INSERT INTO tarefas (fonte_id, dia, chave, ordem, tipo, nome, dados) VALUES (?, ?, ?, ?, ?, ?, ?)
