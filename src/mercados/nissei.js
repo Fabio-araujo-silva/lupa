@@ -75,3 +75,19 @@ export function lerPreco(p) {
   return preco < cheio / 1.005 ? { ...base, preco, precoDe: cheio, anunciada: true } : base;
 }
 
+const site = {
+  porPedido: 180,
+  async precos(ids) {
+    const d = await perguntar({
+      base: BASE, entrada: ENTRADA, caminho: '/pegar/preco',
+      corpo: (token) => new URLSearchParams([['csrfmiddlewaretoken', token], ...ids.map((id) => ['produtos_ids[]', id])]),
+    });
+    return new Map(Object.entries(d.precos || {}).map(([id, p]) => [id, lerPreco(p)]));
+  },
+  async lerLista(caminho, cursor) {
+    const pagina = cursor?.pagina ?? 1;
+    const { produtos, ultima } = lerPagina(await abrirPagina(BASE, `/categorias/${caminho}`, { pagina }), caminho);
+    return { produtos, cursor: produtos.length && pagina < ultima ? { pagina: pagina + 1 } : null };
+  },
+};
+
