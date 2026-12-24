@@ -202,6 +202,12 @@ const REAIS = {
     pao-frances: Pão Francês 500g
     pao: Pão de Forma Artesano Pullman 500g
     torrada: Torrada Tradicional Bauducco 142g
+    batata-doce: Batata Doce Roxa Bandeja 900g
+    batata: Batata Primeira 1,4kg
+    mandioca: Mandioca Descascada 1kg
+    mandioquinha: Mandioquinha Bandeja 400g
+    inhame: Inhame Bandeja 750g
+    cenoura: Cenoura Bandeja 500g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
