@@ -138,7 +138,7 @@ test('a lista filtra, conta e ordena pela comparação', async () => {
   const outro = await consultas.ofertas({ praca: praca.slug, cidade: 'outro' });
   assert.deepEqual(outro.itens.map((c) => c.nome), ['Café Torrado 500g']);
   assert.equal((await consultas.ofertas({ praca: praca.slug, cidade: 'bobagem' })).total, 4, 'valor desconhecido é ignorado');
-  assert.deepEqual((await consultas.resumo(praca.slug)).cidade, { menor: 1, outro: 1, comparadas: 2 });
+  assert.deepEqual((await consultas.resumos(praca.slug)).mercado.cidade, { menor: 1, outro: 1, comparadas: 2 });
 });
 
 test('a ficha separa o que é o mesmo produto do que é outra embalagem', async () => {
