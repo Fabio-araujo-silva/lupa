@@ -36,6 +36,13 @@
 }
 .marca-nome { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
 
+/* mercado ou farmácia: mora na barra e, em tela estreita, no começo da faixa dos filtros (js/app.js) */
+.seg-modo { flex: none; }
+.barra > .seg-modo { height: 36px; border-radius: 18px; margin-right: 4px; }
+.barra > .seg-modo .seg-gota, .barra > .seg-modo > button { border-radius: 16px; }
+.seg-modo > button { padding: 0 12px 0 9px; }
+.seg-modo > button[aria-checked="true"] .ic { color: var(--acento); }
+
 .busca {
   flex: 1; min-width: 0;
   display: flex; align-items: center; gap: 8px;
