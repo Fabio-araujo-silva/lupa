@@ -39,3 +39,15 @@ const anunciaSem = (n, w) => new RegExp(`\\b(?:sem|zero|livre de) (?:adicao de )
 
 const temPalavra = (texto, w) => (w.length > 3 ? contemPrefixo(texto, w) : contemFrase(texto, w)); // "pé" não é "peito"
 
+const CORTE = /^(?:file|filezinho|posta|peca|pedaco|bife)$/;
+
+/**
+ * O produto é o que o termo diz? As palavras podem estar no nome dele ou no da comida (a "Mussarela Fatiada" é queijo),
+ * e a primeira que é nome de comida tem de ser a da comida: o empanado sabor queijo não é queijo, nem a barra ao leite, leite.
+ */
+function ehOTermo(l, a, termo) {
+  if (!termo.every((w) => temPalavra(l.n, w) || temPalavra(a.busca, w))) return false;
+  const nome = termo.find((w) => !CORTE.test(w) && ehComida(w));
+  return !nome || temPalavra(a.busca, nome);
+}
+
