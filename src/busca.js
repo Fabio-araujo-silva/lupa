@@ -120,9 +120,10 @@ function lerTermo(termo, tipo) {
 
 // ---------- como um produto casa com um termo ----------
 
-function pontosDoTermo(l, termo, toks) {
+function pontosDoTermo(l, termo, toks, tipo) {
   if (contemFrase(l.n, termo)) {
-    if (soNaMarca(l, termo)) return 0;
+    // já o remédio é pedido pela marca: "Dorflex" é o produto, não só quem o fabrica
+    if (soNaMarca(l, termo) && !(tipo === 'farmacia' && setorDe(l.c, tipo) === 'medicamentos')) return 0;
     return l.n.startsWith(termo) ? 1 : 0.9;
   }
   if (toks.length > 1 && toks.every((t) => contemPrefixo(l.n, t))) return 0.7;
