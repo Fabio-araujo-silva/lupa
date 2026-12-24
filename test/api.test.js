@@ -26,6 +26,7 @@ test('o estado diz o tipo de cada loja e traz os números dos dois modos', async
   const e = await pedir('GET', '/api/estado');
   assert.deepEqual(e.fontes.filter((f) => f.tipo === 'farmacia').map((f) => f.mercado), FARMACIAS);
   assert.deepEqual([e.resumos.mercado.lojas, e.resumos.farmacia.lojas], [4, 3]);
+  assert.deepEqual(e.resumo, e.resumos.mercado, 'a página aberta antes dos dois modos ainda lê este');
 });
 
 test('"Coletar agora" vale para as lojas do modo da tela; sem dizer o modo, para todas', async () => {
