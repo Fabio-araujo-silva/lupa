@@ -154,6 +154,10 @@ fora('nutren sustagen ensure nutridrink suprasenior glucerna trophic isosource',
 lataDe('albumina', 'Albumina', '346 78.6 7.9 0.4 0', 'albumina', /albumina/);
 lataDe('caseina', 'Caseína', '431 66.7 23 8 0', 'caseina', /caseina/);
 
+// ---------- soja, feijão e companhia ----------
+classe = 'grao';
+
+fora('farofa hidratada', /^farofa/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
