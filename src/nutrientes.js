@@ -48,3 +48,6 @@ function acertarPacote(n, a, t) {
   return t.total;
 }
 
+// ---------- quem não se resolve com "peso × teor" ----------
+
+const PESO_DO_OVO = [[/codorna/, 10], [/jumbo/, 68], [/extra/, 58], [/medio/, 38], [/./, 48]]; // com a casca, em gramas
