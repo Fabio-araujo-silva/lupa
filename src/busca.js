@@ -116,6 +116,17 @@ function contam(texto) {
 // "5 kg" e "2 litros": o número e a unidade são um pedaço só, escrito junto ou separado
 const MEDIDA = /(?<![\d.,])(\d+(?:[.,]\d+)?) ?(kgs?|kilos?|quilos?|g|grs?|gramas?|ml|l|lts?|litros?)(?![a-z])/g;
 const UNIDADE = { k: 'kg', q: 'kg', g: 'g', m: 'ml', l: 'l' };
+/** Os pedaços de um termo, com as medidas inteiras: "arroz 5 kg" -> "arroz", "5kg". */
+function pedacos(t) {
+  const medidas = [];
+  const resto = t.replace(MEDIDA, (_, n, un) => { medidas.push(n + UNIDADE[un[0]]); return ' '; });
+  return [...contam(resto), ...medidas];
+}
+
+/**
+ * Um termo do pedido, pronto para comparar. Na farmácia a dose sai do texto e é comparada como número, e o número solto
+ * do fim ("losartana 50") também sai, para a categoria do remédio valer em qualquer dose.
+ */
 function lerTermo(termo, tipo) {
   if (tipo === 'farmacia') {
     const { nome, doses } = separarDose(termo);
