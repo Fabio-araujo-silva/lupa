@@ -114,10 +114,18 @@ const SETORES = [
 export const NOME_SETOR = {
   mercearia: 'Mercearia', bebidas: 'Bebidas', frios: 'Frios e congelados', carnes: 'Carnes',
   hortifruti: 'Hortifrúti', padaria: 'Padaria', limpeza: 'Limpeza', higiene: 'Higiene e beleza',
-  pet: 'Pet', casa: 'Casa e bazar', outros: 'Outros',
+  pet: 'Pet', casa: 'Casa e bazar',
+  // só nas farmácias
+  medicamentos: 'Medicamentos', vitaminas: 'Vitaminas e suplementos', saude: 'Curativos e aparelhos', pele: 'Pele',
+  cabelos: 'Cabelos', pessoal: 'Higiene pessoal', bebe: 'Mãe e bebê',
+  outros: 'Outros',
 };
-export function setorDe(categoriaNorm) {
+const POR_NOME = new Map(Object.entries(NOME_SETOR).map(([slug, nome]) => [normalizar(nome), slug]));
+
+/** @param {'mercado'|'farmacia'} tipo de loja de onde veio a categoria */
+export function setorDe(categoriaNorm, tipo = 'mercado') {
   const topo = (categoriaNorm || '').split(' > ')[0];
+  if (tipo === 'farmacia') return POR_NOME.get(topo) ?? 'outros';
   for (const [slug, re] of SETORES) if (re.test(topo)) return slug;
   return 'outros';
 }
