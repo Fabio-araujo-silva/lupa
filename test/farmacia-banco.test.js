@@ -50,3 +50,16 @@ test('o mesmo código de barras só é comparado entre lojas do mesmo tipo', asy
   assert.equal(por['rosario:Novalgina 1G 10Comprimidos'].menorDaCidade, true);
   assert.deepEqual(por['drogariasp:Analgésico Novalgina 1g Dipirona 10 Comprimidos'].outro.mercado, 'rosario');
 });
+
+test('a lista de ofertas é de um tipo só, e a loja do outro tipo não filtra nada', async () => {
+  const mercado = await consultas.ofertas({ praca: praca.slug });
+  assert.deepEqual([...new Set(mercado.itens.map((c) => c.mercado))], ['savegnago'], 'sem dizer o tipo, é mercado');
+  assert.deepEqual(mercado.contagem.mercado, { savegnago: 2 });
+  const farmacia = await consultas.ofertas({ praca: praca.slug, tipo: 'farmacia' });
+  assert.equal(farmacia.total, 5);
+  assert.deepEqual(farmacia.contagem.mercado, { drogariasp: 4, rosario: 1 });
+  assert.deepEqual(farmacia.contagem.setor, { medicamentos: 4, bebe: 1 });
+  assert.equal((await consultas.ofertas({ praca: praca.slug, tipo: 'farmacia', mercado: 'savegnago' })).total, 5);
+  assert.equal((await consultas.ofertas({ praca: praca.slug, tipo: 'farmacia', mercado: 'rosario' })).total, 1);
+  assert.equal((await consultas.ofertas({ praca: praca.slug, mercado: 'rosario' })).total, 1, 'só a loja já diz o tipo');
+});
