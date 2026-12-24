@@ -46,6 +46,9 @@ function distanciaTamanho(l, alvo) {
   return Math.abs(Math.log(t.v / alvo.v));
 }
 
+const chaves = (indice) => (indice.porChave ??= new Map(indice.linhas.map((l) => [`${l.fonte}-${l.item}`, l])));
+const vetoDe = (veto, item) => (veto instanceof Set ? veto : veto?.get(item.id) || null);
+
 /**
  * Os candidatos de um item, já em ordem de preferência, separados por mercado.
  * O melhor de cada mercado é o primeiro da lista. `veto`: ids de itens que a IA disse que não servem.
