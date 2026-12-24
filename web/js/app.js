@@ -5,7 +5,7 @@ import { api, login } from './api.js';
 import { definirTipo, diz, lembrarTipo, tipoAtual, tipoLembrado } from './modo.js';
 import { criarFundo } from './fundo.js';
 import { iniciarVidro, segmentado } from './vidro.js';
-import { criarCartao, marcarLargos } from './cartao.js';
+import { criarCartao, marcarLargos, pintarMais } from './cartao.js';
 import { criarJanela, barraFixa } from './janela.js';
 import { criarFicha } from './ficha.js';
 import { criarPaineis } from './lojas.js';
@@ -524,6 +524,9 @@ const agente = criarAgente({
     abrirProduto(`${fonte}-${item}`);
   },
   entrar: () => login.entrar(),
+  aoMudar: () => {
+    for (const b of $$('button.mais', lista)) pintarMais(b, agente.quantos(b.dataset.mais));
+  },
 });
 
 function abrirProduto(id, { empurrar = true } = {}) {
