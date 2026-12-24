@@ -27,7 +27,7 @@ export async function criarIndice(db, praca, tipo = 'mercado') {
   // farmácia anuncia "de/por" em quase metade do catálogo: ali só conta a oferta que o histórico confirmou
   const oferta = tipo === 'farmacia' ? "(v.em_oferta = 1 AND v.grupo = 'real')::int" : 'v.em_oferta';
   const todas = await db.prepare(`SELECT v.fonte_id AS fonte, v.item_id AS item, f.mercado, i.nome_norm AS n, i.marca_norm AS m, i.cat_norm AS c,
-      v.preco, v.unit, v.unit_un AS un, v.ordem, ${oferta} AS oferta, v.disponivel AS disp, i.produto_id AS p,
+      v.preco, v.unit, v.unit_un AS un, v.ordem, ${oferta} AS oferta, v.em_oferta AS anuncia, v.disponivel AS disp, i.produto_id AS p,
       i.nome, i.marca, i.categoria
     FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
     WHERE f.praca = ? AND f.ativa = 1 AND f.mercado = ANY(?::text[])`).all(praca, doTipo(tipo));
