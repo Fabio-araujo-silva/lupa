@@ -95,3 +95,8 @@ test('fibra, carboidrato e caloria: só quem é fonte de verdade', () => {
   assert.equal(pedir('carboidrato mais barato')[0].titulo.startsWith('Carboidrato mais barato'), true);
 });
 
+test('comida que não existe no catálogo: lista vazia, e a busca comum assume', () => {
+  assert.deepEqual(pedir('proteina do tofu'), []);
+  assert.deepEqual(pedir('proteina de unicornio mais barata'), []);
+});
+
