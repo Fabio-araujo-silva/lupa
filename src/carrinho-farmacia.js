@@ -210,21 +210,40 @@ export function referencia(indice, item, veto = null) {
   const casaram = achados.filter(({ l }) => variantesBatem(variantes, variantesDe(l)));
   const daMarca = item.marca ? casaram.filter((x) => x.faixa === 1) : [];
   const todas = (daMarca.length ? daMarca : casaram).map((x) => x.l);
+  const { de, marcaDe, doNome, comercial, rotulo, rotuloDe, daSubstancia } = principiosDe(indice);
+  const substancia = doNome(titulo)?.chave;
+  // "dexpantenol creme" está em "pele" e em "bebê": a substância e a forma (se algum nome a diz) continuam valendo
+  const nestaForma = !!lido.forma && todas.some((l) => !estrito(l) && formaDe(remedioDe(l)) === formaDe(lido));
+  const foraDosRemedios = { ...comum, substancia: substancia ?? null, forma: substancia && nestaForma ? formaDe(lido) : null };
   let linhas = todas.filter(estrito);
-  if (linhas.length * 2 <= todas.length) return comum;
+  if (linhas.length * 2 <= todas.length) return foraDosRemedios;
 
   /** Fica só com estas, se houver alguma. */
   const so = (f) => { const x = linhas.filter(f); if (x.length) linhas = x; return x.length > 0; };
-  const { de, marcaDe, doNome, comercial, rotulo, rotuloDe } = principiosDe(indice);
 
   // 1) de que remédio se fala: a substância escrita, a marca escrita ou, sem nenhuma, a mais comum entre os achados
+  const marca = comercial(titulo), dito = rotulo(titulo).replace(/^(?:infantil|adulto)$/, '');
   const infantil = INFANTIL.test(n);
-  const separou = so((l) => INFANTIL.test(l.n) === infantil);
-  const substancia = doNome(titulo)?.chave, marca = comercial(titulo), dito = rotulo(titulo);
+  if (variantes.insulina.length) so((l) => variantesDe(l).insulina.length > 0);
+  if (infantil) so((l) => INFANTIL.test(l.n) || remedioDe(l).forma === 'liquido'); // para criança, gotas ou xarope
+  // "timolol gotas" é o colírio, e "epitezan pomada" é a oftálmica, se não houver outra
+  const vizinhas = /\bgotas?\b/.test(n) ? ['colirio', 'nasal'] : /\bpomada\b/.test(n) ? ['pomada oftalmica'] : [];
+  if (lido.forma) so((l) => { const f = formaDe(remedioDe(l)); return f && (f === formaDe(lido) || vizinhas.includes(f)); });
+  // quem deu a dose quer a que tem só ela: "tylenol 500mg" não é o de 500 mg com cafeína
+  if (pedidas.length) so((l) => pedidas.some((d) => iguais(d, dosesDe(indice, l))) && (!marca || contemPrefixo(l.n, marca.split(' ')[0])));
   const pelaSubstancia = !!substancia && so((l) => de(l) === substancia);
+  const opcoes = new Set(linhas.map(de).filter(Boolean)).size;
   // "Dorflex" é o comum, não o Max; "Naridrin 12 horas" é só esse
-  const pelaMarca = !!dito && (so((l) => rotuloDe(l) === dito) || so((l) => { const ws = rotuloDe(l).split(' '); return dito.split(' ').every((w) => ws.includes(w)); }) || (!!marca && so((l) => marcaDe(l) === marca)));
-  if (!pelaSubstancia && !pelaMarca) { const s = eleger(linhas, de); if (s) so((l) => de(l) === s); }
+  const pelaMarca = !!dito && so((l) => rotuloDe(l) === dito);
+  const naMarca = pelaMarca || (!!dito && (so((l) => { const ws = rotuloDe(l).split(' '); return dito.split(' ').every((w) => ws.includes(w)); }) || (!!marca && so((l) => marcaDe(l) === marca))));
+  // "colírio", "insulina", "antialérgico": serve a vários remédios, e quem sabe qual é a pessoa
+  const vago = !pelaSubstancia && !pelaMarca && opcoes > 1;
+  // quem pede "estradiol" quer só ele, não a injeção de algestona com estradiol
+  const pedeVarias = /\+/.test(titulo) || lido.doses.length > 1 || (substancia || '').split(' ').filter((w) => doNome(w)).length > 1;
+  const associado = !naMarca && !pedeVarias && !so((l) => !associacao(l));
+  if (!pelaSubstancia && !naMarca && !variantes.insulina.length) { const s = eleger(linhas, de); if (s) so((l) => de(l) === s); }
+  so((l) => !outraComposicao(comum.composicao, composicao(l.nome)));
+  const separou = so((l) => INFANTIL.test(l.n) === infantil);
 
   // 2) em que forma, dose e liberação
   const pedida = formaDe(lido);
