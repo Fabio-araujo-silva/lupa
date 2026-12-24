@@ -54,12 +54,9 @@ async function pedir(url, o, ler) {
     const liberar = await vez(host, o.intervalo ?? 1200);
     try {
       const r = await fetch(alvo, {
-        headers: {
-          'User-Agent': UA,
-          Accept: 'application/json, text/plain, */*',
-          'Accept-Language': 'pt-BR,pt;q=0.9',
-          ...o.headers,
-        },
+        method: o.corpo === undefined ? 'GET' : 'POST',
+        body: o.corpo,
+        headers: { 'User-Agent': UA, 'Accept-Language': 'pt-BR,pt;q=0.9', ...o.headers },
         redirect: 'follow',
         signal: AbortSignal.timeout(o.timeout ?? 30000),
       });
