@@ -101,6 +101,9 @@ gole('whey-drink', '20 4 1 0 -', /whey drink/);
 gole('nutren-protein-pronto', '- 5.8 - - -', /nutren protein/, { rica: true });
 gole('ensure-protein-pronto', '- 7.7 - - -', /ensure protein/, { rica: true });
 gole('nutridrink-pronto', '- 9 - - -', /nutridrink/, { rica: true });
+gole('power-whey', '56 5.8 4 1.2 -', /power whey|3 coracoes.*\bpower\b/);
+gole('bebida-proteica', '47 5.6 5.1 0.3 -', /whey|protein|yopro|pro play/);
+
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
