@@ -39,3 +39,12 @@ test('o osso vai no peso e no preço, mas não é comida', () => {
   assert.equal(comida('Filé de Peito de Frango Congelado Aurora 1kg'), 1000);
 });
 
+test('ovo: conta por unidade, pelo tamanho e sem a casca', () => {
+  const s = { s: 'hortifruti' };
+  assert.equal(comida('Ovo Branco Mantiqueira Com 30 Gde Pvc', s), Math.round(30 * 48 * 0.88));
+  assert.equal(comida('Ovos Brancos Extra com 12 Unidades', s), Math.round(12 * 58 * 0.88));
+  assert.equal(comida('Ovos Vermelhos 2 Dúzias', s), Math.round(24 * 48 * 0.88));
+  assert.equal(comida('Ovos de Codorna 30 Unidades', s), Math.round(30 * 10 * 0.88));
+  assert.equal(comidaDe(linha('Ovo de Páscoa Lacta 1un', 30, s)), null);
+});
+
