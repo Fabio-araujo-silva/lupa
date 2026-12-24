@@ -301,6 +301,8 @@ html[data-vidro="leve"] .cartao:hover {
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--acento) 45%, transparent);
   transition: transform 0.3s var(--mola), background-color 0.15s ease;
 }
+/* a área do dedo é maior que o desenho */
+.mais::after { content: ""; position: absolute; inset: -5px; }
 /* carimbo grande da ficha */
 .carimbo {
   --c-tinta: var(--neutro-tinta); --c-fundo: var(--neutro-fundo);
