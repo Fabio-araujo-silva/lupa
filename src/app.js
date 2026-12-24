@@ -235,6 +235,10 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     // o critério dito na busca ("proteína mais barata", "arroz mais barato no Tenda") é lido sem IA
     const crit = lerCriterio(consulta, tipo);
     if (crit?.mercado) mercado = crit.mercado;
+    if (crit?.nutriente) {
+      const r = await porNutriente(ind, { ...crit, mercado });
+      if (r) return responder(r);
+    }
     // sem as palavras do critério, a busca é a de sempre: "arroz mais barato" aproveita o que a IA já disse de "arroz"
     const texto = crit && !crit.nutriente ? crit.texto : consulta;
     const resp = await ia.interpretar(texto, { tipo, autorizar: autorizador(usuario) });
