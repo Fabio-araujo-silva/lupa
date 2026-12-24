@@ -12,3 +12,19 @@ import { contemFrase, contemPrefixo, normalizar } from './texto.js';
 const MAX_POR_GRUPO = 96;
 const POUCAS = 4; // com menos comidas diferentes que isto ("whey", "feijão"), a lista é uma só
 
+/** Todos os produtos do índice que têm o nutriente, em ordem. Feita uma vez: o índice é refeito quando os preços mudam. */
+function tabela(indice, nutriente) {
+  indice.nutrientes ??= new Map();
+  let xs = indice.nutrientes.get(nutriente);
+  if (!xs) {
+    xs = [];
+    for (const l of indice.linhas) {
+      const v = l.disp ? precoDoNutriente(l, nutriente, indice.tipo) : null;
+      if (v) xs.push({ l, v });
+    }
+    xs.sort((a, b) => a.v.valor - b.v.valor);
+    indice.nutrientes.set(nutriente, xs);
+  }
+  return xs;
+}
+
