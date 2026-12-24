@@ -78,3 +78,12 @@ test('o mais barato e o que está em oferta', () => {
   });
 });
 
+test('a loja dita na busca', () => {
+  confere({
+    'proteina mais barata no tenda': 'proteina: @tenda', 'proteína mais barata do Atacadão': 'proteina: @atacadao', 'arroz mais barato no savegnago': 'unidade: arroz @savegnago',
+    'café no atacadão': 'relevancia: cafe @atacadao', 'tenda': null, 'proteina de frango mais barata na americanas': 'proteina: frango @americanas',
+  });
+  confere({ 'dipirona mais barata na nissei': 'unidade: dipirona @nissei', 'whey mais barato na drogaria são paulo': 'unidade: whey @drogariasp', 'fralda no rosário': 'relevancia: fralda @rosario' }, 'farmacia');
+  assert.equal(resumo('arroz mais barato na nissei'), 'unidade: arroz na nissei', 'farmácia não é loja do modo mercado');
+});
+
