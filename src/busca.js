@@ -248,6 +248,7 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
       if (x > 0) peloNome = true;
       if (x > p && (!doses || temDoses(l, doses)) && (!numero || temNumero(l.n, numero))) p = x;
     }
+    if (ehDita(l)) { p = peloNome ? 1.2 : 0.8; peloNome = true; }
     if (!peloNome || ruim(l)) continue;
     if (p > 0) diretos.set(l, p);
     if (l.fina) votos.set(l.k, (votos.get(l.k) || 0) + 1); // a categoria é do remédio, em qualquer dose
