@@ -153,3 +153,13 @@ test('kit de caixas: conta os comprimidos de todas', () => {
   assert.equal(tamanhoFarmacia('Kit Losartana Potássica 50mg Genérico EMS 30 Comprimidos 10 Unidades').total, 300);
   assert.equal(tamanhoFarmacia('Losartana Potássica 50mg Genérico EMS 30 Comprimidos').total, 30);
 });
+
+test('o que uma vitamina tem, pelo nome', () => {
+  assert.deepEqual(composicao('Vitamina D3 2000UI + Zinco 20mg Biolab 30 Cápsulas'), ['d', 'zinco']);
+  assert.deepEqual(composicao('Addera Cal 1.000 UI 30 Comprimidos'), ['calcio']);
+  assert.deepEqual(composicao('DPrev Colecalciferol 1000UI 30 Comprimidos'), ['d']);
+  const outra = (a, b) => outraComposicao(composicao(a), composicao(b));
+  assert.ok(outra('Vitamina D 1000UI', 'Vitamina D3 1000UI + Zinco 20mg'));
+  assert.ok(outra('Addera D3 1000UI', 'Addera Cal 1.000 UI'));
+  assert.ok(!outra('Vitamina D 1000UI', 'DPrev 1000UI 30 Comprimidos'), 'nome que não diz nada não desmente');
+});
