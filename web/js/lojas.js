@@ -68,14 +68,14 @@ export function criarPaineis({ estado, aoMudar }) {
     const filtro = h('input', { class: 'campo', type: 'search', placeholder: 'Procurar cidade', 'aria-label': 'Procurar cidade', disabled: demo });
     const cidades = h('div', { class: 'cidades' }, h('div', { class: 'esqueleto', style: { height: '96px' } }));
     por(corpoPraca, 
-      h('h2', { class: 'pop-titulo' }, `Lojas em ${est.praca.nome}`),
-      h('p', { class: 'pop-nota' }, 'O preço muda de loja para loja. A Lupa acompanha uma loja de cada mercado e guarda o histórico de cada uma separado.'),
+      h('h2', { class: 'pop-titulo' }, diz('lojasEm', est.praca.nome)),
+      h('p', { class: 'pop-nota' }, diz('umaDeCada')),
       lista,
       faltam.length ? h('p', { class: 'pop-nota', style: { 'margin-top': '8px' } }, `Sem loja on-line aqui: ${faltam.map((m) => rotulos.mercados[m]).join(', ')}.`) : null,
       h('h2', { class: 'pop-titulo' }, 'Outra cidade'),
       demo ? h('p', { class: 'pop-nota' }, visitante
         ? 'A Lupa pública acompanha estas lojas de São Carlos. Quem quiser outra cidade pode rodar a Lupa no próprio computador (o código é aberto).'
-        : 'Na demonstração a cidade e as lojas são fixas.') : h('p', { class: 'pop-nota' }, 'Ao trocar, a Lupa começa a coletar a cidade nova. A primeira coleta leva cerca de meia hora.'),
+        : 'Na demonstração a cidade e as lojas são fixas.') : h('p', { class: 'pop-nota' }, diz('outraCidade')),
       demo ? null : filtro, demo ? null : cidades,
     );
     if (demo) return;
