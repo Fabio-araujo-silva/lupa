@@ -149,3 +149,20 @@ test('o mesmo código de barras vale com o nome escrito de outro jeito', async (
   const base = ind.linhas[0];
   assert.equal(montar(ind, pedir(base.nome, { fixo: { fonte: base.fonte, item: base.item } })).rosario, 'Silimalon 100Mg 30Drageas');
 });
+
+const NASAL = 'Medicamentos > Alergia e rinite';
+const naridrins = [
+  p('drogariasp', 'Medicamentos > Cloridrato de Nafazolina', 'Naridrin Cloridrato de Nafazolina 1mg/ml + Maleato de Mepiramina 0,2mg/ml + Dexpantenol 5mg/ml 30ml Solução Nasal', 19.59),
+  p('nissei', NASAL, 'Naridrin 12 Horas Solução Nasal 30mL', 17.49),
+  p('nissei', NASAL, 'Naridrin Adulto Solução Nasal 15mL EMS', 13.39),
+  p('nissei', NASAL, 'Naridrin Infantil Solução Nasal 15mL', 12.95),
+];
+
+test('mesma marca não é o mesmo remédio: nome sem dose e com palavra a mais não herda a fórmula', async () => {
+  const ind = await indice(naridrins);
+  const comum = montar(ind, pedir('Naridrin'));
+  assert.match(comum.escolha, /Nafazolina/);
+  assert.equal(comum.nissei, null, 'nenhum dos três da Nissei diz que é o comum');
+  assert.equal(montar(ind, pedir('Naridrin infantil')).escolha, 'Naridrin Infantil Solução Nasal 15mL');
+  assert.equal(montar(ind, pedir('Naridrin 12 horas', { termos: ['naridrin'] })).escolha, 'Naridrin 12 Horas Solução Nasal 30mL');
+});
