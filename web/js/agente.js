@@ -62,15 +62,17 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
   let pilha = [];            // etapas anteriores (botão voltar)
   let serie = 0;             // descarta respostas de pedidos abandonados
 
-  const s = {
-    texto: '', pedido: null, itens: [], modo: 'qualquer', mercado: null,
+  const sacola = (tipo) => ({
+    tipo, texto: '', pedido: null, itens: [], modo: 'qualquer', mercado: null,
     resp: null,              // resposta do /montar
-    linhas: [],              // [{ id, titulo, emoji, qtd, escolha: id|null, alternativas: [{id,tipo}] }]
+    linhas: [],              // [{ id, titulo, emoji, qtd, escolha: id|null, alternativas: [{id,tipo}], confira, remedio }]
     produtos: new Map(),     // id -> cartão enxuto
     compraId: null, origem: null, anteriores: null,
-  };
+  });
+  const sacolas = { mercado: sacola('mercado'), farmacia: sacola('farmacia') };
+  let s = sacolas.mercado;   // a do modo em que a pessoa está
 
-  const mercadosDaPraca = () => (estado()?.fontes || []).map((f) => f.mercado).filter((m, i, a) => a.indexOf(m) === i);
+  const mercadosDaPraca = () => (estado()?.fontes || []).filter((f) => f.tipo === s.tipo).map((f) => f.mercado).filter((m, i, a) => a.indexOf(m) === i);
   const logado = () => !estado()?.conta?.publico || Boolean(estado()?.conta?.usuario);
 
   // ---------- troca de etapas (a antiga sai para a esquerda, a nova entra pela direita) ----------
