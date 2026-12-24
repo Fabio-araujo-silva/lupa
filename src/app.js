@@ -146,6 +146,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
    * @returns {Promise<Map<string, Set<number>>>} por pergunta, os itens que NÃO servem
    */
   async function conferir(perguntas, pode, tipo) {
+    // dois itens com o mesmo título ("dipirona 500mg" em duas caixas) são uma pergunta só
+    perguntas = [...Map.groupBy(perguntas, (p) => p.chave).values()].map((ps) => ({ ...ps[0], itens: ps.flatMap((p) => p.itens) }));
     const nao = new Map(perguntas.map((p) => [p.chave, new Set()]));
     const chaves = [...nao.keys()];
     if (!chaves.length) return nao;
