@@ -129,6 +129,8 @@ po('essential-baunilha', '352 88 0 0 -', /whey.*essential.*(?:baunilha|vanilla)/
 po('whey-isolado', '360 80 3.3 0 -', /(?:whey|protein).*isolad[oa]|iso triple|isolate/);
 po('whey-concentrado', '407 66.7 18 7 -', /whey.*(?:max titanium|integralmedica|probiotica|black skull|\bdux\b|emana|piracanjuba|proforce|parmalat|puravida|pura vida)|(?:integralmedica|emana|parmalat|puravida|piracanjuba).*whey/);
 po('whey-concentrado-outros', '400 60 - - -', /whey.*concentrad[oa]/);
+po('whey-outros', '400 37.5 - - -', /^(?:suplemento .*)?whey\b/);
+
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
