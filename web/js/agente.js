@@ -269,6 +269,16 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     }
   }
 
+  // ---------- pesquisar: só os itens, para a pessoa escolher ----------
+
+  function novaPesquisa() {
+    s.fazer = 'pesquisar';
+    s.procura = '';
+    const antes = pilha.lastIndexOf('pedido'); // a página de onde a pesquisa saiu: volta a ela, sem repetir no botão voltar
+    if (antes >= 0) pilha.length = antes;
+    etapaPedido({ empilhar: antes < 0 });
+  }
+
   // ---------- 2. onde comprar ----------
 
   function etapaOnde({ empilhar = true } = {}) {
