@@ -46,6 +46,12 @@ const REAIS = {
     wafer-proteico: Wafer Proteico True Source True Crunch Pro Chocolate Branco com Amendoim 25g
     wafer-naked: Wafer Proteico Naked Chocolate Branco Zero Açúcar 26g
     chocolate-proteico: Chocolate Proteico VITAO Soul Pro ao Leite Zero 40g
+    barra-proteina: Barra de Proteína Pinati Crispy Whey Macchiato 45g
+    hydro-protein: Suplemento Alimentar Hydro Protein Melancia e Limão 500ml
+    bebida-emana: Bebida Láctea UHT Caramel Coffee Zero Lactose Protein Emana 250ml
+    yopro-recovery: Bebida Láctea UHT Shake Yopro + Recovery Boost Baunilha Zero Lactose 250mL
+    piracanjuba-23g: Bebida Láctea Whey Piracanjuba Sem Lactose Cacau 250ml
+    danone-proteina: Danone Iogurte Líquido com proteína Morango 220ml
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
