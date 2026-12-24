@@ -48,3 +48,12 @@ export async function perguntar({ base, entrada, caminho, corpo }) {
   }
 }
 
+// ---------- texto do HTML ----------
+
+const ENTIDADES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+export const semHtml = (s) => String(s ?? '')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (m, dec, hex, nome) =>
+    (dec ? String.fromCodePoint(Number(dec)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : ENTIDADES[nome.toLowerCase()] ?? m))
+  .replace(/\s+/g, ' ').trim();
+
