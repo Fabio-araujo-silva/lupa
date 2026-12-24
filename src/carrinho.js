@@ -130,7 +130,7 @@ const qtdDe = (item) => Math.max(1, Math.min(99, Math.round(Number(item.quantida
  *   a troca só oferece a mesma substância, dose e forma
  */
 export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = null, mercados = [], veto = null, vetoParecidos = veto } = {}) {
-  const vetoDe = (v, it) => (v instanceof Set ? v : v?.get(it.id) || null);
+  if (!itens.every((it) => it.ref)) itens = preparar(indice, itens, [], veto);
   const cands = itens.map((it) => candidatos(indice, it, vetoDe(veto, it)));
 
   // quanto sairia cada mercado sozinho
@@ -157,7 +157,10 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
     else {
       // escolhido na ficha: fica ele, mesmo que outro mercado tenha um parecido mais barato
       escolha = (it.fixo && [...c.values()].map((x) => x[0]).find((l) => l && l.fonte === it.fixo.fonte && l.item === it.fixo.item)) || null;
-      if (!escolha) for (const lista of c.values()) if (lista[0] && (!escolha || lista[0].preco < escolha.preco)) escolha = lista[0];
+      if (!escolha) {
+        const primeiros = [...c.values()].map((lista) => lista[0]).filter(Boolean);
+        for (const l of indice.tipo === 'farmacia' ? disputam(it, primeiros) : primeiros) if (!escolha || l.preco < escolha.preco) escolha = l;
+      }
     }
     // similares para troca: os outros candidatos do item e depois os substitutos que a IA sugeriu ("parecidos")
     const doMercado = (mapa) => (escolhido ? (mapa.get(escolhido) || []) : [...mapa.values()].flat().sort((a, b) => a.preco - b.preco));
