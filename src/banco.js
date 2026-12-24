@@ -62,6 +62,9 @@ CREATE TABLE IF NOT EXISTS precos (
 );
 CREATE INDEX IF NOT EXISTS precos_fonte_ate ON precos (fonte_id, ate);
 
+-- produto cuja página já foi aberta atrás do código de barras, sem achar (tenta de novo meses depois)
+CREATE TABLE IF NOT EXISTS sem_codigo (item_id INTEGER PRIMARY KEY, dia TEXT NOT NULL);
+
 CREATE TABLE IF NOT EXISTS embalagens (
   item_id INTEGER NOT NULL, dia TEXT NOT NULL, nome TEXT, gram_total DOUBLE PRECISION, gram_un TEXT,
   PRIMARY KEY (item_id, dia)
