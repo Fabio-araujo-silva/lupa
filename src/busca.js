@@ -208,9 +208,10 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
   for (const l of indice.linhas) {
     if (mercado && l.mercado !== mercado) continue;
     const direto = diretos.has(l) && !foraDoSetor(l) ? diretos.get(l) : 0;
-    const porCategoria = !direto && l.fina && dominantes.has(l.k) && !ruim(l);
+    const porCategoria = !direto && l.fina && dominantes.has(l.k) && !ruim(l) && mesmoRemedio(l);
     const ehTipo = direto > 0 || porCategoria;
     const ehMarca = temMarca(l, marca);
+    if (serve && !serve(l, { direto: direto > 0, ehMarca })) continue;
     let faixa;
     if (!termos.length) faixa = ehMarca ? 1 : 0; // a pessoa só deu a marca
     else if (ehTipo && ehMarca) faixa = 1;
@@ -230,7 +231,7 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
   return {
     total: saida.length,
     daMarca: saida.filter((x) => x.faixa === 1 && marca).length,
-    itens: saida.slice(0, MAX_POR_GRUPO).map((x) => ({ fonte: x.l.fonte, item: x.l.item, faixa: x.faixa })),
+    itens: saida.slice(0, limite).map((x) => ({ fonte: x.l.fonte, item: x.l.item, faixa: x.faixa })),
   };
 }
 
