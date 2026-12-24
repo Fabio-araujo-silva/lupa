@@ -74,7 +74,8 @@ export function preparar(indice, itens, anteriores = [], veto = null) {
 
 /** O mesmo item à procura de substitutos (os "parecidos"), com as mesmas travas; null se não há o que procurar. */
 export function substituto(item) {
-  const termos = item.ref?.parecidos ?? item.parecidos;
+  // do que foi escolhido a dedo, tudo o que tem o mesmo primeiro nome: onde não há feijão preto, os outros feijões
+  const termos = item.ref?.parecidos ?? (item.fixo && !item.parecidos?.length ? item.termos?.slice(-1) : item.parecidos);
   if (!termos?.length) return null;
   return { termos, evitar: item.evitar, tamanho: item.tamanho, ...(item.ref && { ref: { ...item.ref, termos: null } }) };
 }
