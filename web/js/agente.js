@@ -723,7 +723,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         seg, caixaTotal, comparar, ...blocos,
         h('div', { class: 'ag-adicionar' }, novo, add)),
       h('div', { class: 'ag-rodape-acoes' },
-        h('button', { class: 'ag-secundario', type: 'button', onclick: () => { s.texto = ''; s.linhas = []; s.resp = null; s.compraId = null; s.anteriores = null; etapaPedido({ empilhar: false }); } }, 'Novo pedido'),
+        h('button', { class: 'ag-secundario', type: 'button', onclick: novoPedido }, 'Novo pedido'),
         h('span', { class: 'espaco' }), copiar, zap),
     ], { empilhar, nome: 'carrinho' });
     refs = { total, eco, ecoTxt, subs, etapa };
@@ -733,6 +733,12 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       contar(total, c.total, brl, 1100);
       setTimeout(() => explodir(caixaTotal, 18), 350);
     }
+  }
+
+  function novoPedido() {
+    Object.assign(s, { texto: '', pedido: null, itens: [], linhas: [], resp: null, compraId: null, anteriores: null, fazer: 'montar' });
+    pilha = [];
+    etapaPedido({ empilhar: false });
   }
 
   // ---------- troca por similar ----------
