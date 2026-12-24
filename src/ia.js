@@ -228,7 +228,7 @@ export function criarIA(db, { modelo, desligada = false }) {
    * @param {object} [o]
    * @param {'mercado'|'farmacia'} [o.tipo] em que tipo de loja a pessoa está buscando
    * @param {() => Promise<string|null>} [o.autorizar] antes de gastar: null = pode; texto = motivo de não poder
-   * @returns {Promise<{modo:'ia', entendi:string, grupos:Array, doCache:boolean} | {recusada:string} | null>}
+   * @returns {Promise<{modo:'ia', entendi:string, ordenar?:string, nutriente?:string|null, grupos:Array, doCache:boolean} | {recusada:string} | null>}
    *   null = usar o modo simples; recusada = idem, mas a tela explica por quê (entrar com o Google, limite do dia)
    */
   async function interpretar(consulta, { tipo = 'mercado', autorizar } = {}) {
