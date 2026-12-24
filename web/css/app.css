@@ -650,6 +650,8 @@ button.comparar-linha:hover, a.comparar-linha:hover { box-shadow: inset 0 0 0 1p
 }
 @media (max-width: 520px) {
   .cabeca { padding: 4px; }
+  .cabeca:has(> .entendi[data-modo="criterio"]) { flex-wrap: wrap; } /* a frase que explica a conta fica com a linha toda */
+  .entendi[data-modo="criterio"] { flex-basis: 100%; padding-top: 4px; }
   .cartao.largo { gap: 10px; }
   .cartao.largo .foto { width: 40%; }
   .cartao.largo .foto img { width: 112px; height: 112px; }
