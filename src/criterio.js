@@ -15,3 +15,5 @@ const NUTRIENTE = [
   ['kcal', /\b(?:calorias?|kcals?|caloric[oa]s?)\b/g],
 ];
 
+// a resposta é uma lista em ordem de preço
+const BARATO = /\b(?:mais (?:barat[oa]s?|em conta|economic[oa]s?)|barat(?:o|a|os|as|inh[oa]s?|issim[oa]s?)|(?:menor|melhor)(?:es)? (?:precos?|valor(?:es)?)|custo beneficio|que (?:mais )?vale[m]? (?:mais )?a pena|gastando (?:pouco|menos)|que custam? (?:menos|pouco))\b/g;
