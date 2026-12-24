@@ -31,3 +31,10 @@ function a(id, nome, valores, chave, se, o = {}) {
   const [kcal, proteina, carboidrato, gordura, fibra] = valores.split(' ').map((v) => (v === '-' ? null : Number(v)));
   REGRAS.push({ id, nome, classe, kcal, proteina, carboidrato, gordura, fibra, chave: chave.split(' '), se, com: 1, grupo: id, fonte: 'TACO', ...o });
 }
+/** Daqui para baixo, quem casar com isto não é comida desta tabela. */
+const fora = (chave, se, o = {}) => REGRAS.push({ id: null, chave: chave.split(' '), se, ...o });
+let classe = null; // a prateleira das próximas regras: é o que "proteína de frango" procura
+
+const ROTULO = { fonte: 'rótulo' };
+const USDA = { fonte: 'USDA' };
+
