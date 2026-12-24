@@ -28,7 +28,8 @@ function canonica(u) {
 
 /** @returns {{valor:number, un:'g'|'ml'|'un', qtd:number, total:number, confianca:'alta'|'media'|'baixa'}} */
 export function extrairGramatura(nome) {
-  const texto = normalizar(nome).replace(/(\d),(\d)/g, '$1.$2');
+  // em "Total 5 L'Oréal" não há 5 litros
+  const texto = normalizar(nome).replace(/(\d),(\d)/g, '$1.$2').replace(/\bl[^a-z0-9]*oreal\b/g, 'loreal');
   // "leve 770g pague 620g": o que vai na embalagem é o "leve"
   const leve = texto.match(/leve\s+(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\b/);
 
