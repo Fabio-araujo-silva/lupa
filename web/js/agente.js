@@ -793,9 +793,11 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       s.itens.push({ id, titulo, emoji: '🛒', quantidade: 1, tamanho: null, marca: null, termos: termosDoNome(p.nome), evitar: [], parecidos: [], fixo: { fonte: p.fonte, item: p.item } });
       linha = { id, titulo, emoji: '🛒', qtd: 1, escolha: chave, alternativas: [] };
       s.linhas.push(linha);
+      // produto de outra loja: não é mais "tudo num mercado só"
+      if (s.modo !== 'qualquer' && p.mercado !== (s.mercado ?? s.resp?.mercado)) Object.assign(s, { modo: 'qualquer', mercado: null });
+      s.resp = { ...s.resp, porMercado: [] }; // quanto sairia em cada mercado era a conta do pedido sem ele
     }
     s.itens = s.itens.map((it) => ({ ...it, quantidade: s.linhas.find((l) => l.id === it.id)?.qtd ?? it.quantidade }));
-    s.resp ??= { porMercado: [], linhas: [] };
     s.alterado = true;
     s.anteriores = null;
     avisarMudanca();
