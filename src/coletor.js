@@ -110,7 +110,7 @@ export function criarColetor(db) {
   /** Grava (ou atualiza) o item. Devolve o id e o tamanho lido do nome (ou o peso que a loja cobra). */
   async function salvarItem(mercado, r, dia) {
     const tipo = tipoDe(mercado), leitor = leitorDe(tipo);
-    const g = leitor.tamanho(r.nome);
+    const g = r.peso ? { total: Math.round(r.peso * 1000), un: 'g' } : leitor.tamanho(r.nome);
     const gramTotal = g.confianca === 'baixa' ? null : g.total;
     const gramUn = g.confianca === 'baixa' ? null : g.un;
     const existente = await q.item.get(mercado, r.idExterno);
