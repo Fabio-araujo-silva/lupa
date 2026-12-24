@@ -2,6 +2,7 @@
 // em itens e faz perguntas de sim ou não; a pessoa diz onde quer comprar; o servidor monta o carrinho mais barato.
 // Depois dá para trocar cada item por um similar, mudar quantidades, mandar a imagem no WhatsApp e, numa
 // próxima vez, repetir a compra vendo o que mudou de preço.
+// Mercado e farmácia têm cada um o seu carrinho: trocar de modo na tela não mistura nem perde o outro.
 
 import { $, h, por, icone, brl, nomeMercado, noMercado, aviso } from './util.js';
 import { api } from './api.js';
@@ -9,11 +10,15 @@ import { ouvir, vozDisponivel } from './voz.js';
 import { cenaLendo, cenaCaixa, contar, explodir, svgCarrinho } from './agente-cena.js';
 import { compras, guardarCompra, esquecerCompra } from './historico.js';
 import { compartilharNoWhatsApp, textoDoCarrinho } from './compartilhar.js';
+import { diz, tipoAtual } from './modo.js';
 
 const MINIMO_CAIXA = 4200;     // a cena do caixa dura pelo menos isso (é rápida no servidor, mas é a parte bonita)
 const MINIMO_REPETIR = 2600;
-const EXEMPLOS = ['Bolo de chocolate pra 8 pessoas', 'Churrasco pra 10', 'Café da manhã da semana', 'Arroz, feijão, café, leite e papel higiênico'];
-const MODOS = { um: 'Tudo num mercado só', mercado: 'Num mercado que eu escolho', qualquer: 'Onde estiver mais barato' };
+// o que o carrinho da farmácia supôs e a pessoa precisa conferir
+const CONFIRA = {
+  dose: 'Você não disse a dose: confira se é esta.',
+  liberacao: 'Existe a comum e a de liberação prolongada (XR): confira se é esta.',
+};
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const dataCurta = (iso) => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 
