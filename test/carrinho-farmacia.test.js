@@ -94,3 +94,19 @@ test('liberação prolongada é outra compra', async () => {
   assert.deepEqual([xr.nissei, xr.confira], [null, null]);
   assert.match(xr.escolha, /^Glifage XR 500Mg 30 Comprimidos de libera/);
 });
+
+test('gotas não viram comprimido; 250mg/5ml é o que se chama de 250mg', async () => {
+  const A = 'Medicamentos > Amoxicilina';
+  const ind = await indice([
+    p('drogariasp', DIPIRONA, 'Dipirona Monoidratada 500mg/ml Genérico EMS 20ml Gotas', 6.9),
+    p('drogariasp', DIPIRONA, 'Dipirona Monoidratada 500mg Genérico EMS 10 Comprimidos', 3.9),
+    p('rosario', DOR, 'Dipirona 500Mg/Ml Gotas 20Ml', 7.5),
+    p('nissei', DOR, 'Dipirona 500mg 10 Comprimidos Cimed Genérico', 2.98),
+    p('drogariasp', A, 'Amoxicilina 250mg/5ml Genérico EMS 150ml Suspensão', 13.99),
+    p('drogariasp', A, 'Amoxicilina 500mg Genérico EMS 21 Cápsulas', 11.99),
+  ]);
+  const gotas = montar(ind, pedir('Dipirona gotas', { termos: ['dipirona'] }));
+  assert.equal(gotas.nissei, null);
+  assert.match(gotas.escolha, /20ml Gotas$/);
+  assert.match(montar(ind, pedir('Amoxicilina 250mg')).escolha, /250mg\/5ml/);
+});
