@@ -454,7 +454,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
     return h('div', { class: 'ag-linha', style: { '--i': i }, 'data-id': l.id },
       h('div', { class: 'foto' }, p.img ? h('img', { src: p.img, alt: '', loading: 'lazy' }) : null, h('span', { class: 'e' }, l.emoji || '')),
       h('div', { class: 'meio' },
-        h('div', { class: 'titulo' }, l.titulo),
+        l.titulo === p.nome ? null : h('div', { class: 'titulo' }, l.titulo), // o escolhido a dedo já é o próprio produto
         h('button', { class: 'nome', type: 'button', title: 'Ver o histórico de preço', onclick: () => abrirProduto(p.fonte, p.item) }, p.nome),
         h('div', { class: 'det' }, `${brl(p.preco)}${p.unit ? ` · ${brl(p.unit.valor)}/${p.unit.un}` : ''}`, oferta,
           l.alternativas.length ? h('button', { class: 'trocar', type: 'button', onclick: () => abrirTroca(l) }, icone('troca'), 'Trocar') : null),
