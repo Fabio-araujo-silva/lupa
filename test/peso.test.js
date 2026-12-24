@@ -109,3 +109,10 @@ test('o tamanho é o que a loja cobra, mesmo quando o nome diz outra coisa', asy
   assert.equal((await veredito(3)).unit, 50);
 });
 
+test('nome que termina em "Kg", sem número: o preço é o do quilo', () => {
+  const le = (nome) => { const r = extrairGramatura(nome); return [r.total, r.un, r.confianca]; };
+  assert.deepEqual(le('Fígado Bovino Congelado Kg'), [1000, 'g', 'media']);
+  assert.deepEqual(le('Linguiça de Pernil Resfriada KG'), [1000, 'g', 'media']);
+  assert.equal(extrairGramatura('Balança Digital 5kg').total, 5000);
+  assert.equal(extrairGramatura('Peito de Frango').confianca, 'baixa');
+});
