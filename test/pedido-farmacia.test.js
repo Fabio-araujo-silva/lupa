@@ -40,3 +40,12 @@ test('a dose depois da vírgula é do remédio de antes, e uma dose sozinha não
   assert.deepEqual(pedir(ind, 'losartana 50mg e 100mg').map((x) => x.nome), ['Losartana Potássica 50mg Genérico EMS 30 Comprimidos', 'Losartana Potássica 100mg Genérico EMS 30 Comprimidos']);
   assert.deepEqual(pedir(ind, '50mg'), []);
 });
+
+test('"vitamina e" não é cortada no "e"', async () => {
+  const V = 'Vitaminas e suplementos > Vitamina';
+  const ind = await indice([
+    p('drogariasp', V, 'Vitamina E 400mg Biolab 30 Gelatinosas Moles', 32.39),
+    p('drogariasp', V, 'Vitamina C 500mg Neo Química 30 Comprimidos', 12.9),
+  ]);
+  assert.equal(um(ind, 'vitamina e 400mg').nome, 'Vitamina E 400mg Biolab 30 Gelatinosas Moles');
+});
