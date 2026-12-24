@@ -3,8 +3,8 @@
 //
 // Por isso a coleta do dia não relê o catálogo inteiro:
 //   precos  o preço de tudo o que a Lupa já conhece (poucos pedidos, todo dia);
-//   lista   as páginas do catálogo, em rodízio: um sétimo das categorias por dia (todas na primeira
-//           coleta). É o que acha produto novo.
+//   lista   as páginas do catálogo, em rodízio: um sétimo das categorias por dia, a começar pelas que estão
+//           há mais tempo sem leitura (todas na primeira coleta). É o que acha produto novo.
 
 import { getPagina, postJson } from '../http.js';
 import { diaNum, hojeSP } from '../tempo.js';
@@ -66,15 +66,20 @@ export function setorDoCaminho(caminho, tabela) {
 
 // ---------- coleta em tarefas ----------
 
-/** Tarefas do dia. `categorias`: [{ caminho, nome }] do catálogo todo. */
-export function planejarVitrine(fonte, categorias) {
+/**
+ * Tarefas do dia.
+ * @param {Array<{caminho:string, nome:string}>} categorias o catálogo todo
+ * @param {Map<string, string>} tentadas chave da tarefa -> quando foi a última vez dela (ver src/coleta.js)
+ */
+export function planejarVitrine(fonte, categorias, tentadas = new Map()) {
   // loja que passou dias sem coleta: o que se conhecia dela já não serve, e um sétimo por dia deixaria preço velho na tela
   const parada = fonte.ultima_coleta && diaNum(hojeSP()) - diaNum(fonte.ultima_coleta) > PARADA;
   const primeira = !fonte.primeira_coleta || parada;
-  const vez = diaNum(hojeSP()) % RODIZIO;
-  const lista = categorias.filter((_, i) => primeira || i % RODIZIO === vez)
-    .map((c) => ({ chave: `lista:${c.caminho}`, tipo: 'lista', nome: c.nome, dados: { caminho: c.caminho } }));
-  return primeira ? lista : [{ chave: 'precos', tipo: 'precos', nome: 'Preços de hoje', dados: null }, ...lista];
+  const lista = categorias.map((c) => ({ chave: `lista:${c.caminho}`, tipo: 'lista', nome: c.nome, dados: { caminho: c.caminho } }));
+  if (primeira) return lista;
+  const vez = (t) => tentadas.get(t.chave) ?? ''; // a que nunca teve vez (o site caiu ou recusou antes dela) é a primeira
+  const daVez = lista.toSorted((a, b) => (vez(a) < vez(b) ? -1 : vez(a) > vez(b) ? 1 : 0)).slice(0, Math.ceil(lista.length / RODIZIO));
+  return [{ chave: 'precos', tipo: 'precos', nome: 'Preços de hoje', dados: null }, ...daVez];
 }
 
 /** Junta o que se sabe do produto com o preço de agora. Sem preço, não há o que gravar. */
