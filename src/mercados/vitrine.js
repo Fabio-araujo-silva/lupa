@@ -10,6 +10,7 @@ import { getPagina, postJson } from '../http.js';
 import { diaNum, hojeSP } from '../tempo.js';
 
 const RODIZIO = 7;            // dias para dar a volta no catálogo
+const PARADA = 9;             // dias sem coleta até reler o catálogo inteiro
 const VISITA = 15 * 60_000;   // de quanto em quanto tempo abre uma visita nova (cookie e token)
 const LOTE = 120;             // produtos gravados por vez
 
