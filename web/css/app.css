@@ -166,6 +166,8 @@ main {
 .entendi .ic { flex: none; color: var(--acento); }
 .entendi[data-modo="simples"] .ic { color: var(--tinta-3); }
 .entendi p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+/* no preço do nutriente a frase explica a conta: cabe inteira, em duas linhas se for preciso */
+.entendi[data-modo="criterio"] p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.25; }
 .entendi .n { flex: none; color: var(--tinta-3); font-weight: 600; font-variant-numeric: tabular-nums; }
 .acao-ia {
   flex: none; display: inline-flex; align-items: center; gap: 6px;
