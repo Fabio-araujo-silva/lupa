@@ -18,6 +18,11 @@
   --tenda: #00b894;
   --americanas: #d6246e;
 
+  /* farmácias (magenta, marrom, azul): distintas entre si e do vermelho e do verde dos vereditos, também no daltonismo */
+  --drogariasp: #c0189d;
+  --rosario: #884400;
+  --nissei: #2288ee;
+
   /* veredito (paleta de estado: sempre com ícone e rótulo, nunca só a cor) */
   --bom: #0aac23;
   --bom-tinta: #006c10;
