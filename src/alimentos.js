@@ -48,3 +48,24 @@ REGRAS.forEach((r, i) => {
 // o Savegnago abrevia e troca letra: "Coxa Fgo", "Iorgute", "Iog Grego"
 const ABREVIADO = [[/\bfgo\b/g, 'frango'], [/\b(?:iog|iorgurte|iorgute)\b/g, 'iogurte'], [/\bmand\b/g, 'mandioca'], [/^danone iogurte/, 'iogurte danone']];
 
+/**
+ * A regra que reconhece um produto.
+ * @param {{ n: string, s?: string, un: 'g'|'ml'|'un'|null }} p nome sem acento, setor do mercado e unidade da embalagem
+ * @returns a linha da tabela, ou null se o produto não é comida desta tabela
+ */
+export function alimentoDe({ n, s, un }) {
+  if (s === 'pet' || s === 'limpeza') return null;
+  let nome = n;
+  for (const [de, para] of ABREVIADO) nome = nome.replace(de, para);
+  const candidatas = new Set();
+  for (const w of nome.split(' ')) for (const r of POR_PALAVRA.get(w) ?? []) candidatas.add(r);
+  if (!candidatas.size) return null;
+  for (const r of [...candidatas].sort((x, y) => x.i - y.i)) {
+    if (r.setor && s && !r.setor.split(' ').includes(s)) continue;
+    if (r.un && un && r.un !== un) continue;
+    if (!r.se.test(nome) || r.nao?.test(nome) || (r.tambem && !r.tambem.test(nome))) continue;
+    return r.id ? r : null;
+  }
+  return null;
+}
+
