@@ -4,10 +4,14 @@
 //   'mercado'  tudo no mercado que a pessoa escolheu
 //   'qualquer' cada item no mercado onde ele está mais barato
 // Funções puras sobre o índice da busca: quem transforma em cartões é o app.js.
+// Na farmácia quem escolhe os candidatos é src/carrinho-farmacia.js, que não deixa trocar dose nem remédio.
 
 import { casarGrupo } from './busca.js';
-import { normalizar, setorDe } from './texto.js';
+import { candidatosFarmacia, disputam, referencia } from './carrinho-farmacia.js';
+import { faixaComum } from './gramatura.js';
+import { normalizar, setorDe, soComoIngrediente } from './texto.js';
 
+export { soComoIngrediente };
 export const MODOS = ['um', 'mercado', 'qualquer'];
 const OLHAR = 14;      // quantos candidatos do topo da busca entram na escolha
 const ALTERNATIVAS = 8; // similares oferecidos para troca
@@ -27,25 +31,6 @@ export function lerTamanho(texto) {
   if (u === 'ml') return { v: n / 1000, u: 'L' };
   if (/^l/.test(u)) return { v: n, u: 'L' };
   return { v: n, u: 'un' };
-}
-
-// "Macarrão com Ovos" não é ovo; "Biscoito sabor Chocolate" não é chocolate
-const INGREDIENTE = new Set(['com', 'c', 'sabor', 'sabores', 'aroma', 'recheio', 'recheado', 'recheada', 'cobertura', 'coberto', 'coberta', 'gosto']);
-
-/** O termo só aparece no nome como ingrediente ou sabor de outro produto? */
-export function soComoIngrediente(nome, termos) {
-  const n = ` ${nome} `;
-  let achou = false;
-  for (const t of termos) {
-    let i = n.indexOf(` ${t} `);
-    while (i >= 0) {
-      achou = true;
-      const antes = n.slice(0, i).trim().split(' ').pop();
-      if (!INGREDIENTE.has(antes)) return false;
-      i = n.indexOf(` ${t} `, i + 1);
-    }
-  }
-  return achou;
 }
 
 /** Tamanho da embalagem a partir do preço e do preço por unidade (o índice não guarda a gramatura). */
