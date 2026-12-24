@@ -21,3 +21,6 @@ const POR = /\b(?:por|pelo|a cada) (?:cada )?(?:1 ?|100 ?|1000 ?|mil )?(?:kgs?|k
 // "por grama de proteína", "pela proteína": o que se quer medir está dito com todas as letras
 const MEDIDO = '(?:(?:preco |valor |custo )?(?:por|pelo|a cada) (?:cada )?(?:1 ?|100 ?|1000 ?|mil )?(?:kgs?|kilos?|quilos?|gramas?|g) d[ea]|pel[oa]|por) ';
 const PROMOCAO = /\b(?:(?:em|na|com|de|maior(?:es)?|melhor(?:es)?) )?(?:promoc(?:ao|oes)|ofertas?|descontos?)\b/g;
+// com o nutriente no texto, basta uma destas para saber que se quer comparar
+const COMPARA = /\b(?:quanto custam?|precos?|valor(?:es)?|ranking|top|melhor(?:es)?|rende[mr]?|compensam?|compar\w+|economi\w+)\b/;
+
