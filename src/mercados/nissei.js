@@ -8,7 +8,7 @@ export const info = { slug: 'nissei', nome: 'Farmácia Nissei', base: 'https://w
 
 const BASE = info.base;
 const ENTRADA = '/categorias/medicamentos/calmante';
-const CODIGOS_POR_DIA = 500; // páginas de produto abertas por dia atrás do código de barras
+const CODIGOS_POR_DIA = 200; // páginas de produto abertas por dia atrás do código de barras (o site recusa quem pede demais)
 
 // Seção (e subseção) do site -> setor da Lupa; null = não entra (o site também vende chocolate e batom)
 const SETORES = {
