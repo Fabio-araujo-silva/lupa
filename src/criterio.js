@@ -24,3 +24,4 @@ const PROMOCAO = /\b(?:(?:em|na|com|de|maior(?:es)?|melhor(?:es)?) )?(?:promoc(?
 // com o nutriente no texto, basta uma destas para saber que se quer comparar
 const COMPARA = /\b(?:quanto custam?|precos?|valor(?:es)?|ranking|top|melhor(?:es)?|rende[mr]?|compensam?|compar\w+|economi\w+)\b/;
 
+const LUGAR = /\b(?:d[aeo]s?|n[ao]s?|em|pel[ao]s?|aqui(?: em| n[ao])?) (?:tod[ao]s? )?(?:[ao]s? )?(?:cidade|regiao|sao carlos|mercados?|supermercados?|farmacias?|lojas?)\b/g;
