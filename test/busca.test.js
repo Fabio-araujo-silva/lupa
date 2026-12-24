@@ -70,6 +70,19 @@ test('mercado: comida de cachorro não aparece na busca de comida, e o vinho Gat
   assert.equal(achar(ind, 'sanol').filter((n) => /Dog/.test(n)).length, 2, 'a marca que a pessoa pediu nunca sai');
 });
 
+test('mercado: "o mais barato" ordena pelo quilo, e não pelo preço da embalagem', async () => {
+  const M = 'Mercearia > Arroz';
+  const com = (l, unit, un = 'kg') => ({ ...l, unit, un });
+  const ind = await indice(guardar([
+    com(p('savegnago', M, 'Arroz Tipo 1 Camil 1kg', 6.9), 6.9), com(p('tenda', M, 'Arroz Tipo 1 Select 5kg', 16.9), 3.38), com(p('atacadao', M, 'Arroz Integral Prato Fino 1kg', 5.9), 5.9),
+    com(p('atacadao', 'Mercearia > Biscoitos', 'Biscoito de Arroz Camil 150g', 0.4), 2.67), p('tenda', M, 'Arroz Tipo 1 Sem Peso', 1.99),
+  ]), 'mercado');
+  const ordem = (ordenar, extra = {}) => resolver(ind, interpretarSimples(ind, 'arroz'), { ordenar, ...extra })[0].itens.map((x) => nomes.get(x.item));
+  assert.deepEqual(ordem('unidade'), ['Arroz Tipo 1 Select 5kg', 'Arroz Integral Prato Fino 1kg', 'Arroz Tipo 1 Camil 1kg', 'Arroz Tipo 1 Sem Peso', 'Biscoito de Arroz Camil 150g']);
+  assert.deepEqual(ordem('preco').slice(0, 2), ['Arroz Tipo 1 Sem Peso', 'Arroz Integral Prato Fino 1kg']);
+  assert.deepEqual(ordem('desconto', { serve: (l) => l.oferta }), [], 'nada em oferta');
+});
+
 /** As três farmácias, cada uma do seu jeito: por substância, por classe e só "Medicamentos". */
 const dsp = (folha, nome, preco, marca) => p('drogariasp', `Medicamentos > ${folha}`, nome, preco, marca);
 const ros = (nome, preco, marca) => p('rosario', 'Medicamentos > Analgésicos e antitérmicos', nome, preco, marca);
