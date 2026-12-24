@@ -73,6 +73,7 @@ const PALAVRAS = {
     pedidoSub: 'Fale ou escreva os remédios, com a dose, e o resto da lista. Eu acho tudo nas farmácias da cidade.',
     pesquisas: ['Proteína por kg mais barata', 'Fralda XG mais barata', 'Protetor solar em promoção', 'Vitamina C mais barata'],
     pesquisaEx: 'Ex.: whey com a proteína mais barata',
+    procurandoItens: ['Olhando os preços de hoje…', 'Fazendo a conta de cada item…', 'Comparando as farmácias…'],
     comLogin: 'para a IA entender o pedido e fazer perguntas.',
     nadaNoPedido: 'Não achei itens de farmácia nesse pedido. Tente de outro jeito.',
     onde: {
