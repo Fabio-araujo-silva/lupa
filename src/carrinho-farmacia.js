@@ -58,9 +58,12 @@ function dosesDe(indice, l) {
   return (l.d = ditas.size > 1 ? null : [...ditas.values()][0] ?? []);
 }
 
+/** É o mesmo código de barras? Há cadastro errado: o mesmo código no Brasart de 160 mg e no de 80 mg não vale. */
+const gemeoDe = (ref, l) => ref.produto != null && l.p === ref.produto && !dosesSeNegam({ doses: ref.doses ?? [], cruas: ref.cruas ?? [] }, remedioDe(l));
+
 /** O produto pode ocupar o lugar da referência? */
 function combina(indice, ref, l) {
-  if (ref.produto != null && l.p === ref.produto) return true; // é o mesmo código de barras
+  if (gemeoDe(ref, l)) return true;
   const v = variantesDe(l);
   if (!variantesBatem(ref.variantes, v) || ref.exige?.some((k) => !v[k].length)) return false;
   const r = remedioDe(l);
