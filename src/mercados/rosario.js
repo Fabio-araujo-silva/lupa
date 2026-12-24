@@ -59,3 +59,15 @@ export function lerCartoes(html) {
   return out;
 }
 
+/** Um preço do site -> o que a Lupa guarda. Preço de convênio (PBM) e de quantidade não é o de quem leva um. */
+export function lerPreco(opcoes) {
+  const p = (opcoes || []).filter((x) => x.nm_trilha !== 'pbm' && !(x.qtd_inicial > 1) && x.vlr_final > 0)
+    .sort((a, b) => a.vlr_final - b.vlr_final)[0];
+  if (!p) return null;
+  const precoDe = p.vlr_inicial > p.vlr_final * 1.005 ? p.vlr_inicial : null;
+  return {
+    preco: p.vlr_final, precoDe, anunciada: precoDe != null, disponivel: Boolean(p.is_disponivel && p.is_estoque),
+    ean: /^\d{8,14}$/.test(p.ean || '') ? p.ean : null, marca: p.marca_nome || null, categoria: categoriaDe(p.categorial_url),
+  };
+}
+
