@@ -580,7 +580,7 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
         h('span', { class: 'espaco' }), copiar, zap),
     ], { empilhar, nome: 'carrinho' });
     refs = { total, eco, ecoTxt, subs, etapa };
-    ecoTxt.textContent = `Economia de ${brl(c.economia)} contra o mercado mais caro`;
+    ecoTxt.textContent = `Economia de ${brl(c.economia)} contra ${diz('maisCaro')}`;
     if (animar) {
       contar(total, c.total, brl, 1100);
       setTimeout(() => explodir(caixaTotal, 18), 350);
@@ -620,10 +620,11 @@ export function criarAgente({ estado, abrirProduto, entrar }) {
           a.p.unit ? ` · ${brl(a.p.unit.valor)}/${a.p.unit.un}` : '', a.tipo === 'parecido' ? h('span', { class: 'tipo' }, 'parecido') : null)),
       h('span', { class: 'p' }, brl(a.p.preco), atual && Math.abs(dif) >= 0.01 ? h('small', { class: dif > 0 ? 'mais' : 'menos' }, `${dif > 0 ? '+' : '−'}${brl(Math.abs(dif))}`) : null));
     }));
+    const quais = l.remedio ? 'Só aparecem opções com a mesma substância, dose e forma.' : 'Os "parecidos" são substitutos que a IA sugeriu.';
     const folha = h('div', { class: 'ag-folha', role: 'dialog', 'aria-label': `Trocar ${l.titulo}` },
       h('div', { class: 'cab' }, h('h3', null, `${l.emoji || ''} Trocar ${l.titulo.toLowerCase()}`), h('span', { class: 'espaco' }),
         h('button', { class: 'botao-vidro so-icone', type: 'button', 'aria-label': 'Fechar', onclick: fechar }, icone('fechar'))),
-      h('p', { class: 'aba' }, atual ? `Agora: ${atual.nome} · ${brl(atual.preco)}. Os "parecidos" são substitutos que a IA sugeriu.` : 'Substitutos que a IA sugeriu.'),
+      h('p', { class: 'aba' }, atual ? `Agora: ${atual.nome} · ${brl(atual.preco)}. ${quais}` : l.remedio ? quais : 'Substitutos que a IA sugeriu.'),
       lista);
     corpo.append(fundo, folha);
     requestAnimationFrame(() => requestAnimationFrame(() => { fundo.classList.add('aberta'); folha.classList.add('aberta'); }));
