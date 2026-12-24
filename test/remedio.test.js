@@ -75,3 +75,12 @@ test('tamanho: "N unidades de X" e "X cada" multiplicam', () => {
   };
   for (const [nome, certo] of Object.entries(casos)) assert.equal(tamanho(nome), certo, nome);
 });
+
+test('tamanho: na dúvida, nenhum', () => {
+  assert.equal(tamanho('Kit Corega Creme Menta 40g + Centrum Select Homem 50+ 30 Comprimidos'), null, 'o preço é dos dois produtos');
+  assert.equal(tamanho('Kit Pantene Micelar Shampoo 400mL + Condicionador 175mL'), null);
+  assert.equal(tamanho('Kit Shampoo e Condicionador Probelle Liso 500mL'), null);
+  assert.equal(tamanho('Creme Dental Colgate Total 12 90g 3 Unidades'), null);
+  assert.equal(tamanho('Redoxon 1G Sabor Laranja'), null, '1 g é a dose');
+  assert.equal(tamanho('Termômetro Digital'), null);
+});
