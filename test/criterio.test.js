@@ -87,3 +87,7 @@ test('a loja dita na busca', () => {
   assert.equal(resumo('arroz mais barato na nissei'), 'unidade: arroz na nissei', 'farmácia não é loja do modo mercado');
 });
 
+test('busca comum não é critério', () => {
+  for (const q of ['nescal', 'bombril', 'leite de coco', 'coisa pra brigadeiro', 'arroz 5 kg', 'picanha', 'ofertas', 'mais barato', 'barato', 'sem glúten', '', '   ', 'feijão 1,5kg']) assert.equal(lerCriterio(q), null, q);
+});
+
