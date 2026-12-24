@@ -88,3 +88,10 @@ test('o que fica de fora: sem carne, vegetal, sem lactose, sem osso', () => {
   assert.equal(pedir('proteina vegetal mais barata')[0].titulo, 'Proteína vegetal mais barata da cidade');
 });
 
+test('fibra, carboidrato e caloria: só quem é fonte de verdade', () => {
+  assert.ok(pedir('fibra mais barata').flatMap(nomes).includes('Aveia em Flocos Quaker 500g'));
+  assert.ok(!pedir('fibra mais barata').flatMap(nomes).includes('Arroz Tipo 1 Camil 5kg'));
+  assert.ok(pedir('carboidrato mais barato').flatMap(nomes).includes('Arroz Tipo 1 Camil 5kg'));
+  assert.equal(pedir('carboidrato mais barato')[0].titulo.startsWith('Carboidrato mais barato'), true);
+});
+
