@@ -83,6 +83,23 @@ test('mercado: "o mais barato" ordena pelo quilo, e não pelo preço da embalage
   assert.deepEqual(ordem('desconto', { serve: (l) => l.oferta }), [], 'nada em oferta');
 });
 
+const kg = (l, unit, un = 'kg') => ({ ...l, unit, un });
+const maisBarato = (ind, q) => resolver(ind, interpretarSimples(ind, q), { ordenar: 'unidade' }).flatMap((g) => g.itens.map((x) => nomes.get(x.item)));
+
+test('mercado: "leite" é o leite, e não o fermentado, o condensado ou o doce', async () => {
+  const ind = await indice(guardar([
+    kg(p('savegnago', 'Bebidas > Leites', 'Leite Longa Vida Integral Italac 1L', 4.49), 4.49, 'L'), kg(p('tenda', 'Bebidas > Leites', 'Leite Desnatado Piracanjuba 1L', 3.99), 3.99, 'L'),
+    kg(p('tenda', 'Bebidas > Leites', 'Leite Semidesnatado Jussara 1L', 4.19), 4.19, 'L'),
+    kg(p('savegnago', 'Frios > Leites Fermentados', 'Leite Fermentado Frutap 900ml', 2.99), 3.32, 'L'), kg(p('tenda', 'Mercearia > Doces', 'Doce de Leite Select 1kg', 3.5), 3.5),
+    kg(p('tenda', 'Mercearia > Doces', 'Leite Condensado Semidesnatado 1kg', 3.2), 3.2),
+  ]), 'mercado');
+  const leites = ['Leite Desnatado Piracanjuba 1L', 'Leite Semidesnatado Jussara 1L', 'Leite Longa Vida Integral Italac 1L'];
+  assert.deepEqual(maisBarato(ind, 'leite').slice(0, 3), leites);
+  assert.deepEqual(achar(ind, 'leite').slice(0, 3), leites, 'e também sem critério nenhum');
+  assert.equal(maisBarato(ind, 'doce de leite')[0], 'Doce de Leite Select 1kg');
+  assert.equal(maisBarato(ind, 'leite condensado')[0], 'Leite Condensado Semidesnatado 1kg');
+});
+
 /** As três farmácias, cada uma do seu jeito: por substância, por classe e só "Medicamentos". */
 const dsp = (folha, nome, preco, marca) => p('drogariasp', `Medicamentos > ${folha}`, nome, preco, marca);
 const ros = (nome, preco, marca) => p('rosario', 'Medicamentos > Analgésicos e antitérmicos', nome, preco, marca);
