@@ -71,6 +71,7 @@ function filtroDe(indice, comidas) {
     if (vegano && (DE_BICHO.test(l.n) || (a.classe === 'suplemento' && !DE_PLANTA.test(l.n)))) return false;
     if (magra && !(a.kcal > 0 && (a.proteina * 4) / a.kcal >= 0.5)) return false;
     if (lactose && PODE_TER_LACTOSE.has(a.classe) && !/\blactose\b|\bzero lac\b/.test(l.n) && !DE_PLANTA.test(l.n)) return false;
+    if (limpa && (a.com < 0.9 || /\bcom (?:osso|pele|casca)\b/.test(l.n))) return false;
     if (tira.some((t) => t.every((w) => temPalavra(l.n, w) || temPalavra(a.busca, w)))) return false;
     if (!dentro.length) return true;
     return dentro.some((c) => {
