@@ -373,6 +373,7 @@ crua('cordeiro-pernil', 'Pernil de cordeiro', '201 18.8 0 13.4 0', 'cordeiro', /
 classe = 'porco';
 
 crua('carne-desfiada', 'Carne desfiada', '- 20 - - 0', 'vapza', /^carne.*(?:desfiad|curad)a.*vapza/, { setor: 'carnes frios outros mercearia', rica: true, ...ROTULO });
+fora('suina suino desfiada desfiado curada', /(?:desfiad|curad)[ao]/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
