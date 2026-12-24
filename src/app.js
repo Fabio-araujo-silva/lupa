@@ -237,8 +237,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       }));
       await Promise.race([perguntar, new Promise((ok) => setTimeout(ok, 15_000))]);
       if (aoVivo) {
-        indice = null;
-        ind = await pegarIndice();
+        indices.delete(tipo);
+        ind = await pegarIndice(tipo);
         grupos = await peneirar(resolver(ind, interp, { mercado }));
         if (vazio(grupos)) grupos = resolver(ind, interpretarSimples(ind, consulta), { mercado });
       }
