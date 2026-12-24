@@ -409,6 +409,7 @@
 .ag-linha .trocar { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; color: var(--acento); font-weight: 700; font-size: 12px; cursor: pointer; }
 .ag-linha .trocar svg { width: 14px; height: 14px; }
 .ag-linha .selo-o { font-weight: 700; color: var(--bom-tinta); }
+.ag-linha .confira { margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--aviso-tinta); }
 .ag-qtd { display: inline-flex; align-items: center; height: 34px; border-radius: 17px; background: var(--neutro-fundo); }
 .ag-qtd button { width: 32px; height: 34px; border: 0; background: none; cursor: pointer; font-size: 18px; font-weight: 700; color: var(--tinta-2); border-radius: 17px; transition: transform 0.2s var(--mola); }
 .ag-qtd button:active { transform: scale(0.8); }
