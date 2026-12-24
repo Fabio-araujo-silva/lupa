@@ -409,6 +409,7 @@ crua('figado', 'Fígado bovino', '141 20.7 1.1 5.4 0', 'figado', /figado/);
 crua('bucho', 'Bucho', '85 12.1 0 3.7 0', 'bucho', /bucho/, { fraca: true, ...USDA });
 crua('lingua', 'Língua bovina', '215 17.1 0 15.8 0', 'lingua', /lingua.*bovin|^lingua/);
 crua('rabo', 'Rabo bovino', '218 15.8 0 17.2 0', 'rabo rabada', /\brab(?:o|ada)\b/, { com: 0.45, ...USDA });
+fora('mocoto', /mocoto/);
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
