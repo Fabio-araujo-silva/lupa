@@ -158,3 +158,17 @@ test('vitrine: a lista grava só o que está à venda e segue página a página'
   assert.equal(r.cursor, null);
   assert.deepEqual(gravados.map((g) => g.idExterno), ['a', 'c']);
 });
+
+test('vitrine: site que repete a última página para sempre não prende a coleta', async () => {
+  let lidas = 0;
+  const site = { porPedido: 100, precos: async (ids) => new Map(ids.map((id) => [id, preco(5)])),
+    lerLista: async (caminho, cursor) => {
+      const pagina = cursor?.pagina ?? 1;
+      if (++lidas > 20) throw new Error('não parou');
+      return { produtos: [{ idExterno: `p${Math.min(pagina, 3)}`, nome: 'P', link: 'l' }], cursor: { pagina: pagina + 1 } };
+    } };
+  const gravados = [];
+  const r = await executarVitrine(site, { tipo: 'lista', dados: { caminho: 'x' } }, null, { prazo: Infinity, aoLote: async (ls) => { gravados.push(...ls); } });
+  assert.equal(r.cursor, null);
+  assert.deepEqual(gravados.map((g) => g.idExterno), ['p1', 'p2', 'p3']);
+});
