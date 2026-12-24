@@ -32,3 +32,11 @@ const MULTIPLO = re(String.raw`\b(\d{1,3})\s*x\s*(${N})\s*(kg|g|gr|ml|l)\b`, '')
 const SOMA = re(String.raw`(?<![\d.,])(\d{1,3})\s*\+\s*(\d{1,3})\s*(?:${CONTADOS})\b`, '');
 // "21 comprimidos revestidos + 7 comprimidos"
 const PARTES = re(String.raw`(?<![\d.,/])(\d{1,3}) (?:${CONTADOS})(?: [a-z]+){0,2} \+ (\d{1,3}) (?:${CONTADOS})\b`, '');
+// "3 unidades de 85g", "10 frascos 5ml cada", "3 unidades com 50 tiras cada"
+const DE_CADA = re(String.raw`(?<![\d.,/])(\d{1,3}) (?:${UNIDADES}) (?:(de|com|c/) ?)?(${N})\s*(kg|g|gr|ml|l|${CONTADOS}|${UNIDADES})?(?: (cada))?(?=\s|$)`, '');
+const APLICADORES = re(String.raw`(?<![\d.,/])(\d{1,2}) (?:seringas?|canetas?)\b(?! dosad)`, '');
+const PASTILHA_X = /\bpastilhas?\s*x\s*(\d{1,3})\b/;
+const CONTAGEM = re(String.raw`(?<![\d.,/])(\d{1,4})\s*(?:${CONTADOS})\b`);
+const DOSES = re(String.raw`(?<![\d.,/])(\d{2,4})\s*(?:doses|acionamentos|jatos)\b`);
+const CONTAGEM_SOLTA = re(String.raw`(?<![\d.,/])(\d{1,4})\s*(${UNIDADES})\b|\b(?:com|c/|cx|caixa)\s*(\d{1,4})(?=$|\s+[a-z])`);
+const RECIPIENTE = /^(?:frascos?|bisnagas?|refis|refil)$/; // "5ml 20 frascos": o volume é o de cada um
