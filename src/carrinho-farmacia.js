@@ -246,9 +246,12 @@ export function referencia(indice, item, veto = null) {
   const separou = so((l) => INFANTIL.test(l.n) === infantil);
 
   // 2) em que forma, dose e liberação
-  const pedida = formaDe(lido);
-  linhas = linhas.filter((l) => { const r = remedioDe(l); return (!pedida || !r.forma || formaDe(r) === pedida) && (!lido.prolongada || r.prolongada); });
-  const falta = { ...comum, estrito: true, doses: pedidas[0] ?? ['?'] }; // ninguém tem o que foi pedido
+  let pedida = formaDe(lido);
+  if (pedida && !linhas.some((l) => formaDe(remedioDe(l)) === pedida)) pedida = vizinhas.find((f) => linhas.some((l) => remedioDe(l).forma === f)) ?? pedida;
+  // "vitamina c creme" não é a de tomar
+  if (nestaForma && !linhas.some((l) => formaDe(remedioDe(l)) === pedida)) return foraDosRemedios;
+  linhas = linhas.filter((l) => { const r = remedioDe(l); return naForma(r, pedida) && (!lido.prolongada || r.prolongada); });
+  const falta = { ...comum, estrito: true, forma: pedida, doses: pedidas[0] ?? ['?'] }; // ninguém tem o que foi pedido
   if (pedidas.length) {
     // a dose exata; se ninguém tem, a escrita sem o "por ml" ("dipirona gotas 500mg"); e, só na marca pedida, a que
     // é parte da fórmula ("Tylenol DC 500mg" tem também a cafeína)
