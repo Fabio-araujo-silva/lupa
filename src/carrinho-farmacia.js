@@ -105,6 +105,15 @@ const ATRIBUTO = /^(?:infantil|pediatric[oa]|adulto|gotas?|xarope|comprimidos?|c
 /** O sal ("sódico"; no diclofenaco, também "de sódio") e a água da molécula, que cada farmácia escreve de um jeito. */
 const ehSal = (w, termo) => lerVariantes(w).sal.length > 0 || (/^(?:sodio|potassio)$/.test(normalizar(w)) && /diclofenaco/i.test(termo))
   || /^(?:(?:mono|di|tri|sesqui)?[hi]?idratad[ao]|anidr[ao]|calcic[ao]|cilexetila|medoxomila|etexilato)$/.test(normalizar(w));
+/**
+ * O termo só com o nome do remédio. A forma, a idade e o sal são conferidos à parte: como texto, "paracetamol infantil"
+ * só acharia o antigripal que escreve as duas palavras, e "diclofenaco sódico" não acharia o "de sódio".
+ */
+function soONome(indice, termo) {
+  const ws = termo.trim().split(/\s+/);
+  const resto = ws.filter((w) => !ATRIBUTO.test(normalizar(w)) && !/^(?:de|do|da)$/i.test(w) && !ehSal(w, termo)).join(' ');
+  return resto && resto !== ws.join(' ') && principiosDe(indice).conhece(separarDose(resto).nome.replace(/ \d[\d.,]*$/, '')) ? resto : termo;
+}
 
 /**
  * Os produtos à venda que casam com o pedido: [{ l, faixa }]. Remédio só entra pelo nome, nunca pela categoria.
