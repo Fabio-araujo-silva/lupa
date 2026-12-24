@@ -42,3 +42,11 @@ after(() => db.fechar());
 test('a praça já vem com as farmácias, cada uma com o seu tipo', async () => {
   assert.deepEqual(Object.keys(fontes), ['savegnago', 'atacadao', 'tenda', 'americanas', 'drogariasp', 'rosario', 'nissei']);
 });
+
+test('o mesmo código de barras só é comparado entre lojas do mesmo tipo', async () => {
+  const f = await consultas.ofertas({ praca: praca.slug, tipo: 'farmacia', ordem: 'preco' });
+  const por = Object.fromEntries(f.itens.map((c) => [`${c.mercado}:${c.nome}`, c]));
+  assert.equal(por['drogariasp:Fralda Pampers XG 58 Unidades'].outro, null, 'a fralda do Savegnago não entra na conta da farmácia');
+  assert.equal(por['rosario:Novalgina 1G 10Comprimidos'].menorDaCidade, true);
+  assert.deepEqual(por['drogariasp:Analgésico Novalgina 1g Dipirona 10 Comprimidos'].outro.mercado, 'rosario');
+});
