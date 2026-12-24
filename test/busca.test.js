@@ -55,6 +55,11 @@ const analgesicos = () => guardar([
   nis('Advil Extra Alívio 400mg 16 Cápsulas', 27.9, 'Advil'), nis('Novalgina Dipirona 1g 20 comprimidos', 39.9, 'Novalgina'),
 ]);
 
+test('farmácia: "30Comprimidos" colado é achado por "30 comprimidos"', async () => {
+  const ind = await indice(analgesicos(), 'farmacia');
+  assert.deepEqual(achar(ind, 'sinvastatina 20mg 30 comprimidos'), ['Sinvastatina 20Mg 30Comprimidos']);
+});
+
 test('farmácia: o número é a dose, e o genérico puro vem antes da associação', async () => {
   const ind = await indice(guardar([
     p('drogariasp', 'Medicamentos > Hidroclorotiazida + Losartana Potássica', 'Losartana Potássica 50mg + Hidroclorotiazida 12,5mg Genérico EMS 30 Comprimidos', 12.9),
