@@ -18,3 +18,12 @@ export const NUTRIENTES = {
 // é peso lido errado, e um erro desses iria direto para o topo da lista.
 const PISO = 12;
 
+const numero = (s) => Number(String(s).replace(',', '.'));
+
+/** Quanto há na embalagem, em gramas ou ml. `un: 'un'` = só se sabe quantas unidades; null = nada. */
+function tamanho(l) {
+  const g = extrairGramatura(l.n);
+  if (g.confianca === 'baixa') return { total: null, un: null };
+  return { total: g.total, un: g.un };
+}
+
