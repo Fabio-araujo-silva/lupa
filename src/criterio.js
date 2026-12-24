@@ -59,3 +59,7 @@ function semMoldura(t) {
 
 const CARNES = ['carne', 'porco', 'frango', 'peixe', 'embutido'];
 const DE_ANIMAL = [...CARNES, 'ovo', 'leite'];
+const PRATELEIRAS = [
+  [/\b(?:proteinas? em po|suplementos?(?: (?:de |em )?(?:proteinas?|proteic[oa]s?|po))?)\b/g, { classes: ['suplemento'], rotulo: 'suplementos' }],
+];
+
