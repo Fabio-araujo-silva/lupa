@@ -64,6 +64,12 @@ const REAIS = {
     super-whey: Suplemento Alimentar Whey Max Chocolate 900g
     whey-pro: Whey Protein Pro Max Titanium Pó Baunilha 1kg
     whey-one: Whey Protein Concentrado Dark Lab Whey One Chocolate Refil 900g
+    whey-tasty: Whey Protein 100% Max Titanium Dr. Peanut Sabor Avelã 900g Pó
+    whey-hd-gourmet: Whey Protein HD Gourmet Black Skull Chocolate 900g
+    whey-npro: Whey Protein Nutrata NPro 100% Whey Morango 900g
+    whey-mu: Whey Concentrado +Mu Sabor Cookies 31g
+    best-whey: Blend de Proteínas Atlhetica Best Whey Dadinho Sachê 40g
+    fresh-whey: Fresh Whey Dux Nutrition Lab Chocolate e Avelã 900g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
