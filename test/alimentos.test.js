@@ -181,6 +181,12 @@ const REAIS = {
     amendoim-coberto: Amendoim Crocante Sabor Cebola e Salsa 150g
     amendoim-casca: Amendoim Crock Gold Torrado Com Casca 1Kg
     amendoim-torrado: Amendoim Frito com Pele Amendupã 50g Vegano
+    amendoim-cru: Amendoim Branco Siamar 400g
+    amendoim-sabor: Amendoim Sta Helena Sabor Buffalo Wings 90g
+    ovinhos-amendoim: Ovinhos De Amendoim Elma Chips 235G
+    castanha-para-casca: Castanha do Pará com Casca 100g
+    castanha-para: Castanha Pará Raiz Do Bem140G Sem Casca
+    castanha-caju: Castanha de Caju Tradicional Dunorte 30g Vegano
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
