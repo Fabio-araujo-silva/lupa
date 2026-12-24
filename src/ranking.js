@@ -51,3 +51,6 @@ function ehOTermo(l, a, termo) {
   return !nome || temPalavra(a.busca, nome);
 }
 
+/** A palavra do pedido como o catálogo a escreve ("feijaum" -> "feijao"). */
+const certa = (indice, w) => (w === 'prote' || indice.vocab.has(w) ? w : corrigir(indice, w));
+
