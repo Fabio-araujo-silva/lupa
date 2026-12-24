@@ -230,7 +230,7 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
 
   // Remédio que está só na mesma categoria precisa ser a mesma substância, na dose pedida: a categoria pode ser
   // a classe ("Diuréticos") ou estar errada no próprio site (há olanzapina arquivada em "Enalapril").
-  const todosComDose = termos.length > 0 && termos.every((x) => x.doses);
+  const todosComDose = termos.length > 0 && termos.every((x) => x.doses || x.numero);
   let substancias = null;
   const mesmoRemedio = (l) => {
     if (indice.tipo !== 'farmacia' || setorDaLinha(l) !== 'medicamentos') return true;
