@@ -28,3 +28,7 @@ function tabela(indice, nutriente) {
   return xs;
 }
 
+// ---------- de quais comidas ----------
+
+// o que sobra de bicho nas prateleiras de grão e massa; a soja "sabor carne" não tem carne
+const DE_BICHO = /\b(?:ovos?|leite(?! de soja)|queijo|mel|manteiga|whey|bacon|calabresa|feijoada)\b/;
