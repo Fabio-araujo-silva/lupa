@@ -245,6 +245,11 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const recusada = resp?.recusada || null;
     const simples = () => interpretarSimples(ind, crit?.texto || texto);
     let interp = resp?.modo === 'ia' ? resp : simples();
+    if (interp.ordenar === 'nutriente') {
+      const r = await porNutriente(ind, { nutriente: interp.nutriente, comidas: comidasDaIA(interp.grupos), mercado });
+      if (r) return responder({ ...r, entendi: interp.entendi || r.entendi });
+      if (!interp.grupos.length) interp = { ...simples(), modo: 'ia', entendi: interp.entendi };
+    }
     let ordenar = crit?.nutriente ? 'unidade' : [crit?.ordenar, interp.ordenar].find((o) => ORDENADA[o]) ?? 'relevancia';
     const resolverEm = (i) => resolver(ind, i, { mercado, ordenar, serve: ordenar === 'desconto' ? (l) => l.anuncia : null });
     let grupos = resolverEm(interp);
