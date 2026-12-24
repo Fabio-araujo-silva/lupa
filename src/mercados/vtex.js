@@ -49,9 +49,10 @@ export function mapearProduto(p, o) {
   if (!item) return null;
   const vend = o.vendedor ? item.sellers?.find(o.vendedor) : item.sellers?.find((s) => s.sellerDefault) ?? item.sellers?.[0];
   const of = vend?.commertialOffer;
-  const preco = of?.Price;
-  if (!(preco > 0)) return null; // sem preço na região = não vendido nesta loja
-  const lista = of.ListPrice;
+  if (!(of?.Price > 0)) return null; // sem preço na região = não vendido nesta loja
+  const peso = pesoDaUnidade(item);
+  const preco = daUnidade(of.Price, peso);
+  const lista = daUnidade(of.ListPrice, peso);
   const precoDe = lista > preco * 1.005 ? lista : null;
 
   let selo = null;
