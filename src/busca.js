@@ -253,6 +253,11 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     if (p > 0) diretos.set(l, p);
     if (l.fina) votos.set(l.k, (votos.get(l.k) || 0) + 1); // a categoria é do remédio, em qualquer dose
   }
+  // coisa de bicho só entra em busca de gente quando é dela que se fala: quase toda "areia" é a do gato, e quem
+  // busca "sanol" quer o xampu de cachorro
+  const bichos = new Set([...diretos.keys()].filter((l) => ehDeBicho(l) && !temMarca(l, marca)));
+  if (bichos.size * 3 >= diretos.size || termos.some(({ t }) => PEDE_BICHO.test(t))) bichos.clear();
+  for (const l of bichos) diretos.delete(l);
   // 2) categorias em que a maioria casa: os demais produtos delas são do mesmo tipo
   const dominantes = new Set();
   for (const [k, n] of votos) if (n >= 3 && n / indice.porCategoria.get(k) >= 0.5) dominantes.add(k);
@@ -293,8 +298,9 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
   const saida = [];
   for (const l of indice.linhas) {
     if (mercado && l.mercado !== mercado) continue;
-    const direto = diretos.has(l) && !foraDoSetor(l) ? diretos.get(l) : 0;
-    const porCategoria = !direto && l.fina && dominantes.has(l.k) && !ruim(l) && mesmoRemedio(l);
+    const dita = ehDita(l);
+    const direto = diretos.has(l) && (dita || !foraDoSetor(l)) ? diretos.get(l) : 0;
+    const porCategoria = !direto && l.fina && dominantes.has(l.k) && !ruim(l) && !bichos.has(l) && mesmoRemedio(l);
     const ehTipo = direto > 0 || porCategoria;
     const ehMarca = temMarca(l, marca);
     if (serve && !serve(l, { direto: direto > 0, ehMarca })) continue;
