@@ -37,3 +37,24 @@ const variantesDe = (l) => (l.v ??= { ...lerVariantes(l.nome), publico: publico(
 /** Quantas vezes um tamanho é o outro, em log; null = não dá para comparar. ml e g valem igual (protetor de 200 ml ou 200 g). */
 const distancia = (a, b) => (!a || !b || (a.u === 'un') !== (b.u === 'un') ? null : Math.abs(Math.log(a.v / b.v)));
 
+/**
+ * As doses de um produto. Quando o nome é só a marca ("Dorflex 36 comprimidos"), vale a única em que ela é vendida
+ * naquela forma. [] = ninguém diz a dose desse nome; null = não dá para saber ("Naridrin 12 Horas" não é o comum, e
+ * "Novalgina 10 comprimidos" pode ser a de 500 mg ou a de 1 g).
+ */
+function dosesDe(indice, l) {
+  const r = remedioDe(l);
+  if (r.doses.length || setor(l) !== 'medicamentos') return r.doses;
+  if (l.d !== undefined) return l.d;
+  const { irmaos, simples } = principiosDe(indice);
+  if (!simples(l)) return (l.d = null);
+  const ditas = new Map();
+  // "Flexive CDM 350mg/g 50g" não diz que é creme, mas também se vende por grama
+  const mesmaForma = (y) => (y.forma && r.forma ? formaDe(y) === formaDe(r) : y.un === r.un);
+  for (const x of irmaos(l)) {
+    const y = remedioDe(x);
+    if (y.doses.length && mesmaForma(y) && y.prolongada === r.prolongada && simples(x)) ditas.set(y.doses.join('+'), y.doses);
+  }
+  return (l.d = ditas.size > 1 ? null : [...ditas.values()][0] ?? []);
+}
+
