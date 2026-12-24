@@ -2,8 +2,9 @@
 // (ou é barata o bastante para rodar sempre) e não depende de rede.
 
 import { lerMeta, gravarMeta, transacao } from './banco.js';
-import { extrairGramatura, precoUnitario } from './gramatura.js';
+import { leitorDe } from './gramatura.js';
 import { cruzarMercados } from './cidade.js';
+import { tipoDe } from './mercados/index.js';
 
 // Sobe quando o leitor de gramatura (src/gramatura.js) passa a dar outro resultado para o mesmo nome.
 //   2: "Shampoo 2x1 650ml" deixou de ser lido como 2 embalagens; idem "23x38cm", "11X15".
