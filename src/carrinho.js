@@ -126,7 +126,7 @@ const qtdDe = (item) => Math.max(1, Math.min(99, Math.round(Number(item.quantida
  *                 um Set sozinho vale para todos. Fica de fora da escolha e da troca
  * @param o.vetoParecidos idem para os substitutos (julgados à parte: substituto vale, sabor e limpeza não)
  * @returns {{ modo, mercado, linhas, porMercado, total }} linhas com { escolha: {fonte,item,...}|null, alternativas: [...] }
- *   e, na farmácia, `confira`: o que a pessoa não disse e o carrinho supôs ('dose' ou 'liberacao'), e `remedio`:
+ *   e, na farmácia, `confira`: o que o carrinho supôs (os casos estão em carrinho-farmacia.js), e `remedio`:
  *   a troca só oferece a mesma substância, dose e forma
  */
 export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = null, mercados = [], veto = null, vetoParecidos = veto } = {}) {
