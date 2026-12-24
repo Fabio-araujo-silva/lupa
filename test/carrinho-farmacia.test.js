@@ -250,3 +250,13 @@ test('repetir a compra: a referência é o que a pessoa levou, não o que ela es
   const sumiu = repetirCarrinho(ind, [it], [{ id: it.id, fonte: 5, item: 999999, preco: 9, nome: 'Losartana Potássica 25mg Genérico Medley 30 Comprimidos' }], { modo: 'qualquer', mercados: LOJAS }).linhas[0];
   assert.match(nomeDe(ind, sumiu.escolha), /25mg/);
 });
+
+test('o que a IA vetou sai da conta', async () => {
+  const ind = await indice(losartanas);
+  const it = pedir('Losartana 50mg');
+  const primeiro = montarCarrinho(ind, [it], { modo: 'qualquer', mercados: LOJAS }).linhas[0].escolha;
+  const veto = new Map([[it.id, new Set([primeiro.item])]]);
+  const depois = montarCarrinho(ind, preparar(ind, [it], [], veto), { modo: 'qualquer', mercados: LOJAS, veto }).linhas[0];
+  assert.notEqual(depois.escolha.item, primeiro.item);
+  assert.match(nomeDe(ind, depois.escolha), /50mg/i);
+});
