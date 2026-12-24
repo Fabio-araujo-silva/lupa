@@ -141,7 +141,18 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   $('#ag-fechar').addEventListener('click', () => dialogo.close());
   dialogo.addEventListener('close', () => { pararCena(); pararEscuta(); serie++; });
   dialogo.addEventListener('click', (ev) => { if (ev.target === dialogo) dialogo.close(); });
-  por(botao, svgCarrinho({ cheio: true, classe: 'ag-carrinho' }), h('span', { class: 'rot' }, 'Montar carrinho'), h('span', { class: 'ag-ia' }, 'IA'));
+  const rotulo = h('span', { class: 'rot' });
+  const contagem = h('span', { class: 'ag-ia' });
+  por(botao, svgCarrinho({ cheio: true, classe: 'ag-carrinho' }), rotulo, contagem);
+
+  /** O botão flutuante: convida a montar o carrinho ou, quando já há um, mostra quantos itens tem. */
+  function pintarBotao() {
+    const n = sacolas[tipoAtual()].linhas.length;
+    rotulo.textContent = n ? 'Ver carrinho' : 'Montar carrinho';
+    contagem.textContent = n || 'IA';
+    botao.setAttribute('aria-label', n ? `Ver carrinho: ${n} ${n === 1 ? 'item' : 'itens'}` : 'Montar carrinho com IA');
+  }
+  pintarBotao();
 
   // ---------- 1. o pedido ----------
 
