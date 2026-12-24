@@ -144,3 +144,19 @@ test('o critério com a loja: pela frase ou pelo filtro da tela', async () => {
   assert.ok(noFiltro.grupos.every((g) => g.itens.every((c) => c.mercado === 'savegnago')));
 });
 
+test('"arroz mais barato" vem pelo quilo; "café em promoção", só com oferta, e avisa quando não há', async () => {
+  const arroz = await buscar('arroz mais barato');
+  assert.deepEqual(nomesDe(arroz.grupos[0]), ['Arroz Tipo 1 Select 5kg', 'Arroz Tipo 1 Camil 1kg']);
+  assert.deepEqual([arroz.criterio.ordenar, arroz.criterio.rotulo, arroz.entendi], ['unidade', 'Menor preço por kg/L', 'Do menor para o maior preço por quilo, litro ou unidade.']);
+  assert.equal(arroz.grupos[0].itens[0].nutri, undefined);
+
+  const cafe = await buscar('café em promoção');
+  assert.deepEqual(nomesDe(cafe.grupos[0]), ['Café Torrado e Moído Jaraguá 500g']);
+  const semOferta = await buscar('arroz em promoção');
+  assert.match(semOferta.entendi, /^Nada disso em oferta hoje\./);
+  assert.equal(semOferta.grupos[0].itens.length, 2);
+
+  const loja = await buscar('arroz no savegnago');
+  assert.deepEqual([nomesDe(loja.grupos[0]), loja.entendi], [['Arroz Tipo 1 Camil 1kg'], 'Busca simples pelas palavras digitadas. Só no Savegnago.']);
+});
+
