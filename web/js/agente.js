@@ -6,6 +6,7 @@
 
 import { $, h, por, icone, brl, nomeMercado, noMercado, aviso } from './util.js';
 import { api } from './api.js';
+import { precoNutri, detalheNutri, contaNutri, unidade } from './cartao.js';
 import { ouvir, vozDisponivel } from './voz.js';
 import { cenaLendo, cenaCaixa, contar, explodir, svgCarrinho } from './agente-cena.js';
 import { compras, guardarCompra, esquecerCompra } from './historico.js';
@@ -272,6 +273,35 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   }
 
   // ---------- pesquisar: só os itens, para a pessoa escolher ----------
+
+  /** Uma linha da pesquisa: o número que a pessoa pediu em destaque, o resto embaixo, e o "+" que vira "− 2 +". */
+  function achadoEl(c, i, criterio) {
+    const n = c.nutri;
+    const porUnidade = !n && criterio?.ordenar === 'unidade' && c.unit;
+    const menos = h('button', { type: 'button', 'aria-label': `Menos um: ${c.nome}`, onclick: () => tirarProduto(c.id) }, '−');
+    const qtd = h('span');
+    const mais = h('button', { type: 'button', 'aria-label': `Pôr no carrinho: ${c.nome}`, onclick: () => adicionarProduto(c) }, '+');
+    const passo = h('div', { class: 'ag-qtd' }, menos, qtd, mais);
+    const pintar = () => {
+      const x = quantos(c.id);
+      if (!x && document.activeElement === menos) mais.focus({ preventScroll: true });
+      menos.hidden = qtd.hidden = !x;
+      qtd.textContent = x;
+    };
+    pintar();
+    const el = h('div', { class: 'ag-linha ag-achado', style: { '--i': i } },
+      h('div', { class: 'foto' }, c.img ? h('img', { src: c.img, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : icone('etiqueta')),
+      h('div', { class: 'meio' },
+        h('button', { class: 'nome', type: 'button', title: 'Ver o histórico de preço', onclick: () => abrirProduto(c.fonte, c.item, c) }, c.nome),
+        h('div', { class: 'destaque num', title: n ? contaNutri(n) : null }, n ? precoNutri(n) : porUnidade ? unidade(c.unit) : brl(c.preco)),
+        h('div', { class: 'det num' },
+          h('span', null, h('i', { class: 'ponto', 'data-mercado': c.mercado }), nomeMercado(c.mercado)),
+          n || porUnidade ? h('b', null, brl(c.preco)) : c.unit ? h('span', null, unidade(c.unit)) : null,
+          n ? h('span', null, detalheNutri(n)) : null,
+          c.grupo === 'real' ? h('span', { class: 'selo-o' }, 'oferta de verdade') : null)),
+      passo);
+    return { el, pintar };
+  }
 
   function novaPesquisa() {
     s.fazer = 'pesquisar';
