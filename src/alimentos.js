@@ -478,6 +478,7 @@ a('requeijao', 'Requeijão', '257 9.6 2.4 23.4 0', 'requeijao requeijap', /^requ
 fora('requeijao requeijap', /^requeij/);
 a('cottage', 'Cottage', '73 9.5 3.1 2.5 -', 'cottage', /cottage/, { un: 'g', ...ROTULO });
 a('ricota', 'Ricota', '140 12.6 3.8 8.1 0', 'ricota', /^(?:queijo )?ricota/, { un: 'g' });
+const queijo = (id, nome, valores, se, o = {}) => a(id, nome, valores, 'queijo queijos mussarela mucarela mozzarela mozzarella mozarela', se, { un: 'g', setor: 'frios outros mercearia', ...o });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
