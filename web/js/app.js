@@ -66,6 +66,44 @@ const gravarEndereco = () => history.replaceState(null, '', endereco());
 
 // ---------- controles ----------
 
+const segModo = segmentado($('#seg-modo'), (tipo) => {
+  definirTipo(tipo);
+  lembrarTipo(tipo);
+  // o que foi digitado e o veredito valem nos dois modos; a loja e o corredor são só de um
+  Object.assign(st, { mercado: '', setor: '', busca: null });
+  aplicarModo();
+  aplicarFiltros();
+});
+
+// em tela estreita a barra não tem espaço para ele: vai para o começo da faixa dos filtros
+const estreita = window.matchMedia('(max-width: 900px)');
+function acomodarModo() {
+  if (estreita.matches) $('.filtros-rolo').prepend($('#seg-modo'));
+  else $('.marca').after($('#seg-modo'));
+}
+estreita.addEventListener('change', acomodarModo);
+acomodarModo();
+
+/** As lojas e as palavras do modo atual. */
+function aplicarModo() {
+  const fontes = st.dados?.fontes;
+  segModo.escolher(tipoAtual(), { silencioso: true });
+  for (const b of $$('#seg-mercado button[data-tipo]')) {
+    // só aparecem as lojas deste modo que existem nesta cidade
+    b.hidden = b.dataset.tipo !== tipoAtual() || Boolean(fontes && !fontes.some((f) => f.mercado === b.dataset.valor));
+  }
+  campo.placeholder = diz('campo');
+  $('#seg-mercado').setAttribute('aria-label', diz('loja'));
+  $('#chips-cidade').setAttribute('aria-label', diz('mesmoProduto'));
+  $('#chips-cidade [data-cidade="menor"]').title = diz('ninguemMenos');
+  $('#chips-cidade [data-cidade="outro"]').title = diz('menosFora');
+  ordemSel.options[3].textContent = diz('porUnidade');
+  if (st.dados) {
+    document.title = diz('titulo', st.dados.praca.nome);
+    paineis.atualizar();
+  }
+}
+
 const segMercado = segmentado($('#seg-mercado'), (v) => {
   st.mercado = v;
   aplicarFiltros();
