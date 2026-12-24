@@ -200,10 +200,10 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
   const votos = new Map();
   for (const l of indice.linhas) {
     let p = 0, peloNome = false;
-    for (const { t, toks, doses } of termos) {
+    for (const { t, toks, doses, numero } of termos) {
       const x = pontosDoTermo(l, t, toks, indice.tipo);
       if (x > 0) peloNome = true;
-      if (x > p && (!doses || temDoses(l, doses))) p = x;
+      if (x > p && (!doses || temDoses(l, doses)) && (!numero || temNumero(l.n, numero))) p = x;
     }
     if (!peloNome || ruim(l)) continue;
     if (p > 0) diretos.set(l, p);
