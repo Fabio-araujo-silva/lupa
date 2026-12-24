@@ -1,6 +1,6 @@
 // Lupa: a tela. Junta as peças: filtros, lista de ofertas, busca, ficha do produto.
 
-import { $, $$, h, por, icone, num, plural, aviso, rotulos, nomeMercado, noMercado } from './util.js';
+import { $, $$, h, por, icone, num, plural, aviso, rotulos, nomeMercado, noMercado, entendido } from './util.js';
 import { api, login } from './api.js';
 import { definirTipo, diz, lembrarTipo, tipoAtual, tipoLembrado } from './modo.js';
 import { criarFundo } from './fundo.js';
@@ -256,7 +256,7 @@ function tituloDe(t) {
 
 function pintarCabecaBusca(r, visiveis) {
   const ia = r.modo === 'ia';
-  const texto = (r.entendi || '').replace(/^Busca simples:\s*/i, '').replace(/^./, (c) => c.toUpperCase());
+  const texto = entendido(r);
   let extra = null;
   if (r.recusada === 'login') {
     extra = h('button', { type: 'button', class: 'acao-ia', onclick: () => login.entrar(), title: 'Sem entrar, a busca corrige a digitação e reconhece marcas' }, icone('faisca'), 'Entrar para buscar com IA');
