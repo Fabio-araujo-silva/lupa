@@ -163,10 +163,15 @@ export function lerCriterio(consulta, tipo = 'mercado') {
   tirar(LUGAR);
   const custo = /\bcusto beneficio\b/.test(t);
   const barato = tirar(BARATO);
+  const medido = NUTRIENTE.find(([, re]) => tirar(new RegExp(`\\b${MEDIDO}(?:${re.source})`, 'g')))?.[0] ?? null;
   const por = tirar(POR);
   const promocao = tirar(PROMOCAO);
   tirar(/\btop \d+\b/g);
 
+  if (medido) {
+    const texto = semMoldura(t.trim());
+    return { ordenar: 'nutriente', nutriente: medido, texto, comidas: lerComidas(texto), mercado };
+  }
   const texto = semMoldura(t.trim());
   if (!texto) return null;
   if (barato || por) return { ordenar: 'unidade', nutriente: null, texto, comidas: [], mercado };
