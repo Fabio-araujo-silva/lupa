@@ -345,6 +345,8 @@ crua('peru', 'Peru inteiro', '80 16 0 1.8 0', 'peru', /^peru\b/, { com: 0.61, ..
 fora('peito recheio recheado', /peito.*(?:recheio|recheado|defumado)/);
 crua('coracao-frango', 'Coração de frango', '222 12.6 0 18.6 0', 'coracao', /coracao/);
 crua('moela', 'Moela', '94 17.7 0 2.1 0', 'moela', /moela/, { ...USDA });
+crua('figado-frango', 'Fígado de frango', '106 17.6 0 3.5 0', 'figado', /figado.*frango/);
+crua('pe-frango', 'Pé de frango', '134 18.2 0 6.3 0', 'pe pes', /^pes? (?:de )?frango/, { com: 0.47, fraca: true, ...USDA });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
