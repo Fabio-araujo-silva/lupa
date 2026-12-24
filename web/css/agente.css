@@ -110,6 +110,7 @@
   padding: 18px 72px 18px 18px; border: 0; background: transparent; border-radius: inherit;
   font: inherit; font-size: 17px; line-height: 1.45; color: var(--tinta); outline: none;
 }
+.ag-entrada.curta textarea { min-height: 72px; }
 .ag-ao-vivo { padding: 0 72px 14px 18px; margin-top: -6px; font-size: 17px; line-height: 1.45; color: var(--tinta-3); min-height: 0; }
 .ag-ao-vivo:empty { display: none; }
 .ag-ao-vivo::after { content: ''; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -0.15em; background: var(--acento); animation: ag-cursor 1s steps(1) infinite; }
