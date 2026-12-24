@@ -93,3 +93,9 @@ let atual = 'mercado';
 export const tipoAtual = () => atual;
 export const definirTipo = (tipo) => { atual = Object.hasOwn(PALAVRAS, tipo) ? tipo : 'mercado'; };
 
+/** A palavra (ou frase) do modo atual. As que dependem de algo recebem o valor: diz('emVarias', 3). */
+export function diz(chave, ...valores) {
+  const v = PALAVRAS[atual][chave];
+  return typeof v === 'function' ? v(...valores) : v;
+}
+
