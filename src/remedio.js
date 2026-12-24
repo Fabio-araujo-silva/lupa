@@ -200,3 +200,8 @@ export function separarTamanho(texto) {
   return { nome, total: g.total, un: g.un };
 }
 
+// o sal que faz de um remédio outro: diclofenaco sódico (Voltaren) e potássico (Cataflam) não são o mesmo
+const SAL = /\b(?:succinato|dipropionato|propionato|valerato|furoato|butirato|acetato|maleato|besilato|mesilato|nitrato|sulfato|citrato|fosfato|decanoato|enantato|undecilato|cipionato)\b|tartarato\b|fumarato\b|(?:clorid|bromid)rato\b|\b(?:sodi|potassi|magnesi)c[ao]\b|\bdietilamonio\b/g;
+const TAMANHOS = /(?<![\d.,] ?)\b(rn|x{0,3}g|eg|gg|pp?|m)\b/g;
+const FPS = /\b(?:fps|pfs) ?(\d{2,3})/g; // "PFS30" está escrito assim no site
+
