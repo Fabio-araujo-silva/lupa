@@ -333,6 +333,12 @@ crua('sardinha', 'Sardinha inteira', '114 19.3 0 2.7 0', 'sardinha', /sardinha/,
 crua('manjuba', 'Manjuba', '117 17.7 0 5.1 0', 'manjuba', /manjuba/, { com: 0.73, ...USDA });
 crua('kani', 'Kani', '105 7.5 20 0.5 -', 'kani', /\bkani\b/, { ...ROTULO });
 fora('peixe', /^(?:file de )?peixe/, { setor: 'carnes frios' });
+
+// ---------- frango e aves ----------
+classe = 'frango';
+
+crua('frango-desfiado', 'Frango desfiado', '110 19 2.8 2.5 0', 'desfiado', /(?:frango|peito|chester).*desfiado/, { setor: 'carnes frios outros mercearia', ...ROTULO });
+crua('ave-sem-osso', 'Ave natalina sem osso', '124 17 0.3 6.1 0', 'chester ave peru', /(?:chester|^ave |peru).*(?:desossad|sem osso)/, { ...ROTULO });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
