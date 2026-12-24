@@ -131,6 +131,7 @@ po('whey-concentrado', '407 66.7 18 7 -', /whey.*(?:max titanium|integralmedica|
 po('whey-concentrado-outros', '400 60 - - -', /whey.*concentrad[oa]/);
 po('whey-outros', '400 37.5 - - -', /^(?:suplemento .*)?whey\b/);
 
+const lataDe = (id, nome, valores, chave, se, o = {}) => a(id, nome, valores, chave, se, { un: 'g', ...ROTULO, ...o });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
