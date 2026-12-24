@@ -78,6 +78,17 @@ export function extrairGramatura(nome) {
   return { valor: escolha.valor, un: escolha.un, qtd: multiplica ? qtd : 1, total, confianca: 'alta' };
 }
 
+/**
+ * Tamanho do que é vendido por peso: vale o que a loja cobra, não o que o nome diz ("Bandeja 600g" cobrada por 480 g).
+ * Peso 1 é o que a plataforma põe quando ninguém preenche: aí, se o nome diz menos ("Panetone 400g"), vale o nome.
+ * @param {number} kg quilos por unidade
+ * @param doNome o que extrairGramatura leu
+ */
+export function tamanhoPorPeso(kg, doNome) {
+  const nomeVale = kg === 1 && doNome.un === 'g' && doNome.confianca !== 'baixa' && doNome.total < 1000;
+  return nomeVale ? doNome : { total: Math.round(kg * 1000), un: 'g', confianca: 'alta' };
+}
+
 /** Preço por unidade de referência (kg, L ou unidade). */
 export function precoUnitario(preco, g) {
   if (!g || !(g.total > 0) || g.confianca === 'baixa') return null;
