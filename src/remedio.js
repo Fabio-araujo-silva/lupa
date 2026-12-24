@@ -119,3 +119,8 @@ export function tamanhoFarmacia(nome) {
   return g;
 }
 
+const limpo = (v) => String(+v.toPrecision(5));
+
+/** "9g" é o peso do frasco, não a dose. */
+const pesoNoLugarDaDose = (v, un, porUn) => un === 'g' && v >= 3 && !porUn;
+
