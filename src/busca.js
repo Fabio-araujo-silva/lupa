@@ -78,8 +78,7 @@ function criarEscrita(linhas) {
   for (const l of linhas) {
     for (const w of String(l.nome || '').toLowerCase().split(/[^\p{L}\p{N}]+/u)) {
       if (w.length < 3) continue;
-      const n = normalizar(w);
-      if (n !== w) votar(votos.palavras, n, w); // só guarda o que perdeu acento
+      votar(votos.palavras, normalizar(w), w);
     }
     if (l.m && l.marca) votar(votos.marcas, l.m, l.marca.trim());
     const k = `${l.mercado}|${l.c || ''}`;
@@ -87,7 +86,14 @@ function criarEscrita(linhas) {
   }
   const maisVotada = (m) => [...m].sort((a, b) => b[1] - a[1])[0][0];
   const palavras = new Map();
-  for (const [n, m] of votos.palavras) palavras.set(n, maisVotada(m));
+  for (const [n, m] of votos.palavras) {
+    // só guarda o que perdeu acento; muita loja escreve sem, mas um "crème" entre mil "creme" não conta
+    const semAcento = m.get(n) || 0;
+    m.delete(n);
+    if (!m.size) continue;
+    const forma = maisVotada(m);
+    if (m.get(forma) * 20 >= semAcento) palavras.set(n, forma);
+  }
   const marcas = new Map();
   for (const [n, m] of votos.marcas) {
     let forma = maisVotada(m);
