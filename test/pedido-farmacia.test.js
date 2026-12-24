@@ -49,3 +49,23 @@ test('"vitamina e" não é cortada no "e"', async () => {
   ]);
   assert.equal(um(ind, 'vitamina e 400mg').nome, 'Vitamina E 400mg Biolab 30 Gelatinosas Moles');
 });
+
+const insulinas = [
+  dsp('Insulina Humana', 'Insulina Novolin N Insulina Humana 100UI/ml 10ml 1 Frasco Ampola', 41.59),
+  dsp('Insulina Humana', 'Insulina Humulin N Insulina Humana 1000UI 10ml 1 Frasco Ampola', 69.59),
+  dsp('Insulina Lispro', 'Insulina Humalog Insulina Lispro 100UI/ml 2 Unidades com 3ml Refil', 130.99),
+  ros('Insulina Humulin N 100Ui 10Ml', 79.76),
+  nis('Insunorm R Insulina Humana Regular 100UI/mL Frasco com 10mL', 80.26),
+  nis('Insunorm N 100UI/mL Frasco 10mL Suspensão Injetável', 80.26),
+  nis('Humalog Mix 25 KwikPen 3mL', 84.47),
+];
+
+test('insulina: a NPH, a regular e a mistura não se trocam, mesmo que só uma letra as separe', async () => {
+  const ind = await indice(insulinas);
+  assert.deepEqual(um(ind, 'insulina nph'), { titulo: 'insulina nph', nome: 'Insulina Novolin N Insulina Humana 100UI/ml 10ml 1 Frasco Ampola', confira: null });
+  assert.equal(um(ind, 'insulina regular').nome, 'Insunorm R Insulina Humana Regular 100UI/mL Frasco com 10mL');
+  assert.equal(um(ind, 'novolin n').nome, 'Insulina Novolin N Insulina Humana 100UI/ml 10ml 1 Frasco Ampola');
+  assert.equal(um(ind, 'novolin r').nome, null, 'não tem a R dessa marca: não achei, em vez da N');
+  assert.equal(um(ind, 'humalog mix 25').nome, 'Humalog Mix 25 KwikPen 3mL');
+  assert.equal(um(ind, 'insulina').confira, 'remedio', 'sem dizer qual, a pessoa precisa conferir');
+});
