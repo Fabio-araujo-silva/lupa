@@ -291,7 +291,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     if (vazios.length && ordenar !== 'desconto' && !config.demo && !tentouAoVivo.has(chaveVivo)) {
       tentouAoVivo.add(chaveVivo);
       const daIA = (interp.grupos || []).filter((g) => vazios.some((v) => v.titulo === g.titulo)).map((g) => g.termos?.[0] || g.marca);
-      const termos = [...new Set([...daIA, consulta].filter(Boolean).map((t) => normalizar(t)))].slice(0, 2);
+      const termos = [...new Set([...daIA, crit?.texto || texto].filter(Boolean).map((t) => normalizar(t)))].slice(0, 2);
       const dia = hojeSP();
       const fontes = (await fontesAtivas(db, praca.slug)).filter((f) => (mercado ? f.mercado === mercado : tipoDe(f.mercado) === tipo));
       const perguntar = Promise.all(fontes.map(async (f) => {
