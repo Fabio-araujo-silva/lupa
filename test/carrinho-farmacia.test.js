@@ -1,0 +1,45 @@
+// O carrinho da farmácia nunca troca dose, forma, liberação nem remédio. Os nomes são reais, das três farmácias.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { criarIndice } from '../src/busca.js';
+import { candidatos, montarCarrinho, preparar, repetirCarrinho } from '../src/carrinho.js';
+import { normalizar } from '../src/texto.js';
+
+const FONTE = { drogariasp: 5, rosario: 6, nissei: 7 };
+const LOJAS = Object.keys(FONTE);
+let item = 0;
+const p = (mercado, categoria, nome, preco, extra = {}) => ({
+  fonte: FONTE[mercado], item: ++item, mercado, nome, marca: null, categoria, n: normalizar(nome), m: '',
+  c: categoria.split(' > ').map(normalizar).join(' > '), preco, unit: null, un: null, ordem: 0, oferta: 0, disp: 1, p: item, ...extra,
+});
+const indice = (linhas) => criarIndice({ prepare: () => ({ all: async () => linhas }) }, 'sao-carlos', 'farmacia');
+const pedir = (titulo, extra = {}) => ({ id: titulo, titulo, termos: [titulo], evitar: [], parecidos: [], qtd: 1, ...extra });
+
+const nomeDe = (ind, x) => (x ? ind.linhas.find((l) => l.item === x.item).nome : null);
+/** O primeiro de cada farmácia, a escolha e o aviso de um pedido só. */
+function montar(ind, it, opcoes = {}) {
+  const [pronto] = preparar(ind, [it]);
+  const porLoja = candidatos(ind, pronto);
+  const linha = montarCarrinho(ind, [pronto], { modo: 'qualquer', mercados: LOJAS, ...opcoes }).linhas[0];
+  return { ...Object.fromEntries(LOJAS.map((m) => [m, nomeDe(ind, porLoja.get(m)?.[0])])), escolha: nomeDe(ind, linha.escolha), trocas: linha.alternativas.map((x) => nomeDe(ind, x)), confira: linha.confira };
+}
+
+const LOSARTANA = 'Medicamentos > Losartana Potássica', DIPIRONA = 'Medicamentos > Dipirona', DOR = 'Medicamentos > Dor e febre', PRESSAO = 'Medicamentos > Anti-hipertensivos';
+const losartanas = [
+  p('drogariasp', LOSARTANA, 'Losartana Potássica 50mg Genérico EMS 30 Comprimidos', 12.9),
+  p('drogariasp', LOSARTANA, 'Losartana Potássica 25mg Genérico EMS 30 Comprimidos', 2.9),
+  p('drogariasp', LOSARTANA, 'Losartana Potássica 100mg Genérico EMS 30 Comprimidos', 19.9),
+  p('rosario', PRESSAO, 'Losartana Potassica 50Mg 30Comprimidos', 14.13),
+  p('nissei', 'Medicamentos > Pressão', 'Losartana Potássica 50mg 10 Comprimidos EMS Genérico', 4.98),
+];
+
+test('a dose pedida não muda, nem para sair mais barato', async () => {
+  const ind = await indice(losartanas);
+  const r = montar(ind, pedir('Losartana 50mg'));
+  assert.equal(r.drogariasp, 'Losartana Potássica 50mg Genérico EMS 30 Comprimidos');
+  assert.equal(r.confira, null);
+  assert.ok(!r.trocas.some((n) => /25mg|100mg/.test(n)), 'nem como troca');
+  const falta = montar(ind, pedir('Losartana 75mg'));
+  assert.deepEqual([falta.drogariasp, falta.rosario, falta.nissei, falta.escolha], [null, null, null, null], 'não tem 75 mg: não achei, em vez de outra dose');
+});
