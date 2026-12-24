@@ -58,6 +58,12 @@ const REAIS = {
     nutridrink-pronto: Suplemento Nutridrink Protein Chocolate 200mL
     power-whey: Bebida Láctea Cappuccino Power Whey 15g Chocolate 3 Corações 250ml
     bebida-proteica: YoPRO Bebida Láctea UHT Chocolate 15g de proteínas 250ml
+    iso-clear: Whey Isolado Max Titanium Iso Clear Abacaxi com Coco 405g
+    wheyfit: Suplemento Alimentar Parmalat Wheyfit Baunilha 450g
+    just-protein: Suplemento Alimentar Nutren Just Protein Whey Isolado Sem Sabor 280g
+    super-whey: Suplemento Alimentar Whey Max Chocolate 900g
+    whey-pro: Whey Protein Pro Max Titanium Pó Baunilha 1kg
+    whey-one: Whey Protein Concentrado Dark Lab Whey One Chocolate Refil 900g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
