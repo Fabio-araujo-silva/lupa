@@ -147,3 +147,16 @@ function tituloDe(indice, nutriente, comidas, mercado) {
   ].join('');
 }
 
+const casas = (v, n) => Math.round(v * 10 ** n) / 10 ** n;
+
+/** O que o cartão mostra. A conta usa o preço do cartão, que pode ser mais novo que o do índice. */
+export function nutriDoCartao(preco, nutriente, v) {
+  const valor = (preco / v.gramas) * 1000;
+  return {
+    nutriente, nome: NUTRIENTES[nutriente].nome,
+    valor: casas(valor, 2), un: nutriente === 'kcal' ? '1.000 kcal' : 'kg',
+    porGrama: nutriente === 'kcal' ? null : casas(valor / 1000, 4),
+    gramas: casas(v.gramas, v.gramas < 10 ? 1 : 0), teor: casas(v.teor, 1), base: v.un,
+    comida: v.a.nome,
+  };
+}
