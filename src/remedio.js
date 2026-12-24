@@ -35,6 +35,8 @@ const PARTES = re(String.raw`(?<![\d.,/])(\d{1,3}) (?:${CONTADOS})(?: [a-z]+){0,
 // "3 unidades de 85g", "10 frascos 5ml cada", "3 unidades com 50 tiras cada"
 const DE_CADA = re(String.raw`(?<![\d.,/])(\d{1,3}) (?:${UNIDADES}) (?:(de|com|c/) ?)?(${N})\s*(kg|g|gr|ml|l|${CONTADOS}|${UNIDADES})?(?: (cada))?(?=\s|$)`, '');
 const APLICADORES = re(String.raw`(?<![\d.,/])(\d{1,2}) (?:seringas?|canetas?)\b(?! dosad)`, '');
+// "Kit Losartana 50mg 30 Comprimidos 10 Unidades": são dez caixas
+const CAIXAS_DO_KIT = re(String.raw`\bkit\b.*(?:${CONTADOS})\b.* (\d{1,3}) unidades$`, '');
 const PASTILHA_X = /\bpastilhas?\s*x\s*(\d{1,3})\b/;
 const CONTAGEM = re(String.raw`(?<![\d.,/])(\d{1,4})\s*(?:${CONTADOS})\b`);
 const DOSES = re(String.raw`(?<![\d.,/])(\d{2,4})\s*(?:doses|acionamentos|jatos)\b`);
