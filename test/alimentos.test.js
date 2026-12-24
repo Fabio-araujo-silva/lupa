@@ -138,6 +138,12 @@ const REAIS = {
     parmesao: Queijo Parmesão Scala Fracionado 180g
     coalho: Queijo Coalho Espeto Frimesa 380g
     provolone: Queijo Provolone Pedaço Tirolez 360g
+    gouda: Queijo Gouda Nacon Fracionado 150g
+    gorgonzola: Queijo Azul Pedaço Tirolez 200g
+    camembert: Queijo Brie Vigor forma menor kg
+    emmental: Queijo Gruyère Fracionado Quatá 170g
+    minas-frescal: Queijo Minas Frescal Pedaço Comevap 350g
+    minas-meia-cura: Queijo Minas Meia Cura Pedaço Scala 500g
   `,
 };
 const lista = Object.entries(REAIS).flatMap(([secao, linhas]) => linhas.trim().split('\n').map((x) => [secao, ...x.trim().split(/: (.*)/)]));
