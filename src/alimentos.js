@@ -210,6 +210,10 @@ a('gergelim', 'Gergelim', '584 21.2 21.6 50.4 11.9', 'gergelim', /^(?:semente (?
 a('girassol', 'Semente de girassol', '584 20.8 20 51.5 8.6', 'girassol', /^sementes? (?:de )?girassol/, { un: 'g', ...USDA });
 a('abobora-semente', 'Semente de abóbora', '559 30.2 10.7 49 6', 'abobora', /^sementes? (?:de )?abobora/, { un: 'g', ...USDA });
 
+// ---------- ovos ----------
+classe = 'ovo';
+
+a('massa-lasanha', 'Macarrão', '371 10 77.9 1.3 2.9', 'lasanha', /^(?:massa|macarrao)\b.*lasanha/, { un: 'g', grupo: 'macarrao', classe: 'cereal', nao: /fresca|refrigerad|massa leve|pastel|select|sem gluten|bolonhesa|frango|queijo/ });
 /** Palavra -> as regras que ela pode disparar, na ordem em que foram escritas. */
 const POR_PALAVRA = new Map();
 REGRAS.forEach((r, i) => {
