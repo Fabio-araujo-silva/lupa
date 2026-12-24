@@ -145,3 +145,16 @@ test('vitrine: atualiza o preço do que já conhece, guarda onde parou e anota u
   assert.equal(gravados[0].ean, '7890000000017');
   assert.ok(!('id' in gravados[0]));
 });
+
+test('vitrine: a lista grava só o que está à venda e segue página a página', async () => {
+  const paginas = [{ produtos: [{ idExterno: 'a', nome: 'A', link: 'l' }, { idExterno: 'b', nome: 'B', link: 'l' }], cursor: { pagina: 2 } }, { produtos: [{ idExterno: 'c', nome: 'C', link: 'l' }], cursor: null }];
+  const gravados = [];
+  const site = { porPedido: 100, precos: async (ids) => new Map(ids.map((id) => [id, preco(5, id !== 'b')])), lerLista: async (caminho, cursor) => paginas[(cursor?.pagina ?? 1) - 1] };
+  const o = { aoLote: async (r) => { gravados.push(...r); } };
+  const tarefa = { tipo: 'lista', dados: { caminho: 'medicamentos/x' } };
+  let r = await executarVitrine(site, tarefa, null, { ...o, prazo: 0 });
+  assert.equal(r.cursor.pagina, 2);
+  r = await executarVitrine(site, tarefa, r.cursor, { ...o, prazo: 0 });
+  assert.equal(r.cursor, null);
+  assert.deepEqual(gravados.map((g) => g.idExterno), ['a', 'c']);
+});
