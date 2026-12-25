@@ -4,6 +4,7 @@
 // Do catálogo, só os departamentos de mercado; nos que misturam (bebê, beleza, saúde) só as
 // subcategorias de supermercado.
 
+import { comoImpresso } from '../codigo.js';
 import { getJson } from '../http.js';
 import { executarCatalogo, mapearProduto, regiaoDoCep } from './vtex.js';
 
@@ -98,3 +99,6 @@ async function procurar(params) {
 }
 
 export const buscarAoVivo = (fonte, termo) => procurar({ ft: termo, _from: 0, _to: 49 });
+
+/** O produto de um código de barras, se a loja o vende. */
+export const buscarPorCodigo = (fonte, codigo) => procurar({ fq: `alternateIds_Ean:${comoImpresso(codigo)}` });
