@@ -541,6 +541,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const emojiDe = (p) => s.pedido.itens.find((i) => i.id === p.item)?.emoji || '🛒';
     const tituloDe = (p) => s.pedido.itens.find((i) => i.id === p.item)?.titulo || '';
     let atual = 0;
+    let livre = 0; // um clique duplo vale uma resposta: a carta seguinte aparece debaixo do ponteiro
     const cartas = perguntas.map((p, k) => {
       const sim = h('button', { class: 'ag-sim', type: 'button' }, icone('certo'), 'Sim');
       const nao = h('button', { class: 'ag-nao', type: 'button' }, icone('fechar'), 'Não');
@@ -559,7 +560,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
     function responder(sim) {
       const p = perguntas[atual];
-      if (!p) return;
+      if (!p || performance.now() < livre) return;
+      livre = performance.now() + SEGURA;
       aplicarResposta(p, sim);
       const carta = cartas[atual];
       carta.classList.add(sim ? 'sai-sim' : 'sai-nao');
