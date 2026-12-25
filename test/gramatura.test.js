@@ -82,6 +82,10 @@ test('"leve 105 pague 90g": o peso é o que se leva, com a unidade só no fim', 
   assert.deepEqual(g('Shampoo Clear Leve 400 Pague 330ml Anticaspa Anticoceira'), [400, 'ml']);
 });
 
+test('desconto não é quantidade', () => {
+  assert.deepEqual(g('Limpador Multiuso Veja Gold Original 500ml com 10% de Desconto'), [500, 'ml']);
+});
+
 test('"Ovo Caipira c/10" são dez ovos', () => {
   assert.deepEqual(precoUnitario(12.9, extrairGramatura('Ovo Caipira Coag c/10')), { valor: 1.29, un: 'un' });
   assert.deepEqual(precoUnitario(15, extrairGramatura('Ovo Branco Mantiqueira Com 30 Médio PVC')), { valor: 0.5, un: 'un' });
