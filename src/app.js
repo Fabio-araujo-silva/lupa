@@ -214,6 +214,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   }
 
   const nadaAte = (ate) => `Nada até ${redondo(ate)} hoje: a lista é sem o limite.`;
+  /** "no Tenda", "na Nissei e na Rosário". */
+  const nasLojas = (mercado) => emLista([mercado].flat().map((m) => `${tipoDe(m) === 'farmacia' || m === 'americanas' ? 'na' : 'no'} ${MERCADOS[m].nome}`));
 
   /** O que a tela diz quando a pessoa pediu uma ordem ("arroz mais barato", "café em promoção"). */
   const ORDENADA = {
@@ -335,11 +337,11 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const entendi = [
       semOferta ? 'Nada disso em oferta hoje.' : '',
       ordem && interp.generica ? '' : interp.entendi,
-      jaDisse ? '' : ordem?.frase, crit?.mercado ? `Só ${tipo === 'farmacia' || mercado === 'americanas' ? 'na' : 'no'} ${MERCADOS[mercado].nome}.` : '',
+      jaDisse ? '' : ordem?.frase, dita ? `Só ${nasLojas(dita)}.` : '',
     ].filter(Boolean).join(' ');
     return responder({
       modo: interp.modo, entendi, aoVivo, recusada, grupos: saida,
-      criterio: ordem || crit?.mercado ? { ordenar, nutriente: null, mercado, rotulo: ordem?.rotulo ?? null } : null,
+      criterio: ordem || dita ? { ordenar, nutriente: null, mercado, rotulo: ordem?.rotulo ?? null } : null,
     });
   }
 
