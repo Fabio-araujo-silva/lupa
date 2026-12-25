@@ -44,18 +44,17 @@ export function ordenarTarefas(lista, vezes) {
 
 export function criarColeta(db, { aoAtualizar } = {}) {
   const coletor = criarColetor(db);
-  const dono = randomUUID();
 
   // ---------- travas ----------
 
-  async function travar(nome, ms) {
+  async function travar(nome, dono, ms) {
     const agora = Date.now();
     const r = await db.prepare(`INSERT INTO travas (nome, dono, ate) VALUES (?, ?, ?)
       ON CONFLICT (nome) DO UPDATE SET dono = excluded.dono, ate = excluded.ate
       WHERE travas.ate < ? OR travas.dono = excluded.dono RETURNING dono`).get(nome, dono, agora + ms, agora);
     return Boolean(r);
   }
-  const soltar = (nome) => db.prepare('DELETE FROM travas WHERE nome = ? AND dono = ?').run(nome, dono);
+  const soltar = (nome, dono) => db.prepare('DELETE FROM travas WHERE nome = ? AND dono = ?').run(nome, dono);
 
   // ---------- planejamento ----------
 
@@ -171,8 +170,9 @@ export function criarColeta(db, { aoAtualizar } = {}) {
   }
 
   async function trabalharFonte(fonte, dia, prazo, forcar) {
-    const trava = `coleta:${fonte.id}`;
-    if (!(await travar(trava, Math.max(prazo - Date.now(), 0) + 60_000))) return 'ocupada';
+    // o dono é esta chamada, e não o processo: dois pedidos na mesma instância leriam o site em dobro
+    const trava = `coleta:${fonte.id}`, dono = randomUUID();
+    if (!(await travar(trava, dono, Math.max(prazo - Date.now(), 0) + 60_000))) return 'ocupada';
     try {
       const s = await situacao(fonte, dia, forcar);
       if (!s) return 'em dia';
@@ -197,7 +197,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
         aoAtualizar?.(fonte, 'coletando');
       }
     } finally {
-      await soltar(trava);
+      await soltar(trava, dono);
     }
   }
 
