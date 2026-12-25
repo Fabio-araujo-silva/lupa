@@ -201,6 +201,9 @@ test('a seção há mais tempo sem leitura vem primeiro; os preços abrem o dia 
   assert.deepEqual(ordenarTarefas(lista, vezes).map((x) => x.chave), ['precos', 'd', 'b', 'c', 'a', 'e', 'codigos'],
     'nunca lida, lida ontem, recusada hoje, lidas hoje (na ordem do site)');
   assert.deepEqual(ordenarTarefas(lista, new Map()).map((x) => x.chave), ['precos', 'a', 'b', 'c', 'd', 'e', 'codigos'], 'sem histórico, a ordem do site');
+  // o departamento que se divide em subcategorias espera pela mais atrasada delas
+  const deps = [t('dep:x', 'departamento', { slug: 'x' }), t('dep:y', 'departamento', { slug: 'y' })];
+  assert.deepEqual(ordenarTarefas(deps, new Map([['dep:x', '2026-12-24 feita'], ['dep:y', '2026-12-24 feita'], ['sub:y/1', '2026-12-24 feita'], ['sub:y/2', '2026-12-22 feita']])).map((x) => x.chave), ['dep:y', 'dep:x']);
 });
 
 test('rotina do PC: espera a loja ocupada sem voltar a insistir na que deu erro', async () => {
