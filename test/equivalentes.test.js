@@ -28,5 +28,6 @@ test('o tipo do produto não muda', () => {
   naoServe('Pneu Dunlop Aro 14', 'Limpa Pneu Luxcar 500ml', { c });
   naoServe('Ducha Fame Evidence 127v', 'Resistência Hydra Minha Ducha', { c });
   naoServe('Pudim Dr. Oetker Baunilha 50g', 'Essência de Baunilha Dr. Oetker 30ml', { marca: 'Dr. Oetker' });
+  naoServe('Shampoo Pantene Diamond Glow 200ml', 'Máscara Capilar Pantene Pro-V Diamond Glow 270ml', { c: 'higiene', marca: 'Pantene' });
 });
 
