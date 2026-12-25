@@ -30,5 +30,6 @@ const SINONIMOS = [
   [/\bgomas?(?: de)? mascar\b/g, 'chiclete'],
   [/\b(?:coloracao|tonalizante)\b/g, 'tintura'],
   [/\b(?:odorizante|odorizador|aromatizante|aromatizador|purificador de ar|difusor)\b/g, 'desodorizador'],
+  [/\b(?:deo |desodorante )?(?:locao|creme|leite|emulsao)(?: deo| desodorante)? (?:hidratante|corporal)\b|\bdeo hidratante\b/g, 'hidratante'],
 ];
 
