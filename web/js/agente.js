@@ -148,6 +148,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     s = sacolas[tipoAtual()];
     pilha = [];
     dialogo.showModal();
+    segurarCliques();
     if (s.linhas.length && s.resp) etapaCarrinho({ empilhar: false, animar: false });
     else etapaPedido({ empilhar: false });
   }
