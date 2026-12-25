@@ -31,6 +31,7 @@ test('o que a pessoa conta sobre si não é comida: compra, dieta, treino, hora 
     'proteína mais barata do dia': 'proteina:', 'proteína para ganhar massa muscular': 'proteina:', 'proteína barata para hipertrofia': 'proteina:', 'proteína barata pra emagrecer': 'proteina:',
     'proteína pra café da manhã': 'proteina:', 'proteína barata para quem treina': 'proteina:', 'proteina pro pré treino': 'proteina:', 'proteína barata perto de mim': 'proteina:',
     'bater a meta de proteína gastando pouco': 'proteina:', 'proteína mais barata, por favor': 'proteina:', 'onde comprar proteína barata essa semana': 'proteina:',
+    'ovo barato pra bater a proteína do dia': 'proteina: ovo',
   });
 });
 
