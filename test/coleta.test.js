@@ -187,6 +187,7 @@ test('outra tentativa no mesmo dia só pede o que faltou', async () => {
     aceita = Infinity;
     assert.equal(await coletar(), 'ok');
     assert.equal(pedidas.toSorted().join(''), 'cdef', 'a e b já tinham sido lidas hoje');
+    assert.equal(pedidas[0], 'f', 'e a que nem chegou a ser pedida vem antes das recusadas');
   } finally {
     MERCADOS.nissei.modulo = nissei;
   }
