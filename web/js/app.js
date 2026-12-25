@@ -131,7 +131,8 @@ function pintarOrdem() {
   const criterio = st.q && st.busca?.consulta === st.q ? st.busca.criterio : null;
   // vendo o que está mais barato em outra loja, "melhores" não faz sentido: sobem as maiores diferenças
   ordemSel.options[0].textContent = st.q ? criterio?.rotulo ?? 'Mais relevantes' : st.cidade === 'outro' ? 'Maior diferença primeiro' : 'Melhores primeiro';
-  for (const o of ordemSel.options) o.hidden = Boolean(st.q) && (o.value === 'recentes' || o.value === criterio?.ordenar);
+  // na lista da proteína o "por kg" é o quilo da proteína: a ordem pelo quilo da comida só confundiria
+  for (const o of ordemSel.options) o.hidden = Boolean(st.q) && (o.value === 'recentes' || o.value === criterio?.ordenar || (o.value === 'unidade' && Boolean(criterio?.nutriente)));
   if (![...ordemSel.options].some((o) => o.value === st.ordem && !o.hidden)) st.ordem = 'melhores';
   ordemSel.value = st.ordem;
 }
