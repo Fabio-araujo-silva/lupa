@@ -5,7 +5,7 @@
 // Ou só pesquisar ("proteína por kg mais barata"): os itens vêm soltos, e a pessoa escolhe o que vai para o carrinho.
 // Mercado e farmácia têm cada um o seu carrinho: trocar de modo na tela não mistura nem perde o outro.
 
-import { $, h, por, icone, brl, num, nomeMercado, noMercado, aviso, entendido } from './util.js';
+import { $, h, por, icone, brl, num, nomeMercado, noMercado, aviso, entendido, fecharFora, SEGURA } from './util.js';
 import { api } from './api.js';
 import { precoNutri, detalheNutri, contaNutri, unidade } from './cartao.js';
 import { ouvir, vozDisponivel } from './voz.js';
@@ -71,6 +71,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   let pilha = [];            // etapas anteriores (botão voltar)
   let repintar = null;       // o que a etapa na tela refaz quando o carrinho muda por fora dela
   let serie = 0;             // descarta respostas de pedidos abandonados
+  let solta = 0;             // relógio de segurarCliques()
 
   const sacola = (tipo) => ({
     tipo, texto: '', pedido: null, itens: [], modo: 'qualquer', mercado: null,
@@ -90,6 +91,13 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   // ---------- troca de etapas (a antiga sai para a esquerda, a nova entra pela direita) ----------
 
   const etapaNaTela = () => palco.querySelector('.ag-etapa:not(.saindo)');
+
+  /** A etapa nova entra debaixo do ponteiro: o segundo clique de um clique duplo não pode cair num botão dela. */
+  function segurarCliques() {
+    palco.style.pointerEvents = 'none';
+    clearTimeout(solta);
+    solta = setTimeout(() => { palco.style.pointerEvents = ''; }, SEGURA);
+  }
 
   function mostrar(conteudo, { centro = false, empilhar = true, nome = '', rolagem = 0 } = {}) {
     pararCena();
