@@ -184,6 +184,9 @@ test('vitrine: a pergunta dos preços dá a volta na lista; se o site falha no m
   const perguntarDe = (cursor) => executarVitrine(site, { tipo: 'precos', dados: null }, cursor, o);
   assert.equal((await perguntarDe({ depois: 3, inicio: 3 })).cursor, null);
   assert.deepEqual(pedidos, ['p4 p5', 'p1 p2', 'p3'], 'cada produto uma vez só');
+  pedidos = [];
+  aceita = 1;
+  assert.deepEqual(await perguntarDe({ depois: 3, inicio: 3 }), { cursor: { depois: 0, inicio: 3 }, paginas: 1, erros: 0 }, 'chegou ao fim: falta do começo até o 3');
   await assert.rejects(perguntarDe({ depois: 0, inicio: 3 }), /403/, 'sem nada lido, é a tarefa que falhou');
 });
 
