@@ -217,7 +217,7 @@ export const daLoja = (mercado) => { const lojas = mercado && new Set([mercado].
 // nestas, o nome sozinho é uma coisa só: leite não é o fermentado, ovo não é o de codorna, batata não é a doce
 const SO_ELA = new Set(['leite', 'ovo', 'batata']);
 // e estas não são nome de comida: "creme" não é o de ricota, nem "barra" a de proteína
-const VAGAS = new Set(['creme', 'barra', 'pasta', 'bebida', 'composto', 'complemento', 'semente']);
+const VAGAS = new Set(['creme', 'barra', 'pasta', 'bebida', 'composto', 'complemento', 'semente', 'file', 'steak']);
 const nomeDaComida = (t) => `${palavrasDaComida(t).join(' ')} `;
 const NOMES = ALIMENTOS.map((a) => [nomeDaComida(a.nome), a]);
 
