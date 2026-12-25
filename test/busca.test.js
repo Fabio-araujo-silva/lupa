@@ -105,6 +105,10 @@ test('mercado: o nome que o povo usa vira o do catálogo', async () => {
   const de = { bolachas: 'biscoito', miojo: 'macarrao instantaneo', 'Pasta de dente': 'creme dental', 'cândida': 'agua sanitaria', 'mussarela fatiada': 'queijo mucarela fatiada', 'queijo muçarela': 'queijo mucarela',
     'pizza de mussarela': 'pizza de mussarela', aipim: 'mandioca', 'bolo de aipim': 'bolo de aipim', 'leite de caixinha': 'leite longa vida', 'asinhas de frango': 'asa de frango', leite: 'leite' };
   for (const [dito, catalogo] of Object.entries(de)) assert.equal(comoNoCatalogo(dito), catalogo, dito);
+  const ind = await indice(guardar([
+    ...['Marilan', 'Triunfo', 'Bauducco'].map((m) => p('savegnago', 'Mercearia > Biscoitos', `Biscoito Recheado ${m} 130g`, 2.9, m)), ...['Congelada', 'Lanche'].map((x) => p('tenda', 'Frios', `Bolinha de Queijo ${x} 500g`, 19.9)),
+  ]), 'mercado');
+  assert.ok(achar(ind, 'bolacha').length === 3 && achar(ind, 'bolacha').every((n) => n.startsWith('Biscoito')), 'e não "bolinha"');
 });
 
 test('mercado: salmão e carne seca são comida, por mais ração que haja com o nome', async () => {
