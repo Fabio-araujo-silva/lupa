@@ -80,7 +80,7 @@ END $feito$;
 
 /**
  * Os períodos de preço de uma loja, por produto, com o tamanho de cada um. Vêm em listas, uma linha por produto: a
- * mesma história em linhas soltas pesa cinco vezes mais, e a Neon grátis para quando o banco manda 5 GB no mês.
+ * mesma história em linhas soltas pesa até quatro vezes mais, e a Neon grátis para quando o banco manda 5 GB no mês.
  * @param {{desde:string, visto?:string, itens?:number[]|null}} o desde: até onde voltar; visto: só os produtos vistos
  *        desse dia em diante; itens: só estes
  * @returns {Promise<Map<number, {periodos:object[], gram:{gram_total:number|null, gram_un:string|null}}>>}
