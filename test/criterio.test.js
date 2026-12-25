@@ -54,6 +54,7 @@ test('o preço máximo', () => {
 test('mais de uma loja, bom e barato, e o que a pessoa quer com pouco', () => {
   confere({
     'proteína barata no savegnago ou no tenda': 'proteina: @savegnago,tenda', 'arroz mais barato no tenda e no atacadão': 'unidade: arroz @atacadao,tenda',
+    'arroz bom e barato': 'unidade: arroz', 'café barato e bom': 'unidade: cafe', 'bom bril barato': 'unidade: bom bril', 'arroz em conta': 'unidade: arroz', 'café em promo': 'desconto: cafe',
   });
 });
 
