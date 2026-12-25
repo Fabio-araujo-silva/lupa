@@ -185,13 +185,25 @@ export function criarGrafico(dados) {
     }
     nos.push(s('text', { class: 'g-rotulo', x: x0 - 8, y: 10, 'text-anchor': 'end' }, 'R$'));
 
-    // rótulos do tempo
-    const dias = fim - ini;
-    const passoX = [1, 2, 7, 14, 30, 60, 90, 180, 365].find((p) => dias / p <= (estreito ? 4 : 7)) || 365;
-    for (let d = hoje; d >= ini; d -= passoX) {
-      const x = X(d + 0.5);
-      if (x < x0 + 16) break;
-      nos.push(s('text', { class: 'g-rotulo', x: f1(x), y: A - 7, 'text-anchor': 'middle' }, d === hoje && ehHoje ? 'hoje' : data(d)));
+    // rótulos do tempo: de tantos em tantos dias até hoje ou, resumido, o começo de cada ano
+    const rotular = (x, texto) => nos.push(s('text', { class: 'g-rotulo', x: f1(x), y: A - 7, 'text-anchor': 'middle' }, texto));
+    if (resumido) {
+      rotular(X(hoje + 0.5), ehHoje ? 'hoje' : data(hoje));
+      const largura = X(ini + 365) - X(ini);
+      const salto = [1, 2, 5, 10].find((anos) => anos * largura >= 44) || 20;
+      for (let ano = +anoDeHoje; ; ano -= salto) {
+        const x = X(diaNum(`${ano}-01-01`));
+        if (x < x0) break;
+        if (x < x1 - 40) rotular(x, String(ano));
+      }
+    } else {
+      const dias = fim - ini;
+      const passoX = [1, 2, 7, 14, 30, 60, 90, 180, 365].find((p) => dias / p <= (estreito ? 4 : 7)) || 365;
+      for (let d = hoje; d >= ini; d -= passoX) {
+        const x = X(d + 0.5);
+        if (x < x0 + 16) break;
+        rotular(x, d === hoje && ehHoje ? 'hoje' : data(d));
+      }
     }
 
     // faixas: quando o mercado deste produto anunciou como oferta
