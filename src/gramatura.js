@@ -21,6 +21,8 @@ const PESO_DE_UM = [
 ];
 // "2 unidades de 400ml", "50ml cada", "Kit Limpador 3 Unidades 500ml": aqui o próprio nome diz que a medida é a de um
 const DE_CADA = /\b\d{1,3} ?un(?:id\w*)? de \d+(?:\.\d+)? ?(?:kg|g|ml|l)\b|\d ?(?:kg|g|ml|l) cada\b|\bkit (?:com )?\d{1,2} ?un|^kit (?!.*\b(?:gratis|com [a-z]{4})).*\d ?un(?:id\w*)?\b/;
+// "Leve 12 Pague 11", "L3P2un": o que se leva é o primeiro número
+const LEVE_PAGUE = /\b(?:leve|lv|l) ?(\d{1,3}) ?(?:un\w* )?(?:e )?(?:pague|pg|p) ?(\d{1,3})(?![\d.]| ?(?:kg|g|ml|l)\b)/;
 
 function numeroBr(s) {
   s = s.trim();
