@@ -441,7 +441,9 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     'GET /api/busca': (p, c, u) => {
       const mercado = MERCADOS[p.get('mercado')] ? p.get('mercado') : null;
       const tipo = lerTipo(p.get('tipo') ?? tipoDe(mercado));
-      return buscar(p.get('q'), { tipo, mercado: mercado && tipoDe(mercado) === tipo ? mercado : null }, u);
+      // a loja da frase vale se a frase é nova ou se ninguém mexeu no filtro ("todos" = clicou em "Toda a cidade")
+      const daFrase = p.has('nova') || !p.get('mercado');
+      return buscar(p.get('q'), { tipo, mercado: mercado && tipoDe(mercado) === tipo ? mercado : null, daFrase }, u);
     },
     'GET /api/produto': async (p) => {
       const r = await consultas.produto(Number(p.get('fonte')), Number(p.get('item')), (await pracaAtual(db)).slug);
