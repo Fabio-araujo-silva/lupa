@@ -104,9 +104,10 @@ test('o que não se lê igual depois fica onde está, e não segura os outros', 
   assert.deepEqual(await soltos(), [9140, 9141]);
   assert.deepEqual(await lerTudo(f), antes);
 
-  await inserir(9102, '2026-2-3', '2026-02-10', 5); // data que o arquivo escreveria de outro jeito
-  await assert.rejects(guardarAntigos(db, f, '2026-12-24'), /mudaria o que se lê/);
-  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos WHERE fonte_id = ? AND item_id = 9102').get(f)).n, 1);
+  // muitos de uma vez é outro problema: para em vez de tentar um por um
+  for (let id = 9150; id < 9250; id++) await inserir(id, '2026-2-3', '2026-02-10', 5);
+  await assert.rejects(guardarAntigos(db, f, '2026-12-24'), /^Error: guardar mudaria/);
+  assert.equal((await soltos()).length, 102);
 });
 
 test('a oferta é julgada igual, esteja o passado onde estiver; e a ficha mostra a vida toda do produto', async () => {
