@@ -149,6 +149,9 @@ function lerTermo(termo, tipo) {
   return { t, toks: pedacos(t), doses: doses.length ? doses : null, numero };
 }
 
+// "limoes" -> "limao", "papeis" -> "papel", "infantis" -> "infantil", "amendoins" -> "amendoim", "licores" -> "licor"
+const PLURAIS = [[/[oa]es$/, 'ao'], [/([aeou])is$/, '$1l'], [/(\w{4})is$/, '$1il'], [/ns$/, 'm'], [/([rsz])es$/, '$1'], [/ies$/, 'y'], [/s$/, '']];
+
 // ---------- como um produto casa com um termo ----------
 
 const numeros = new Map(); // "5kg" -> a expressão que o acha em "5kg" e em "5 Kg"
