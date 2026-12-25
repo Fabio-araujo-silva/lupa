@@ -70,6 +70,7 @@ test('sabonete, cerveja e hambúrguer: o peso é o de cada um, e o pacote traz v
 
 test('"leve 12 pague 11" são doze, escrito de qualquer jeito', () => {
   assert.deepEqual(g('Papel Higiênico Personal Vip Folha dupla - 30m Leve 12 Pague 11 rolos'), [12, 'un']);
+  assert.deepEqual(g('Preservativo Prudence Sensitive LEVE 8 PAGUE 6 un'), [8, 'un']);
 });
 
 test('"Ovo Caipira c/10" são dez ovos', () => {
