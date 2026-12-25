@@ -39,6 +39,7 @@ test('"Total 5 L\'Oréal" não são 5 litros', () => {
 
 test('o peso da bandeja ou da caixa não é multiplicado pelas unidades', () => {
   assert.deepEqual(g('Biscoito BelVita Mel E Cacau Pack Econômico 225g com 9 Unidades de 25g'), [225, 'g']);
+  assert.deepEqual(g('Leite Fermentado Activia 450g pack com 6 unidades'), [450, 'g']);
 });
 
 test('sem medida no nome: confiança baixa e sem preço por quilo', () => {
