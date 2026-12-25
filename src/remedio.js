@@ -277,13 +277,19 @@ export const variantesBatem = (a, b) => Object.keys(a).every((k) => !a[k].length
 
 /**
  * As doses de dois nomes se contradizem? "Brasart 160mg" e "Brasart 80mg", sim. "Daflon 1000mg" e "900mg + 100mg" (a
- * soma), "40mg" e "40mg/0,4ml" (a mesma, sem o volume) e um nome que só diz parte da fórmula, não.
+ * soma), "40mg" e "40mg/0,4ml" (a mesma, sem o volume), "2mg" no xarope e "0,4mg/ml" (em 5 ml e em 1 ml) e um nome que
+ * só diz parte da fórmula, não. Só se pergunta isto de dois produtos com o mesmo código de barras.
  * @param a, b o que lerRemedio devolve
  */
 export function dosesSeNegam(a, b) {
   if (!a.doses.length || !b.doses.length) return false;
   const [menos, mais] = a.doses.length <= b.doses.length ? [a, b] : [b, a];
   if (menos.doses.every((d) => mais.doses.includes(d)) || menos.cruas.every((d) => mais.cruas.includes(d))) return false;
+  const porMl = a.doses.length === b.doses.length && [...a.doses, ...b.doses].every((d) => d.endsWith('mg/x'));
+  if (porMl) {
+    const [x, y] = [a, b].map((r) => r.doses.map(parseFloat).sort((p, q) => p - q));
+    if ([5, 1 / 5].some((k) => x.every((v, i) => Math.abs(v / y[i] / k - 1) < 0.02))) return false;
+  }
   const soma = (r) => (r.cruas.every((d) => /mg$/.test(d)) ? r.cruas.reduce((s, d) => s + parseFloat(d), 0) : NaN);
   return !(Math.abs(soma(a) - soma(b)) < 0.001);
 }
