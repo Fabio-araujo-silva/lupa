@@ -225,6 +225,7 @@ function detalhes(l) {
     filtro: /^filtro\b/.test(t) ? todos(/\b(10[0-4]|(?<=\bn ?)[1-6])\b/g, t) : [],
     // o álcool acendedor não vai na mão, e o que limpa verdura não é o do chão
     alvo: /^(?:alcool|desinfetante|cloro|sanitizante)\b/.test(t) ? [/\b(?:acendedor|churrasqueira|lareira)\b/.test(t) ? 'fogo' : /\b(?:hortifruti|verduras?|frutas|legumes)\b/.test(t) ? 'comida' : 'casa'] : [],
+    capsula: [/\bcapsulas?\b/.test(t) ? 'capsula' : 'solto'],
   });
 }
 
