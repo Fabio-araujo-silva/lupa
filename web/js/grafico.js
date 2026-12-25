@@ -160,7 +160,7 @@ export function criarGrafico(dados) {
         if (v > hi) hi = v;
       }
     };
-    for (const sr of series) for (const p of sr.periodos) if (p.b > ini) ver(p.preco);
+    for (const sr of series) for (const p of degraus(sr)) if (p.b > ini) ver(p.preco);
     if (linhaRef) ver(dados.ref);
     if (linhaDe) ver(dados.precoDe);
     if (lo === Infinity) { lo = 0; hi = 1; }
