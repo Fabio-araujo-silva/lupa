@@ -45,6 +45,7 @@ test('"protenia" é proteína; proteção, protetor e prótese não são', () =>
 test('o preço máximo', () => {
   confere({
     'proteína por menos de 10 reais': 'proteina: até 10', 'proteína até R$ 5': 'proteina: até 5', 'proteína mais barata até 9,90 reais': 'proteina: até 9.9', 'proteina com 20 reais': 'proteina: até 20',
+    'vinho até 30 reais': 'relevancia: vinho até 30', 'café por menos de 20 reais': 'relevancia: cafe até 20', 'arroz mais barato até r$20': 'unidade: arroz até 20', 'cerveja em promoção até 4 reais': 'desconto: cerveja até 4',
   });
 });
 
