@@ -76,6 +76,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
   const sacola = (tipo) => ({
     tipo, texto: '', pedido: null, itens: [], modo: 'qualquer', mercado: null,
+    montados: new Set(),     // os itens do pedido que já foram para o carrinho: o que não está mais lá, ela tirou
     resp: null,              // resposta do /montar
     linhas: [],              // [{ id, titulo, emoji, qtd, escolha: id|null, alternativas: [{id,tipo}], confira, remedio, it: o item do pedido }]
     produtos: new Map(),     // id -> cartão enxuto
@@ -325,7 +326,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       const aDedo = escolhidosADedo().map((i) => { let { id } = i; while (ids.has(id)) id += 'x'; ids.add(id); return { ...i, id }; });
       s.pedido = { ...r, itens: [...aDedo, ...r.itens] };
       s.itens = s.pedido.itens.map((i) => ({ ...i }));
-      s.respostas = new Map();
+      s.montados = new Set();
       s.anteriores = null; s.origem = null; s.compraId = null;
       if (r.recusada === 'limite') aviso('Você usou as buscas com IA de hoje: montei a lista item por item.');
       etapaOnde();
@@ -603,6 +604,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       alternativas: l.alternativas.map((a) => ({ id: chave(a), tipo: a.tipo })), confira: l.confira, remedio: l.remedio,
       it: s.itens.find((i) => i.id === l.id),
     }));
+    for (const l of s.linhas) s.montados.add(l.id);
     s.compraId ??= `c${Date.now().toString(36)}`;
   }
 
@@ -911,7 +913,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   function repetirCompra(c) {
     s.texto = c.pedido; s.itens = c.itens.map((i) => ({ ...i, quantidade: c.linhas.find((l) => l.id === i.id)?.qtd ?? i.quantidade }));
     s.pedido = { resumo: c.titulo, itens: s.itens, perguntas: [], respondido: true };
-    s.origem = c; s.compraId = null;
+    s.origem = c; s.compraId = null; s.montados = new Set();
     s.anteriores = c.linhas.map((l) => ({ id: l.id, fonte: l.fonte, item: l.item, preco: l.preco, nome: l.nome, qtd: l.qtd }));
     montar({ modo: c.modo || 'qualquer', mercado: c.mercado || null, cenaCurta: true });
   }
