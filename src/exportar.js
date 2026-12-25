@@ -142,7 +142,8 @@ precos-AAAA    quanto cada produto custou em cada loja. Uma linha é um período
                  anunciada     1 = a loja anunciava como oferta
                  disponivel    0 = em falta. Aí o preço pode ser inventado pelo site: não use
                  dias_vistos   em quantos dias do período o produto foi mesmo visto na loja
-                 kg            só no que se vende por peso: a unidade tem este peso (preco / kg = preço do quilo)
+                 kg            só no que se vende por peso: a unidade tem este peso (preco / kg = preço do quilo). Se ele
+                               muda, os anos já copiados ficam na medida antiga: o exemplo abaixo põe tudo na de hoje
 produtos       o que é cada "item", como estava na última vez em que foi visto. O mesmo produto em lojas diferentes
                tem o mesmo número em "produto". "tamanho" vem em g, ml ou un.
 lojas          o que é cada "loja"
