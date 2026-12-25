@@ -81,3 +81,15 @@ const singular = (w) => (w.length > 4 ? w.replace(/s$/, '') : w);
 
 /** "Nivea Men Desodorante" começa pela marca, e o tipo vem depois. */
 const comecaPelaMarca = (l) => Boolean(l.m) && `${l.n} `.startsWith(`${l.m} `);
+const COMUM = 8;
+/** As palavras que costumam abrir o nome dos produtos: são elas que dizem o tipo quando a marca vem na frente. */
+function aberturas(indice) {
+  if (indice.aberturas) return indice.aberturas;
+  const n = new Map();
+  for (const l of indice.linhas) {
+    const w = !comecaPelaMarca(l) && nomeDe(l).split(' ').find((x) => x.length > 1 && !/^\d/.test(x) && !LIGA.test(x));
+    if (w) n.set(singular(w), (n.get(singular(w)) || 0) + 1);
+  }
+  return (indice.aberturas = n);
+}
+
