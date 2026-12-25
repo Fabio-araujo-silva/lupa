@@ -327,6 +327,7 @@ test('o que saiu do catálogo: a dose vem do nome inteiro, e a fralda não segue
   const sumiu = (nome, termo) => montar(ind, pedir(nome.slice(0, 60), { termos: [termo], fixo: { fonte: 5, item: 987654, nome } }));
   const g = sumiu('Glucovance Cloridrato De Metformina 500mg + Glibenclamida 5mg 30 Comprimidos Revestidos', 'glucovance');
   assert.equal(g.escolha, 'Glucovance 500Mg+5Mg 30Comprimidos');
+  assert.equal(g.nissei, null, 'cortado em 60 letras, o nome perdia o "mg" do 5 e valia a de 2,5');
 });
 
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
