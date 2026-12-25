@@ -216,6 +216,7 @@ function separar(consulta, tipo) {
   };
 
   tirar(FALA);
+  t = t.replace(DO_BICHO, 'racao para ');
   const lojas = [];
   let naLoja = false;
   for (const m of doTipo(tipo)) {
