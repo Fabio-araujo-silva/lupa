@@ -100,6 +100,7 @@ test('saco, copo e pote se comparam por unidade: o volume é quanto cabe neles',
   assert.deepEqual(g('Saco Lixo Preto 100L com 30'), [30, 'un']);
   assert.deepEqual(g('Copo Descartável Kerocopo Transparente ABNT 200ml 100 un'), [100, 'un']);
   assert.deepEqual(g('Kit Pote Plasvale Mais 530ml Cjo 4 un'), [4, 'un']);
+  assert.equal(extrairGramatura('Copo Nadir Bristol Rocks - 410ml un').confianca, 'baixa', 'um só: sem preço por litro');
 });
 
 test('"Ovo Caipira c/10" são dez ovos', () => {
