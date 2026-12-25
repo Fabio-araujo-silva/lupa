@@ -217,8 +217,8 @@ const DOSE_SOLTA = /^(.*\p{L}.*?\s)(\d+(?:[.,]\d+)?)$/u;
  *   substância), 'dose', 'sal' e 'forma' (a pessoa não disse e há mais de um), 'liberacao' (existe a comum e a prolongada) ou null
  */
 export function referencia(indice, item, veto = null) {
-  const sumiu = (nome) => ({ nome, n: normalizar(nome), c: 'medicamentos', p: null, disp: 0 }); // a compra passada só guardou o nome
-  const base = (item.antes && (linhaDe(indice, item.antes) || sumiu(item.antes.nome || ''))) || (item.fixo && linhaDe(indice, item.fixo));
+  const x = item.antes ?? item.fixo; // o que ela levou da outra vez ou, sem isso, o que escolheu na ficha
+  const base = x && (linhaDe(indice, x) || ((x.nome || item.antes) && soONomeDele(indice, x.nome || '')));
   if (base) return doProduto(indice, item, base);
 
   const titulo = item.titulo || '';
