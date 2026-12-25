@@ -73,12 +73,13 @@ function filtroDe(indice, comidas) {
   const fora = new Set(comidas.flatMap((c) => c.fora ?? []));
   const tira = comidas.flatMap((c) => c.tira ?? []).map((t) => t.map((w) => certa(indice, w))).filter((t) => t.every(Boolean));
   const exige = comidas.flatMap((c) => c.exige ?? []);
-  const [vegano, magra, lactose, limpa] = ['vegano', 'magra', 'lactose', 'limpa'].map((k) => comidas.some((c) => c[k]));
+  const [vegano, magra, carbo, lactose, limpa] = ['vegano', 'magra', 'carbo', 'lactose', 'limpa'].map((k) => comidas.some((c) => c[k]));
 
   return ({ l, v: { a } }) => {
     if (fora.has(a.classe)) return false;
     if (vegano && (DE_BICHO.test(l.n) || (a.classe === 'suplemento' && !DE_PLANTA.test(l.n)))) return false;
     if (magra && !(a.kcal > 0 && (a.proteina * 4) / a.kcal >= 0.5)) return false;
+    if (carbo && !(a.kcal > 0 && (a.carboidrato * 4) / a.kcal <= 0.15)) return false; // o feijão é metade carboidrato
     if (lactose && PODE_TER_LACTOSE.has(a.classe) && !/\blactose\b|\bzero lac\b/.test(l.n) && !DE_PLANTA.test(l.n)) return false;
     if (limpa && (a.com < 0.9 || /\bcom (?:osso|pele|casca)\b/.test(l.n))) return false;
     if (!exige.every((w) => anunciaSem(l.n, w))) return false;
