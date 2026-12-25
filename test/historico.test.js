@@ -205,6 +205,7 @@ test('etiqueta e preço de atacado também são história; a tela não os mostra
   ]);
   const p = await criarConsultas(db).produto(f.id, id, 'sao-carlos');
   assert.deepEqual(p.mercados[0].periodos.map((x) => [x.desde, x.ate]), [['2026-12-20', '2026-12-23']]);
+  assert.equal((await criarConsultas(db).cartoes([[f.id, id]]))[0].serie.length, 1, 'e o desenho do cartão é um traço só');
 });
 
 test('etiqueta que muda enquanto o produto está fora da lista não encurta o histórico', async () => {
