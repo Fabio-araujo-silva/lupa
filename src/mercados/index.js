@@ -16,6 +16,7 @@ export const MERCADOS = {
     modulo: savegnago,
     tipo: 'mercado',
     validade: 2, // dias que um preço continua valendo sem ser visto de novo
+    semPrecoNaFalta: true, // o preço que ele mostra no que acabou não é o do produto (src/falta.js)
     comoAnuncia: 'Mostra "de/por" no site. O preço muda de loja para loja.',
   },
   atacadao: {
