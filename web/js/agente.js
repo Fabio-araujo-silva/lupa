@@ -690,7 +690,13 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   }
 
   function etapaCarrinho({ empilhar = true, animar = true } = {}) {
-    if (!s.linhas.length) { etapaPedido({ empilhar: false }); return; } // saiu o último item
+    if (!s.linhas.length) { // saiu o último item: recomeça
+      esvaziar();
+      pilha = [];
+      etapaPedido({ empilhar: false });
+      return;
+    }
+    s.itens = itensDoCarrinho();
     const c = contas();
     const total = h('div', { class: 'v' }, brl(animar ? 0 : c.total));
     total.dataset.v = animar ? 0 : c.total;
@@ -707,8 +713,6 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         const ativo = v === s.modo || (v === `m:${s.mercado}` && s.modo === 'mercado');
         return h('button', { type: 'button', 'aria-pressed': String(ativo), onclick: () => {
           if (ativo) return;
-          s.itens = s.itens.map((it) => ({ ...it, quantidade: s.linhas.find((l) => l.id === it.id)?.qtd ?? it.quantidade }))
-            .filter((it) => s.linhas.some((l) => l.id === it.id));
           s.anteriores = null;
           if (v.startsWith('m:')) montar({ modo: 'mercado', mercado: v.slice(2), cenaCurta: true });
           else montar({ modo: v, mercado: null, cenaCurta: true });
@@ -1015,7 +1019,6 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       if (s.modo !== 'qualquer' && p.mercado !== (s.mercado ?? s.resp?.mercado)) Object.assign(s, { modo: 'qualquer', mercado: null });
       s.resp = { ...s.resp, porMercado: [] }; // quanto sairia em cada mercado era a conta do pedido sem ele
     }
-    s.itens = s.itens.map((it) => ({ ...it, quantidade: s.linhas.find((l) => l.id === it.id)?.qtd ?? it.quantidade }));
     s.alterado = true;
     s.anteriores = null;
     avisarMudanca();
