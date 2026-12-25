@@ -957,8 +957,11 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         // o produto que saiu vira uma alternativa (dá para voltar)
         l.alternativas = [{ id: antes, tipo: 'mesmo' }, ...l.alternativas.filter((x) => x.id !== a.id && x.id !== antes)].filter((x) => x.id);
         fechar();
+        const naTela = () => etapaNaTela().querySelector(`.ag-linha[data-id="${CSS.escape(l.id)}"]`);
+        const altura = naTela()?.getBoundingClientRect().top;
         etapaCarrinho({ empilhar: false, animar: false });
-        const el = palco.querySelector(`.ag-etapa:not(.saindo) .ag-linha[data-id="${CSS.escape(l.id)}"]`);
+        const el = naTela();
+        if (el && altura !== undefined) etapaNaTela().scrollTop += el.getBoundingClientRect().top - altura; // sem as barras em cima, a linha subiria
         el?.classList.add('vira');
         $('.trocar', el)?.focus({ preventScroll: true });
         atualizarTotais();
