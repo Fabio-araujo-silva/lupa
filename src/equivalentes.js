@@ -177,3 +177,10 @@ function jeitos(l, t) {
   return xs;
 }
 
+const PILHAS = [[/\b(?:aaa|palito)\b/, 'aaa'], [/\b(?:aa|pequenas?|peq|lr6\w*)\b/, 'aa'], [/\b9 ?v(?:ts|olts)?\b/, '9v'], [/\bmedia\b/, 'c'], [/\bgrande\b/, 'd']];
+function pilha(t) {
+  if (!/^(?:pilha|bateria)\b/.test(t)) return [];
+  const x = t.match(/\bcr ?(\d{4})\b/)?.[1] ?? PILHAS.find(([re]) => re.test(t))?.[1];
+  return x ? [x] : [];
+}
+
