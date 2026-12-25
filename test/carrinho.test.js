@@ -251,6 +251,13 @@ test('a lista vai até 100 itens, e a tela sabe quando passou disso', () => {
   assert.equal(limparItens(passa.itens).length, 100);
 });
 
+test('lista comprida: a IA lê o começo e o resto é lido item a item, sem perder nenhum', () => {
+  const nomes = Array.from({ length: 40 }, (_, k) => `item${k}`);
+  const [paraIA, resto] = repartir(nomes.join('\n'));
+  assert.deepEqual([paraIA.split(', ').length, resto.split(', ').length], [25, 15]);
+  assert.deepEqual([...paraIA.split(', '), ...resto.split(', ')], nomes);
+});
+
 test('cada mercado diz o preço e se lá é outro tamanho, para as barras seguirem a quantidade', () => {
   const ind = indice([
     doTamanho('savegnago', 'Leite Integral Italac 1L', 4.5, 1, 'L'), doTamanho('tenda', 'Leite Integral Italac 1L', 4.2, 1, 'L'), doTamanho('atacadao', 'Leite Integral Italac 5L', 20, 5, 'L'),
