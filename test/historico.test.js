@@ -187,12 +187,18 @@ test('a segunda leitura do dia vale mais: o período de antes volta para ontem, 
     [{ desde: '2026-12-22', ate: '2026-12-22', preco: 5, obs: 1 }, { desde: '2026-12-23', ate: '2026-12-23', preco: 4.4, obs: 1 }]);
 });
 
-test('como o produto se chamava, e até quando', async () => {
-  const f = fontes.tenda;
-  const nomes = ['Biscoito Maria 200g', 'Biscoito Maria 200g', 'Biscoito Maria Tradicional 180g', 'Biscoito Maria 180g', 'Biscoito Maria Tradicional 180g'];
-  for (const [k, nome] of nomes.entries()) await coletor.gravarLote(f, [item(32, nome, 3)], somaDias('2026-12-10', k));
-  assert.deepEqual(await db.prepare('SELECT nome, ate FROM nomes WHERE item_id = ? ORDER BY ate').all(await idDe(32)),
-    [{ nome: 'Biscoito Maria 200g', ate: '2026-12-11' }, { nome: 'Biscoito Maria Tradicional 180g', ate: '2026-12-12' }, { nome: 'Biscoito Maria 180g', ate: '2026-12-13' }]);
+test('em cada dia, como o produto se chamava e que código de barras tinha', async () => {
+  const f = fontes.tenda, [a, b] = ['Panetone Bauducco 400g', 'Panetone Bauducco Edição de Natal 400g'];
+  const vidas = [['2024-01-10', a, null], ['2024-06-01', a, '7891000000011'], ['2024-11-01', b, '7891000000011'], ['2025-01-10', a, '7891000000011'],
+    ['2025-06-01', a, '7891000000028'], ['2025-11-01', b, '7891000000028'], ['2026-01-10', a, null]];
+  for (const [dia, nome, ean] of vidas) await coletor.gravarLote(f, [item(32, nome, 30, { ean })], dia);
+  const id = await idDe(32);
+  const era = db.prepare(`SELECT nome, ean FROM (SELECT nome, ean, ate FROM nomes WHERE item_id = ?1 AND ate >= ?2
+    UNION ALL SELECT i.nome, p.ean, 'hoje' FROM itens i JOIN produtos p ON p.id = i.produto_id WHERE i.id = ?1) x ORDER BY ate LIMIT 1`);
+  const ao = [];
+  for (const [dia] of vidas) { const e = await era.get(id, dia); ao.push([e.nome === a ? 'a' : 'b', e.ean]); }
+  assert.deepEqual(ao.map((x) => x.join(' ').replace('78910000000', '')), ['a 11', 'a 11', 'b 11', 'a 11', 'a 28', 'b 28', 'a 28'],
+    'o código que só apareceu depois já era o dele; o que o site deixou de dizer continua valendo');
 });
 
 test('a peça que muda de peso leva junto o preço que já estava guardado', async () => {
