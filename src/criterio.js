@@ -69,6 +69,7 @@ const OCASIAO = /\b(?:cafe da manha|(?:pre|pos) treino|lanches?|almocos?|almocar
 
 // com o nutriente dito, isto também não é comida: é o plano da pessoa ("comer mais proteína no dia a dia")
 const PLANO = new Set([...MOLDURA, ...`comer consumir tomar bater meta dieta dia dias diaria diario semana mes quem treina treinar treino academia malhar
+  almoco almocar janta jantar lanche lanches ceia marmita marmitas refeicao refeicoes cardapio receita receitas lista carrinho comparar compare comparando
   bom boa bons boas otimo otima saudavel saudaveis facil rapido rapida pratico pratica fazer preparar`.split(/\s+/)]);
 // "pra ganhar massa" é para quê, e não macarrão
 const OBJETIVO = /\b(?:(?:ganh(?:ar|o|ando)|aument(?:ar|o|ando)|constru(?:ir|indo)) (?:de |a |mais )?(?:massa|musculos?|peso)(?: (?:muscular|magra))?|massa (?:muscular|magra)|hipertrofia|emagrec(?:er|imento)|perd(?:er|a de) peso|(?:cafe )?da manha|(?:pre|pos) treino)\b/g;
