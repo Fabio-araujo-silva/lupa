@@ -16,6 +16,8 @@ const indice = (linhas, tipo) => criarIndice({ prepare: () => ({ all: async () =
 const achar = (ind, q) => resolver(ind, interpretarSimples(ind, q)).flatMap((g) => g.itens.map((x) => ind.linhas.find((l) => l.item === x.item && l.fonte === x.fonte))).map((l) => nomes.get(l.item));
 const nomes = new Map();
 const guardar = (linhas) => { for (const l of linhas) nomes.set(l.item, l.nome); return linhas; };
+const kg = (l, unit, un = 'kg') => ({ ...l, unit, un });
+const maisBarato = (ind, q) => resolver(ind, interpretarSimples(ind, q), { ordenar: 'unidade' }).flatMap((g) => g.itens.map((x) => nomes.get(x.item)));
 
 test('mercado: "guaraná 2", "2 l" e "2 litros" são a mesma garrafa', async () => {
   const B = 'Bebidas > Refrigerantes';
@@ -83,9 +85,6 @@ test('mercado: "o mais barato" ordena pelo quilo, e não pelo preço da embalage
   assert.deepEqual(ordem('preco').slice(0, 2), ['Arroz Tipo 1 Sem Peso', 'Arroz Integral Prato Fino 1kg']);
   assert.deepEqual(ordem('desconto', { serve: (l) => l.oferta }), [], 'nada em oferta');
 });
-
-const kg = (l, unit, un = 'kg') => ({ ...l, unit, un });
-const maisBarato = (ind, q) => resolver(ind, interpretarSimples(ind, q), { ordenar: 'unidade' }).flatMap((g) => g.itens.map((x) => nomes.get(x.item)));
 
 test('mercado: "leite" é o leite, e não o fermentado, o condensado ou o doce', async () => {
   const ind = await indice(guardar([
