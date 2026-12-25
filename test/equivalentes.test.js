@@ -112,5 +112,6 @@ test('o detalhe que faz dele outra compra', () => {
   naoServe('Protetor Solar Nivea FPS 70 200ml', 'Protetor Solar Nivea FPS 30 200ml', { ...h, marca: 'Nivea' });
   naoServe('Chuveiro Lorenzetti Maxi 127v', 'Chuveiro Lorenzetti Maxi 220v', { c: 'casa', marca: 'Lorenzetti' });
   naoServe('Fralda Descartável Pampers Pants M 30un', 'Fralda Pampers Pants Ajuste Total XXG 30un', { c: 'bebe', marca: 'Pampers' });
+  naoServe('Pilha Alcalina Duracell AA 4un', 'Pilha Alcalina Duracell AAA 4un', { c: 'casa', marca: 'Duracell' });
 });
 
