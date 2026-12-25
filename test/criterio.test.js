@@ -184,6 +184,7 @@ test('de um pedido, só o produto, com as palavras da pessoa', () => {
 
 test('Veja, Quero e Aché são marcas, embora também sejam jeitos de pedir', () => {
   confere({ 'limpador veja mais barato': 'unidade: limpador veja', 'veja mais barato': 'unidade: veja', 'veja o arroz mais barato': 'unidade: arroz', 'molho de tomate quero mais barato': 'unidade: molho de tomate quero' });
+  for (const nome of ['veja', 'Veja multiuso', 'milho Quero', 'dipirona Aché']) assert.equal(soOProduto(nome), nome);
 });
 
 test('a loja dita na busca', () => {
