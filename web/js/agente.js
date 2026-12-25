@@ -770,7 +770,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       else esticar();
       el.classList.toggle('melhor', m === melhor);
       por(v, brl(m.total), m.faltam ? h('small', { class: 'falta' }, m.faltam === 1 ? 'falta 1' : `faltam ${m.faltam}`) : null,
-        m.outroTamanho ? h('small', null, `${m.outroTamanho} em outro tamanho`) : null);
+        m.outroTamanho ? h('small', null, `${m.outroTamanho} em outro tamanho`) : null,
+        m.outraMarca ? h('small', null, `${m.outraMarca} de outra marca`) : null);
     });
   }
 
