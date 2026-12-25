@@ -37,40 +37,47 @@ async function emPacotes(db, sql, linhas) {
  * @returns {Promise<number>} produtos cujo tamanho mudou
  */
 export async function reprocessarGramaturas(db) {
-  let mudados = 0;
+  const mudados = [];
   await transacao(db, async () => {
     const pesos = new Map((await db.prepare('SELECT item_id AS item, kg FROM pesos ORDER BY desde').all()).map((p) => [p.item, p.kg]));
     const embs = await db.prepare(`SELECT e.item_id AS item, e.dia, e.nome, e.gram_total AS total, e.gram_un AS un, i.mercado
       FROM embalagens e JOIN itens i ON i.id = e.item_id ORDER BY e.item_id, e.dia`).all();
-    const atualiza = db.prepare('UPDATE embalagens SET gram_total = ?, gram_un = ? WHERE item_id = ? AND dia = ?');
-    const apaga = db.prepare('DELETE FROM embalagens WHERE item_id = ? AND dia = ?');
+    const saem = [], relidas = [];
     let anterior = null; // última linha mantida do mesmo produto
     for (const e of embs) {
       if (anterior && anterior.item !== e.item) anterior = null;
       const g = ler(e.mercado, e.nome, pesos.get(e.item));
       // linha sem tamanho legível, ou igual à anterior: não é uma mudança de embalagem
-      if (g.total == null || (anterior && mesma(anterior, g))) { await apaga.run(e.item, e.dia); continue; }
-      if (!mesma(g, e)) await atualiza.run(g.total, g.un, e.item, e.dia);
+      if (g.total == null || (anterior && mesma(anterior, g))) { saem.push([e.item, e.dia]); continue; }
+      if (!mesma(g, e)) relidas.push([g.total, g.un, e.item, e.dia]);
       anterior = { item: e.item, ...g };
     }
+    await emPacotes(db, `DELETE FROM embalagens e USING unnest(?::int[], ?::text[]) AS x (item, dia)
+      WHERE e.item_id = x.item AND e.dia = x.dia`, saem);
+    await emPacotes(db, `UPDATE embalagens e SET gram_total = x.total, gram_un = x.un
+      FROM unnest(?::float8[], ?::text[], ?::int[], ?::text[]) AS x (total, un, item, dia) WHERE e.item_id = x.item AND e.dia = x.dia`, relidas);
 
-    const itens = await db.prepare('SELECT id, mercado, nome, gram_total AS total, gram_un AS un FROM itens').all();
-    const atualizaItem = db.prepare('UPDATE itens SET gram_total = ?, gram_un = ? WHERE id = ?');
-    const vereditos = db.prepare('SELECT fonte_id AS fonte, preco FROM vereditos WHERE item_id = ?');
-    // o preço por quilo sai do tamanho; o aviso de reduflação é refeito na próxima coleta
-    const atualizaVeredito = db.prepare('UPDATE vereditos SET unit = ?, unit_un = ?, reduflacao = NULL WHERE fonte_id = ? AND item_id = ?');
-    for (const i of itens) {
+    const novos = new Map();
+    for (const i of await db.prepare('SELECT id, mercado, nome, gram_total AS total, gram_un AS un FROM itens').all()) {
       const g = ler(i.mercado, i.nome, pesos.get(i.id));
       if (mesma(g, i)) continue;
-      mudados++;
-      await atualizaItem.run(g.total, g.un, i.id);
-      for (const v of await vereditos.all(i.id)) {
-        const u = g.total ? leitorDe(tipoDe(i.mercado)).precoUnitario(v.preco, { total: g.total, un: g.un, confianca: 'alta' }) : null;
-        await atualizaVeredito.run(u?.valor ?? null, u?.un ?? null, v.fonte, i.id);
-      }
+      mudados.push([g.total, g.un, i.id]);
+      novos.set(i.id, { ...g, mercado: i.mercado });
     }
+    await emPacotes(db, `UPDATE itens i SET gram_total = x.total, gram_un = x.un
+      FROM unnest(?::float8[], ?::text[], ?::int[]) AS x (total, un, item) WHERE i.id = x.item`, mudados);
+
+    // o preço por quilo sai do tamanho; o aviso de reduflação é refeito na próxima coleta
+    const vereditos = await db.prepare('SELECT fonte_id AS fonte, item_id AS item, preco FROM vereditos WHERE item_id = ANY(?::int[])').all([...novos.keys()]);
+    await emPacotes(db, `UPDATE vereditos v SET unit = x.unit, unit_un = x.un, reduflacao = NULL
+      FROM unnest(?::float8[], ?::text[], ?::int[], ?::int[]) AS x (unit, un, fonte, item) WHERE v.fonte_id = x.fonte AND v.item_id = x.item`,
+    vereditos.map((v) => {
+      const g = novos.get(v.item);
+      const u = g.total ? leitorDe(tipoDe(g.mercado)).precoUnitario(v.preco, { total: g.total, un: g.un, confianca: 'alta' }) : null;
+      return [u?.valor ?? null, u?.un ?? null, v.fonte, v.item];
+    }));
   });
-  return mudados;
+  return mudados.length;
 }
 
 // Sobe quando a regra da comparação entre mercados (src/cidade.js) muda.
