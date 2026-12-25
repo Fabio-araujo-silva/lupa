@@ -380,6 +380,8 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
 /** A palavra como o catálogo a escreve: "nescal" -> "nescau". */
 export function corrigir(indice, tok) {
   if (indice.vocab.has(tok) || tok.length < 4 || /^\d/.test(tok)) return tok;
+  const uma = noSingular(indice, tok);
+  if (uma !== tok) return uma;
   const som = indice.vocabFon.get(fonetica(tok));
   if (som) return som;
   const max = tok.length >= 7 ? 2 : 1;
