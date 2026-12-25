@@ -120,6 +120,10 @@ const PRATELEIRAS = [
 /** A comida é dessa prateleira? "Proteína em pó" é o suplemento que não é barra nem bebida pronta. */
 export const naPrateleira = (c, a) => c.classes.includes(a.classe) && (!c.po || (a.un !== 'ml' && a.grupo !== 'barra-proteina'));
 
+// "com menos gordura" e "low carb" pedem pouco, e não que se tire uma comida da lista
+const POUCO = [
+  [/\b(?:menos|baix[oa]s?|low|reduzid[oa]s? em)(?: (?:em|teor de))? (gorduras?|calorias?|carboidratos?)\b/g, 'pouco $1'],
+];
 const NEGA = /\b(?:sem ser|sem|zero|exceto|menos|tirando|fora|(?:que )?nao (?:seja[m]?|tenha[m]?|e|sao)) (.+)$/;
 // o que a embalagem anuncia que não tem: aí a pessoa quer quem anuncia, e não que se tire um alimento da lista
 const ANUNCIADO = /^(?:adicao de )?(gluten|acucar|sal|sodio|gordura|conservante|corante)(?:e?s)?$/;
