@@ -277,6 +277,9 @@ const MUDA_NELE = [[/^(?:ovos?|frango|galinha)\b/, /^(?:caipira|branco|vermelho)
 const mudancas = (l) => (l.mu ??= [...new Set(palavrasDe(l).map(singular).filter((w) => MUDA.test(w) || MUDA_NELE.some(([quem, qual]) => qual.test(w) && quem.test(nomeDe(l)))))]);
 const palavrasDe = (l) => (l.pd ??= [...new Set(nomeDe(l).split(' ').filter((w, k) => w.length > 1 && !/^\d/.test(w) && (!k || !ENFEITE.test(w))))]);
 
+// o escolhido diz que é de hot dog e o outro cala: pode ser, mas quem diz o mesmo vem antes
+const MELHOR_DIZER = ['pao', 'feijao', 'carne', 'luva', 'fermento'];
+
 const deLitroParaQuilo = (a, b) => (a && b && /^(?:L,kg|kg,L)$/.test(`${a.u},${b.u}`) ? Math.abs(Math.log(a.v / b.v)) : 0);
 
 // o vinho Gato Negro, a língua de gato e o cachorro-quente são de gente
