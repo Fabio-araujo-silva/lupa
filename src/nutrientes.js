@@ -99,8 +99,9 @@ function declarada(n, a, t) {
 const ESPECIAL = { ovo: ovos, lata, conserva, declara: declarada };
 
 /** Que comida é este produto: a regra de src/alimentos.js, ou null. A resposta fica guardada na linha do índice. */
-export function alimentoDaLinha(l, tipo = 'mercado', { un } = tamanho(l)) {
+export function alimentoDaLinha(l, tipo = 'mercado', t = null) {
   if (l.a === undefined) {
+    const { un } = t ?? tamanho(l); // só na primeira vez: a busca pergunta isto de cada produto do catálogo
     // na farmácia não há açougue: tudo o que se come ali é de pacote
     const s = tipo === 'farmacia' ? 'mercearia' : (l.s ??= setorDe(l.c, tipo));
     const a = alimentoDe({ n: l.n, s, un: un === 'un' ? null : un });
