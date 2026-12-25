@@ -106,9 +106,13 @@ export function criarGrafico(dados) {
       legenda.append(h('span', { class: 'item' }, h('i', { class: 'traco', style: { '--cor': cor(sr.mercado) } }), sr.nome, ' ', h('b', null, brl(ult.preco))));
     }
   }
-  if (temFaixa) legenda.append(h('span', { class: 'item' }, h('i', { class: 'faixa-of' }), `anunciado como oferta ${noMercado(principal.mercado)}`));
-  if (temBuraco) legenda.append(h('span', { class: 'item' }, h('i', { class: 'traco tracejado' }), 'dias sem coleta'));
-  if (temFalta) legenda.append(h('span', { class: 'item' }, h('i', { class: 'traco', style: { '--cor': 'var(--apagado)', opacity: '0.6' } }), 'sem estoque (traço claro)'));
+  // o que só se vê dia a dia
+  const detalhes = [
+    temFaixa && h('span', { class: 'item' }, h('i', { class: 'faixa-of' }), `anunciado como oferta ${noMercado(principal.mercado)}`),
+    temBuraco && h('span', { class: 'item' }, h('i', { class: 'traco tracejado' }), 'dias sem coleta'),
+    temFalta && h('span', { class: 'item' }, h('i', { class: 'traco', style: { '--cor': 'var(--apagado)', opacity: '0.6' } }), 'sem estoque (traço claro)'),
+  ].filter(Boolean);
+  legenda.append(...detalhes);
 
   const svg = s('svg', { role: 'presentation', 'aria-hidden': 'true' });
   const mira = h('div', { class: 'g-mira', hidden: true });
