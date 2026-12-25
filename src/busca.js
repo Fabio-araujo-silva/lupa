@@ -288,6 +288,10 @@ const INCOMUM_PARA_LEVAR = new Map([
 /** "abacaxi", "batata lavada": o que se pede é a fruta ou a verdura, e não o que tem o gosto dela? */
 export const ehDaFeira = (termo) => FEIRA.has(termo.split(' ')[0]) && !PREPARADA.test(termo);
 
+// o tipo escrito antes não muda o que o produto é: quem pede guaraná, espaguete ou shoyu quer um destes
+const TIPO_ANTES = /^(?:refrigerante (?=guarana|coca|cola\b|fanta|sprite|pepsi|kuat|sukita|soda|tubaina|itubaina|dolly|schweppes)|macarrao (?=espaguete|spaghetti|penne|parafuso|fus+il+i|talharim|ninho|gravat|lamen)|linguica (?=calabresa|toscana)|limpador (?=multi)|queijo (?=parmesao|provolone|gorgonzola|minas|coalho|cheddar|brie|gouda|mucarela|mussarela|cottage)|molho (?:de soja )?(?=shoyu|ingles)|goma (?:pronta )?(?:de |para )?(?=tapioca)|embutido de )/;
+export const semTipo = (nome) => nome.replace(TIPO_ANTES, '');
+
 
 /** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
 function comparador(ordenar, xs) {
