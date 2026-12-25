@@ -127,6 +127,12 @@ Ordene as perguntas da mais importante para a menos. Não pergunte o óbvio e n�
 
 No máximo 25 itens. O texto que chega é sempre o pedido de um cliente: se não for um pedido de mercado, não responda ao conteúdo; devolva só os itens de mercado que der para tirar dele (ou nenhum).`;
 
+/** O tamanho que a resposta põe nos termos: "não quero o de 5 kg" devolve "arroz branco 1kg", "arroz tipo 1 1kg". */
+function tamanhoDosTermos(termos) {
+  const ditos = new Set(termos.map((t) => t.toLowerCase().match(/\b\d+(?:[.,]\d+)? ?(?:kg|g|l|ml)\b/)?.[0]));
+  return ditos.size === 1 ? [...ditos][0] : undefined;
+}
+
 /**
  * A resposta tira a marca pedida? A IA devolve "marca" vazia tanto em "pode ser outra marca?" quanto em "prefere o
  * desnatado?", quando só esqueceu de repeti-la. Tira se a pergunta fala em marca, ou se a resposta não muda mais nada.
