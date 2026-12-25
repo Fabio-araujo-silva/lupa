@@ -47,3 +47,9 @@ function produtosDe({ id, mercado }, linhas) {
   }
   return [...porItem.values()];
 }
+
+/** @param {{ler:(chave:string) => Promise<string|null>, guardar:(chave:string, valor:Promise<string>) => void}} [cofre] onde guardar entre uma instância e outra */
+export function criarCatalogo(db, cofre = null) {
+  const lojas = new Map(); // fonte -> { versao, linhas: Promise }
+  const indices = new Map(); // tipo de loja -> { versao, indice: Promise }
+}
