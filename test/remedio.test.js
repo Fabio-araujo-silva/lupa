@@ -108,6 +108,7 @@ test('dose: escrita sempre do mesmo jeito', () => {
   assert.equal(lerRemedio('Cloridrato de Metformina 500mg 30 Comprimidos de Liberação Prolongada').prolongada, true);
   assert.equal(lerRemedio('Amoxicilina 500mg Genérico EMS 21 Cápsulas').forma, 'capsula');
   assert.equal(lerRemedio('Dipirona 500mg/ml Gotas 20ml').forma, 'liquido');
+  for (const nome of ['Massageol Aerosol 120Ml', 'Cataflam Pro Aerossol 60g']) assert.equal(lerRemedio(nome).forma, 'liquido', nome);
   assert.equal(lerRemedio('Propranolol 40MG 30Comprimidos').forma, 'comprimido');
   assert.equal(lerRemedio('Addera D3 5.000 UI 30 Capsulas Gel').forma, 'capsula');
   assert.equal(lerRemedio('Clexane Enoxaparina Sódica 40mg/0,4ml 6 Seringas + Safety Lock').forma, 'injetavel');
