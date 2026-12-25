@@ -113,3 +113,16 @@ test('lê de longe, com a barra mais fina de 1,7 ponto', () => {
   assert.equal(codigoLido(CAFE, { modulo: 1.7, angulo: 5 }), CAFE);
 });
 
+test('lê desfocado, quando as barras finas já se misturaram', () => {
+  for (const c of [CAFE, BALA, IMPORTADO]) assert.equal(codigoLido(c, { desfoque: 0.65 }), c);
+});
+
+test('lê com o chuvisco de pouca luz', () => {
+  for (const c of [CAFE, BALA]) assert.equal(codigoLido(c, { ruido: 45 }), c);
+});
+
+test('lê com a tinta que engrossou ou afinou as barras', () => {
+  // o 1 e o 7, o 2 e o 8 só se separam por onde as barras acabam
+  for (const tinta of [-0.3, 0.35]) for (const c of [CAFE, '7898172728111']) assert.equal(codigoLido(c, { tinta }), c, `${c} com tinta ${tinta}`);
+});
+
