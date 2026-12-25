@@ -66,6 +66,9 @@ export function criarColetor(db) {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`),
     atualizaItem: db.prepare(`UPDATE itens SET produto_id = ?, nome = ?, nome_norm = ?, marca = ?, marca_norm = ?, categoria = ?, cat_norm = ?,
         setor = ?, link = ?, imagem = ?, gram_total = ?, gram_un = ?, familia = ?, visto_ultimo = ? WHERE id = ?`),
+    // o nome de antes, e até quando valeu: daqui a anos, é ele que diz o que custava aquilo
+    nomeAntigo: db.prepare(`INSERT INTO nomes (item_id, nome, ate) VALUES (?, ?, ?)
+      ON CONFLICT (item_id, nome) DO UPDATE SET ate = excluded.ate`),
     ultimaEmbalagem: db.prepare('SELECT gram_total, gram_un FROM embalagens WHERE item_id = ? ORDER BY dia DESC LIMIT 1'),
     novaEmbalagem: db.prepare(`INSERT INTO embalagens (item_id, dia, nome, gram_total, gram_un) VALUES (?, ?, ?, ?, ?)
       ON CONFLICT (item_id, dia) DO UPDATE SET nome = excluded.nome, gram_total = excluded.gram_total, gram_un = excluded.gram_un`),
