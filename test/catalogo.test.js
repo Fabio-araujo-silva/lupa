@@ -128,6 +128,10 @@ test('a busca ao vivo traz o que já se conhecia por outro preço, ou de volta a
   assert.equal(linhaDe(await catalogo.juntar('mercado', [[id, ['1']]]), 'arroz camil 5kg').preco, 19.9);
   await coletor.gravarLote(fontes.tenda, [arroz({ preco: 19.9, disponivel: false })], dia);
   assert.equal(linhaDe(await catalogo.juntar('mercado', [[id, ['1']]]), 'arroz camil 5kg').disp, 0);
+  for (const oferta of [0, 1]) {
+    await coletor.gravarLote(fontes.tenda, [arroz(oferta ? { anunciada: true, precoDe: 35 } : {})], dia);
+    assert.equal(linhaDe(await catalogo.juntar('mercado', [[id, ['1']]]), 'arroz camil 5kg').anuncia, oferta);
+  }
   await gravar('tenda', [arroz()]);
 });
 
