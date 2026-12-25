@@ -261,7 +261,7 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
 
   // 1) quem casa direto com o tipo de produto
   const diretos = new Map();
-  const votos = new Map();
+  const votam = [], votos = new Map();
   for (const l of indice.linhas) {
     let p = 0, peloNome = false;
     for (const { t, toks, doses, numero } of termos) {
@@ -272,13 +272,14 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     if (ehDita(l)) { p = peloNome ? 1.2 : 0.8; peloNome = true; }
     if (!peloNome || ruim(l)) continue;
     if (p > 0) diretos.set(l, p);
-    if (l.fina) votos.set(l.k, (votos.get(l.k) || 0) + 1); // a categoria é do remédio, em qualquer dose
+    if (l.fina) votam.push(l); // a categoria é do remédio, em qualquer dose
   }
   // coisa de bicho só entra em busca de gente quando é dela que se fala: quase toda "areia" é a do gato, e quem
   // busca "sanol" quer o xampu de cachorro
   const bichos = new Set([...diretos.keys()].filter((l) => ehDeBicho(l) && !temMarca(l, marca)));
   if (bichos.size * 3 >= diretos.size || termos.some(({ t }) => PEDE_BICHO.test(t))) bichos.clear();
   for (const l of bichos) diretos.delete(l);
+  for (const l of votam) if (!bichos.has(l)) votos.set(l.k, (votos.get(l.k) || 0) + 1);
   // 2) categorias em que a maioria casa: os demais produtos delas são do mesmo tipo
   const dominantes = new Set();
   for (const [k, n] of votos) if (n >= 3 && n / indice.porCategoria.get(k) >= 0.5) dominantes.add(k);
