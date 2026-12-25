@@ -54,6 +54,9 @@ export function limpar(el) {
 
 export const rotulos = { mercados: {}, tipos: {}, grupos: {}, codigos: {}, setores: {} };
 export const nomeMercado = (m) => rotulos.mercados[m] || m;
+// no cartão, que é estreito
+const CURTOS = { drogariasp: 'Drogaria SP', rosario: 'Rosário', nissei: 'Nissei' };
+export const nomeCurto = (m) => CURTOS[m] || nomeMercado(m);
 // "no Savegnago", mas "na Americanas", "na Drogaria São Paulo"
 const FEMININOS = new Set(['americanas', 'drogariasp', 'rosario', 'nissei']);
 export const noMercado = (m) => `${FEMININOS.has(m) ? 'na' : 'no'} ${nomeMercado(m)}`;
