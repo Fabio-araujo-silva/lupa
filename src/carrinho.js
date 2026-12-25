@@ -147,11 +147,13 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
     let escolha = null;
     if (daVez) escolha = c.get(daVez)?.[0] || null;
     else {
-      // escolhido na ficha: fica ele, mesmo que outro mercado tenha um parecido mais barato
-      escolha = (it.fixo && [...c.values()].map((x) => x[0]).find((l) => l && l.fonte === it.fixo.fonte && l.item === it.fixo.item)) || null;
+      const primeiros = [...c.values()].map((lista) => lista[0]).filter(Boolean);
+      const fixa = escolhido(indice, it);
+      // escolhido a dedo: fica ele, mesmo que outro mercado tenha um parecido mais barato; se acabou, o mesmo em outro
+      escolha = fixa && (primeiros.find((l) => l === fixa) ?? primeiros.filter((l) => fixa.p && l.p === fixa.p).sort((a, b) => a.preco - b.preco)[0]);
       if (!escolha) {
-        const primeiros = [...c.values()].map((lista) => lista[0]).filter(Boolean);
-        for (const l of indice.tipo === 'farmacia' ? disputam(it, primeiros) : primeiros) if (!escolha || l.preco < escolha.preco) escolha = l;
+        const disputa = indice.tipo === 'farmacia' ? disputam(it, primeiros) : primeiros;
+        escolha = [...disputa].sort((a, b) => deOutroTamanho[k](a) - deOutroTamanho[k](b) || a.preco - b.preco)[0] ?? null;
       }
     }
     // similares para troca: os outros candidatos do item e depois os substitutos que a IA sugeriu ("parecidos")
