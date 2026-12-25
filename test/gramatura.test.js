@@ -46,6 +46,7 @@ test('o peso da bandeja ou da caixa não é multiplicado pelas unidades', () => 
   // estes são o peso de cada um
   assert.deepEqual(g('Bala Halls Menta Caixa Com 21 Unidades De 28g'), [588, 'g']);
   assert.deepEqual(g('Cerveja Eisenbahn Lata 355ml - Pack 6 unidades'), [2130, 'ml']);
+  assert.deepEqual(g('Iogurte Grego 4x90g Pack'), [360, 'g']);
 });
 
 test('sem medida no nome: confiança baixa e sem preço por quilo', () => {
