@@ -189,8 +189,8 @@ setores.addEventListener('click', (ev) => {
 
 function buscar(texto) {
   const q = String(texto || '').trim().slice(0, 120);
-  if (q === st.q) return;
-  Object.assign(st, { q, busca: null, toda: false, nova: true });
+  if (q === st.q && !st.falhou) return;
+  Object.assign(st, { q, dita: null, busca: null, toda: false, nova: true });
   campo.value = q;
   aplicarFiltros();
 }
