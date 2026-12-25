@@ -385,4 +385,5 @@ test('tintura: o número e a cor são a compra', async () => {
 test('água oxigenada: a de 10 volumes limpa machucado, a de 40 descolore o cabelo', async () => {
   const c = 'Curativos e Aparelhos > Água Oxigenada';
   await naoTroca(c, 'Água Oxigenada 10 Volumes Farmax 100ML', 'Água Oxigenada Cremosa Farmax 40 Volumes 90ml');
+  await troca(c, 'Água Oxigenada 10 Volumes Farmax 100ML', 'Água Oxigenada Farmax 10 Vol 100ml');
 });
