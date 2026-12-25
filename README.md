@@ -70,6 +70,10 @@ TACO (Unicamp), da USDA ou do rótulo, só da parte que se come, sem osso, casca
 Cada preço que a Lupa vê fica guardado, com o "de", o selo, o preço de atacado e se havia estoque. Nada disso é
 apagado, para que dê para comparar o preço de hoje com o de daqui a dez anos.
 
+- Preço igual ao de ontem só estica o período; preço diferente abre outro. Quatro meses depois de terminar, o período
+  vai para um formato seis vezes menor (`precos_antigos`). A troca só vale se o que se lia antes e o que se lê depois
+  forem iguais. Quem quer o passado lê a visão `historico`, que junta os dois (`src/historico.js`).
+
 ## Modo farmácia
 
 - **"De" de remédio quase sempre é alto.** Ele costuma ser o preço máximo da tabela do governo, então "60% off" é
