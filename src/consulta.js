@@ -252,7 +252,7 @@ export function criarConsultas(db, { foto = () => null } = {}) {
 
     return {
       ...(await cartoesDe([l]))[0],
-      categoria: l.categoria, ean: l.ean, loja: l.loja, mercadoNome: MERCADOS[l.mercado].nome,
+      categoria: l.categoria, ean: l.ean && comoImpresso(l.ean), loja: l.loja, mercadoNome: MERCADOS[l.mercado].nome,
       comoAnuncia: MERCADOS[l.mercado].comoAnuncia,
       primeiraColeta: l.primeiraColeta, ultimaColeta: l.ultimaColeta, vistoPrimeiro: l.vistoPrimeiro,
       fatos: v ? {
