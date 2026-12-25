@@ -1,9 +1,10 @@
 // Lupa: a ficha de um produto (linha do tempo, por que o veredito, o mesmo produto nas outras lojas).
 // Para quem está na loja com o produto na mão ela vem em outra ordem: o histórico, os similares mais baratos, as outras lojas.
 
-import { $, h, por, icone, brl, pct, pctDesconto, plural, diaNum, diaCurto, diaComAno, quando, nomeMercado, noMercado, doMercado, oMercado, fecharFora, SEGURA } from './util.js';
+import { $, h, por, icone, brl, pct, pctDesconto, plural, diaNum, diaCurto, diaComAno, quando, nomeMercado, noMercado, doMercado, oMercado, maiuscula, rotulos, fecharFora, SEGURA } from './util.js';
 import { api } from './api.js';
-import { diz } from './modo.js';
+import { dizDe, tipoAtual } from './modo.js';
+import { OUTRA, ondeEsta } from './escanear.js';
 import { carimbo, mercadoEl, precoEl, unidade, fraseCidade, precoNutri, detalheNutri, contaNutri } from './cartao.js';
 import { criarGrafico } from './grafico.js';
 
