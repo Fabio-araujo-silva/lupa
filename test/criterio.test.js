@@ -29,6 +29,7 @@ test('o quilo, os 100 g e o real da proteína', () => {
   confere({
     'preço do kg da proteína': 'proteina:', 'quanto custa 100g de proteína': 'proteina:', 'quanto custa 1 kg de proteína': 'proteina:', 'R$ por grama de proteína': 'proteina:',
     'grama de proteína mais barata': 'proteina:', 'r$/kg proteína': 'proteina:', 'proteína/kg': 'proteina:', 'reais por grama de proteina': 'proteina:', 'preço pela proteína': 'proteina:',
+    'custo por kg de proteína do frango': 'proteina: frango', 'proteína 100g': 'proteina:',
   });
 });
 
