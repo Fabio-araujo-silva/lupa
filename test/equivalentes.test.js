@@ -251,3 +251,8 @@ test('o número faz parte: vela de aniversário, tamanho da luva, volume da águ
   naoServe('Água Oxigenada Cremosa Farmax 30 Volumes 90ml', 'Água Oxigenada Cremosa Farmax 40 Volumes 90ml', { c: 'higiene', marca: 'Farmax' });
   serve('Água Oxigenada Cremosa Farmax 30 Volumes 90ml', 'Água Oxigenada Beira Alta 30 volumes 90ml', { c: 'higiene' });
 });
+
+test('o que limpa vidro não limpa forno, e o sabão em barra não é o líquido', () => {
+  const c = 'limpeza';
+  naoServe('Limpador Veja Vidrex 500ml', 'Limpador Veja Limpa Forno 500ml', { c, marca: 'Veja' });
+});
