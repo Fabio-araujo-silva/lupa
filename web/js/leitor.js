@@ -355,3 +355,30 @@ function caraDeGuarda(perfil, x, modulo, guarda) {
   return 1 - Math.max(...MODELOS.map((m) => semelhanca(m[NORMAL].guardas[guarda], 0, 1))) ** 2 / forca;
 }
 
+const medida = new Float64Array(FATIAS);
+
+/** O trecho [a, b] em 14 fatias, com média zero, em `medida`; devolve a força do desenho (a soma dos quadrados). */
+function medir({ p, soma }, a, b) {
+  const passo = (b - a) / FATIAS, fim = p.length - 1e-6;
+  let anterior = 0, media = 0;
+  for (let i = 0; i <= FATIAS; i++) {
+    const x = Math.min(fim, Math.max(0, a + i * passo + 0.5)), j = x | 0, ate = soma[j] + (x - j) * p[j];
+    if (i) medida[i - 1] = (ate - anterior) / passo;
+    if (i) media += medida[i - 1] / FATIAS;
+    anterior = ate;
+  }
+  let forca = 0;
+  for (let i = 0; i < FATIAS; i++) {
+    medida[i] -= media;
+    forca += medida[i] * medida[i];
+  }
+  return forca;
+}
+
+/** Quanto `medida` se parece com o modelo que começa em `de`; com sinal -1, com o negativo dele. */
+function semelhanca(modelo, de, sinal) {
+  let s = 0;
+  for (let i = 0; i < FATIAS; i++) s += medida[i] * modelo[de + i];
+  return Math.max(0, s * sinal);
+}
+
