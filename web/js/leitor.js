@@ -282,3 +282,18 @@ function temMargem({ p }, cortes, { claro }) {
   });
 }
 
+/** Quando todas as bordas aparecem, os cortes são elas: a cada quatro, um dígito. */
+function cortesDasBordas({ xs, sinais }, { lado, bordas, claro }, n) {
+  const achados = [];
+  for (let i = 0; i + bordas <= xs.length; i++) {
+    if (sinais[i] > 0) continue;
+    const cortes = [xs[i]];
+    for (let k = 0; k <= lado; k++) cortes.push(xs[i + 3 + 4 * k]);
+    for (let k = 0; k <= lado; k++) cortes.push(xs[i + 8 + 4 * lado + 4 * k]);
+    cortes.push(xs[i + bordas - 1]);
+    const antes = xs[i] - (i ? xs[i - 1] : 0), depois = (xs[i + bordas] ?? n) - xs[i + bordas - 1];
+    if (cortesBons(cortes, lado, antes / claro, depois / claro)) achados.push(cortes);
+  }
+  return achados;
+}
+
