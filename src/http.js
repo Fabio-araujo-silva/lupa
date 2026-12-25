@@ -38,6 +38,9 @@ export class ErroHttp extends Error {
   }
 }
 
+/** O site não quis responder (é diferente de ter falhado): insistir só piora. */
+export const recusou = (e) => e?.status === 403 || e?.status === 429;
+
 /**
  * Um pedido: espera a vez do site, tenta de novo quando ele reclama e entrega o corpo a `ler`.
  * Erro dentro de `ler` (resposta que não é o que se esperava) também conta como tentativa.
