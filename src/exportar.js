@@ -15,3 +15,14 @@ const PAGINA = 2000; // produtos de cada vez
 const valor = (c) => `COALESCE((${c})::text, '')`;
 const texto = (c) => `COALESCE('"' || replace(${c}, '"', '""') || '"', '')`;
 const numero = (c) => valor(`trim_scale(round((${c})::numeric, 4))`);
+
+/** Cada arquivo: as colunas (nome -> como sai), de onde vêm, a coluna que divide em páginas e, se não é tudo, só o quê. */
+const PRECOS = {
+  colunas: {
+    loja: valor('h.fonte_id'), item: valor('h.item_id'), desde: valor('h.desde'), ate: valor('h.ate'), preco: numero('h.preco'), preco_de: numero('h.preco_de'),
+    anunciada: valor('COALESCE(h.anunciada, 0)'), selo: texto('h.selo'), preco_atacado: numero('h.preco_atacado'), qtd_atacado: valor('h.qtd_atacado'),
+    disponivel: valor('COALESCE(h.disponivel, 1)'), dias_vistos: valor('h.obs'), kg: numero('k.kg'),
+  },
+  de: `historico h LEFT JOIN LATERAL (SELECT kg FROM pesos WHERE item_id = h.item_id ORDER BY desde DESC LIMIT 1) k ON true`,
+  chave: 'h.item_id', ordem: 'h.item_id, h.desde', so: 'h.fonte_id = ?3 AND h.ano = ?4',
+};
