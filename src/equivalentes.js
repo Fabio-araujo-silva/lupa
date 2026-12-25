@@ -220,6 +220,8 @@ const LUVA = [['carro', /\bautomove(?:l|is)\b|\bmicrofr?ibra\b/], ['forno', /\bs
 const NUMERO_DA_LUVA = [['p', /\b(?:p|peq|pequena)\b/], ['m', /\b(?:m|mde|media)\b/], ['xg', /\b(?:xg|gg)\b/], ['g', /\b(?:g|gde|grande)\b/]];
 const PAO = [['queijo', /\bpao de queijo\b/], ['mel', /\bpao de mel\b/], ['alho', /\balho\b/], ['tortilha', /\btortilh|\bwraps?\b|\brap ?10\b/], ['bisnaguinha', /\bbisnag/], ['hot dog', /\bhot ?dog\b|\bcachorro quente\b/], ['hamburguer', /\bhamburguer|\bburger\b/], ['sirio', /\b(?:sirio|pita)\b/], ['forma', /\bforma\b/]];
 const CARNE = [['moida', /\bmoid[ao]\b/], ['desfiada', /\bdesfiad[ao]\b/]];
+// a carga de uma linha não encaixa no aparelho da outra
+const BARBEAR = [['mach3', /\bmach ?3\b/], ['fusion', /\b(?:fusion|proglide|proshield)\b/], ['venus', /\bvenus\b/], ['sensor', /\bsensor\b/], ['prestobarba', /\bprestobarba\b/], ['bic', /\bbic\b/]];
 
 /** Só há conflito quando os dois nomes dizem e dizem coisas diferentes. */
 function detalhes(l) {
