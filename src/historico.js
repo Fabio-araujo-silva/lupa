@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS precos_antigos (
   dias SMALLINT[] NOT NULL,     -- o período vai de desde a desde + dias
   preco BIGINT[] NOT NULL,      -- em décimos de milésimo de real: o que se vende por peso tem fração de centavo
   -- nas outras listas, a que não teria nada para dizer é nula
-  preco_de INTEGER[],
+  preco_de BIGINT[],
   marcas SMALLINT[],            -- 1 = anunciada como oferta, 2 = em falta
   faltas SMALLINT[],            -- dias do período em que o produto não foi visto
   selo TEXT[], preco_atacado INTEGER[], qtd_atacado INTEGER[], origem TEXT[],
