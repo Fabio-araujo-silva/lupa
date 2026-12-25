@@ -379,5 +379,6 @@ test('mercado: "com" e "sem" são compras diferentes', async () => {
     p('savegnago', A, 'Água Mineral Bonafont sem Gás 1,5L', 2.9), p('savegnago', A, 'Água Mineral Crystal com Gás 1,5L', 3.2), p('tenda', A, 'Água Mineral Minalba com Gás 510ml', 1.9), p('tenda', A, 'Água Mineral Minalba sem Gás 510ml', 1.7),
   ]), 'mercado');
   assert.ok(achar(ind, 'água com gás').length === 2 && achar(ind, 'água com gás').every((n) => /com Gás/.test(n)));
+  assert.ok(achar(ind, 'água sem gás').every((n) => /sem Gás/.test(n)));
 });
 
