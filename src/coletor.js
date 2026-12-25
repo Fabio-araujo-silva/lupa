@@ -126,12 +126,8 @@ export function criarColetor(db) {
 
   /** Grava (ou atualiza) o item. Devolve o id e o tamanho lido do nome (ou o peso que a loja cobra). */
   async function salvarItem(mercado, r, dia) {
-    const tipo = tipoDe(mercado), leitor = leitorDe(tipo);
-    const doNome = leitor.tamanho(r.nome);
-    const g = r.peso ? tamanhoPorPeso(r.peso, doNome) : doNome;
-    const gramTotal = g.confianca === 'baixa' ? null : g.total;
-    const gramUn = g.confianca === 'baixa' ? null : g.un;
-    const existente = await q.item.get(mercado, r.idExterno);
+    const tipo = tipoDe(mercado), l = lerRegistro(tipo, r);
+    const existente = await q.item.get(mercado, l.externo);
     // o que o site não disse desta vez continua valendo o que já se sabia
     const marca = arrumarMarca(r.marca) ?? existente?.marca ?? null;
     // a página geral do site ("Medicamentos") não apaga a categoria que outra página já deu ("Medicamentos > Pressão")
