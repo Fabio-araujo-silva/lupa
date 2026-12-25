@@ -120,5 +120,6 @@ test('o detalhe que faz dele outra compra', () => {
   naoServe('Creme Dental Infantil Condor Baby 50g', 'Creme Dental Close Up Menta 50g', h);
   serve('Creme Dental Baby Condor 50g', 'Gel Dental Infantil Condor Barbie 50g', { ...h, marca: 'Condor' });
   naoServe('Shampoo e Condicionador Palmolive Naturals 315ml', 'Shampoo Palmolive Naturals 350ml', { ...h, marca: 'Palmolive' });
+  naoServe('Café Caboclo a Vácuo 250g', 'Café Solúvel Nescafé 200g');
 });
 
