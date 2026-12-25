@@ -211,3 +211,8 @@ test('só com o nome guardado: o setor vem dos vizinhos, e o de bicho não vira 
   assert.notEqual(soPeloNome(ix, 'Vinho Gato Negro Cabernet 750ml').c, 'pet');
 });
 
+test('palavra que abre muitos nomes não é marca, mesmo cadastrada como marca', () => {
+  const coqueteis = Array.from({ length: 8 }, (_, k) => linha(`Coquetel Sabor ${k} Alcoólico 900ml`, { c: 'bebidas' }));
+  const ix = indice([...coqueteis, linha('Revista Coquetel Palavras', { marca: 'Coquetel', c: 'bazar' })]);
+  assert.equal(soPeloNome(ix, 'Coquetel Alcoólico Catuaba 900ml').m, '');
+});
