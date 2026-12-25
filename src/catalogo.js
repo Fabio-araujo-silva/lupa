@@ -95,4 +95,6 @@ export function criarCatalogo(db, cofre = null) {
     }
     return indice(tipo);
   }
+
+  return { indice, juntar };
 }
