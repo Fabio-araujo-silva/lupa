@@ -41,3 +41,11 @@ test('Tenda: na conferência de um em um, três recusas seguidas encerram o dia'
   assert.deepEqual([r.cursor, r.pedidos, r.erros], [null, 3, 0], 'e o dia não conta como incompleto: as listas foram lidas');
   assert.match(r.detalhe, /HTTP 403/);
 });
+
+test('Tenda: na conferência de um em um, só conta como falha o que o site não soube responder', async () => {
+  const respostas = { some: 404, vazio: 400, cai: 500, recusa: 403 }, lista = [...Object.keys(respostas), 'ok'].map((token) => ({ token }));
+  const lidos = [], ver = (url) => respostas[url.split('/').pop()] ?? { id: 1, name: 'Café 500g', price: 5, inventory: [{ branchId: 9, totalAvailable: 3 }] };
+  const r = await comTenda(ver, () => tenda.executar({ ref: '9' }, { tipo: 'acompanhar', dados: {} }, null,
+    { prazo: Infinity, aoLote: async (ls) => { lidos.push(...ls.map((l) => l.nome)); }, acompanhar: async () => lista }));
+  assert.deepEqual([r.cursor, r.paginas, r.erros, lidos], [null, 5, 1, ['Café 500g']]);
+});
