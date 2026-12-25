@@ -120,7 +120,9 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, noCarrinho
     if (f.inicioOferta && p.emOferta) fato('Em oferta', `há ${plural(p.diasOferta, 'dia', 'dias')}`, `desde ${data(f.inicioOferta)}`);
     if (f.precoAnterior != null) fato('Preço anterior', brl(f.precoAnterior), f.inicioPrecoAnterior ? `desde ${data(f.inicioPrecoAnterior)}` : null);
     if (p.menorEm > 0) fato('Menor preço em', plural(p.menorEm, 'dia', 'dias'));
-    if (p.diasHist < 1) fato('Acompanhado', 'desde hoje');
+    // o histórico que o veredito usa é o dos últimos 90 dias; o que a Lupa tem pode ser de anos
+    if (p.vistoPrimeiro && diaNum(estado().hoje) - diaNum(p.vistoPrimeiro) > 90) fato('Acompanhado desde', data(p.vistoPrimeiro));
+    else if (p.diasHist < 1) fato('Acompanhado', 'desde hoje');
     else fato('Acompanhado há', plural(p.diasHist, 'dia', 'dias'), p.vistoPrimeiro ? `visto pela primeira vez em ${data(p.vistoPrimeiro)}` : null);
     return h('div', null, h('h3', null, 'Por que este veredito'), h('dl', { class: 'fatos' }, linhas));
   }
