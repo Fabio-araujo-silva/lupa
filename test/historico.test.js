@@ -295,6 +295,16 @@ test('loja que não foi conferida ontem é julgada na gravação', async () => {
   } finally { await conferida(null); }
 });
 
+test('a gravação mexe nas tabelas na ordem em que a abertura do banco as trava', () => {
+  // fora dela, uma função da Vercel que acorda e outra que grava ficam uma esperando a outra (40P01)
+  const textos = [];
+  criarColetor({ ...db, prepare: (sql) => { textos.push(sql); return db.prepare(sql); } });
+  const gravacao = textos.find((t) => t.includes('esticados AS')).match(/(?<=UPDATE )\w+/g);
+  const abertura = fs.readFileSync(new URL('../src/banco.js', import.meta.url), 'utf8').matchAll(/CREATE INDEX IF NOT EXISTS \w+ ON (\w+)/g);
+  assert.deepEqual(gravacao, [...new Set([...abertura].map((m) => m[1]))].filter((t) => gravacao.includes(t)));
+  assert.equal(gravacao.length, 3);
+});
+
 test('gravar só o que mudou deixa o banco como ficaria se gravasse tudo', async () => {
   const outro = await abrirBanco(':memory:');
   try {
