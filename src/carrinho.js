@@ -120,7 +120,8 @@ const qtdDe = (item) => Math.max(1, Math.min(99, Math.round(Number(item.quantida
  * @param o.veto    por item do pedido (Map id -> Set de ids de itens), o que a IA julgou que não é o item;
  *                 um Set sozinho vale para todos. Fica de fora da escolha e da troca
  * @param o.vetoParecidos idem para os substitutos (julgados à parte: substituto vale, sabor e limpeza não)
- * @returns {{ modo, mercado, linhas, porMercado, total }} linhas com { escolha: {fonte,item,...}|null, alternativas: [...] }
+ * @returns {{ modo, mercado, linhas, porMercado, total }} porMercado com quanto sairia tudo em cada um, quantos itens
+ *   `faltam` lá e quantos só há em `outroTamanho`; linhas com { escolha: {fonte,item,...}|null, alternativas: [...] }
  *   e, na farmácia, `confira`: o que o carrinho supôs (os casos estão em carrinho-farmacia.js), e `remedio`:
  *   a troca só oferece a mesma substância, dose e forma
  */
