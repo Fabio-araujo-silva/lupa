@@ -168,6 +168,7 @@ test('gotas ou xarope, e a fase e a linha da fórmula infantil, separam dois nom
   assert.deepEqual(formula('Fórmula Infantil Nestlé NAN Comfor 1 800g'), formula('Fórmula Infantil NAN Comfor 0 a 6 meses 800g'));
   assert.deepEqual(formula('Aptamil Profutura Gold 2 800g'), ['6', 'aptamil gold profutura']);
   assert.ok(!batem('Nestogeno 2 800g', 'Nestogeno 1 800g'));
+  assert.ok(!batem('NAN Supreme Pro 2 800g', 'NAN Comfor 2 800g'));
 });
 
 test('kit de caixas: conta os comprimidos de todas', () => {
