@@ -167,6 +167,8 @@ nada; com `DATABASE_URL`, é o Postgres dessa URL (o Neon, no site público).
 - **O que cabe no plano grátis**: a Neon dá 1 GB de disco e 5 GB de saída por mês; sem saída, o banco para até o mês
   virar. Por isso a coleta compara os preços dentro do banco e só recebe de volta o que mudou, e o catálogo da busca
   (uns 8 MB por modo) só é relido quando a loja foi conferida de novo; entre uma visita e outra ele fica no Runtime
+  Cache da Vercel (`src/catalogo.js`). Com 80% do disco cheio, o dono vê um aviso na janelinha da coleta, e
+  `/api/saude` diz sempre quanto já foi usado.
 - Só os e-mails em `LUPA_ADMINS` trocam a loja e mandam coletar.
 - Variáveis: ver `.env.example`. Push na `main` publica.
 
