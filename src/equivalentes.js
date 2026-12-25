@@ -157,3 +157,4 @@ const IMPORTA = {
   sal: /^(?!shampoo|condicionador|kit|mascara|hidratante|tratamento|creme (?:para |de )?pentear)/,
   gas: /^agua\b/,
 };
+const faltas = (l) => (l.ft ??= Object.keys(IMPORTA).filter((x) => nomeDe(l).includes(`sem${x}`) && IMPORTA[x].test(nomeDe(l))).join());
