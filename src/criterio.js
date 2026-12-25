@@ -87,6 +87,12 @@ export function semMoldura(t, moldura = MOLDURA) {
   return ws.join(' ');
 }
 
+/** Com o nutriente dito, o que sobra só interessa se for comida: nem o plano da pessoa, nem a medida ("100g"). */
+function semPlano(t) {
+  const resto = semMoldura(t.replace(OBJETIVO, ' '), PLANO);
+  return SO_MEDIDA.test(resto) ? '' : resto;
+}
+
 // ---------- as prateleiras: "de frango", "vegetal", "sem carne" ----------
 
 const CARNES = ['carne', 'porco', 'frango', 'peixe', 'embutido'];
