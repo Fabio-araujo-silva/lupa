@@ -1,6 +1,6 @@
 // Lupa: a ficha de um produto (linha do tempo, por que o veredito, o mesmo produto nas outras lojas).
 
-import { $, h, por, icone, brl, pct, pctDesconto, plural, diaCurto, diaComAno, quando, nomeMercado, noMercado, doMercado, oMercado, fecharFora } from './util.js';
+import { $, h, por, icone, brl, pct, pctDesconto, plural, diaCurto, diaComAno, quando, nomeMercado, noMercado, doMercado, oMercado, fecharFora, SEGURA } from './util.js';
 import { api } from './api.js';
 import { diz } from './modo.js';
 import { carimbo, mercadoEl, precoEl, unidade, fraseCidade, precoNutri, detalheNutri, contaNutri } from './cartao.js';
@@ -48,11 +48,17 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, noCarrinho
     const extras = [];
     if (completo) {
       if (aoAdicionar && p.disponivel) {
+        let livre = 0; // o segundo clique de um clique duplo não abre o carrinho
         const botao = h('button', { class: 'botao', type: 'button' });
         const mais = h('button', { class: 'botao claro', type: 'button', title: 'Mais um' });
         const pintar = (n) => {
           botao.textContent = n ? '✓ No carrinho · ver' : '+ Adicionar ao carrinho';
-          botao.onclick = () => (n ? aoVerCarrinho?.() : pintar(aoAdicionar(p)));
+          botao.onclick = () => {
+            if (performance.now() < livre) return;
+            if (n) { aoVerCarrinho?.(); return; }
+            livre = performance.now() + SEGURA;
+            pintar(aoAdicionar(p));
+          };
           mais.hidden = !n;
           mais.textContent = n > 1 ? `+1 (${n})` : '+1';
           mais.setAttribute('aria-label', `Adicionar mais um: ${n} no carrinho`);
