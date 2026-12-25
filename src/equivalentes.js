@@ -222,6 +222,7 @@ function detalhes(l) {
     pronta: /^cha\b/.test(t) ? [l.un === 'L' || (l.un !== 'kg' && /\b(?:pronto|ice tea)\b/.test(t)) ? 'L' : 'kg'] : BEBIDA.test(t) && /^(?:kg|L)$/.test(l.un ?? '') ? [l.un] : [],
     esponja: /^esponja\b/.test(t) ? [/\baco\b/.test(t) ? 'aco' : /\bbanho\b|\binfantil\b/.test(t) ? 'banho' : 'louca'] : [],
     milho: /^milho\b/.test(t) ? [/\bpipoca\b/.test(t) ? 'pipoca' : 'verde'] : [],
+    filtro: /^filtro\b/.test(t) ? todos(/\b(10[0-4]|(?<=\bn ?)[1-6])\b/g, t) : [],
   });
 }
 
