@@ -157,3 +157,7 @@ export async function guardarAntigos(db, fonteId, dia, { porVez = POR_VEZ } = {}
     return quais.length;
   });
 }
+
+/** Quanto do banco está ocupado, em bytes. `limite` nulo = o banco não tem um (só o da Neon diz). */
+export const espaco = (db) => db.prepare(`SELECT pg_database_size(current_database()) AS usado,
+  NULLIF(GREATEST(pg_size_bytes(current_setting('neon.max_cluster_size', true)), 0), 0) AS limite`).get();
