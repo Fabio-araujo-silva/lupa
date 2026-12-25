@@ -115,7 +115,8 @@ export function criarColeta(db, { aoAtualizar } = {}) {
     const antes = (await db.prepare('SELECT COUNT(*) AS n FROM vereditos WHERE fonte_id = ?').get(fonte.id)).n;
     await db.transacao(async () => {
       // o que já foi lido hoje fica lido; o que faltou volta para a fila, e a tarefa que perdeu uma página recomeça do início
-      await db.prepare(`DELETE FROM tarefas WHERE fonte_id = ? AND dia = ? AND (tipo = 'avaliar' OR ? = 1)`).run(fonte.id, dia, deNovo ? 1 : 0);
+      await db.prepare(`DELETE FROM tarefas WHERE fonte_id = ?1 AND (dia < ?3 OR dia = ?2 AND (tipo = 'avaliar' OR ?4 = 1))`)
+        .run(fonte.id, dia, somaDias(dia, -RASCUNHO), deNovo ? 1 : 0);
       await db.prepare(`UPDATE tarefas SET estado = 'pendente', tentativas = 0, detalhe = NULL,
           cursor = CASE WHEN erros > 0 THEN NULL ELSE cursor END, erros = 0
         WHERE fonte_id = ? AND dia = ? AND (estado = 'falhou' OR erros > 0)`).run(fonte.id, dia);
