@@ -202,7 +202,8 @@ export function criarIA(db, { modelo, desligada = false }) {
         acao: ['manter', 'remover', 'ajustar'].includes(r?.acao) ? r.acao : 'manter',
         marca: r?.marca ? corta(r.marca, 40) : null, termos: lista(r?.termos, 6), evitar: lista(r?.evitar, 8),
       };
-      return tiraMarca(x, p, porId.get(p.item)) ? { ...x, semMarca: true } : x;
+      const tamanho = tamanhoDosTermos(x.termos);
+      return { ...x, ...(tiraMarca(x, p, porId.get(p.item)) && { semMarca: true }), ...(tamanho && { tamanho }) };
     };
     let perguntas = (e.perguntas || []).filter((p) => porId.has(p.item) && p.texto).slice(0, 5)
       .map((p, k) => ({ id: corta(p.id, 30) || `p${k}`, item: p.item, texto: corta(p.texto, 140), sim: resp(p.sim, p), nao: resp(p.nao, p) }));
