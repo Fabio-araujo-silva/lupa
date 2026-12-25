@@ -88,3 +88,7 @@ test('cada loja chama de um jeito, e é o mesmo produto', () => {
   serve('Odorizador de Ambiente Glade Lavanda 360ml', 'Aromatizador de Ambiente Bom Ar Lavanda 360ml', { c });
 });
 
+test('o que ele anuncia não ter continua valendo', () => {
+  naoServe('Refrigerante Guaraná Sem Açúcar 2L', 'Refrigerante Guaraná Antarctica 2L');
+});
+
