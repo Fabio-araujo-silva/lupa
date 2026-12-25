@@ -16,7 +16,7 @@ const TAMANHO = 48;
 const GRUPOS = ['real', 'parcial', 'falsa', 'conferindo', 'reduflacao', 'absurdo'];
 // o mesmo produto nas outras lojas: 'menor' = ninguém vende mais barato, 'outro' = há mais barato
 const CIDADES = ['menor', 'outro'];
-const NO_ENDERECO = ['modo', 'q', 'mercado', 'grupo', 'cidade', 'setor', 'ordem', 'p'];
+const NO_ENDERECO = ['modo', 'q', 'mercado', 'grupo', 'cidade', 'setor', 'ordem', 'p', 'em'];
 const TODA = 'todos'; // no endereço e na busca: a cidade toda, mesmo que a frase diga uma loja
 
 const st = {
@@ -47,7 +47,10 @@ let janelas = []; // as listas na página (só as fileiras perto da tela existem
 
 // ---------- endereço da página <-> filtros ----------
 
-/** @param {boolean} [partida] a página acabou de abrir: endereço limpo volta no modo da última visita */
+/**
+ * @param {boolean} [partida] a página acabou de abrir: endereço limpo volta no modo da última visita
+ * @returns {{p:string|null, em:string}} o produto aberto e a loja em que a pessoa está, com ele na mão
+ */
 function lerEndereco(partida = false) {
   const p = new URLSearchParams(location.search);
   const limpo = !NO_ENDERECO.some((k) => p.has(k));
@@ -62,7 +65,7 @@ function lerEndereco(partida = false) {
   st.setor = p.get('setor') || '';
   st.cidade = CIDADES.includes(p.get('cidade')) ? p.get('cidade') : '';
   st.ordem = p.get('ordem') || 'melhores';
-  return p.get('p');
+  return { p: p.get('p'), em: p.get('em') || '' };
 }
 
 /** A loja que vai no pedido e no endereço. A da frase não vai: a própria frase a diz. */
