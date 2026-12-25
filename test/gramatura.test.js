@@ -74,6 +74,7 @@ test('"leve 12 pague 11" são doze, escrito de qualquer jeito', () => {
   assert.deepEqual(g('Escova Dental Oral B Classic L3P2un'), [3, 'un']);
   assert.deepEqual(g('Creme Dental Oral-B 3D White Brilliant Fresh 70g L3P2'), [210, 'g']);
   assert.deepEqual(g('Lenço Umedecido Huggies com 48 unidades leve 4 pague 3'), [192, 'un']);
+  assert.deepEqual(g('Toalha Umedecida Piquitucho Promocional 4x60 un'), [240, 'un']);
 });
 
 test('"leve 105 pague 90g": o peso é o que se leva, com a unidade só no fim', () => {
