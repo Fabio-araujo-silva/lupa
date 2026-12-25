@@ -99,5 +99,6 @@ test('sem dizer mais nada, é o comum: café de coar, sal refinado, ração seca
   assert.deepEqual(pedir(ind, 'café, sal, ração para gato, achocolatado'), [
     'Café Torrado e Moído Extra Forte Jaraguá 250g', 'Sal Refinado Cisne 1kg', 'Ração para Gatos Adultos Sabor Mix de Carnes Whiskas 2,7kg', 'Achocolatado em Pó Nescau 350g',
   ]);
+  assert.deepEqual(pedir(ind, 'café solúvel, sal grosso'), ['Café Solúvel em Pó Pilão Sachê 40g', 'Sal Grosso Select 1Kg'], 'dito, vale o que foi dito');
 });
 
