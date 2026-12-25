@@ -82,6 +82,11 @@ coisa onde estiver mais barata.
   Cabem 100 itens.
 - **O tamanho vem antes do preço**: 1 kg de arroz não vira o pacote de 5 kg porque o quilo dele sai mais barato. Saco de lixo,
   copo e pote se comparam por unidade, e não pelos litros que cabem.
+- **O que você escolhe à mão** (na busca, na ficha ou na pesquisa) entra como é. Na loja que não o vende, fica o mesmo código
+  de barras ou, se não houver, o nome mais parecido. Essa troca nunca muda o tipo do produto, o que ele anuncia não ter (sem
+  açúcar, sem lactose, sem gás), o detalhe que faz dele outra compra (tamanho da fralda, FPS, voltagem) nem o tamanho em mais
+  de três vezes. Sem ninguém assim, a loja não tem, e a tela diz (`src/equivalentes.js`).
+
 ## O histórico é para sempre
 
 Cada preço que a Lupa vê fica guardado, com o "de", o selo, o preço de atacado e se havia estoque. Nada disso é
