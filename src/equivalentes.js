@@ -237,6 +237,7 @@ function detalhes(l) {
     vinho: /^(?:vinho|espumante|frisante)\b/.test(t) ? todos(/\b(tinto|branco|rose)\b/g, t) : [],
     docura: /^(?:vinho|espumante|frisante)\b/.test(t) ? todos(/\b(suave|seco|demi|brut|moscatel)\b/g, t) : [],
     bicho: ehDeBicho(l) ? todos(/\b(ca[eo]|cachorro|gato)/g, t).map((x) => (x === 'gato' ? x : 'cao')) : [],
+    idade: ehDeBicho(l) ? todos(/\b(filhote|infantil|adulto|senior)/g, t).map((x) => (x === 'infantil' ? 'filhote' : x)) : [],
     pronta: /^cha\b/.test(t) ? [l.un === 'L' || (l.un !== 'kg' && /\b(?:pronto|ice tea)\b/.test(t)) ? 'L' : 'kg'] : BEBIDA.test(t) && /^(?:kg|L)$/.test(l.un ?? '') ? [l.un] : [],
     esponja: /^esponja\b/.test(t) ? [/\baco\b/.test(t) ? 'aco' : /\bbanho\b|\binfantil\b/.test(t) ? 'banho' : 'louca'] : [],
     milho: /^milho\b/.test(t) ? [/\bpipoca\b/.test(t) ? 'pipoca' : 'verde'] : [],
