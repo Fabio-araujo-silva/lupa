@@ -408,4 +408,5 @@ test('protetor com cor: nem sem cor, nem de outro tom de pele', async () => {
 test('absorvente com e sem abas, preservativo grande, escova de criança', async () => {
   await naoTroca('Higiene Pessoal > Absorvente', 'Absorvente Externo Sempre Livre Adapt Sem Abas 8 Unidades', 'Absorvente Sempre Livre Adapt com Abas 8 Unidades');
   await troca('Higiene Pessoal > Absorvente', 'Absorvente Sempre Livre Adapt com Abas 8 Unidades', 'Absorvente Externo Sempre Livre Adapt com Abas 8 Unidades');
+  await naoTroca('Higiene Pessoal > Preservativo', 'Preservativo Prudence Extra Large 3 Unidades', 'Preservativo Prudence Clássico 3 Unidades');
 });
