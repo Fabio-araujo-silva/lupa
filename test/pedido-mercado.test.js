@@ -102,3 +102,12 @@ test('sem dizer mais nada, é o comum: café de coar, sal refinado, ração seca
   assert.deepEqual(pedir(ind, 'café solúvel, sal grosso'), ['Café Solúvel em Pó Pilão Sachê 40g', 'Sal Grosso Select 1Kg'], 'dito, vale o que foi dito');
 });
 
+test('feijão é o de cozinhar, farinha é a de trigo e arroz é o branco, a não ser que se diga outro', async () => {
+  const ind = await indice([
+    p('atacadao', MERC, 'Feijão Carioca Bonare 280g', 3.45, 'Bonare'), p('savegnago', MERC, 'Feijão Fradinho Broto Legal 500g', 3.85, 'Broto Legal'), p('savegnago', MERC, 'Feijão Preto Vasconcelos 1kg', 5.99, 'Vasconcelos'),
+    p('tenda', MERC, 'Feijão Fradinho Temperado e Cozido Camil 380g', 7.49, 'Camil'), p('tenda', MERC, 'Farinha de Milho Flocada Maratá 500g', 2.49, 'Maratá'), p('atacadao', MERC, 'Farinha de Trigo Três Coroas Tipo 1 1kg', 2.99, 'Três Coroas'),
+    p('tenda', MERC, 'Arroz Integral Urbano 1Kg', 3.99, 'Urbano'), p('tenda', MERC, 'Arroz Tipo 1 Select 1Kg', 4.09, 'Select'),
+  ]);
+  assert.deepEqual(pedir(ind, 'feijão, farinha, arroz'), ['Feijão Preto Vasconcelos 1kg', 'Farinha de Trigo Três Coroas Tipo 1 1kg', 'Arroz Tipo 1 Select 1Kg']);
+});
+
