@@ -250,6 +250,16 @@ test('a mesma marca, guardada em outro setor e com a forma escrita de outro jeit
   assert.equal(montar(ind, daFicha(ind, 2)).rosario, 'Alphagan Z Colírio 5Ml');
 });
 
+test('gotas e xarope não se trocam, porque a dose de cada colher é outra', async () => {
+  const S = 'Medicamentos > Maleato de Dexclorfeniramina + Betametasona';
+  const gotas = p('drogariasp', S, 'Celestamine Maleato de Dexclorfeniramina 2mg/ml + Betametasona 0,25mg/ml Gotas 20ml', 60.3);
+  // o nome da Rosário dá a dose da colher de 5 ml; o da Drogaria São Paulo, a de 1 ml
+  const nela = p('rosario', 'Medicamentos > Alergia e rinite', 'Dexclorfeniramina+Betametasona 2+0,25Mg Xarope 120Ml', 17.39, { p: 7001 });
+  const igual = p('drogariasp', S, 'Maleato de Dexclorfeniramina 0,4mg/ml + Betametasona 0,05mg/ml Genérico EMS 120ml Xarope', 8.59, { p: 7001 });
+  const com = async (...ls) => montar(await indice([nela, ...ls]), pedir('Dexclorfeniramina+Betametasona', { termos: ['Dexclorfeniramina+Betametasona'], fixo: { fonte: nela.fonte, item: nela.item, nome: nela.nome } })).drogariasp;
+  assert.equal(await com(gotas, igual), igual.nome, 'o mesmo código de barras, com a dose escrita de outro jeito');
+});
+
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
   const PELE = 'Pele > Protetor solar';
   const ind = await indice([
