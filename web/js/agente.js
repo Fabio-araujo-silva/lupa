@@ -617,6 +617,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       aviso(e.message);
       if (refazendo) etapaCarrinho({ empilhar: false, animar: false });
       else recuar();
+      return false;
     }
   }
 
