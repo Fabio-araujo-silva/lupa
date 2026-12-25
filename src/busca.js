@@ -275,9 +275,10 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
     if (l.fina) votam.push(l); // a categoria é do remédio, em qualquer dose
   }
   // coisa de bicho só entra em busca de gente quando é dela que se fala: quase toda "areia" é a do gato, e quem
-  // busca "sanol" quer o xampu de cachorro
+  // busca "sanol" quer o xampu de cachorro. Já "salmão" e "carne seca" são comida, por mais ração que haja com o nome
   const bichos = new Set([...diretos.keys()].filter((l) => ehDeBicho(l) && !temMarca(l, marca)));
-  if (bichos.size * 3 >= diretos.size || termos.some(({ t }) => PEDE_BICHO.test(t))) bichos.clear();
+  const basta = termos.every(({ toks: [w] }) => w && ehComida(w)) ? 1 : 1 / 3;
+  if (bichos.size >= diretos.size * basta || termos.some(({ t }) => PEDE_BICHO.test(t))) bichos.clear();
   for (const l of bichos) diretos.delete(l);
   for (const l of votam) if (!bichos.has(l)) votos.set(l.k, (votos.get(l.k) || 0) + 1);
   // 2) categorias em que a maioria casa: os demais produtos delas são do mesmo tipo
