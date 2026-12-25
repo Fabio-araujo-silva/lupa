@@ -241,7 +241,7 @@ function formulaInfantil(t) {
 
 /**
  * O que separa dois produtos de nome parecido: o sal do remédio, a ação da insulina, gotas ou xarope, o tamanho da
- * fralda, o FPS do protetor, a fase e a linha da fórmula infantil.
+ * fralda, o FPS do protetor, os volumes da água oxigenada, a fase e a linha da fórmula infantil.
  */
 export function lerVariantes(nome) {
   const t = limpar(nome);
