@@ -159,6 +159,11 @@ function noSingular(indice, w) {
   return formas.reduce((melhor, x) => (vezes(x) > vezes(melhor) ? x : melhor), w);
 }
 const tudoNoSingular = (indice, t) => t.split(' ').map((w) => noSingular(indice, w)).join(' ');
+/** Quem pede "cervejas" quer tanto a "Cerveja Lata" quanto o "Kit Cervejas"; e "mussarela" também se escreve "muçarela". */
+function formas(indice, x) {
+  const t = tudoNoSingular(indice, x.t), outra = t.replace(/\bmu(?:c|ss)arela\b/, (w) => (w === 'mucarela' ? 'mussarela' : 'mucarela'));
+  return [...new Set([t, x.t, outra])].map((f) => (f === x.t ? x : { ...x, t: f, toks: pedacos(f) }));
+}
 
 // ---------- como um produto casa com um termo ----------
 
