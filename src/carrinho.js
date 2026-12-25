@@ -229,6 +229,8 @@ export function limparItens(itens) {
     evitar: lista(it?.evitar, 16), // os da IA e mais os que vieram das respostas
     parecidos: lista(it?.parecidos, 5),
     emoji: it?.emoji ? corta(it.emoji, 8) : null,
-    fixo: Number(it?.fixo?.fonte) > 0 && Number(it?.fixo?.item) > 0 ? { fonte: Number(it.fixo.fonte), item: Number(it.fixo.item) } : null,
+    // o nome inteiro: se o produto sair do catálogo, é por ele que se acha outro (o título é cortado para a tela)
+    fixo: Number(it?.fixo?.fonte) > 0 && Number(it?.fixo?.item) > 0
+      ? { fonte: Number(it.fixo.fonte), item: Number(it.fixo.item), nome: corta(it.fixo.nome || it.titulo, 200) } : null,
   })).filter((it) => it.titulo && (it.termos.length || it.marca));
 }
