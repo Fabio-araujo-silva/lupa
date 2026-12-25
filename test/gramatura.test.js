@@ -59,6 +59,10 @@ test('caixa de sachês, com cem ou mais', () => {
   assert.deepEqual(g('Adoçante Stevia Lowçucar 40g 50 Sachês'), [40, 'g']);
 });
 
+test('sabonete, cerveja e hambúrguer: o peso é o de cada um, e o pacote traz vários', () => {
+  assert.deepEqual(g('Sabonete em Barra Karité Dove 90g 8 Unidades'), [720, 'g']);
+});
+
 test('"Ovo Caipira c/10" são dez ovos', () => {
   assert.deepEqual(precoUnitario(12.9, extrairGramatura('Ovo Caipira Coag c/10')), { valor: 1.29, un: 'un' });
   assert.deepEqual(precoUnitario(15, extrairGramatura('Ovo Branco Mantiqueira Com 30 Médio PVC')), { valor: 0.5, un: 'un' });
