@@ -14,3 +14,9 @@ export const comoImpresso = (codigo) => codigo.padStart([8, 12, 13, 14].find((n)
 
 /** Os jeitos de uma loja o escrever: ela só acha o produto pelo dela. */
 export const comoEscrevem = (codigo) => [...new Set([codigo, comoImpresso(codigo), codigo.padStart(13, '0')])];
+
+/** A conta do código: os dígitos valem 3, 1, 3, 1... de trás para a frente, e o último completa a dezena. */
+const soma = (codigo) => [...codigo.padStart(14, '0')].reduce((s, d, i) => s + Number(d) * (i % 2 ? 1 : 3), 0);
+
+/** O último dígito confere os outros. Pega quase todo erro de digitação, mas 1 em cada 10 ainda passa. */
+export const digitoCerto = (codigo) => soma(codigo) % 10 === 0;
