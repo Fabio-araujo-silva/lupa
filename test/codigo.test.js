@@ -9,3 +9,7 @@ test('com zeros na frente ou sem eles, é o mesmo código', () => {
   assert.equal(limparCodigo('7891000100103'), '7891000100103');
 });
 
+test('o que não é código de barras não vira um', () => {
+  for (const c of [null, undefined, '', 'SEM GTIN', '0000000000000', '00000123', '789100010010X', '789100010010312']) assert.equal(limparCodigo(c), null);
+});
+
