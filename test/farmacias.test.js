@@ -172,6 +172,21 @@ test('vitrine: atualiza o preço do que já conhece, guarda onde parou e anota u
   assert.ok(!('id' in gravados[0]));
 });
 
+test('vitrine: a pergunta dos preços dá a volta na lista; se o site falha no meio, guarda o ponto', async () => {
+  const itens = [1, 2, 3, 4, 5].map((id) => conhecido(id));
+  let pedidos = [], aceita = Infinity;
+  const site = { porPedido: 2, precos: async (ids) => {
+    if (aceita-- <= 0) throw new Error('HTTP 403');
+    pedidos.push(ids.join(' '));
+    return new Map(ids.map((id) => [id, preco(5)]));
+  } };
+  const o = { aoLote: async () => {}, conhecidos: async (depois, n) => itens.filter((i) => i.id > depois).slice(0, n), prazo: Infinity };
+  const perguntarDe = (cursor) => executarVitrine(site, { tipo: 'precos', dados: null }, cursor, o);
+  assert.equal((await perguntarDe({ depois: 3, inicio: 3 })).cursor, null);
+  assert.deepEqual(pedidos, ['p4 p5', 'p1 p2', 'p3'], 'cada produto uma vez só');
+  await assert.rejects(perguntarDe({ depois: 0, inicio: 3 }), /403/, 'sem nada lido, é a tarefa que falhou');
+});
+
 test('vitrine: a lista grava só o que está à venda e segue página a página', async () => {
   const paginas = [{ produtos: [{ idExterno: 'a', nome: 'A', link: 'l' }, { idExterno: 'b', nome: 'B', link: 'l' }], cursor: { pagina: 2 } }, { produtos: [{ idExterno: 'c', nome: 'C', link: 'l' }], cursor: null }];
   const gravados = [];
