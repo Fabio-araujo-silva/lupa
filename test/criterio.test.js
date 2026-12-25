@@ -34,6 +34,12 @@ test('o quilo, os 100 g e o real da proteína', () => {
   });
 });
 
+test('"protenia" é proteína; proteção, protetor e prótese não são', () => {
+  confere({
+    'protenia barata': 'proteina:', 'porteina mais barata': 'proteina:', 'proteinha mais barata': 'proteina:', 'portenia mais barata': 'proteina:', 'proteinas mais baratas': 'proteina:', 'protenas do ovo': 'proteina: ovo', 'proteína mais baratinha': 'proteina:', 'proteina mas barata': 'proteina:',
+  });
+});
+
 test('a proteína de uma comida', () => {
   confere({
     'proteina de frango mais barata': 'proteina: frango', 'proteína do peito de frango por kg': 'proteina: peito+frango',
