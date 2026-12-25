@@ -78,9 +78,10 @@ export async function cruzarMercados(db, praca, o = {}) {
       FROM itens i JOIN vereditos v ON v.item_id = i.id JOIN fontes f ON f.id = v.fonte_id
       WHERE i.produto_id IN (SELECT produto_id FROM itens WHERE id = ANY(?::int[])) AND f.praca = ? AND f.ativa = 1`).all(ids, praca);
   } else {
-    linhas = await db.prepare(`SELECT ${campos}
-      FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
-      WHERE f.praca = ? AND f.ativa = 1${o.tipo ? ' AND f.mercado = ANY(?::text[])' : ''}`).all(praca, ...(o.tipo ? [doTipo(o.tipo)] : []));
+    // o que uma loja só vende não tem com o que comparar: é quase tudo, e nem sai do banco
+    const daPraca = 'FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id WHERE f.praca = ?1 AND f.ativa = 1';
+    linhas = await db.prepare(`SELECT ${campos} ${daPraca} AND i.produto_id IN (SELECT i.produto_id ${daPraca} GROUP BY i.produto_id
+      HAVING (COUNT(*) > 1 OR COUNT(v.outro_preco) > 0)${o.fonte ? ' AND bool_or(v.fonte_id = ?2 OR v.outro_fonte = ?2)' : ''})`).all(praca, ...(o.fonte ? [o.fonte] : []));
   }
 
   const grupos = new Map();
