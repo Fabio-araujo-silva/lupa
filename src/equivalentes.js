@@ -296,7 +296,7 @@ function prateleiras(indice) {
   for (const l of indice.linhas) {
     if (ARQUIVA_MAL.has(l.mercado)) continue;
     for (const k of inicios(l)) {
-      const g = grupos.get(k) ?? grupos.set(k, new Map()).get(k), s = (l.s ??= setorDe(l.c));
+      const g = grupos.get(k) ?? grupos.set(k, new Map()).get(k), s = (l.s ??= setorDe(l.c, indice.tipo));
       if (!g.has(s)) g.set(s, []);
       g.get(s).push(l.c);
     }
@@ -319,7 +319,7 @@ const DE_CORPO = /\b(?:corp(?:o|oral)|cabelos?|capilar|cach(?:os|ead\w*)|fios|vo
 function setoresDe(indice, l) {
   if (l.ss) return l.ss;
   const { categoria, certeza } = prateleiraDe(indice, l);
-  const dela = (l.s ??= setorDe(l.c)), maioria = setorDe(categoria), mal = ARQUIVA_MAL.has(l.mercado);
+  const dela = (l.s ??= setorDe(l.c, indice.tipo)), maioria = setorDe(categoria, indice.tipo), mal = ARQUIVA_MAL.has(l.mercado);
   if (maioria === 'outros') return (l.ss = mal && !COMIDA.test(dela) && !DE_CORPO.test(l.n) ? ['outros'] : [dela]);
   if (dela === 'outros' || COMIDA.test(dela) === COMIDA.test(maioria)) return (l.ss = [dela, maioria]);
   // uma palavra só diz pouco: "gelatina" é de comer e de cabelo
