@@ -40,6 +40,10 @@ export function candidatos(indice, item, veto = null) {
   return porMercado;
 }
 
+/** "arros", "nescal", "macarao": a palavra que nenhum produto tem, ou só um com o mesmo erro, é corrigida como na busca. */
+const bemEscrito = (indice, it) => (it.fixo || it.termos?.length !== 1 ? it
+  : { ...it, termos: [normalizar(it.termos[0]).split(' ').map((w) => corrigir(indice, grafiaComum(indice, w))).join(' ')] });
+
 /** A compra guardada quando o nome inteiro ainda não ia junto: se levou o mesmo produto, vale o nome dele. */
 const comONome = (it, a) => (it.fixo && a?.fonte === it.fixo.fonte && a.item === it.fixo.item && a.nome?.length > it.fixo.nome.length
   ? { ...it, fixo: { ...it.fixo, nome: a.nome } } : it);
