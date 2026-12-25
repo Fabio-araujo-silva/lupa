@@ -8,7 +8,7 @@ import { abrirBanco } from '../src/banco.js';
 import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
 import { criarColetor } from '../src/coletor.js';
 import { criarConsultas } from '../src/consulta.js';
-import { guardando, guardarAntigos, espaco, RECENTE } from '../src/historico.js';
+import { guardando, guardarAntigos, espaco, lerPeriodos, RECENTE } from '../src/historico.js';
 import { somaDias } from '../src/tempo.js';
 
 let db, fontes, coletor;
@@ -130,6 +130,26 @@ test('se guardar estragasse qualquer coisa, a conferência perceberia e ficaria 
     assert.equal(await guardarAntigos(outro, 1, '2026-12-24'), 1);
     assert.deepEqual(await lerTudo(1, outro), antes);
   } finally { await outro.fechar(); }
+});
+
+test('para julgar lê só a janela, só quem ainda é visto, e a etiqueta de hoje', async () => {
+  const f = fontes.americanas, reg = (preco, extra) => [item(90, 'Achocolatado Nescau 400g', preco, extra)];
+  for (const [dia, preco, extra] of [['2025-12-20', 10], ['2025-12-30', 11], ['2026-01-03', 11], ['2026-05-10', 12, { disponivel: false, selo: 'velha' }],
+    ['2026-12-24', 13, { precoDe: 15, anunciada: true, selo: 'nova', precoAtacado: 12, qtdAtacado: 3 }]]) await coletor.gravarLote(f, reg(preco, extra), dia);
+  await coletor.gravarLote(f, [item(91, 'Achocolatado Toddy 400g', 9)], '2026-12-10');
+  const ler = async () => [...await lerPeriodos(db, f.id, { desde: '2026-01-02', visto: '2026-12-20' })];
+  const antes = await ler();
+  assert.deepEqual(antes, [[await idDe(90, 'americanas'), {
+    periodos: [
+      { desde: '2025-12-30', ate: '2026-01-03', preco: 11, precoDe: null, anunciada: 0, disponivel: 1 }, // já corria quando a janela começa
+      { desde: '2026-05-10', ate: '2026-05-10', preco: 12, precoDe: null, anunciada: 0, disponivel: 0 },
+      { desde: '2026-12-24', ate: '2026-12-24', preco: 13, precoDe: 15, anunciada: 1, disponivel: 1, selo: 'nova', preco_atacado: 12, qtd_atacado: 3 },
+    ],
+    gram: { gram_total: 400, gram_un: 'g' },
+  }]]);
+  await guardarAntigos(db, f.id, '2026-12-24').catch(() => {}); // os ruins de propósito desta loja reclamam
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos WHERE item_id = ?').get(antes[0][0])).n, 1);
+  assert.deepEqual(await ler(), antes);
 });
 
 test('peso digitado em gramas não derruba o lote nem estraga o que já foi guardado', async () => {
