@@ -210,6 +210,9 @@ const PAR = /\bshampoo\b.*\bcondicionador\b|\bcondicionador\b.*\bshampoo\b/;
 
 /** O primeiro nome da tabela que o texto diz; sem nenhum, `senao`. */
 const qual = (tabela, t, senao = null) => [tabela.find(([, re]) => re.test(t))?.[0] ?? senao].filter(Boolean);
+// o que limpa vidro não limpa forno, e a pastilha do vaso não é o limpador da casa
+const USO = [['vaso', /\b(?:sanitari[ao]|vaso|privada|acoplada)\b|\bpastilha adesiva\b|^(?!.*\bbanheiro\b).*\bharpic\b/], ['carro', /\b(?:automotiv[ao]|automove(?:l|is)|carros?|pneus?|parabrisas?)\b/], ['vidro', /\b(?:vidros?|vidrex)\b/],
+  ['forno', /\bforno\b/], ['metal', /\b(?:aluminio|inox|metais)\b/]];
 // a cápsula só serve na máquina dela, e a do Dolce Gusto não serve em nenhuma outra
 const MAQUINA = [['dolce gusto', /\bdolce ?gusto\b/], ['outra', /\b(?:capsulas?|nespresso|espresso|ristretto|lungo)\b/]];
 
