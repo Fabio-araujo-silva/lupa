@@ -205,7 +205,7 @@ export function criarColetor(db) {
         if (!r?.idExterno || !(r.preco > 0) || !r.nome) continue;
         const { id, gram } = await salvarItem(fonte.mercado, r, dia);
         await salvarPreco(fonte.id, id, r, dia);
-        const linha = linhaVeredito(fonte, id, await q.periodos.all(fonte.id, id, desde), dia, gram);
+        const linha = linhaVeredito(fonte, id, paraJulgar(fonte.mercado, await q.periodos.all(fonte.id, id, desde)), dia, gram);
         if (linha) vereditos.push(linha);
         itens.push(id);
       }
