@@ -21,6 +21,7 @@ const NUMERO = '\\d+(?:[.,]\\d+)?|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|se
 const contar = (s) => NUMEROS[normalizar(s)] ?? Number(s.replace(',', '.'));
 // o número é do nome: café 3 Corações, bala 7 Belo, cachaça 51
 const DO_NOME = /^(?:(?:3|tr[eê]s) cora|(?:7|sete) ?(?:belo|up)|\d em 1|51)/i;
+const EM_NUMERO = new RegExp(`^(${NUMERO})(?![\\d.,])\\s*(?:x\\s*)?(?=\\p{L})(.+)$`, 'iu');
 function doMercado(partes) {
   return partes.map((p) => {
     const m = p.match(QUANTIDADE);
