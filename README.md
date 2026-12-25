@@ -127,6 +127,9 @@ nada; com `DATABASE_URL`, é o Postgres dessa URL (o Neon, no site público).
 - São três horários porque a Vercel corta a função que chama a si mesma muitas vezes seguidas (erro 508), e
   uma manhã inteira não cabe numa corrente só: o segundo, uma hora depois, continua de onde o primeiro parou.
   Quando a corrente quebra, a hora e o motivo ficam no banco (`meta.coleta_parou`).
+- A loja que terminou com falhas é visitada de novo 3 horas depois, só no que faltou. Se o site recusar
+  várias vezes (403 ou 429), a Lupa para e deixa a loja em paz até essa visita ou o dia seguinte, que começa pelo
+  que ficou para trás.
 - Só os e-mails em `LUPA_ADMINS` trocam a loja e mandam coletar.
 - Variáveis: ver `.env.example`. Push na `main` publica.
 
