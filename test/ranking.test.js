@@ -210,4 +210,7 @@ test('o jeito que a comida vem: em lata, congelada, de segunda, defumada', async
   const i = await indice([...LINHAS, ...outras]);
   const de = (frase) => pelaFrase(frase, i).grupos.flatMap(nomes);
   assert.deepEqual(de('proteína de peixe em lata').sort(), ['Atum Sólido em Óleo Gomes da Costa Lata 170g', 'Sardinha com Óleo Coqueiro Lata 125g']);
+  // o que nenhum cadastro diz não esvazia a lista, e a resposta conta que ficou de fora
+  assert.ok(de('proteína de carne de segunda').includes('Acém Bovino em Pedaços 1kg'));
+  assert.deepEqual(pelaFrase('proteína de carne de segunda', i).sobra, ['segunda']);
 });
