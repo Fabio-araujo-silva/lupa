@@ -189,3 +189,12 @@ test('o cartão: por quilo e por grama da proteína, com o preço do cartão', (
   assert.equal(k.un, '1.000 kcal');
   assert.equal(k.porGrama, null);
 });
+
+test('"em promoção": só o que está em oferta; se nada está, a lista vem inteira e a resposta diz', async () => {
+  const em = LINHAS.map((l) => (/Coxa de Frango|Feijão Carioca/.test(nomeDe.get(l.item)) ? { ...l, anuncia: 1 } : l));
+  const i = await indice(em);
+  const r = pelaFrase('proteína barata em promoção', i);
+  assert.deepEqual(nomes(r.grupos[0]), ['Feijão Carioca 5 Estrelas 1kg', 'Coxa de Frango Congelada Sadia 1kg']);
+  assert.equal(r.semOferta, false);
+});
+
