@@ -38,6 +38,6 @@ test('Tenda: uma página recusada não perde o corredor; três seguidas passam a
 test('Tenda: na conferência de um em um, três recusas seguidas encerram o dia', async () => {
   const lista = Array.from({ length: 8 }, (_, k) => ({ token: `p${k}` }));
   const r = await comTenda(() => 403, () => tenda.executar({ ref: '9' }, { tipo: 'acompanhar', dados: {} }, null, { prazo: Infinity, aoLote: async () => {}, acompanhar: async () => lista }));
-  assert.deepEqual([r.cursor, r.pedidos, r.erros], [null, 3, 3]);
+  assert.deepEqual([r.cursor, r.pedidos, r.erros], [null, 3, 0], 'e o dia não conta como incompleto: as listas foram lidas');
   assert.match(r.detalhe, /HTTP 403/);
 });
