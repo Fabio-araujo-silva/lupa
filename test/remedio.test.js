@@ -166,6 +166,7 @@ test('gotas ou xarope, e a fase e a linha da fórmula infantil, separam dois nom
   assert.ok(batem('Ambroxol 120ml', 'Ambroxol Xarope 120ml'), 'quem não diz não desmente');
   const formula = (nome) => { const { fase, linha } = lerVariantes(nome); return [fase.join(), linha.join()]; };
   assert.deepEqual(formula('Fórmula Infantil Nestlé NAN Comfor 1 800g'), formula('Fórmula Infantil NAN Comfor 0 a 6 meses 800g'));
+  assert.deepEqual(formula('Aptamil Profutura Gold 2 800g'), ['6', 'aptamil gold profutura']);
 });
 
 test('kit de caixas: conta os comprimidos de todas', () => {
