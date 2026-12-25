@@ -98,7 +98,8 @@ function semPlano(t) {
 const CARNES = ['carne', 'porco', 'frango', 'peixe', 'embutido'];
 const DE_ANIMAL = [...CARNES, 'ovo', 'leite'];
 const PRATELEIRAS = [
-  [/\b(?:proteinas? em po|suplementos?(?: (?:de |em )?(?:proteinas?|proteic[oa]s?|po))?)\b/g, { classes: ['suplemento'], rotulo: 'suplementos' }],
+  [/\b(?:proteinas?|suplementos?) (?:em )?po\b/g, { classes: ['suplemento'], po: true, rotulo: 'em pó', adjetivo: true }],
+  [/\bsuplementos?(?: (?:de |em )?(?:proteinas?|proteic[oa]s?))?\b/g, { classes: ['suplemento'], rotulo: 'suplementos' }],
   [/\b(?:carnes? )?(?:bovin[oa]s?|de (?:boi|vaca)|boi|vaca|vermelhas?)\b/g, { classes: ['carne'], rotulo: 'carne bovina' }],
   [/\b(?:carnes? )?(?:suin[oa]s?|de porco|porco)\b/g, { classes: ['porco'], rotulo: 'carne de porco' }],
   [/\b(?:carnes? (?:de )?)?(?:frangos?|aves?|galinhas?)\b/g, { classes: ['frango'], rotulo: 'frango' }],
