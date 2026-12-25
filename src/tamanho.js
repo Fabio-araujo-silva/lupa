@@ -24,8 +24,10 @@ export function lerTamanho(texto) {
   return { v: n, u: 'un' };
 }
 
-/** O tamanho de um produto do índice, ou null se o nome não diz. */
+/** O tamanho de um produto do índice, ou null se o nome não diz. O do saco de lixo e o do pote é quanto cabe neles. */
 export function tamanhoDe(l) {
+  const cabe = capacidade(l.n);
+  if (cabe) return { v: cabe, u: 'L' };
   if (!(l.unit > 0) || !l.un) return null;
   return { v: l.preco / l.unit, u: l.un };
 }
