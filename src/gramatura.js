@@ -46,7 +46,8 @@ export function extrairGramatura(nome) {
   MEDIDA.lastIndex = 0;
   while ((m = MEDIDA.exec(texto)) !== null) {
     const c = canonica(m[2]);
-    const valor = numeroBr(m[1]) * c.fator;
+    let valor = numeroBr(m[1]) * c.fator;
+    if (c.fator === 1000 && c.un === 'g' && valor >= 100_000) valor /= 1000; // "1050KG" são 1.050 g: ninguém vende 100 kg de uma vez
     if (Number.isFinite(valor) && valor > 0) cands.push({ valor, un: c.un });
   }
 
