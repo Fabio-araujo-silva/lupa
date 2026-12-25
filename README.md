@@ -80,6 +80,7 @@ coisa onde estiver mais barata.
 - **Com conta**, quem lê a lista é a IA; do 25º item em diante, e para quem não entrou, são regras (`src/pedido-simples.js`).
   Elas entendem quantidade, tamanho, marca, plural, erro de digitação e o nome que se fala: bolacha, miojo, pasta de dente.
   Cabem 100 itens.
+- **A marca pedida vem de quem a tem**, mesmo que a loja sem ela tenha outra mais barata.
 - **O tamanho vem antes do preço**: 1 kg de arroz não vira o pacote de 5 kg porque o quilo dele sai mais barato. Saco de lixo,
   copo e pote se comparam por unidade, e não pelos litros que cabem.
 - **O que você escolhe à mão** (na busca, na ficha ou na pesquisa) entra como é. Na loja que não o vende, fica o mesmo código
