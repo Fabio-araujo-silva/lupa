@@ -227,3 +227,8 @@ test('gravar só o que mudou deixa o banco como ficaria se gravasse tudo', async
   }
 });
 
+test('quanto do banco está ocupado', async () => {
+  const { usado, limite } = await espaco(db);
+  assert.ok(usado > 1e6);
+  assert.equal(limite, null, 'fora da Neon não há limite para vigiar');
+});
