@@ -190,8 +190,18 @@ export function criarConsultas(db, { foto = () => null } = {}) {
       ${DE} JOIN produtos pr ON pr.id = i.produto_id WHERE v.fonte_id = ? AND v.item_id = ?`).get(fonteId, itemId);
     if (!l) return null;
     const qPeriodos = db.prepare(`SELECT desde, ate, preco, preco_de AS precoDe, anunciada, disponivel, origem
-      FROM precos WHERE fonte_id = ? AND item_id = ? ORDER BY desde`);
-    const limpar = (mercado, ps) => semPrecoInventado(mercado, ps).map((p) => ({ desde: p.desde, ate: p.ate, preco: r2(p.preco), precoDe: r2(p.precoDe), anunciada: Boolean(p.anunciada), disponivel: p.disponivel !== 0, antigo: p.origem === 'otimizador' }));
+      FROM historico WHERE fonte_id = ? AND item_id = ? ORDER BY desde`);
+    /** Os períodos para a tela. Se só mudou a etiqueta ou o preço de atacado, continua sendo o mesmo. */
+    const limpar = (mercado, ps) => {
+      const lista = [];
+      for (const { desde, ate, ...p } of semPrecoInventado(mercado, ps)) {
+        const este = { preco: r2(p.preco), precoDe: r2(p.precoDe), anunciada: Boolean(p.anunciada), disponivel: p.disponivel !== 0, antigo: p.origem === 'otimizador' };
+        const antes = lista.at(-1);
+        if (antes && somaDias(antes.ate, 1) === desde && Object.keys(este).every((c) => este[c] === antes[c])) antes.ate = ate;
+        else lista.push({ desde, ate, ...este });
+      }
+      return lista;
+    };
     const [periodos, embalagens, irmaos, tamanhosL] = await Promise.all([
       qPeriodos.all(fonteId, itemId),
       db.prepare('SELECT dia, nome, gram_total AS total, gram_un AS un FROM embalagens WHERE item_id = ? ORDER BY dia').all(itemId),
