@@ -110,5 +110,6 @@ test('restrição de saúde só vale numa direção', () => {
 test('o detalhe que faz dele outra compra', () => {
   const h = { c: 'higiene' };
   naoServe('Protetor Solar Nivea FPS 70 200ml', 'Protetor Solar Nivea FPS 30 200ml', { ...h, marca: 'Nivea' });
+  naoServe('Chuveiro Lorenzetti Maxi 127v', 'Chuveiro Lorenzetti Maxi 220v', { c: 'casa', marca: 'Lorenzetti' });
 });
 
