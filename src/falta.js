@@ -5,3 +5,7 @@
 // falta custavam exatamente R$ 9,50. Se contasse, o pão de R$ 12,95 que volta ao estoque teria "subido 36%".
 //
 // O que o site disse fica guardado como veio; aqui se decide o que vale (`semPrecoNaFalta`, em src/mercados/index.js).
+
+import { MERCADOS } from './mercados/index.js';
+
+const emFalta = (p) => p.disponivel === 0 || p.disponivel === false;
