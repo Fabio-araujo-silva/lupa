@@ -253,3 +253,15 @@ function formulaDe(indice, l) {
   return (l.fo = { chave: JSON.stringify(chave), sal: salDito(l.nome) });
 }
 
+/**
+ * As marcas que têm o de pôr debaixo da língua ou o que se desfaz na boca, sem outro nome para ele: o "Rivotril 0,25mg" que
+ * não diz qual dos dois é deixa dúvida. Já o "Miosan" é o comum, porque o outro se chama "Miosan ODT".
+ */
+function marcasNaBoca(marcaDe, iguais) {
+  const chave = (l) => `${marcaDe(l).split(' ')[0]}|${remedioDe(l).doses}`;
+  const naBoca = ({ n }) => /\b(?:sl|sublingua(?:l|is)|mastigave(?:l|is)|(?:oro)?dispersive(?:l|is))\b/.test(n) || (GOSTO.test(n) && !/\beferv/.test(n));
+  const semOutroNome = (l) => naBoca(l) && !/\b(?:odt|flash|jet)\b/.test(l.n);
+  const marcas = new Set(iguais.filter((l) => marcaDe(l) && semOutroNome(l)).map(chave));
+  return (l) => !naBoca(l) && remedioDe(l).forma === 'comprimido' && marcas.has(chave(l));
+}
+
