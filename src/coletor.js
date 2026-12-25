@@ -61,7 +61,8 @@ function nota(v, disponivel) {
 
 export function criarColetor(db) {
   const q = {
-    item: db.prepare('SELECT id, produto_id, nome, categoria, marca, visto_ultimo FROM itens WHERE mercado = ? AND id_externo = ?'),
+    item: db.prepare(`SELECT i.id, i.produto_id, i.nome, i.categoria, i.marca, i.visto_ultimo, p.ean
+      FROM itens i LEFT JOIN produtos p ON p.id = i.produto_id WHERE i.mercado = ? AND i.id_externo = ?`),
     cadastro: db.prepare('SELECT id_externo AS idExterno, nome, link, imagem FROM itens WHERE mercado = ? AND id_externo = ANY(?::text[])'),
     produtoPorEan: db.prepare('SELECT id FROM produtos WHERE ean = ?'),
     // duas lojas podem trazer o mesmo código de barras ao mesmo tempo: quem chega depois fica com o mesmo produto
