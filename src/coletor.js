@@ -13,6 +13,7 @@ import { avaliar, mudancaDeEmbalagem, substituicoes, TROCA } from './veredito.js
 import { paraJulgar } from './falta.js';
 import { lerPeriodos } from './historico.js';
 import { cruzarMercados } from './cidade.js';
+import { avisar } from './catalogo.js';
 import { diaNum, somaDias } from './tempo.js';
 
 const LACUNA_MAX = 10; // dias sem ver o produto em que o período ainda é emendado
