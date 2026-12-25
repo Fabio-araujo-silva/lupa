@@ -26,7 +26,8 @@ pararam (se o PC desligar no meio, ela retoma). A primeira coleta de todas as lo
 seguintes, menos. O histórico só se forma se o servidor ficar ligado: dá para pô-lo no Agendador de Tarefas do
 Windows ("ao fazer logon", rodando o `iniciar.bat`), mas isso não vem configurado.
 
-- `node coletar.js`: coleta uma vez e sai (`--so=rosario,nissei` limita às lojas citadas).
+- `node coletar.js`: coleta uma vez e sai (`--so=rosario,nissei` limita às lojas citadas). O banco do PC é de um programa
+  por vez: feche a Lupa antes.
 - `npm run demo`: abre com 120 dias de histórico **simulado** (banco separado em `dados/pg-demo`, faixa "SIMULADO" na tela).
   Use `LUPA_PORTA=4142` para rodar ao lado do servidor real.
 - `npm run historico`: copia o histórico de preços inteiro para arquivos CSV (ver "O histórico é para sempre").
