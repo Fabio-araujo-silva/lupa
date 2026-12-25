@@ -30,6 +30,8 @@ function doMercado(partes) {
       const m = !DO_NOME.test(nome) && EM_NUMERO.exec(nome);
       if (m) [quantidade, nome] = [Math.max(1, Math.round(contar(m[1]))), m[2]];
       nome = nome.replace(VASILHA_DE, '').replace(/^(?:cartela|bandeja|pente)s?\s+(?:de|com)\s+(?=\d)/i, '');
+      const ovos = /^(\d+)?\s*(ovos?\b.*)$/i.exec(nome);
+      if (ovos && (ovos[1] || quantidade > 3)) [nome, tamanho, quantidade] = [ovos[2], `${ovos[1] ?? quantidade} un`, ovos[1] ? quantidade : 1];
     const dito = tamanho ? null : separarTamanhoDito(nome), comUnidade = dito !== null && /[a-z]/.test(dito.tamanho); // o 1 de "arroz tipo 1" não é
     const titulo = nome.slice(0, 60).trim();
     return { ...itemDe(titulo, Math.min(99, quantidade), comUnidade ? dito.tamanho : tamanho), termos: [comoNoCatalogo(comUnidade ? dito.resto : titulo)] };
