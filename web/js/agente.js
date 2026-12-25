@@ -631,8 +631,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       total += v;
       porMercado[p.mercado] = (porMercado[p.mercado] || 0) + v;
     }
-    // quanto sairia o mesmo pedido no mercado mais caro que tem tudo (a economia de usar a Lupa)
-    const cheios = (s.resp?.porMercado || []).filter((m) => m.faltam === 0 && m.total > 0);
+    // quanto sairia o mesmo pedido no mercado mais caro que tem tudo, no tamanho pedido (a economia de usar a Lupa)
+    const cheios = (s.resp?.porMercado || []).filter((m) => m.faltam === 0 && !m.outroTamanho && m.total > 0);
     const pior = cheios.length ? Math.max(...cheios.map((m) => m.total)) : 0;
     // só vale para o pedido como o servidor montou: mexeu em quantidade ou trocou item, a comparação não serve mais
     const economia = !s.alterado && pior > total + 0.5 ? pior - total : 0;
