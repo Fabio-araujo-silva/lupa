@@ -28,6 +28,7 @@ const BARATO = new RegExp(`\\b(?:${[
   '(?:o |a |os |as )?mai?s (?:barr?at+[oa]s?|economic[oa]s?)', '(?:mai?s )?em conta', 'menos car[oa]s?', '(?:precos? )?(?:mai?s )?acessive(?:l|is)',
   '(?:(?:bem|muito|super|bo(?:m|a|ns|as) e) )?barr?at+(?:[oa]s?|inh[oa]s?|issim[oa]s?)(?: e bo(?:m|a|ns|as))?',
   '(?:menor|melhor)(?:es)? (?:precos?|valor(?:es)?)', 'precos? (?:mai?s |bem )?baix[oa]s?', 'custo beneficio', 'que (?:mais )?vale[m]? (?:mais )?a pena',
+  'gast(?:ando|ar) (?:pouco|menos)(?: dinheiro)?', '(?:com|por) (?:pouco|menos)(?: dinheiro| grana|(?= *$))', 'sem gastar (?:muito|tanto)', 'que custam? (?:menos|pouco)',
 ].join('|')})\\b`, 'g');
 const POR = /\b(?:(?:por|pelo|a cada) (?:cada )?|(?:quanto (?:custa|sai|esta|ta)|precos?|valor|custo) (?:d?[oa] )?)(?:1 ?|100 ?|1000 ?|mil |um )?(?:kgs?|kilos?|quilos?|gramas?|g|litros?|l|unidades?|real|reais)\b/g;
 // "por grama de proteína", "1 kg de proteína", "R$/kg de proteína": o que se quer medir está dito com todas as letras.
