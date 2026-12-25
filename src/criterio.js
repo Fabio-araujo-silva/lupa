@@ -227,9 +227,7 @@ const lida = (w, tipo) => (tipo === 'farmacia' && w === 'protena' ? 'Protena' : 
 
 /** Separa do pedido as palavras de critério, de loja e de cortesia. `t` é o que sobra. */
 function separar(consulta, tipo) {
-  // Protena, na farmácia, é um suplemento da Aché; com maiúscula, nenhuma regra daqui a confunde com proteína
-  const palavra = (w) => (tipo === 'farmacia' && w === 'protena' ? 'Protena' : digitada(w));
-  let t = ` ${normalizar(consulta).replace(/,(?!\d)/g, ' , ').replace(/[.%]+(?!\d)/g, ' ').split(' ').map(palavra).join(' ')} `.replace(/\s+/g, ' ');
+  let t = ` ${normalizar(consulta).replace(/,(?!\d)/g, ' , ').replace(/[.%]+(?!\d)/g, ' ').split(' ').map((w) => lida(w, tipo)).join(' ')} `.replace(/\s+/g, ' ');
   const tirar = (re) => {
     const antes = t;
     t = t.replace(re, ' ').replace(/\s+/g, ' ');
