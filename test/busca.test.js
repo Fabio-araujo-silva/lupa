@@ -198,6 +198,15 @@ test('mercado: "frango" e "carne" são os cortes; o fígado, a orelha e o salgad
   assert.equal(maisBarato(ind, 'orelha suína')[0], 'Orelha Suína Salgada 400g');
 });
 
+test('mercado: "leite integral" ainda é leite, e não o condensado integral', async () => {
+  const ind = await indice(guardar([
+    kg(p('atacadao', 'Bebidas > Leites', 'Leite Longa Vida Integral Italac 1L', 5.09), 5.09, 'L'), kg(p('tenda', 'Bebidas > Leites', 'Leite Longa Vida Integral Jussara 1L', 5.29), 5.29, 'L'),
+    ...['Italac', 'Moça', 'Itambé'].map((m) => kg(p('tenda', 'Mercearia > Doces', `Leite Condensado Integral ${m} 395g`, 1.79), 4.53)),
+    ...['CCGL', 'Ninho'].map((m) => kg(p('atacadao', 'Mercearia > Leite em Pó', `Leite em Pó ${m} Integral 1kg`, 4.9), 4.9)),
+  ]), 'mercado');
+  assert.deepEqual(maisBarato(ind, 'leite integral').slice(0, 2), ['Leite Longa Vida Integral Italac 1L', 'Leite Longa Vida Integral Jussara 1L']);
+});
+
 test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
   const sep = (q) => { const r = separarTamanhoDito(q); return r && [r.resto, r.tamanho]; };
   assert.deepEqual(sep('nescau 400g'), ['nescau', '400g']);
