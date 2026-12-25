@@ -174,6 +174,13 @@ test('proteína em oferta: a promoção vai junto com o nutriente', () => {
   assert.equal(lerCriterio('proteína mais barata').promocao, false);
 });
 
+test('de um pedido, só o produto, com as palavras da pessoa', () => {
+  const casos = {
+    'Quero pão francês mais barato, por favor': 'pão francês', 'arroz de 5 kg de São Carlos': 'arroz de 5 kg', 'café em promoção no Tenda': 'café',
+  };
+  for (const [frase, esperado] of Object.entries(casos)) assert.equal(soOProduto(frase), esperado, frase);
+});
+
 test('a loja dita na busca', () => {
   confere({
     'proteina mais barata no tenda': 'proteina: @tenda', 'proteína mais barata do Atacadão': 'proteina: @atacadao', 'arroz mais barato no savegnago': 'unidade: arroz @savegnago',
