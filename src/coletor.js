@@ -116,6 +116,7 @@ export function criarColetor(db) {
   // o que a Neon grátis deixa sair do banco.
   // Preço igual não quer dizer veredito igual: a oferta escondida por falta de notícia volta à lista, e a loja que não
   // foi conferida ontem tem de ser julgada. Esses também vêm.
+  // Itens, preços, vereditos: a ordem em que o resto do código mexe nas tabelas. Em outra, duas gravações se travam.
   const novidades = db.prepare(`WITH r AS (
       SELECT * FROM unnest(${Object.values(TIPOS_REGISTRO).map((t, k) => `?${k + 5}::${t}[]`).join(', ')}) WITH ORDINALITY AS x (${Object.keys(TIPOS_REGISTRO).join(', ')}, n)
     ), iguais AS (
