@@ -299,8 +299,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   }
 
   /** Os produtos que a pessoa pôs um a um (na ficha, na busca): um pedido novo não os tira do carrinho. */
-  const escolhidosADedo = () => s.itens.filter((i) => i.fixo && s.linhas.some((l) => l.id === i.id))
-    .map((i) => ({ ...i, quantidade: s.linhas.find((l) => l.id === i.id).qtd }));
+  const escolhidosADedo = () => itensDoCarrinho().filter((i) => i.fixo);
 
   // ---------- lendo (a IA entende o pedido) ----------
 
