@@ -12,3 +12,5 @@ import { numDia, somaDias } from './tempo.js';
 
 /** Dias que um período fica em `precos` depois de terminar. As telas e a coleta olham no máximo 60. */
 export const RECENTE = 120;
+const POR_VEZ = 4000;   // produtos guardados de cada vez, por loja: o que se acumular sai aos poucos
+const CABE = 200_000;   // preço maior que isto (em reais) não cabe no formato compacto e fica onde está
