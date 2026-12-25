@@ -39,4 +39,22 @@ CREATE TABLE IF NOT EXISTS precos_antigos (
 
 -- como cada produto já se chamou, e até quando (o nome de hoje está em itens)
 CREATE TABLE IF NOT EXISTS nomes (item_id INTEGER NOT NULL, nome TEXT NOT NULL, ate TEXT NOT NULL, PRIMARY KEY (item_id, nome));
+
+DO $feito$
+DECLARE t TEXT;
+BEGIN
+  -- só quando muda: criar de novo a cada abertura travaria quem está lendo
+  IF obj_description(to_regclass('historico'), 'pg_class') IS DISTINCT FROM 'versão 1' THEN
+    DROP VIEW IF EXISTS historico;
+    CREATE VIEW historico AS
+      SELECT fonte_id, item_id, left(ate, 4)::int AS ano, desde, ate, preco, preco_de, anunciada, selo, preco_atacado, qtd_atacado,
+        disponivel, obs, origem FROM precos
+      UNION ALL
+      SELECT a.fonte_id, a.item_id, a.ano::int, to_char(make_date(a.ano, 1, 1) + x.desde, 'YYYY-MM-DD'), to_char(make_date(a.ano, 1, 1) + x.desde + x.dias, 'YYYY-MM-DD'),
+        x.preco / 10000::float8, x.preco_de / 10000::float8, COALESCE(x.marcas, 0) & 1, x.selo, x.preco_atacado / 10000::float8, x.qtd_atacado,
+        1 - (COALESCE(x.marcas, 0) >> 1), x.dias + 1 - COALESCE(x.faltas, 0), x.origem
+      FROM precos_antigos a CROSS JOIN LATERAL ${ABERTAS};
+    COMMENT ON VIEW historico IS 'versão 1';
+  END IF;
+END $feito$;
 `;
