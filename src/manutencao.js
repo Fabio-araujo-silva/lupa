@@ -10,7 +10,8 @@ import { tipoDe } from './mercados/index.js';
 //   2: "Shampoo 2x1 650ml" deixou de ser lido como 2 embalagens; idem "23x38cm", "11X15".
 //   3: "Fígado Bovino Congelado Kg" passou a ser lido como 1 kg.
 //   4: "Reparação Total 5+ L'Oréal" deixou de ser lido como 5 litros.
-export const VERSAO_GRAMATURA = '4';
+//   5: "Sabonete 8 Unidades 90g" passou a ser lido como oito, e "Ref. 2151 un" deixou de ser quantidade.
+export const VERSAO_GRAMATURA = '5';
 
 const ler = (mercado, nome, kg) => {
   const doNome = leitorDe(tipoDe(mercado)).tamanho(nome || '');
