@@ -2,8 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comoNoCatalogo, criarIndice, interpretarSimples, resolver, separarTamanhoDito } from '../src/busca.js';
-import { normalizar } from '../src/texto.js';
+import { comoNoCatalogo, interpretarSimples, montarIndice, resolver, separarTamanhoDito } from '../src/busca.js';
 
 const FONTE = { savegnago: 1, atacadao: 2, tenda: 3, americanas: 4, drogariasp: 5, rosario: 6, nissei: 7 };
 let item = 0;
@@ -11,7 +10,7 @@ const p = (mercado, categoria, nome, preco, marca = null) => ({
   fonte: FONTE[mercado], item: ++item, mercado, nome, marca, categoria, n: normalizar(nome), m: normalizar(marca || ''),
   c: categoria.split(' > ').map(normalizar).join(' > '), preco, unit: null, un: null, ordem: 0, oferta: 0, disp: 1, p: item,
 });
-const indice = (linhas, tipo) => criarIndice({ prepare: () => ({ all: async () => linhas }) }, 'sao-carlos', tipo);
+const indice = (linhas, tipo) => montarIndice(linhas, tipo);
 /** Os nomes do que a caixa de pesquisa acha, na ordem. */
 const achar = (ind, q) => resolver(ind, interpretarSimples(ind, q)).flatMap((g) => g.itens.map((x) => ind.linhas.find((l) => l.item === x.item && l.fonte === x.fonte))).map((l) => nomes.get(l.item));
 const nomes = new Map();
