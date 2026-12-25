@@ -244,4 +244,8 @@ test('o número faz parte: vela de aniversário, tamanho da luva, volume da águ
   const festa = { c: 'bazar', marca: 'Junco' };
   naoServe('Vela Aniversário Junco Rosa Nº2 un', 'Vela Aniversário Junco Branca Número 9', festa);
   serve('Vela Aniversário Junco Rosa Nº2 un', 'Vela Aniversário Junco Glitter Número 2', festa);
+  const luva = { c: 'limpeza', marca: 'Danny' };
+  naoServe('Luva Látex Danny Amarela G Par', 'Luva Látex Danny Amarela P Par', luva);
+  naoServe('Luva Látex Danny Amarela G Par', 'Luva Vinil Descartável Danny G 100 un', luva);
+  serve('Luva Látex Danny Amarela G Par', 'Luva Látex Danny Silver Grande Par', luva);
 });
