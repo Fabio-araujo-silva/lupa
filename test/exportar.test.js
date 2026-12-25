@@ -38,7 +38,7 @@ test('cada tabela vira um CSV que se abre sozinho', async () => {
   await guardarAntigos(db, tenda.id, '2027-01-03'); // parte já está no formato compacto: na cópia não se nota
   await exportar(db, pasta('a'), { hoje: '2027-01-04' });
   assert.deepEqual(fs.readdirSync(pasta('a')).sort(), [
-    'LEIA-ME.txt', 'lojas.csv.gz', 'nomes.csv.gz', 'pesos.csv.gz', 'precos-2026.csv.gz', 'precos-2027.csv.gz', 'produtos.csv.gz', 'resumo.json', 'tamanhos.csv.gz',
+    'LEIA-ME.txt', 'leituras.csv.gz', 'lojas.csv.gz', 'nomes.csv.gz', 'pesos.csv.gz', 'precos-2026.csv.gz', 'precos-2027.csv.gz', 'produtos.csv.gz', 'resumo.json', 'tamanhos.csv.gz',
   ]);
   const [t, r] = [tenda.id, rosario.id];
   assert.deepEqual(ler('a', 'precos-2026.csv.gz'), [
