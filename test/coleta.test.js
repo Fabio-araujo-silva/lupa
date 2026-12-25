@@ -329,6 +329,24 @@ test('loja que perdeu metade do catálogo: depois de cinco dias sem valer, o cat
   });
 });
 
+test('o fim da coleta guarda o que é antigo; e se não der, a coleta vale do mesmo jeito', async () => {
+  const modulo = {
+    planejar: async () => [{ chave: 'dep:a', tipo: 'departamento', nome: 'A', dados: {} }],
+    async executar(f, t, c, { aoLote }) { await aoLote(pagina('a', 1)); return { cursor: null, paginas: 1, erros: 0 }; },
+  };
+  await comLoja('nissei', modulo, async ({ id, coletar }) => {
+    const velho = (item, desde) => db.prepare("INSERT INTO precos (fonte_id, item_id, desde, ate, preco) VALUES (?, ?, ?, '2025-03-10', 9)").run(id, item, desde);
+    await velho(900_001, '2025-03-01');
+    await velho(900_002, '2025-3-2'); // data que não se leria igual depois
+    const erros = [], dizer = console.error;
+    console.error = (...a) => erros.push(a.join(' '));
+    try { assert.equal(await coletar({ forcar: true }), 'ok'); } finally { console.error = dizer; }
+    assert.deepEqual(await db.prepare('SELECT item_id AS item, ano FROM precos_antigos WHERE fonte_id = ?').all(id), [{ item: 900_001, ano: 2025 }]);
+    assert.equal(erros.length, 1);
+    assert.match(erros[0], /nissei.*item 900002/);
+  });
+});
+
 test('a seção há mais tempo sem leitura vem primeiro; os preços abrem o dia e as conferências fecham', () => {
   const t = (chave, tipo = 'lista', dados = {}) => ({ chave, tipo, dados });
   const lista = [t('a'), t('codigos', 'codigos'), t('b'), t('c'), t('d'), t('e'), t('precos', 'precos')];
