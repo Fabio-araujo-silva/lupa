@@ -253,6 +253,8 @@ const FEIRA = new Map(Object.entries({
   limao: 90, maca: 140, mamao: 500, mandioca: 400, manga: 400, manjericao: 50, maracuja: 150, melancia: 8000, melao: 1500, morango: 250, nabo: 200,
   pepino: 250, pera: 170, pessego: 120, pimentao: 180, rabanete: 150, repolho: 1200, rucula: 200, salsa: 100, salsao: 500, tangerina: 130, tomate: 130,
 }));
+// a fruta que virou outra coisa: "abacaxi" é a fruta, e não a calda
+const PREPARADA = /\b(?:sem pele|congelad[oa]s?|calda|conserva|polpa|doce|geleia|desidratad[oa]s?|passas?|chips|cristalizad[oa]s?|crispy|frit[oa]s?|triturad[oa]s?|em (?:po|pasta|creme)|creme de|granulad[oa]s?|flocos|palha|pelados?|secos?|molho|extrato|cubos|vinagre|pre cozid[oa]s?)\b/;
 const peca = (l) => FEIRA.get(l.n.split(' ')[0]);
 
 /** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
