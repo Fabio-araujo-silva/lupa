@@ -76,3 +76,9 @@ test('a instância que acorda acha o catálogo no cofre, sem pedir nada ao banco
   assert.deepEqual(outra.linhas, ind.linhas);
 });
 
+test('sem o cofre, ou com lixo nele, vale o banco', async () => {
+  const fora = { ler: async () => { throw new Error('fora do ar'); }, guardar: () => {} };
+  assert.deepEqual((await lendo(() => criarCatalogo(db, fora).indice('mercado')))[1], MERCADOS);
+  assert.deepEqual((await lendo(() => criarCatalogo(db, { ...cofre(), ler: async () => 'lixo' }).indice('mercado')))[1], MERCADOS);
+});
+
