@@ -33,3 +33,10 @@ async function gravar(mercado, regs) {
   await coletor.gravarLote(fontes[mercado], regs, dia);
   await coletor.avaliarFonte(fontes[mercado], dia);
 }
+/** O que o banco teve de mandar enquanto `fn` rodava: ['tenda'], ['tenda (só alguns)']. */
+async function lendo(fn) {
+  lidas.length = 0;
+  const r = await fn();
+  const nome = (id) => Object.keys(fontes).find((m) => fontes[m].id === id);
+  return [r, lidas.map(([id, tudo]) => (tudo ? nome(id) : `${nome(id)} (só alguns)`)).sort()];
+}
