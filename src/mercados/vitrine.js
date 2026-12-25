@@ -132,6 +132,11 @@ async function lerPagina(site, caminho, onde, aoLote) {
  */
 export async function executarVitrine(site, tarefa, cursor, { prazo, aoLote, conhecidos }) {
   let paginas = 0;
+  /** O site falhou: o que já foi lido está salvo, e a próxima tentativa segue dali. Sem nada lido, é erro da tarefa. */
+  const parar = (e, onde) => {
+    if (!paginas) throw e;
+    return { cursor: onde, paginas, erros: 0 };
+  };
   if (tarefa.tipo === 'precos') {
     let depois = cursor?.depois ?? 0;
     for (;;) {
