@@ -30,5 +30,6 @@ test('o tipo do produto não muda', () => {
   naoServe('Pudim Dr. Oetker Baunilha 50g', 'Essência de Baunilha Dr. Oetker 30ml', { marca: 'Dr. Oetker' });
   naoServe('Shampoo Pantene Diamond Glow 200ml', 'Máscara Capilar Pantene Pro-V Diamond Glow 270ml', { c: 'higiene', marca: 'Pantene' });
   naoServe('Gelatina em pó Royal limão 25g', 'Bala de Gelatina Framboesa Dori 30g');
+  naoServe('Pipoca Doce Caramelo Pop Up 50g', 'Tempero Sazón Pipoca Manteiga 60g');
 });
 
