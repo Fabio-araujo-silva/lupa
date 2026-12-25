@@ -625,3 +625,26 @@ function lerPelasPontas(pares, perfis, somar, folego) {
   return null;
 }
 
+/** O código de uma mancha: primeiro contando bordas, que é rápido; se não der, seguindo o desenho. */
+function lerMancha(imagem, m, folego, linhas) {
+  const alto = m.altura(0.96) - m.altura(0.04), quantas = Math.max(PASSA, Math.min(linhas, Math.floor(alto / 9)));
+  // do meio para as beiradas
+  const alturas = Array.from({ length: quantas }, (_, i) => m.altura(0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) / (quantas + 1)));
+  const somar = criarSoma(), pares = [], perfis = [];
+  let serviram = 0, recusas = 0;
+  // barras nítidas que não são dígitos: é outro tipo de código, ou um pano listrado
+  const recusou = () => ++recusas > 3 && !serviram;
+  for (let i = 0; i < alturas.length; i++) {
+    const perfil = tirarPerfil(imagem, m, alturas[i]);
+    if (!perfil) continue;
+    const { lido, acabou, bordas, serviu } = lerPelasBordas(perfil, m, somar, recusou);
+    if (acabou) return lido;
+    perfis.push(perfil);
+    if (!serviu) pares.push(...FORMATOS.flatMap((formato) => pontas(perfil, bordas, formato)));
+    // esta serviu: as vizinhas, que não repetem nenhum ponto dela, confirmam ou desmentem
+    else if (serviram++ < 3) alturas.splice(i + 1, 0, alturas[i] - TIRAS - 1, alturas[i] + TIRAS + 1);
+    if (i === PASSA - 1 && !serviram && !pares.length) return null;
+  }
+  return lerPelasPontas(pares, perfis, somar, folego);
+}
+
