@@ -112,7 +112,7 @@ function aplicarModo() {
 }
 
 const segMercado = segmentado($('#seg-mercado'), (v) => {
-  st.mercado = v;
+  Object.assign(st, { mercado: v, toda: !v && Boolean(st.q), nova: false });
   aplicarFiltros();
 });
 
