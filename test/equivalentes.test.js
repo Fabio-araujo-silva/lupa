@@ -263,4 +263,5 @@ test('o que limpa vidro não limpa forno, e o sabão em barra não é o líquido
 
 test('pão, feijão, carne e fermento: o tipo dito nos dois tem de ser o mesmo', () => {
   naoServe('Pão de Hambúrguer Select 480g', 'Pão de Forma Select 500g', { marca: 'Select' });
+  naoServe('Feijão Preto Picinin 1kg', 'Feijão Carioca Picinin 1kg', { marca: 'Picinin' });
 });
