@@ -221,4 +221,6 @@ test('o que só serve num aparelho: cápsula, carga de barbear, lâmpada', () =>
   const c = 'mercearia';
   naoServe('Café em Cápsula Nescafé Dolce Gusto Espresso 10 Cápsulas', 'Café em Cápsula Compatível com Nespresso 3 Corações 10 un', { c });
   naoServe('Café em Cápsula Starbucks Colombia by Nespresso 10 cápsulas', 'Café em Cápsulas Dolce Gusto Cappuccino 10 un', { c });
+  serve('Café em Cápsula Dolce Gusto Espresso 10 Cápsulas', 'Bebida em Cápsula Café Dolce Gusto Lungo 10 un', { c, marca: 'Dolce Gusto' });
+  naoServe('Café em Cápsula Dolce Gusto Espresso 10 Cápsulas', 'Café Torrado e Moído Pilão 500g', { c });
 });
