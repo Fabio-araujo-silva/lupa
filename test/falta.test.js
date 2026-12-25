@@ -10,3 +10,11 @@ import { criarIndice, interpretarSimples, resolver } from '../src/busca.js';
 import { paraJulgar, semPrecoInventado } from '../src/falta.js';
 
 const p = (desde, ate, preco, disponivel = 1, extra = {}) => ({ desde, ate, preco, precoDe: null, anunciada: 0, disponivel, ...extra });
+
+test('em falta no Savegnago vale o último preço de quando havia; nas outras lojas, o que o site diz', () => {
+  const vistos = [p('2026-12-01', '2026-12-02', 9.5, 0), p('2026-12-03', '2026-12-10', 12.95), p('2026-12-11', '2026-12-13', 9.5, 0), p('2026-12-14', '2026-12-20', 13.5)];
+  assert.deepEqual(semPrecoInventado('savegnago', vistos).map((x) => [x.desde, x.ate, x.preco, x.disponivel]),
+    [['2026-12-03', '2026-12-10', 12.95, 1], ['2026-12-11', '2026-12-13', 12.95, 0], ['2026-12-14', '2026-12-20', 13.5, 1]]);
+  assert.equal(semPrecoInventado('tenda', vistos), vistos);
+  assert.equal(paraJulgar('tenda', vistos), vistos);
+});
