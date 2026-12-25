@@ -285,6 +285,9 @@ const INCOMUM_PARA_LEVAR = new Map([
   ['feijao', /\b(?:prontos?|cozidos?|lata|tropeiro|fradinho|brancos?|rajado|jalo|vermelho|azuki|adzuki|de corda|verdes?|rosinha|bolinha)\b|\b[1-4]\d\d ?g\b/], // com menos de meio quilo, é o cozido
   ['farinha', /\b(?:rosca|milho|lactea|panko|aveia|arroz|linhaca|amendoas?|amendoim|coco|centeio|soja|tapioca|temperada|mand|mandioca|integral)\b/],
 ]);
+/** "abacaxi", "batata lavada": o que se pede é a fruta ou a verdura, e não o que tem o gosto dela? */
+export const ehDaFeira = (termo) => FEIRA.has(termo.split(' ')[0]) && !PREPARADA.test(termo);
+
 
 /** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
 function comparador(ordenar, xs) {
