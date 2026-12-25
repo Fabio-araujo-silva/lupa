@@ -159,6 +159,9 @@ function tituloDe(indice, nutriente, comidas, mercado) {
 /** "Tenda, Atacadão e Savegnago". */
 export const emLista = (xs) => new Intl.ListFormat('pt-BR').format(xs);
 
+/** "R$ 10", e "R$ 9,90". */
+export const redondo = (v) => brl(v).replace(',00', '');
+
 const casas = (v, n) => Math.round(v * 10 ** n) / 10 ** n;
 
 /** O que o cartão mostra. A conta usa o preço do cartão, que pode ser mais novo que o do índice. */
