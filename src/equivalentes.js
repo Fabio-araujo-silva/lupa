@@ -276,3 +276,12 @@ function prateleiraDe(indice, l) {
   return p.get(inicios(l).find((x) => p.has(x))) ?? { categoria: '', certeza: 0 };
 }
 const DE_CORPO = /\b(?:corp(?:o|oral)|cabelos?|capilar|cach(?:os|ead\w*)|fios|volume|definicao|pentea\w+|modelador\w*|pele|pes|banho|massagem|fixacao|antisseptico)\b/;
+/** Os setores em que o produto pode estar: o da loja e o da maioria, sem misturar comida com o que não é. */
+function setoresDe(indice, l) {
+  if (l.ss) return l.ss;
+  const { categoria, certeza } = prateleiraDe(indice, l);
+  const dela = (l.s ??= setorDe(l.c)), maioria = setorDe(categoria), mal = ARQUIVA_MAL.has(l.mercado);
+  if (dela === 'outros' || COMIDA.test(dela) === COMIDA.test(maioria)) return (l.ss = [dela, maioria]);
+  return (l.ss = certeza === 1 ? [dela, maioria] : [dela]);
+}
+
