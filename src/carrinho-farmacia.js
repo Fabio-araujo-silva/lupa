@@ -41,6 +41,14 @@ const DE_ADULTO = /\b(?:geriatric|adult|idos|incontinencia|bigfral|plenitud|tena
 const publico = (texto, adulto = DE_ADULTO.test(texto)) => (FRALDA.test(texto) ? [adulto ? 'adulto' : 'bebe'] : []);
 const variantesDe = (l) => (l.v ??= { ...lerVariantes(l.nome), publico: publico(`${l.n} ${l.c || ''}`, setor(l) !== 'bebe' || DE_ADULTO.test(l.n)) });
 
+/** Um nome diz creme e o outro, pomada? No remédio são duas compras; no resto cada farmácia chama de um jeito, e o igual só vem antes. */
+const APLICA = /\b(?:creme|pomada|gel|locao|unguento)\b/g;
+const outroJeito = (ref, l) => {
+  const seu = l.n.match(APLICA);
+  if (ref.jeito?.length && seu) return !seu.some((w) => ref.jeito.includes(w));
+  return [String(ref.forma), String(formaDe(remedioDe(l)))].sort().join() === 'creme,liquido'; // a pomada e o aerossol
+};
+
 /** Quantas vezes um tamanho é o outro, em log; null = não dá para comparar. ml e g valem igual (protetor de 200 ml ou 200 g). */
 const distancia = (a, b) => (!a || !b || (a.u === 'un') !== (b.u === 'un') ? null : Math.abs(Math.log(a.v / b.v)));
 
