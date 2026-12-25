@@ -172,6 +172,7 @@ function jeitos(l, t) {
   const xs = todos(/\b(em po|po\b|em barra|em gel|gel|liquid|aeross?ol|spray|roll on|bastao|pastilha|soluvel|moido|em graos?)/g, t).map((x) => x.replace('em ', '').replace(/^aeross?ol$/, 'spray').replace(/^graos$/, 'grao'));
   if (/\bcafe\b/.test(t)) return xs.includes('soluvel') ? ['soluvel'] : xs.length ? xs.map((x) => (x === 'po' ? 'moido' : x)) : /\b(?:vacuo|almofada|torrado)\b/.test(t) ? ['moido'] : [];
   if (/^chocolate\b.*\bgranulado\b/.test(t)) return ['granulado'];
+  if (/^(?:\S+ ){0,2}(?:barra|tablete) (?:de )?chocolate\b|^(?:chocolate|bombom)\b/.test(t) && !xs.length) return ['barra'];
   return xs;
 }
 
