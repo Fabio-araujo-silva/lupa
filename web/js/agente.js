@@ -973,7 +973,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         const p = produto(m.sugestao);
         msgs.push({
           texto: [h('b', null, tit), `: ${m.antes.nome} ${m.tipo === 'sumiu' ? 'não apareceu hoje' : `não tem ${noMercado(m.mercado)}`}. `, p ? ['Coloquei no lugar:', cartaoProd(p), ' Pode ser?'] : 'Não achei substituto.'],
-          sim: p ? 'Pode' : null, nao: 'Tirar item', aoNao: () => { s.linhas = s.linhas.filter((x) => x.id !== m.id); },
+          sim: p ? 'Pode' : null, nao: 'Tirar item', aoSim: () => { if (l && p) fixar(l, p); }, aoNao: () => { s.linhas = s.linhas.filter((x) => x.id !== m.id); },
         });
       } else if (m.tipo === 'subiu') msgs.push({ texto: [h('b', null, tit), ` subiu: de ${brl(m.antes.preco)} para `, h('b', null, brl(m.agora)), '.'] });
       else if (m.tipo === 'caiu') msgs.push({ texto: [h('b', null, tit), ` caiu: de ${brl(m.antes.preco)} para `, h('b', null, brl(m.agora)), ' 👍'] });
