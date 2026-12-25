@@ -114,6 +114,14 @@ test('produto de unidade que a loja passa a cadastrar por quilo continua com a h
   assert.deepEqual(await historia(10), [['2027-01-10', 37.8], ['2027-12-10', 39.8], ['2028-11-29', 45.8]]);
 });
 
+test('o que era guardado pelo quilo é convertido mesmo se o preço caiu no dia em que o peso apareceu', async () => {
+  const nome = 'Alcatra com Maminha 1,2kg', semPeso = (preco) => ({ ...porPeso(17, nome, preco, 1), peso: null });
+  await coletor.gravarLote(fonte, [semPeso(60)], '2026-06-09');
+  await coletor.gravarLote(fonte, [semPeso(64.9)], '2026-12-14');
+  await coletor.gravarLote(fonte, [porPeso(17, nome, 53.9, 1.2)], '2027-03-02');
+  assert.deepEqual(await historia(17), [['2026-06-09', 72], ['2026-12-14', 77.88], ['2027-03-02', 64.68]]);
+});
+
 test('o tamanho é o que a loja cobra, mesmo quando o nome diz outra coisa', async () => {
   await coletor.gravarLote(fonte, [porPeso(3, 'Coxão Mole Bovino Bandeja 1kg', 50, 0.5)], '2026-12-01');
   const tamanho = () => idDe(3).then((id) => db.prepare('SELECT gram_total AS total, gram_un AS un FROM itens WHERE id = ?').get(id));
