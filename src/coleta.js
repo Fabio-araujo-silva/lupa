@@ -102,8 +102,11 @@ export function criarColeta(db, { aoAtualizar } = {}) {
 
   // ---------- trabalho ----------
 
-  /** @returns {Promise<'feita'|'de novo'|'falhou'|'recusada'>} recusada: falhou porque o site não quis responder */
-  async function fazerTarefa(fonte, dia, t, prazo) {
+  /**
+   * @param {number} recusas quantas tarefas seguidas o site acabou de recusar: a próxima só tem uma chance
+   * @returns {Promise<'feita'|'de novo'|'falhou'|'recusada'>} recusada: falhou porque o site não quis responder
+   */
+  async function fazerTarefa(fonte, dia, t, prazo, recusas) {
     const mod = MERCADOS[fonte.mercado].modulo;
     const onde = [fonte.id, dia, t.chave];
     try {
@@ -188,7 +191,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
           aoAtualizar?.(fonte, status);
           return status;
         }
-        const fim = await fazerTarefa(fonte, dia, t, prazo);
+        const fim = await fazerTarefa(fonte, dia, t, prazo, recusas);
         recusas = fim === 'recusada' ? recusas + 1 : fim === 'feita' ? 0 : recusas;
         if (recusas === RECUSAS) await deixarEmPaz(fonte, dia);
         aoAtualizar?.(fonte, 'coletando');
