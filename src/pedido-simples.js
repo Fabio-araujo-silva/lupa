@@ -28,6 +28,7 @@ const EM_NUMERO = new RegExp(`^(${NUMERO})(?![\\d.,])\\s*(?:x\\s*)?(?=\\p{L})(.+
 // a vasilha não é o produto; já a caixa de som, o saco de lixo e a caixa de bombom são
 const VASILHA_DE = /^(?:caix(?:inh)?as?|cxs?|pacot(?:inh)?es?|pcts?|lat(?:inh)?as?|garraf(?:inh)?as?|pot(?:inh)?es?|vidr(?:inh)?os?|sac(?:o|inho|ola)s?|saquinhos?|bandej(?:inh)?as?|cartelas?|pentes?|ma[cç]os?|cabe[cç]as?|cachos?|tubos?|frascos?|rolos?|unidades?|unids?|uns?)\.?\s+(?:de|d[ao]s?|com)\s+(?!(?:som|lixo|vidro|pl[aá]stico|papel[aã]o|ferramentas?|presente|areia|gordura|luz|descarga|correio|bombo[mn]s?|chocolates?|\d)\b)/i;
 const NO_FIM = /^(.*\p{L}.*?)[\s:(–-]+(?:x\s*(\d{1,2})|(\d{1,2})\s*(?:x|pacotes?|pcts?|caixas?|cxs?|latas?|garrafas?|potes?|sacos?|bandejas?|ma[cç]os?))\)?$/iu;
+const medida = (n, un) => `${String(n).replace('.', ',')} ${/^(?:k|q)/i.test(un) ? 'kg' : /^g/i.test(un) ? 'g' : /^ml/i.test(un) ? 'ml' : 'L'}`;
 function doMercado(partes) {
   return partes.map((p) => {
     let nome = p, quantidade = 1, tamanho = null;
