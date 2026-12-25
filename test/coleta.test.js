@@ -194,6 +194,14 @@ test('outra tentativa no mesmo dia só pede o que faltou', async () => {
   }
 });
 
+test('a seção há mais tempo sem leitura vem primeiro; os preços abrem o dia e as conferências fecham', () => {
+  const t = (chave, tipo = 'lista', dados = {}) => ({ chave, tipo, dados });
+  const lista = [t('a'), t('codigos', 'codigos'), t('b'), t('c'), t('d'), t('e'), t('precos', 'precos')];
+  const vezes = new Map([['precos', '2026-12-24 feita'], ['codigos', '2026-12-01'], ['a', '2026-12-24 feita'], ['b', '2026-12-23 feita'], ['c', '2026-12-24'], ['e', '2026-12-24 feita']]);
+  assert.deepEqual(ordenarTarefas(lista, vezes).map((x) => x.chave), ['precos', 'd', 'b', 'c', 'a', 'e', 'codigos'],
+    'nunca lida, lida ontem, recusada hoje, lidas hoje (na ordem do site)');
+});
+
 test('rotina do PC: espera a loja ocupada sem voltar a insistir na que deu erro', async () => {
   const chamadas = [];
   const respostas = [
