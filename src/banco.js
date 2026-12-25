@@ -8,7 +8,8 @@
 //   fontes   -> um mercado dentro de uma praça, apontando para a loja escolhida
 //   produtos -> o produto em si (unificado por código de barras entre mercados)
 //   itens    -> o produto como aparece no catálogo de um mercado
-//   precos   -> períodos em que preço e oferta ficaram iguais (a linha do tempo)
+//   precos   -> períodos em que preço e oferta ficaram iguais (a linha do tempo); os antigos se guardam em
+//               src/historico.js, e é de `historico` que se lê o passado inteiro
 //   vereditos-> a leitura de hoje de cada item (oferta de verdade, preço de sempre...)
 //
 // O resto do código fala com o banco por `db.prepare(sql).all/get/run(...)`, como no SQLite que veio
