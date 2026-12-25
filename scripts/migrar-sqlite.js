@@ -30,7 +30,8 @@ for (const tabela of TABELAS) {
   const periodo = (l) => `${l.fonte_id} ${l.item_id} ${l.desde}`;
   const jaTem = new Set(tabela === 'precos' ? (await db.prepare('SELECT fonte_id, item_id, desde FROM historico').all()).map(periodo) : []);
   for (let offset = 0; offset < total; offset += porVez) {
-    const linhas = ler.all(porVez, offset);
+    const linhas = ler.all(porVez, offset).filter((l) => !jaTem.has(periodo(l)));
+    if (!linhas.length) continue;
     const valores = [];
     const grupos = linhas.map((l) => `(${colunas.map((c) => { valores.push(l[c]); return '?'; }).join(', ')})`);
     const r = await db.prepare(`INSERT INTO ${tabela} (${colunas.join(', ')}) VALUES ${grupos.join(', ')} ON CONFLICT DO NOTHING`).run(...valores);
