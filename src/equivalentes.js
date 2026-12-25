@@ -28,5 +28,6 @@ const SINONIMOS = [
   [/\blava roupas?\b/g, 'sabao'],
   [/\balimento (?:umido |seco |completo )*(?:para|p) (?=caes|cao|cachorros?|gatos?)/g, 'racao '],
   [/\bgomas?(?: de)? mascar\b/g, 'chiclete'],
+  [/\b(?:coloracao|tonalizante)\b/g, 'tintura'],
 ];
 
