@@ -307,6 +307,9 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   const foiADedo = (i) => Boolean(i.fixo) && !i.trocado;
   const escolhidosADedo = () => itensDoCarrinho().filter(foiADedo);
 
+  /** A pessoa trocou por este produto ou mandou manter: ele fica até ela mudar, mesmo com o carrinho montado de novo. */
+  const fixar = (l, p) => { l.it = { ...l.it, trocado: l.it.trocado ?? !l.it.fixo, fixo: { fonte: p.fonte, item: p.item, nome: p.nome } }; };
+
   // ---------- lendo (a IA entende o pedido) ----------
 
   async function entender(texto) {
