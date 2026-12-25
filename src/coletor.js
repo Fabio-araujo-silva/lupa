@@ -254,6 +254,8 @@ export function criarColetor(db) {
         return;
       }
       if (u.ate >= dia) await q.encolhe.run(somaDias(dia, -1), fonteId, itemId, u.desde);
+      // a etiqueta mudou enquanto o produto estava fora da lista: naqueles dias o preço era o mesmo
+      else if (mesmoPreco && lacuna > 1 && lacuna <= LACUNA_MAX) await q.ateVespera.run(somaDias(dia, -1), fonteId, itemId, u.desde);
     } else if (u) {
       return; // já existe período mais novo que este dia (só acontece ao importar histórico)
     }
