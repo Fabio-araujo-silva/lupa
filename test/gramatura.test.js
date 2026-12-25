@@ -27,6 +27,7 @@ test('"leve X pague Y" vale o que vai na embalagem', () => {
 
 test('peso impossível é erro de digitação do site', () => {
   assert.deepEqual(g('Lombo Frimesa Congelado Temperado 1 500kg'), [1500, 'g']);
+  assert.deepEqual(g('Tempero Select Colorofico 1050KG'), [1050, 'g']);
 });
 
 test('"Total 5 L\'Oréal" não são 5 litros', () => {
