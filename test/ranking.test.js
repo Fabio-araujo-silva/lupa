@@ -162,6 +162,7 @@ test('em pó, magra e com pouco carboidrato', async () => {
   assert.doesNotMatch(de('proteína com menos gordura'), /Mussarela|Coxa/);
   assert.match(de('proteína com menos gordura'), /Filé de Peito/);
   assert.doesNotMatch(de('proteína low carb'), /Feijão|Lentilha|Arroz/);
+  assert.match(de('proteína low carb'), /Ovos|Filé de Peito/);
 });
 
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
