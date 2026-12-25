@@ -611,6 +611,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       if (!refazendo) s.feito = { modo: s.pedido?.modo, resumo: s.pedido?.resumo, texto: s.texto };
       if (r.mudancas) etapaChat(r);
       else etapaCarrinho();
+      return true;
     } catch (e) {
       if (minha !== serie) return;
       aviso(e.message);
