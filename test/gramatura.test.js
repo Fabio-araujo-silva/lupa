@@ -110,6 +110,7 @@ test('o tamanho de sempre: da medida mais comum, sem a miniatura', () => {
   const kg = (v) => ({ v, u: 'kg' }), cafes = [kg(0.5), kg(0.5), kg(0.25), kg(0.5), kg(1), { v: 10, u: 'un' }];
   const comum = faixaComum(cafes);
   assert.deepEqual([kg(0.25), kg(0.5), kg(1), kg(3)].map(comum), [true, true, true, false]);
+  assert.equal(comum({ v: 10, u: 'un' }), true, 'a cápsula é contada, e não pesada: não se sabe');
 });
 
 test('"Ovo Caipira c/10" são dez ovos', () => {
