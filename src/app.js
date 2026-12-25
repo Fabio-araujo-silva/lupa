@@ -264,7 +264,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const simples = () => interpretarSimples(ind, crit?.texto || texto);
     let interp = resp?.modo === 'ia' ? resp : simples();
     if (interp.ordenar === 'nutriente') {
-      const r = await porNutriente(ind, { nutriente: interp.nutriente, comidas: comidasDaIA(interp.grupos), mercado, ate }, interp.entendi);
+      const r = await porNutriente(ind, { nutriente: interp.nutriente, comidas: comidasDaIA(interp.grupos), mercado, ate, promocao: crit?.promocao }, interp.entendi);
       if (r) return responder(r.lista);
       if (!interp.grupos.length) interp = { ...simples(), modo: 'ia', entendi: interp.entendi };
     }
