@@ -115,7 +115,9 @@ export function extrairGramatura(nome) {
   const cento = !x && escolha.un !== 'un' && escolha.valor <= 10 && !/\b(?:comp|comprimidos?|caps?|capsulas?)\b/.test(texto) && cands.find((c) => c.un === 'un' && c.valor >= 100 && c.valor <= 1000);
   if (cento) return { valor: escolha.valor, un: escolha.un, qtd: cento.valor, total: escolha.valor * cento.valor, confianca: 'alta' };
   if (escolha.un === 'un') {
-    return { valor: escolha.valor, un: 'un', qtd: 1, total: escolha.valor, confianca: 'media' };
+    // "Toalha Umedecida 4x60 un"; já "Pano 48 x 70 un" é a medida, e "Prato 50x 10 un", a caixa do atacado
+    const total = x && x[1] <= 12 && Number(x[2]) === escolha.valor ? escolha.valor * Number(x[1]) : escolha.valor;
+    return { valor: escolha.valor, un: 'un', qtd: 1, total, confianca: 'media' };
   }
   const varios = qtd > 1 ? qtd : cands.find((c) => c.un === 'un' && c.valor > 1 && c.valor <= 60)?.valor ?? 1;
   const deles = PESO_DE_UM.find(([re]) => re.test(texto));
