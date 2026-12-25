@@ -232,7 +232,7 @@ async function motorPglite(pasta) {
     exec: (sql) => db.exec(sql),
     esquema: (sql) => db.exec(sql),
     transacao: (fn) => db.transaction((tx) => fn({ consultar: async (sql, args) => adaptar(await tx.query(sql, args)) })),
-    fechar: () => db.close(),
+    fechar: () => db.close().finally(() => trava?.close()),
   };
 }
 
