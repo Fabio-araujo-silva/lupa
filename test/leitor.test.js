@@ -188,3 +188,25 @@ test('imagem lisa, chuvisco, letras e pano listrado dão null', () => {
 
 // ---------- os quadros seguidos ----------
 
+const quadros = (leitura, codigos) => codigos.map((codigo) => leitura.ver(codigo && { codigo }));
+
+test('criarLeitura só entrega quando dois quadros concordam', () => {
+  assert.deepEqual(quadros(criarLeitura(), [null, CAFE, null, CAFE, CAFE]), [null, null, null, CAFE, CAFE]);
+  assert.deepEqual(quadros(criarLeitura({ precisa: 3 }), [CAFE, CAFE, CAFE]), [null, null, CAFE]);
+});
+
+test('criarLeitura: um quadro ruim não apaga o que já se viu, só pede mais um', () => {
+  assert.deepEqual(quadros(criarLeitura(), [CAFE, BALA, CAFE, CAFE]), [null, null, null, CAFE]);
+});
+
+test('criarLeitura: um código errado repetido por acaso não passa na frente', () => {
+  assert.deepEqual(quadros(criarLeitura(), [CAFE, BALA, BALA, CAFE, CAFE]), [null, null, null, null, null]);
+});
+
+test('criarLeitura: trocar de produto sem limpar demora, mas troca; limpar() recomeça na hora', () => {
+  const leitura = criarLeitura();
+  quadros(leitura, [CAFE, CAFE]);
+  assert.deepEqual(quadros(leitura, [BALA, BALA, BALA, BALA]), [null, null, null, BALA]);
+  leitura.limpar();
+  assert.deepEqual(quadros(leitura, [CAFE, CAFE]), [null, CAFE]);
+});
