@@ -110,6 +110,27 @@ test('o que não se lê igual depois fica onde está, e não segura os outros', 
   assert.equal((await soltos()).length, 102);
 });
 
+test('se guardar estragasse qualquer coisa, a conferência perceberia e ficaria tudo como estava', async () => {
+  const outro = await abrirBanco(':memory:');
+  try {
+    const inserir = outro.prepare(`INSERT INTO precos (fonte_id, item_id, desde, ate, preco, preco_de, anunciada, selo, preco_atacado, qtd_atacado, disponivel, obs, origem)
+      VALUES (1, ?, ?, ?, 10, 12, 1, 'Leve 3', 9, 3, 0, 2, 'otimizador')`);
+    for (const l of [[1, '2024-03-01', '2024-03-05'], [1, '2025-03-01', '2025-03-05'], [2, '2025-04-01', '2025-04-05']]) await inserir.run(...l);
+    const antes = await lerTudo(1, outro);
+    const danos = { desde: 'ARRAY[(NEW.desde)[1] + 1]', dias: 'ARRAY[(NEW.dias)[1] + 1]', preco: 'ARRAY[(NEW.preco)[1] + 1]', ...Object.fromEntries(['preco_de', 'marcas', 'faltas', 'selo', 'preco_atacado', 'qtd_atacado', 'origem'].map((c) => [c, 'NULL'])) };
+    for (const [coluna, dano] of Object.entries(danos)) {
+      await outro.exec(`CREATE OR REPLACE FUNCTION estragar() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.ano = 2024 THEN NEW.${coluna} := ${dano}; END IF; RETURN NEW; END $$;
+        CREATE OR REPLACE TRIGGER estraga BEFORE INSERT ON precos_antigos FOR EACH ROW EXECUTE FUNCTION estragar();`);
+      await assert.rejects(guardarAntigos(outro, 1, '2026-12-24'), /item 1: guardar mudaria o que se lê/, coluna);
+      assert.deepEqual(await lerTudo(1, outro), antes, coluna);
+    }
+    assert.deepEqual(await outro.prepare('SELECT DISTINCT item_id FROM precos').all(), [{ item_id: 1 }], 'o outro produto foi guardado');
+    await outro.exec('DROP TRIGGER estraga ON precos_antigos');
+    assert.equal(await guardarAntigos(outro, 1, '2026-12-24'), 1);
+    assert.deepEqual(await lerTudo(1, outro), antes);
+  } finally { await outro.fechar(); }
+});
+
 test('a oferta é julgada igual, esteja o passado onde estiver; e a ficha mostra a vida toda do produto', async () => {
   const f = fontes.tenda, hoje = '2026-12-24';
   const dias = [['2024-05-01', 20], ['2025-03-10', 22], ['2026-01-05', 24], ['2026-06-20', 26], ['2026-11-01', 26]];
