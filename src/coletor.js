@@ -153,6 +153,7 @@ export function criarColetor(db) {
     let id;
     if (existente) {
       id = existente.id;
+      if (existente.nome && existente.nome !== l.nome) await q.nomeAntigo.run(id, existente.nome, existente.visto_ultimo ?? dia);
       await q.atualizaItem.run(produtoId, ...campos, dia, id);
     } else {
       id = (await q.novoItem.get(produtoId, mercado, l.externo, ...campos, dia, dia)).id;
