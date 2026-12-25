@@ -141,6 +141,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
   const ETAPAS = { pedido: etapaPedido, onde: etapaOnde, perguntas: etapaPerguntas, achados: etapaAchados, carrinho: etapaCarrinho };
   function recuar() {
+    serie++; // o que ainda estiver chegando era da etapa que a pessoa deixou
     const refazer = ETAPAS[pilha.pop()] ?? etapaPedido;
     refazer({ empilhar: false, animar: false });
   }
