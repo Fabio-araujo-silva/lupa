@@ -48,4 +48,5 @@ test('do mesmo tamanho, mas com outra quantidade dentro: é outra compra', () =>
   assert.equal(outra(['Saco de Lixo Embalixo 50L 50 un', 7.98], ['Saco Lixo Preto 50L com 50', 9.98]), false);
   // o peso já é o de todos, ou o número não é de quantos vêm: o preço parecido desmente
   assert.equal(outra(['Biscoito Pit Stop 137g 6 Unidades', 5.49], ['Biscoito Pit Stop 137g', 5.29]), false);
+  assert.equal(outra(['Pão Integral com 5 cereais Wickbold 500g', 13.9], ['Pão Integral Wickbold 500g', 8.9]), false);
 });
