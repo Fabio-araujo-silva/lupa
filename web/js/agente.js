@@ -122,6 +122,9 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     }
     palco.append(nova);
     segurarCliques();
+    // quem usa leitor de tela ouve o que chegou: o foco vai para o título (a etapa que tem campo o leva para ele depois)
+    const titulo = nova.querySelector('.ag-h, .ag-total-caixa');
+    if (titulo) { titulo.tabIndex = -1; titulo.focus({ preventScroll: true }); }
     nova.scrollTop = rolagem;
     nova.animate([{ opacity: 0, transform: 'translateX(32px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.3,1.36,0.5,1)', delay: velha ? 90 : 0, fill: 'backwards' });
     voltar.hidden = !pilha.length || /lendo|caixa/.test(nome);
