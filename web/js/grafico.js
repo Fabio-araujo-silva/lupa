@@ -253,7 +253,7 @@ export function criarGrafico(dados) {
       const traco = (tipo, xa, ya, xb, yb) => { d[tipo] += `M${f1(xa)} ${f1(ya)}L${f1(xb)} ${f1(yb)}`; };
       let ant = null;
       let ponta = null;
-      for (const p of sr.periodos) {
+      for (const p of degraus(sr)) {
         if (p.b <= ini) continue;
         const a = Math.max(p.a, ini);
         const y = Y(p.preco);
