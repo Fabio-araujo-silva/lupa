@@ -203,3 +203,5 @@ function lugarDe(l, t) {
   const c = normalizar(l.c);
   return /\bautomotiv|\bcarros?\b/.test(c) ? ['carro'] : /^(?:bazar)?$/.test(c) ? [] : ['comum'];
 }
+const PAR = /\bshampoo\b.*\bcondicionador\b|\bcondicionador\b.*\bshampoo\b/;
+
