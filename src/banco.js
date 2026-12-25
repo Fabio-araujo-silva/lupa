@@ -22,6 +22,7 @@ import { ESQUEMA_HISTORICO } from './historico.js';
 
 const ESQUEMA = `
 CREATE TABLE IF NOT EXISTS meta (chave TEXT PRIMARY KEY, valor TEXT);
+-- quem é este banco: o número de um produto só vale dentro dele, e cada cópia em CSV (src/exportar.js) é de um banco só
 INSERT INTO meta (chave, valor) VALUES ('banco', gen_random_uuid()::text) ON CONFLICT (chave) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS lojas (
