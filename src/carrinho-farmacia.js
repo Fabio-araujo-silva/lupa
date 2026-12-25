@@ -33,7 +33,7 @@ const MEDIDA_DA_FORMA = { comprimido: 'un', efervescente: 'un', pastilha: 'un', 
 const naForma = (r, forma) => !forma || (r.forma ? formaDe(r) === forma : !r.un || !MEDIDA_DA_FORMA[forma] || MEDIDA_DA_FORMA[forma] === r.un);
 // a seringa e o diluente acompanham o remédio; o resto que vem depois do "+" é outra substância
 const ACOMPANHA = /^\W*(?:\d|seringas?|copos?|colher|diluente|canetas?|aplicador|agulhas?|dosador|refil|sistema)/;
-const associacao = (l) => (l.as ??= remedioDe(l).doses.length > 1 || l.nome.split('+').slice(1).some((p) => !ACOMPANHA.test(normalizar(p))));
+export const associacao = (l) => (l.as ??= remedioDe(l).doses.length > 1 || l.nome.split('+').slice(1).some((p) => !ACOMPANHA.test(normalizar(p))));
 const INFANTIL = /\b(?:infantil|pediatric[oa]|bebe|baby|criancas?|kids|junior)\b/;
 const SUFIXO = /\b(?:xr|sr|mr|retard|cr|od|er|lp|xl|hbs)\b/;
 const FRALDA = /\bfraldas?\b/;
