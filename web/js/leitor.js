@@ -53,3 +53,21 @@ function desenhar(barras, borrao) {
   return v.map((x) => (x - media) / norma);
 }
 
+/** Dígito do lado esquerdo, medido entre bordas de mesma cor: a tinta só mexe nas bordas de dentro. */
+function desenharDigito([a, b, c], tinta, borrao) {
+  return desenhar([[-1.5, 0], [a - tinta, a + b], [a + b + c - tinta, 7], [8.7, 10]], borrao);
+}
+
+const MODELOS = BORROES.map((borrao) => TINTAS.map((tinta) => {
+  const l = LARGURAS.map((t) => [...t].map(Number));
+  const digitos = [...l, ...l.map((t) => [...t].reverse())].map((t) => desenharDigito(t, tinta, borrao));
+  const inicio = desenhar([[3 - tinta, 4], [5 - tinta, 6], [7.6 - tinta, 9.4]], borrao);
+  const meio = desenhar([[-1, 1], [2 - tinta, 3], [4 - tinta, 5], [6 - tinta, 8]], borrao);
+  return {
+    // os 20 em fila num vetor só, que se percorre mais depressa
+    digitos: Float64Array.from(digitos.flatMap((d) => [...d])),
+    // cada guarda medida a partir do dígito encostado nela: a do começo, a do meio dos dois lados e a do fim
+    guardas: [inicio, meio, meio.slice().reverse(), inicio.slice().reverse()],
+  };
+}));
+
