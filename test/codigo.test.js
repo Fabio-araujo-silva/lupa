@@ -20,3 +20,9 @@ test('na tela, o código sai como está na embalagem', () => {
   assert.equal(comoImpresso('17896036000806'), '17896036000806', 'o da caixa');
 });
 
+test('o último dígito confere os outros, em qualquer tamanho', () => {
+  for (const c of ['7891000100103', '78914940', '70330728509', '070330728509', '17896036000806']) assert.ok(digitoCerto(c), c);
+  assert.ok(!digitoCerto('7891000100104'), 'último dígito errado');
+  assert.ok(!digitoCerto('7891000100130'), 'dois dígitos trocados de lugar');
+});
+
