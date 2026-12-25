@@ -69,6 +69,7 @@ test('a proteína de uma comida', () => {
     'suplemento mais barato por proteína': 'proteina: suplementos',
     'proteína do leite em pó': 'proteina: leite+po', 'proteína do pão de forma': 'proteina: pao+forma', 'proteína do ovo caipira': 'proteina: ovo+caipira',
     'proteina do arroz': 'proteina: arroz', 'proteína da soja mais barata': 'proteina: soja',
+    'proteína do ovo de galinha': 'proteina: ovo', 'proteína dos amendoins': 'proteina: amendoim', 'proteína da clara do ovo': 'proteina: clara+ovo', 'proteína do filé de tilápia': 'proteina: file+tilapia',
   });
 });
 
