@@ -101,3 +101,15 @@ test('lê em pé, de cabeça para baixo e inclinado', () => {
   }
 });
 
+test('diz onde leu: as pontas da linha, da primeira à última barra', () => {
+  const { x0, y0, x1, y1 } = ler(barras(CAFE), { modulo: 4 });
+  assert.ok(Math.abs(x0 - 130) < 4 && Math.abs(x1 - 510) < 4, `${x0} a ${x1}`);
+  assert.ok(Math.abs(y0 - y1) < 8 && Math.abs(y0 - 180) < 80, `${y0} e ${y1}`);
+  const virado = ler(barras(CAFE), { modulo: 4, angulo: 180 });
+  assert.ok(virado.x0 > virado.x1, 'de cabeça para baixo a leitura começa pela direita');
+});
+
+test('lê de longe, com a barra mais fina de 1,7 ponto', () => {
+  assert.equal(codigoLido(CAFE, { modulo: 1.7, angulo: 5 }), CAFE);
+});
+
