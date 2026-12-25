@@ -194,3 +194,19 @@ function letras(l) {
 const mesmaDose = (a, b) => setorDe(b.c, 'farmacia') !== 'medicamentos' && remedioDe(a).cruas.join() === remedioDe(b).cruas.join() && letras(a) === letras(b)
   && !outraComposicao(composicao(a.nome), composicao(b.nome));
 
+/** Os que uma pessoa aceitaria no lugar de `linha`, em qualquer loja e a qualquer preço. */
+function mesmoTipo(indice, linha) {
+  if (FORMULA.test(linha.n)) return [];
+  const { importa, marca } = lerNome(indice, linha), setor = setorDe(linha.c, indice.tipo);
+  const outraMarcaServe = dizOSabor(linha), fralda = tamanhoDaFralda(linha), peca = setor === 'casa' || setor === 'outros';
+  // do mesmo fabricante, outra marca é outra linha; a Nissei não diz o fabricante, e aí vale o que está no nome
+  const outroFabricante = (l) => (l.m || linha.m ? l.m !== linha.m : !marca.split(' ').some((w) => w && lerNome(indice, l).marca.split(' ').includes(w)));
+  const serve = (l) => !FORMULA.test(l.n)
+    && (lerNome(indice, l).marca === marca || (outraMarcaServe && outroFabricante(l)))
+    && fralda !== '?' && tamanhoDaFralda(l) === fralda
+    && (!peca || numeros(l) === numeros(linha))
+    && cabeOMesmo(linha, l) && !outroFrio(indice, linha, l)
+    && (indice.tipo !== 'farmacia' || mesmaDose(linha, l));
+  return [...equivalentes(indice, linha, null, porNome(indice).get(importa) ?? []).values()].flat().filter(serve);
+}
+
