@@ -99,8 +99,8 @@ function lerIndice(indice, leiaMe) {
  */
 export async function exportar(db, pasta, { hoje = hojeSP() } = {}) {
   fs.mkdirSync(pasta, { recursive: true });
-  const onde = (nome) => path.join(pasta, nome), indice = onde('resumo.json');
-  const antes = fs.existsSync(indice) ? JSON.parse(fs.readFileSync(indice, 'utf8')) : {};
+  const onde = (nome) => path.join(pasta, nome), indice = onde('resumo.json'), leiaMe = onde('LEIA-ME.txt');
+  const antes = lerIndice(indice, leiaMe), banco = await lerMeta(db, 'banco');
   const novos = {};
   for (const [nome, a] of Object.entries(ARQUIVOS)) novos[`${nome}.csv.gz`] = { linhas: await escrever(onde(`${nome}.csv.gz`), a.colunas, paginas(db, a)), em: hoje };
 
