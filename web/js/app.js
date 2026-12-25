@@ -513,7 +513,7 @@ async function carregar() {
   const serie = ++st.serie;
   cancelar?.abort();
   cancelar = new AbortController();
-  st.carregando = false;
+  Object.assign(st, { carregando: false, falhou: false });
   form.classList.toggle('pensando', Boolean(st.q));
   lista.classList.add('trocando');
   try {
