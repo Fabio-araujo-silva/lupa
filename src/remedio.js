@@ -249,6 +249,8 @@ export function lerVariantes(nome) {
     // "diclofenaco sódico" e "diclofenaco de sódio" são o mesmo sal
     sal: todos(SAL).map((s) => s.replace(/[ao]$/, '').replace(/^(sodi|potassi)$/, '$1c')),
     insulina: acaoDaInsulina(t),
+    // as gotas costumam ser bem mais fortes, e o nome do xarope nem sempre diz que a dose é "em 5 ml"
+    liquido: todos(/\b(gotas?|xarope)\b/g).map((w) => w.replace(/^gotas$/, 'gota')),
     tam: VESTE.test(t) ? todos(TAMANHOS) : [],
     fps: todos(FPS),
     ...formulaInfantil(t),
