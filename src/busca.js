@@ -202,6 +202,8 @@ function pontosDoTermo(l, termo, toks, tipo) {
   if (toks.length > 1 && toks.every((t) => temPedaco(l.n, t))) return 0.7;
   return 0;
 }
+// "protetor solar com cor" acha também o corporal, mas depois: de palavra tão curta, o começo diz pouco
+const COMECO = 0.6;
 
 /**
  * O termo só aparece no nome dentro da marca? Então não diz o que o produto é:
