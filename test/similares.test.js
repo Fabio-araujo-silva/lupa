@@ -251,3 +251,19 @@ test('o sal que muda o remédio não se troca', () => {
   farmacia.troca(remedio('Losartana Potássica'), 'Losartana 50mg 30 Comprimidos', 'Losartana Potássica 50mg Genérico EMS 30 Comprimidos');
 });
 
+test('o creme ginecológico não serve na pele, mesmo quando só os aplicadores ou a prateleira dizem que é', () => {
+  const pele = 'Vodol Nitrato de Miconazol 20mg/g Creme Dermatológico 28g';
+  farmacia.naoTroca(remedio('Nitrato de Miconazol'), pele, 'Nitrato de Miconazol 20mg/g Genérico Prati 80g Creme + 14 Aplicadores');
+  const r = achar('farmacia', remedio('Nitrato de Miconazol'), [pele, 20], ['Nitrato de Miconazol 20mg/g Creme 40g', 10, { c: 'Medicamentos > Ginecológico' }]);
+  assert.deepEqual(r.aqui, []);
+  farmacia.troca(remedio('Nitrato de Miconazol'), pele, 'Nitrato de Miconazol 20mg/g Genérico Cimed 28g Creme');
+});
+
+test('o comprimido com gosto não é o de engolir, nem o solúvel, nem o xarope sem açúcar, o comum', () => {
+  farmacia.naoTroca(remedio('Cloridrato de Ondansetrona'), 'Listo Cloridrato de Ondansetrona 8mg Morango 10 Comprimidos',
+    'Cloridrato de Ondansetrona 8mg Genérico EMS 10 Comprimidos');
+  farmacia.naoTroca(remedio('Cloridrato de Ambroxol'), 'Cloridrato de Ambroxol 6mg/ml Genérico EMS Xarope Sem Açúcar 120ml',
+    'Cloridrato de Ambroxol 6mg/ml Genérico Cimed Xarope 120ml');
+  farmacia.naoTroca(remedio('Diclofenaco'), 'Cataflam Diclofenaco Potássico 50mg 20 Drágeas', 'Cataflam Diclofenaco Potássico 50mg 20 Comprimidos Solúveis');
+});
+
