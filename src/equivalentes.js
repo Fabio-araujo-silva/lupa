@@ -163,3 +163,7 @@ const DE_TRIGO = /\b(?:macarrao|massa|pao|biscoito|bolo|torrada|farinha|cerveja|
 const RESTRICAO = { gluten: DE_TRIGO, lactose: /./, alcool: /^enxaguante\b/ };
 const perdeARestricao = (fixa, l) => Object.keys(RESTRICAO).some((x) => nomeDe(fixa).includes(`sem${x}`) && !nomeDe(l).includes(`sem${x}`) && RESTRICAO[x].test(nomeDe(fixa)));
 
+// ---------- 3. o detalhe que faz dele outra compra ----------
+
+const todos = (re, t) => [...new Set([...t.matchAll(re)].map((m) => m[1]))];
+
