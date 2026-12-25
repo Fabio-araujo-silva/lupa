@@ -27,5 +27,6 @@ test('o tipo do produto não muda', () => {
   naoServe('Garrafa Plástica SanRemo', 'Luva Plástica Descartável 100 un', { c });
   naoServe('Pneu Dunlop Aro 14', 'Limpa Pneu Luxcar 500ml', { c });
   naoServe('Ducha Fame Evidence 127v', 'Resistência Hydra Minha Ducha', { c });
+  naoServe('Pudim Dr. Oetker Baunilha 50g', 'Essência de Baunilha Dr. Oetker 30ml', { marca: 'Dr. Oetker' });
 });
 
