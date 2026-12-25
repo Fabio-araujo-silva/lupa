@@ -378,4 +378,6 @@ const naoTroca = async (categoria, meu, dela) => assert.equal(await naOutra(cate
 test('tintura: o número e a cor são a compra', async () => {
   const c = 'Cabelos > Tinturas';
   await naoTroca(c, 'Tintura Biocolor Mini Kit Creme 5.0 Castanho Claro', 'Tintura Biocolor Mini Kit Creme 7.3 Louro Leve');
+  await naoTroca(c, 'Tintura Koleston Louro Médio', 'Tintura Koleston Castanho Médio');
+  await troca(c, 'Tintura Biocolor Mini Kit 5.0 Castanho Claro', 'Tintura Biocolor Mini Kit 50 Castanho Claro');
 });
