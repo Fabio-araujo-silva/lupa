@@ -648,11 +648,11 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
   /** Quanto o pedido da tela sairia inteiro em cada mercado: a conta acompanha a quantidade e o que saiu. */
   const emCada = () => (s.resp?.porMercado || []).map(({ mercado, precos }) => {
-    const r = { mercado, total: 0, faltam: 0, outroTamanho: 0 };
+    const r = { mercado, total: 0, faltam: 0, outroTamanho: 0, outraMarca: 0 };
     for (const l of s.linhas) {
-      const [preco, outro] = precos[l.id] ?? [];
+      const [preco, tamanho, marca] = precos[l.id] ?? [];
       if (preco === undefined) r.faltam++;
-      else { r.total += preco * l.qtd; r.outroTamanho += outro; }
+      else { r.total += preco * l.qtd; r.outroTamanho += tamanho; r.outraMarca += marca; }
     }
     return r;
   });
