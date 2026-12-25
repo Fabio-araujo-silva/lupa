@@ -191,3 +191,9 @@ export function faixaComum(tamanhos) {
   const c = tamanhoComum(tamanhos, 1 / 2);
   return (t) => !c || t?.u !== c.u || (t.v >= c.v / FOLGA && t.v <= c.v * FOLGA);
 }
+
+/** (tamanho) => é uma miniatura perto do que se costuma levar? A gigante não atrapalha: já perde no preço. */
+export function miniaturaEntre(tamanhos) {
+  const c = tamanhoComum(tamanhos, 1 / 3);
+  return (t) => c !== null && t?.u === c.u && t.v < c.v / FOLGA;
+}
