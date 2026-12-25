@@ -21,6 +21,9 @@ const TODA = 'todos'; // no endereço e na busca: a cidade toda, mesmo que a fra
 const st = {
   dados: null,            // /api/estado
   mercado: '', grupo: '', setor: '', cidade: '', ordem: 'melhores', q: '',
+  // a loja também pode vir na frase ("arroz no Tenda"): vale quando ela acabou de ser escrita (`nova`) ou ninguém
+  // mexeu no filtro; `toda` = a pessoa clicou em "Toda a cidade", e aí é a cidade toda mesmo
+  nova: false, toda: false,
   pagina: 0, temMais: false, total: 0, carregando: false, serie: 0,
   busca: null,            // última resposta de /api/busca
   ritmo: null,            // cartões largos da lista de ofertas: quantos passaram desde o último (vale entre páginas)
