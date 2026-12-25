@@ -52,6 +52,10 @@ const ARQUIVOS = {
     so: 'e.item_id IN (SELECT item_id FROM embalagens GROUP BY item_id HAVING COUNT(*) > 1)', // o de quem nunca mudou está em produtos
   },
   pesos: { colunas: { item: valor('k.item_id'), desde: valor('k.desde'), kg: numero('k.kg') }, de: 'pesos k', chave: 'k.item_id', ordem: 'k.item_id, k.desde' },
+  leituras: {
+    colunas: { loja: valor('c.fonte_id'), dia: valor('c.dia'), resultado: valor('c.status'), produtos: valor('c.produtos') },
+    de: 'coletas c', chave: 'c.id', ordem: 'c.id',
+  },
 };
 
 /** O arquivo em páginas: { linhas, n }. */
