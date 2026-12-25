@@ -190,6 +190,21 @@ function doProduto(indice, item, base) {
   return { ...ref, termos: [comoTermo(ref.comercial || ref.substancia || nome)], parecidos: ref.substancia && doses?.length ? [comoTermo(ref.substancia)] : [] };
 }
 
+/**
+ * O produto que saiu do catálogo, de que só resta o nome. O setor é o de quem tem o nome mais parecido, porque a fralda
+ * que sumiu não segue as regras de remédio; no empate, ou sem ninguém parecido, vale a mais rígida.
+ */
+function soONomeDele(indice, nome) {
+  const n = normalizar(nome);
+  const ws = [...new Set(n.split(' '))].filter((w) => w.length > 2 && !/^\d/.test(w));
+  let c = 'medicamentos', melhor = Math.min(2, ws.length) - 1;
+  for (const l of indice.linhas) {
+    const k = ws.reduce((s, w) => s + l.n.includes(w), 0);
+    if (k > melhor || (k === melhor && estrito(l) && setor({ c }) !== 'medicamentos')) { melhor = k; c = l.c; }
+  }
+  return { nome, n, c, p: null, disp: 0 };
+}
+
 // "insulina nph" não está escrito em lugar nenhum: as humanas se chamam Humulin, Novolin e Insunorm, e a ação é a letra do nome
 const HUMANAS = ['insulina humana', 'humulin', 'novolin', 'insunorm'];
 const DOSE_SOLTA = /^(.*\p{L}.*?\s)(\d+(?:[.,]\d+)?)$/u;
