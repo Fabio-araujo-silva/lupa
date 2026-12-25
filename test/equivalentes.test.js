@@ -126,5 +126,6 @@ test('o detalhe que faz dele outra compra', () => {
   naoServe('Sandália Havaianas Top 37/38', 'Chinelo Havaianas Top 41/42', { c: 'casa', marca: 'Havaianas' });
   naoServe('Milho Verde Quero Lata 170g', 'Milho de Pipoca Campo Belo 400g');
   naoServe('Filtro de Papel Brigitta 102 30 un', 'Filtro de Papel Brigitta 103 30 un', { c: 'casa', marca: 'Brigitta' });
+  naoServe('Esponja Multiuso Ypê 4 un', 'Esponja de Aço Bombril 8 un', { c: 'limpeza' });
 });
 
