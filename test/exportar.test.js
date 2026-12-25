@@ -33,3 +33,27 @@ after(async () => { await db.fechar(); fs.rmSync(raiz, { recursive: true }); });
 const pasta = (nome) => path.join(raiz, nome);
 const ler = (nome, arquivo) => gunzipSync(fs.readFileSync(path.join(pasta(nome), arquivo))).toString('utf8').trimEnd().split('\n');
 
+test('cada tabela vira um CSV que se abre sozinho', async () => {
+  await guardarAntigos(db, tenda.id, '2027-01-03'); // parte já está no formato compacto: na cópia não se nota
+  await exportar(db, pasta('a'), { hoje: '2027-01-04' });
+  assert.deepEqual(fs.readdirSync(pasta('a')).sort(), [
+    'LEIA-ME.txt', 'lojas.csv.gz', 'nomes.csv.gz', 'pesos.csv.gz', 'precos-2026.csv.gz', 'precos-2027.csv.gz', 'produtos.csv.gz', 'resumo.json', 'tamanhos.csv.gz',
+  ]);
+  const [t, r] = [tenda.id, rosario.id];
+  assert.deepEqual(ler('a', 'precos-2026.csv.gz'), [
+    'loja,item,desde,ate,preco,preco_de,anunciada,selo,preco_atacado,qtd_atacado,disponivel,dias_vistos,kg',
+    `${t},1,2026-03-01,2026-03-02,27.9,,0,,,,1,2,`,
+    `${t},2,2026-03-01,2026-03-02,39.9,,0,,,,1,2,0.4`,
+  ]);
+  assert.deepEqual(ler('a', 'precos-2027.csv.gz').slice(1), [
+    `${t},1,2026-12-30,2027-01-03,31.555,35,1,"Leve 3, pague 2",29,3,1,2,`,
+    `${r},3,2027-01-03,2027-01-03,4.5,,0,,,,0,1,`,
+  ]);
+  const [cabecalho, arroz, queijo] = ler('a', 'produtos.csv.gz');
+  assert.equal(cabecalho, 'item,mercado,codigo_no_site,codigo_de_barras,produto,nome,marca,categoria,tamanho,unidade,visto_primeiro,visto_ultimo');
+  assert.match(arroz, /^1,tenda,"1",0789600000001,\d+,"Arroz Agulhinha Camil 5kg",,"Mercearia > Grãos",5000,g,2026-03-01,2027-01-03$/);
+  assert.match(queijo, /"Queijo ""Minas"", Fresco Kg"/);
+  assert.deepEqual(ler('a', 'nomes.csv.gz').slice(1), ['1,"Arroz Camil 5kg",2026-03-02']);
+  assert.equal(ler('a', 'lojas.csv.gz').length, 8);
+});
+
