@@ -62,3 +62,7 @@ function nomeDe(l) {
   return (l.nd = n.replace(/\s+/g, ' ').trim());
 }
 
+// ---------- 1. o tipo ----------
+
+const LIGA = /^(?:d[aeo]s?|em|para|por|tipo|e|p)$/;
+const PARA = /^(?:com|c|sabor|sabores|recheio|sem\w*)$/; // daqui em diante é o que vai dentro
