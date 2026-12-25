@@ -31,6 +31,7 @@ function arrumarMarca(m) {
 }
 
 const perto = (a, b) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) < MESMO);
+const mesmoPeso = (a, b) => Math.abs(a - b) < MESMO_PESO;
 
 /** O que a loja disse de um produto, do jeito que se guarda. Nulo é o que ela não disse desta vez. */
 function lerRegistro(tipo, r) {
