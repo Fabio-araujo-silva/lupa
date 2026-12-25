@@ -217,3 +217,51 @@ function tirarPerfil({ cinza, largura, altura }, m, v) {
 
 const alisar = (p) => p.map((v, i) => (i < 2 || i > p.length - 3 ? v : (p[i - 2] + p[i + 2] + 2 * (p[i - 1] + p[i + 1]) + 3 * v) / 9));
 
+/** Onde o perfil troca de claro para escuro (sinal -1) e de volta (+1), com fração de ponto. */
+function acharBordas(p) {
+  const n = p.length, blocos = Math.ceil(n / 16);
+  const menor = new Float64Array(blocos).fill(Infinity), maior = new Float64Array(blocos).fill(-Infinity);
+  for (let i = 0; i < n; i++) {
+    const b = i >> 4;
+    if (p[i] < menor[b]) menor[b] = p[i];
+    if (p[i] > maior[b]) maior[b] = p[i];
+  }
+  // o que conta como borda depende do contraste ali perto: na sombra as barras são mais apagadas
+  const folga = new Float64Array(blocos), tudo = Math.max(...maior) - Math.min(...menor);
+  for (let b = 0; b < blocos; b++) {
+    let lo = Infinity, hi = -Infinity;
+    for (let k = Math.max(0, b - 3); k <= Math.min(blocos - 1, b + 3); k++) {
+      lo = Math.min(lo, menor[k]);
+      hi = Math.max(hi, maior[k]);
+    }
+    folga[b] = Math.max(0.045 * tudo, 1.5 * TIRAS, 0.16 * (hi - lo));
+  }
+  const xs = [], sinais = [], extremos = [];
+  let topo = 0, fundo = 0, subindo = 0;
+  const cruzar = (a, b, sinal) => {
+    const nivel = (p[a] + p[b]) / 2;
+    let i = a;
+    while (i < b && (p[i + 1] - nivel) * sinal < 0) i++;
+    xs.push(i + (nivel - p[i]) / (p[i + 1] - p[i]));
+    sinais.push(sinal);
+    extremos.push([a, b]);
+  };
+  for (let i = 1; i < n; i++) {
+    const f = folga[i >> 4];
+    if (subindo >= 0 && p[i] > p[topo]) topo = i;
+    if (subindo <= 0 && p[i] < p[fundo]) fundo = i;
+    if (subindo >= 0 && p[topo] - p[i] > f) {
+      if (subindo) cruzar(fundo, topo, 1);
+      subindo = -1;
+      fundo = i;
+    } else if (subindo <= 0 && p[i] - p[fundo] > f) {
+      if (subindo || fundo > topo) cruzar(topo, fundo, -1);
+      subindo = 1;
+      topo = i;
+    }
+  }
+  if (subindo > 0) cruzar(fundo, topo, 1);
+  if (subindo < 0) cruzar(topo, fundo, -1);
+  return { xs, sinais, extremos };
+}
+
