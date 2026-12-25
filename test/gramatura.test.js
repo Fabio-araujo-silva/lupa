@@ -65,6 +65,7 @@ test('sabonete, cerveja e hambúrguer: o peso é o de cada um, e o pacote traz v
   assert.deepEqual(g('Cerveja Império 350ml Lata Com 15 Unidades'), [5250, 'ml']);
   assert.deepEqual(g('Hambúrguer Misto Congelado Texas Burguer Seara 56g 36 Unidades'), [2016, 'g']);
   assert.deepEqual(g('Hamburguer Brasa Burguers 56g Picanha'), [56, 'g']);
+  assert.deepEqual(g('Kit Desodorante Antitranspirante Feminino Rexona Bamboo 72h 2 Unidades 150ml'), [300, 'ml']);
 });
 
 test('"Ovo Caipira c/10" são dez ovos', () => {
