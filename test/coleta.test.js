@@ -138,7 +138,7 @@ test('site que recusa um pedido atrás do outro: para por hoje e guarda o que fi
     const coleta = criarColeta(db);
     const r = await coleta.trabalhar({ prazo: Date.now() + 120_000, so: ['rosario'] });
     assert.deepEqual(r, { falta: false, lojas: { rosario: 'parcial' } });
-    assert.equal([...new Set(pedidas)].join(''), 'abcdef', 'b recusada sozinha não para nada; d, e, f seguidas param a loja antes de g');
+    assert.equal(pedidas.join(''), 'abbbcdddef', 'b recusada sozinha não para nada; d, e, f seguidas param a loja antes de g (e só a primeira tem três chances)');
     const { id } = await db.prepare("SELECT id FROM fontes WHERE mercado = 'rosario'").get();
     const t = Object.fromEntries((await db.prepare("SELECT nome, estado, tentativas, detalhe FROM tarefas WHERE fonte_id = ? AND tipo = 'lista'").all(id)).map((x) => [x.nome, x]));
     assert.deepEqual([t.c.estado, t.c.detalhe], ['feita', 'uma página falhou'], 'o motivo do erro fica anotado');
