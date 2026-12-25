@@ -328,6 +328,7 @@ test('o que saiu do catálogo: a dose vem do nome inteiro, e a fralda não segue
   const g = sumiu('Glucovance Cloridrato De Metformina 500mg + Glibenclamida 5mg 30 Comprimidos Revestidos', 'glucovance');
   assert.equal(g.escolha, 'Glucovance 500Mg+5Mg 30Comprimidos');
   assert.equal(g.nissei, null, 'cortado em 60 letras, o nome perdia o "mg" do 5 e valia a de 2,5');
+  assert.equal(sumiu('Fralda Huggies Máxima Proteção G 70 Unidades', 'fralda huggies').drogariasp, 'Fralda Huggies Máxima Proteção G 66 Unidades');
 });
 
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
