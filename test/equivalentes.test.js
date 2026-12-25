@@ -116,5 +116,6 @@ test('o detalhe que faz dele outra compra', () => {
   naoServe('Tintura Koleston Louro Médio 70', 'Tintura Koleston 4.0 Castanho Médio', { ...h, marca: 'Koleston' });
   naoServe('Tintura Koleston Vermelho 7744', 'Tintura Koleston Cereja 6646', { ...h, marca: 'Koleston' });
   serve('Tintura Koleston Louro Médio 70', 'Coloração Koleston 7.0 Louro Médio', { ...h, marca: 'Koleston' });
+  naoServe('Vinho Português Periquita Rosé 750ml', 'Vinho Português Periquita Tinto 750ml', { c: 'bebidas', marca: 'Periquita' });
 });
 
