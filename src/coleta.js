@@ -14,7 +14,7 @@ import { MERCADOS } from './mercados/index.js';
 import { criarColetor } from './coletor.js';
 import { fontesAtivas, pracaAtual } from './pracas.js';
 import { lerMeta } from './banco.js';
-import { hojeSP, horaSP } from './tempo.js';
+import { diffDias, hojeSP, horaSP } from './tempo.js';
 import { recusou } from './http.js';
 
 const MAX_TENTATIVAS = 3;      // falhas seguidas antes de desistir de uma tarefa
