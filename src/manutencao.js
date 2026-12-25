@@ -48,7 +48,8 @@ export async function reprocessarGramaturas(db) {
     // some só a linha que não conta mudança nenhuma, e o nome que estava nela fica em `nomes`
     await guardando(db);
     await db.prepare(`INSERT INTO nomes (item_id, nome, ate) SELECT e.item_id, e.nome, MAX(e.dia) FROM embalagens e JOIN itens i ON i.id = e.item_id
-      WHERE e.nome <> i.nome GROUP BY e.item_id, e.nome ON CONFLICT (item_id, nome) DO UPDATE SET ate = GREATEST(nomes.ate, excluded.ate)`).run();
+      WHERE e.nome <> i.nome AND NOT EXISTS (SELECT 1 FROM nomes n WHERE n.item_id = e.item_id AND n.nome = e.nome) GROUP BY e.item_id, e.nome
+      ON CONFLICT DO NOTHING`).run();
     const saem = [], relidas = [];
     let anterior = null; // última linha mantida do mesmo produto
     for (const e of embs) {
