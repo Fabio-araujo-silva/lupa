@@ -1,6 +1,6 @@
 // Lupa: o cartão de um produto na lista e as peças que a ficha reaproveita.
 
-import { h, s, icone, brl, brlFino, valor, num1, pct, pctDesconto, nomeMercado, noMercado, doMercado, maiuscula, ICONE_GRUPO } from './util.js';
+import { h, s, icone, brl, brlFino, valor, num1, pct, pctDesconto, nomeMercado, nomeCurto, noMercado, doMercado, maiuscula, ICONE_GRUPO } from './util.js';
 
 /** Carimbo do veredito: sempre ícone + texto (a cor nunca vai sozinha). */
 export function carimbo(c, { grande = false } = {}) {
@@ -213,7 +213,7 @@ export function criarCartao(c, largura = 1, { noCarrinho = null } = {}) {
   const historia = largo && c.serie?.length && c.janela - c.serie[0][0] >= 2 ? miniGrafico(c) : null;
   const n = c.nutri;
   return h('article', { class: `cartao${largo ? ' largo' : ''}${c.disponivel ? '' : ' indisponivel'}`, 'data-id': c.id },
-    h('div', { class: 'foto' }, img, pilulaDesconto(c), selo(c, false), h('span', { class: 'onde', title: nomeMercado(c.mercado) }, h('i', { class: 'ponto', 'data-mercado': c.mercado }), nomeMercado(c.mercado)),
+    h('div', { class: 'foto' }, img, pilulaDesconto(c), selo(c, false), h('span', { class: 'onde', title: nomeMercado(c.mercado) }, h('i', { class: 'ponto', 'data-mercado': c.mercado }), nomeCurto(c.mercado)),
       noCarrinho != null && c.disponivel ? botaoMais(c, noCarrinho) : null),
     h('div', { class: 'info' },
       largo ? selo(c, true) : null,
