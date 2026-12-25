@@ -119,6 +119,7 @@ const GUARDAR = `WITH saem AS (
     DELETE FROM precos WHERE fonte_id = ?1 AND item_id = ANY(?2::int[]) AND ate < ?3 RETURNING *
   ), novos AS (
     SELECT item_id, left(ate, 4)::int AS ano, desde::date - make_date(left(ate, 4)::int, 1, 1) AS desde, ate::date - desde::date AS dias, round(preco::numeric * 10000)::bigint AS preco,
+      round(preco_de::numeric * 10000)::bigint AS preco_de, COALESCE(anunciada, 0) + 2 - 2 * COALESCE(disponivel, 1) AS marcas,
     FROM saem
   ), todos AS (
     SELECT * FROM novos
