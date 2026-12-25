@@ -292,20 +292,37 @@ export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAd
     );
   }
 
-  async function abrir(fonte, item, previa) {
+  /** @param {{em?:string, volta?:boolean}} [o] em: a loja em que a pessoa está (ou OUTRA); volta: há outro produto por baixo deste */
+  async function abrir(fonte, item, previa, { em: loja = '', volta = false } = {}) {
     pedido?.abort();
     pedido = new AbortController();
-    const chave = `${fonte}-${item}`;
+    const chave = `${fonte}-${item}-${loja}`;
+    const { signal } = pedido;
     atual = chave;
-    if (!dlg.open) {
+    em = loja;
+    $('#ficha-voltar').hidden = !volta;
+    corpo.classList.remove('trocando');
+    // outro produto lido: o anterior sai logo da tela, para ninguém ler o preço dele achando que é o deste
+    if (!dlg.open || (em && previa)) {
+      grafico?.destruir();
+      grafico = null;
       esqueleto(previa);
+      pintarBarra();
+      corpo.scrollTop = 0;
+    } else corpo.classList.add('trocando');
+    if (!dlg.open) {
       dlg.showModal();
       document.documentElement.classList.add('com-ficha');
-    } else corpo.classList.add('trocando');
+    }
+    const similares = em ? api.similares({ fonte, item, em }, signal).catch(() => null) : null;
     try {
-      const p = await api.produto(fonte, item, pedido.signal);
+      const p = await api.produto({ fonte, item, todas: em ? 1 : '' }, signal);
       p.nutri = previa?.nutri; // veio da lista da proteína mais barata: a conta continua à vista
-      if (atual === chave) montar(p);
+      if (atual !== chave) return;
+      if (!em) { montar(p); return; }
+      const pintar = montarNaLoja(p);
+      const r = await similares;
+      if (atual === chave) pintar(r);
     } catch (e) {
       if (e.name === 'AbortError' || atual !== chave) return;
       corpo.classList.remove('trocando');
