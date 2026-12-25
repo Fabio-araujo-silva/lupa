@@ -139,6 +139,8 @@ test('preço máximo: só o que cabe; se nada cabe, a lista vem inteira e a resp
   assert.equal(ate.grupos[0].titulo, 'Proteína mais barata da cidade, até R$ 7');
   assert.ok(ate.grupos.every((g) => g.itens.every((x) => x.l.preco <= 7)));
   assert.equal(ate.semTeto, false);
+  const nada = pelaFrase('proteína até 1 real');
+  assert.deepEqual([nada.semTeto, nada.grupos[0].titulo], [true, 'Proteína mais barata da cidade']);
 });
 
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
