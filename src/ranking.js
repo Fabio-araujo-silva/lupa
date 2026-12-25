@@ -40,6 +40,8 @@ const anunciaSem = (n, w) => new RegExp(`\\b(?:sem|zero|livre de) (?:adicao de )
 const temPalavra = (texto, w) => (w.length > 3 ? contemPrefixo(texto, w) : contemFrase(texto, w)); // "pé" não é "peito"
 
 const CORTE = /^(?:file|filezinho|posta|peca|pedaco|bife)$/;
+// em "leite de vaca" e "macarrão com ovos" pede-se leite e macarrão, e não o que há nas prateleiras de carne e de ovo
+const NOMES = new Set(ALIMENTOS.map((a) => palavrasDaComida(a.nome)[0]).filter((w) => !CORTE.test(w)));
 
 /**
  * O produto é o que o termo diz? As palavras podem estar no nome dele ou no da comida (a "Mussarela Fatiada" é queijo),
