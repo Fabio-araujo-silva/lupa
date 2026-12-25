@@ -4,7 +4,8 @@ import { extrairGramatura, precoUnitario } from '../src/gramatura.js';
 import { PERTO, distanciaTamanho, lerTamanho, outraConta, tamanhoDe } from '../src/tamanho.js';
 import { normalizar } from '../src/texto.js';
 
-const l = (preco, unit, un) => ({ preco, unit, un });
+const l = (preco, unit, un) => ({ n: '', preco, unit, un });
+const produto = (nome, preco) => { const u = precoUnitario(preco, extrairGramatura(nome)); return { n: normalizar(nome), preco, unit: u?.valor ?? null, un: u?.un ?? null }; };
 const perto = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} x ${b}`);
 
 test('o tamanho escrito, de qualquer jeito', () => {
