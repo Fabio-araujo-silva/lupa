@@ -65,5 +65,6 @@ test('palavra que não diz nada sozinha pede a seguinte', () => {
   naoServe('Mousse Nestlé Suflair 500g', 'Mousse de Maracujá Batavo 400g', { marca: 'Nestlé' });
   naoServe('Suplemento Alimentar Max Creatina 150g', 'Suplemento Alimentar Nutren Senior 370g', { marca: 'Max' });
   serve('Suplemento Alimentar Max Creatina 150g', 'Suplemento Alimentar Integralmedica Creatina 300g', { marca: 'Max' });
+  serve('Barra de Cereal Sabor Banana e Mel Kobber 20g', 'Barra de Cereais Nutry Chocolate 22g');
 });
 
