@@ -9,7 +9,7 @@ import { MERCADOS, doTipo, tipoDe } from './mercados/index.js';
 import { transacao } from './banco.js';
 import { normalizar, normalizarCategoria, setorDe } from './texto.js';
 import { leitorDe, tamanhoPorPeso } from './gramatura.js';
-import { avaliar, mudancaDeEmbalagem, substituicoes } from './veredito.js';
+import { avaliar, mudancaDeEmbalagem, substituicoes, TROCA } from './veredito.js';
 import { paraJulgar } from './falta.js';
 import { cruzarMercados } from './cidade.js';
 import { diaNum, somaDias } from './tempo.js';
