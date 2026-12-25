@@ -155,6 +155,19 @@ test('site que recusa um pedido atrás do outro: para por hoje e guarda o que fi
   }
 });
 
+test('rotina do PC: espera a loja ocupada sem voltar a insistir na que deu erro', async () => {
+  const chamadas = [];
+  const respostas = [
+    { falta: true, lojas: { a: 'ocupada', b: 'erro: site fora do ar', c: 'ok' } },
+    { falta: true, lojas: { a: 'continua' } },
+    { falta: false, lojas: { a: 'parcial' } },
+  ];
+  const quando = [];
+  const coleta = { coletor: {}, trabalhar: async ({ so }) => { chamadas.push(so); quando.push(performance.now()); return respostas[chamadas.length - 1]; } };
+  const r = await criarRotina(null, { coleta, ocupada: 60 }).coletarAgora();
+  assert.deepEqual(chamadas, [null, ['a'], ['a']]);
+});
+
 test('loja que aceita a conexão e não responde não segura as outras', async () => {
   const tenda = MERCADOS.tenda.modulo;
   let soltar;
