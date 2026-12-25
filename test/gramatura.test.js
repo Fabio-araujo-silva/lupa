@@ -49,6 +49,10 @@ test('o peso da bandeja ou da caixa não é multiplicado pelas unidades', () => 
   assert.deepEqual(g('Iogurte Grego 4x90g Pack'), [360, 'g']);
 });
 
+test('caixa de sachês, com cem ou mais', () => {
+  assert.deepEqual(g('Ketchup Tradicional Ekma 168x7g'), [1176, 'g']);
+});
+
 test('sem medida no nome: confiança baixa e sem preço por quilo', () => {
   const r = extrairGramatura('Abacaxi Pérola');
   assert.equal(r.confianca, 'baixa');
