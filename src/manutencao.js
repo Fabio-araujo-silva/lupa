@@ -118,7 +118,16 @@ export const VERSAO_CRUZAMENTO = '1';
 
 /** Deixa o banco no formato que esta versão espera. Chamado logo depois de abrir; não faz nada se já está em dia. */
 export async function manterBanco(db) {
-  const feito = { gramaturas: 0, cruzados: 0 };
+  const feito = { codigos: 0, gramaturas: 0, cruzados: 0 };
+  if ((await lerMeta(db, 'codigos_versao')) !== VERSAO_CODIGOS) {
+    const itens = await juntarCodigos(db);
+    feito.codigos = itens.length;
+    await gravarMeta(db, 'codigos_versao', VERSAO_CODIGOS);
+    if (itens.length) {
+      for (const p of await db.prepare('SELECT slug FROM pracas').all()) await cruzarMercados(db, p.slug, { itens });
+      for (const f of await db.prepare('SELECT id FROM fontes').all()) await avisar(db, f.id); // o catálogo guardado diz de que produto é cada item
+    }
+  }
   if ((await lerMeta(db, 'gramatura_versao')) !== VERSAO_GRAMATURA) {
     feito.gramaturas = await reprocessarGramaturas(db);
     await gravarMeta(db, 'gramatura_versao', VERSAO_GRAMATURA);
