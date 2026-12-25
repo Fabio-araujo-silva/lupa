@@ -41,5 +41,6 @@ test('o ingrediente não é o produto, nem o sabor é o tipo', () => {
   naoServe('Chocolate Bel Moranguete 450g', 'Biscoito Bauducco Chocolate 335g');
   naoServe('Molho para Hambúrguer Big Bob 200g', 'Hambúrguer Misto Sabor Picanha 180g');
   naoServe('Licor Espanhol 43 Horchata 700ml', 'Vinho Espanhol Tinto Seco 750ml', { c: 'bebidas' });
+  serve('Suco Soja Ades Uva 1L', 'Bebida de Soja Ades Uva 1L', { c: 'bebidas', marca: 'Ades' });
 });
 
