@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lerTamanho, montarCarrinho, repetirCarrinho, soComoIngrediente, limparItens } from '../src/carrinho.js';
+import { lerTamanho, montarCarrinho, preparar, repetirCarrinho, soComoIngrediente, limparItens } from '../src/carrinho.js';
+import { pedidoSimples } from '../src/pedido-simples.js';
 import { normalizar } from '../src/texto.js';
 
 let n = 0;
@@ -185,6 +186,19 @@ test('escolhido a dedo que saiu de linha não fica no carrinho', () => {
   ind.linhas[0].disp = 0;
   const itens = limparItens([{ id: 'd', titulo: 'Detergente Ypê Coco 500ml', termos: ['detergente'], fixo: { fonte: ind.linhas[0].fonte, item: ind.linhas[0].item } }]);
   assert.equal(nomeDe(ind, montarCarrinho(ind, itens, { modo: 'qualquer', mercados: MERCADOS }).linhas[0]), 'Detergente Ypê Neutro 500ml');
+});
+
+const doTamanho = (mercado, nome, preco, v, un, extra = {}) => linha(mercado, nome, preco, { unit: preco / v, un, ...extra });
+
+test('tamanho pedido à parte do nome (é assim que a IA devolve) vem antes do preço', () => {
+  const arroz = [{ id: 'a', titulo: 'Arroz', quantidade: 1, tamanho: '5kg', termos: ['arroz'], evitar: [], parecidos: [] }];
+  // vinte pacotes de 1 kg baratos não podem esconder o de 5 kg
+  const ind = indice([
+    ...Array.from({ length: 20 }, (_, k) => doTamanho('savegnago', `Arroz Marca${k} 1kg`, 4 + k / 100, 1, 'kg')),
+    doTamanho('savegnago', 'Arroz Camil 5kg', 27, 5, 'kg'), doTamanho('atacadao', 'Arroz Solito 5kg', 25, 5, 'kg'), doTamanho('tenda', 'Arroz Select 1kg', 3, 1, 'kg'),
+  ]);
+  const r = montarCarrinho(ind, arroz, { modo: 'qualquer', mercados: MERCADOS });
+  assert.equal(nomeDe(ind, r.linhas[0]), 'Arroz Solito 5kg');
 });
 
 test('limpa o que chega da tela', () => {
