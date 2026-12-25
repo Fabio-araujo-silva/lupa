@@ -424,9 +424,9 @@ export function segmentado(el, aoEscolher) {
   }
 
   function marcar(b, { silencioso = false, animar = true } = {}) {
-    if (!b) return;
     const mudou = b !== atual;
     atual = b;
+    el.toggleAttribute('data-nenhum', !b);
     for (const x of botoes) {
       x.setAttribute('aria-checked', String(x === b));
       x.tabIndex = x === b ? 0 : -1;
