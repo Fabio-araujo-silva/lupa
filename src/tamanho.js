@@ -19,5 +19,6 @@ export function lerTamanho(texto) {
   if (/^g/.test(u)) return { v: n / 1000, u: 'kg' };
   if (u === 'ml') return { v: n / 1000, u: 'L' };
   if (/^l/.test(u)) return { v: n, u: 'L' };
+  return { v: n, u: 'un' };
 }
 
