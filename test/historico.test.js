@@ -69,3 +69,20 @@ async function escreverAnos(fonteId, itemId, inicio, dias, semente) {
   }
   return linhas.length;
 }
+
+test('guardar o que é antigo não muda o que se lê, e ocupa uma linha por ano', async () => {
+  const f = fontes.atacadao.id, inicio = '2024-01-10', hoje = '2026-12-24';
+  let quantos = 0;
+  for (let i = 0; i < 8; i++) quantos += await escreverAnos(f, 9000 + i, inicio, 1078, 77 + i);
+  const antes = await lerTudo(f);
+  assert.equal(antes.length, quantos);
+  assert.equal(await guardarAntigos(db, f, hoje, { porVez: 5 }), 5, 'vai aos poucos');
+  assert.deepEqual(await lerTudo(f), antes);
+  assert.equal(await guardarAntigos(db, f, hoje, { porVez: 5 }), 3);
+  assert.equal(await guardarAntigos(db, f, hoje, { porVez: 5 }), 0);
+  assert.deepEqual(await lerTudo(f), antes);
+  const ficou = await db.prepare('SELECT COUNT(*) AS n, MIN(ate) AS ate FROM precos WHERE fonte_id = ?').get(f);
+  assert.ok(ficou.ate >= somaDias(hoje, -RECENTE) && ficou.n < quantos / 5, `ficaram ${ficou.n} de ${quantos}`);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos_antigos WHERE fonte_id = ?').get(f)).n, 24, '8 produtos em 3 anos');
+});
+
