@@ -47,3 +47,10 @@ test('a medida: "1kg de arroz" é um pacote de 1 kg, e "meio quilo", o de 500 g'
   });
 });
 
+test('ovos: "30 ovos" é uma cartela de 30, e "2 dúzias", duas de 12', () => {
+  confere({
+    '30 ovos': '1x ovos [30 un]', '2 dúzias de ovos': '2x ovos [12 un]', 'meia dúzia de ovos': '1x ovos [6 un]', 'uma dúzia de ovos': '1x ovos [12 un]',
+    'cartela de 30 ovos': '1x ovos [30 un]', 'uma dúzia de bananas': '12x bananas', '2 ovos': '2x ovos',
+  });
+});
+
