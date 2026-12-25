@@ -21,6 +21,27 @@ function passoBonito(bruto) {
   return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * base;
 }
 
+/** O preço médio de cada mês, e o de hoje. O que estava em falta não conta: ali o site pode inventar o preço. */
+function porMes(periodos, hoje) {
+  const meses = [];
+  for (const p of periodos) {
+    if (p.disponivel === false) continue;
+    const ate = Math.min(p.b, hoje);
+    for (let d = p.a; d < ate;) {
+      const [ano, mes] = numDia(d).split('-').map(Number);
+      const a = Date.UTC(ano, mes - 1, 1) / 86400000, b = Date.UTC(ano, mes, 1) / 86400000;
+      if (meses.at(-1)?.a !== a) meses.push({ a, b: Math.min(b, hoje), soma: 0, dias: 0 });
+      const m = meses.at(-1), n = Math.min(b, ate) - d;
+      m.soma += n * p.preco;
+      m.dias += n;
+      m.preco = m.soma / m.dias;
+      d += n;
+    }
+  }
+  const ultimo = periodos.at(-1);
+  return ultimo.b > hoje ? [...meses, { ...ultimo, a: hoje }] : meses;
+}
+
 /**
  * @param dados { mercados:[{mercado, mercadoNome, atual, periodos}], hoje, ref, preco, precoDe, emOferta, diasHist, demo,
  *                marcos:[{dia, texto}] (acontecimentos marcados no eixo do tempo, como a embalagem que encolheu) }
