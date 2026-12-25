@@ -34,5 +34,6 @@ const SINONIMOS = [
   [/\bdesodorante sanitario\b/g, 'desodorizador sanitario'], [/\bantitranspirante\b|\bdeo\b/g, 'desodorante'],
   [/\b(?:limpa|multiuso|desengordurante|saponaceo)\b/g, 'limpador'],
   [/\bbebida (?:com|mista de|mista|a base de) suco\b/g, 'suco'],
+  [/\bcafe em capsulas?\b|\bcapsulas? (?:de |com )?(?=cafe\b)/g, 'cafe capsula '],
 ];
 
