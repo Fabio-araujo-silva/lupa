@@ -2,6 +2,7 @@
 // (ou é barata o bastante para rodar sempre) e não depende de rede.
 
 import { lerMeta, gravarMeta, transacao } from './banco.js';
+import { guardando } from './historico.js';
 import { leitorDe, tamanhoPorPeso } from './gramatura.js';
 import { cruzarMercados } from './cidade.js';
 import { tipoDe } from './mercados/index.js';
