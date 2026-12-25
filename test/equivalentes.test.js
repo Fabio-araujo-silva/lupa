@@ -68,3 +68,8 @@ test('palavra que não diz nada sozinha pede a seguinte', () => {
   serve('Barra de Cereal Sabor Banana e Mel Kobber 20g', 'Barra de Cereais Nutry Chocolate 22g');
 });
 
+test('de um kit, vale o que vem dentro', () => {
+  const h = { c: 'higiene' };
+  naoServe('Kit Desodorante Rexona 2 Unidades', 'Kit Pentes Marco Boni 2 Unidades', h);
+});
+
