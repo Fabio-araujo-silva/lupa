@@ -192,3 +192,5 @@ function corDaTintura(t) {
 
 // de adulto e de criança são compras diferentes, e só o de criança se anuncia
 const HIGIENE = /\b(?:shampoo|condicionador|dentifricio|enxaguante|sabonete|escovadental|hidratante|protetor|desodorante|desodorizador)\b/;
+// de beber, o que se vende por quilo é o pó
+const BEBIDA = /^(?:refresco|suco|nectar|bebida|cha|cafe|isotonico|energetico|achocolatado|leite(?! (?:condensado|fermentado)))\b/;
