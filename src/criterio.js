@@ -300,6 +300,14 @@ export function lerCriterio(consulta, tipo = 'mercado') {
   return naLoja || ate ? { ...pedido, ordenar: 'relevancia' } : null;
 }
 
+/** Só o produto, com as palavras da pessoa: "Quero pão francês mais barato, por favor" -> "pão francês". */
+export function soOProduto(texto, tipo = 'mercado') {
+  const fica = new Set(semMoldura(separar(texto, tipo).t).split(' '));
+  const limpa = (w) => lida(normalizar(w).replace(/[.,%]+(?!\d)/g, ' ').trim(), tipo);
+  const ditas = String(texto).split(/\s+/).filter((w) => limpa(w).split(' ').some((x) => x && fica.has(x)));
+  return ditas.join(' ');
+}
+
 /** O texto é uma pergunta só, e não uma lista de compras? A vírgula de "…, por favor" ou de "…, sem carne" não faz lista. */
 export function umaPergunta(texto, tipo = 'mercado') {
   const continua = /^(?:d[aeo]s?|sem|com|que|por|n[ao]s?|em|ate|pra|para|mas|so|mais) /;
