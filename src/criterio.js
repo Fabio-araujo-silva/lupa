@@ -273,3 +273,10 @@ export function lerCriterio(consulta, tipo = 'mercado') {
   // "café no atacadão", "vinho até 30 reais": sem critério, mas só naquela loja ou até aquele preço
   return naLoja || ate ? { ...pedido, ordenar: 'relevancia' } : null;
 }
+
+/** O texto é uma pergunta só, e não uma lista de compras? A vírgula de "…, por favor" ou de "…, sem carne" não faz lista. */
+export function umaPergunta(texto, tipo = 'mercado') {
+  const continua = /^(?:d[aeo]s?|sem|com|que|por|n[ao]s?|em|ate|pra|para|mas|so|mais) /;
+  const partes = String(texto).split(/[\n;]+|,(?!\d)/).map((p) => ({ p: normalizar(p), ...separar(p, tipo) }));
+  return partes.filter(({ p, t, medido }, i) => !(i && continua.test(p)) && (medido || semMoldura(t))).length <= 1;
+}
