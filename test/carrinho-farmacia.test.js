@@ -276,6 +276,7 @@ test('creme, pomada e gel do mesmo remédio são compras diferentes', async () =
   // pediu o gel e só há creme e pomada na cidade: vai um deles, e a tela pede para conferir
   const gel = montar(ind, pedir('Candicort gel'));
   assert.ok(gel.escolha);
+  assert.equal(gel.confira, 'forma');
 });
 
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
