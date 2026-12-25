@@ -66,7 +66,7 @@ const lojaPedida = () => (st.dita ? '' : st.mercado || (st.toda ? TODA : ''));
 
 function endereco(extra = {}) {
   const p = new URLSearchParams();
-  const campos = { modo: tipoAtual() === 'mercado' ? '' : tipoAtual(), q: st.q, mercado: st.mercado || (st.toda ? TODA : ''), grupo: st.grupo, cidade: st.cidade, setor: st.q ? '' : st.setor, ordem: st.ordem === 'melhores' ? '' : st.ordem, ...extra };
+  const campos = { modo: tipoAtual() === 'mercado' ? '' : tipoAtual(), q: st.q, mercado: lojaPedida(), grupo: st.grupo, cidade: st.cidade, setor: st.q ? '' : st.setor, ordem: st.ordem === 'melhores' ? '' : st.ordem, ...extra };
   for (const [k, v] of Object.entries(campos)) if (v) p.set(k, v);
   const t = p.toString();
   return t ? `?${t}` : location.pathname;
