@@ -360,6 +360,13 @@ export function criarGrafico(dados) {
     for (const p of pontos) p.hidden = true;
   }
 
+  function vizinho(n) {
+    const base = diaAtivo ?? hoje;
+    if (!geo.resumido) return base + n;
+    const [ano, mes, dia] = numDia(base).split('-').map(Number);
+    return Date.UTC(ano, mes - 1 + n + (n < 0 && base === hoje && dia > 1 ? 1 : 0), 1) / 86400000;
+  }
+
   let pedido = 0;
   let ultimoX = 0;
   function aoMover(ev) {
