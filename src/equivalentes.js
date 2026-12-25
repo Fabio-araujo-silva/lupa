@@ -40,5 +40,6 @@ const SINONIMOS = [
   [/\bpe (?:de )?moleque\b/g, 'pedemoleque'], [/^alimento a base (?:de )?soja\b/g, 'bebida soja'], [/^alimento a base (?:de )?/g, ''], [/^lasanha (?=.*\b(?:ovos|semola|grano duro)\b)/g, 'massa lasanha '],
   [/^multi inseticida\b/g, 'inseticida multi'], [/\bla (?:de )?aco\b/g, 'esponja aco'], [/\bassadeiras?\b/g, 'forma'], [/\bchinelos?\b/g, 'sandalia'],
   [/^suplemento alimentar\b/g, 'suplemento'], [/^passata\b/g, 'molho passata'], [/^desinfetante (?=.*\bcloro\b)/g, 'cloro '],
+  [/\b(?:toalhas?|lencos?) umedecid[ao]s?\b/g, 'lenco umedecido'], [/\btoalhas? (?:de )?papel\b/g, 'papel toalha'],
 ];
 
