@@ -68,6 +68,10 @@ test('sabonete, cerveja e hambúrguer: o peso é o de cada um, e o pacote traz v
   assert.deepEqual(g('Kit Desodorante Antitranspirante Feminino Rexona Bamboo 72h 2 Unidades 150ml'), [300, 'ml']);
 });
 
+test('"leve 12 pague 11" são doze, escrito de qualquer jeito', () => {
+  assert.deepEqual(g('Papel Higiênico Personal Vip Folha dupla - 30m Leve 12 Pague 11 rolos'), [12, 'un']);
+});
+
 test('"Ovo Caipira c/10" são dez ovos', () => {
   assert.deepEqual(precoUnitario(12.9, extrairGramatura('Ovo Caipira Coag c/10')), { valor: 1.29, un: 'un' });
   assert.deepEqual(precoUnitario(15, extrairGramatura('Ovo Branco Mantiqueira Com 30 Médio PVC')), { valor: 0.5, un: 'un' });
