@@ -133,6 +133,16 @@ test('o peso 1 que a loja corrige depois: só converte se o preço guardado era 
   assert.deepEqual(await db.prepare('SELECT gram_total AS g FROM embalagens WHERE item_id = ?').all(await idDe(11)), [{ g: 400 }]);
 });
 
+test('mudar de peso muitas vezes não vai comendo o preço', async () => {
+  const nome = 'Linguiça Toscana Bandeja';
+  await coletor.gravarLote(fonte, [porPeso(13, nome, 21.95, 0.5)], '2025-01-10');
+  await coletor.gravarLote(fonte, [porPeso(13, nome, 21.95, 0.5)], '2026-03-01');
+  await guardarAntigos(db, fonte.id, '2026-11-01');
+  for (let k = 0; k < 20; k++) await coletor.gravarLote(fonte, [porPeso(13, nome, 29.9, k % 2 ? 0.5 : 0.487)], `2026-11-${String(k + 1).padStart(2, '0')}`);
+  for (const [dia, preco] of (await historia(13)).slice(0, 2)) assert.ok(Math.abs(preco - 10.97) < 0.0003, `${dia}: ${preco}`);
+  assert.equal((await precos(13)).length, 1, 'com o quilo parado em R$ 29,90, vinte pesos são um preço só');
+});
+
 test('o tamanho é o que a loja cobra, mesmo quando o nome diz outra coisa', async () => {
   await coletor.gravarLote(fonte, [porPeso(3, 'Coxão Mole Bovino Bandeja 1kg', 50, 0.5)], '2026-12-01');
   const tamanho = () => idDe(3).then((id) => db.prepare('SELECT gram_total AS total, gram_un AS un FROM itens WHERE id = ?').get(id));
