@@ -41,6 +41,7 @@ test('o peso da bandeja ou da caixa não é multiplicado pelas unidades', () => 
   assert.deepEqual(g('Biscoito BelVita Mel E Cacau Pack Econômico 225g com 9 Unidades de 25g'), [225, 'g']);
   assert.deepEqual(g('Leite Fermentado Activia 450g pack com 6 unidades'), [450, 'g']);
   assert.deepEqual(g('Café em Cápsulas LOr Espresso Sontuoso - Caixa com 10 Unidades (52g)'), [52, 'g']);
+  assert.deepEqual(g('Bombom Ferrero Rocher Caixa 4 Unidades - 50g'), [50, 'g']);
 });
 
 test('sem medida no nome: confiança baixa e sem preço por quilo', () => {
