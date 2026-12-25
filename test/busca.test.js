@@ -97,6 +97,7 @@ test('mercado: mussarela e muçarela são o mesmo queijo, e o nome inteiro abre 
     p('tenda', Q, 'Queijo Parmesão Ralado Président 50g', 5.49, 'Président'), p('tenda', 'Congelados > Pizzas', 'Pizza Mussarela Aurora 440g', 18.49, 'Aurora'), p('savegnago', 'Congelados > Pizzas', 'Pizza Seara Muçarela 220g', 15.9, 'Seara'),
   ]), 'mercado');
   for (const q of ['mussarela', 'muçarela', 'queijo mussarela']) assert.equal(achar(ind, q).filter((n) => /^Queijo Mu/.test(n)).length, 3, q);
+  assert.equal(achar(ind, 'Queijo Mussarela Fatiado Zero Lactose Président 130g')[0], 'Queijo Mussarela Fatiado Zero Lactose Président 130g');
 });
 
 test('mercado: salmão e carne seca são comida, por mais ração que haja com o nome', async () => {
