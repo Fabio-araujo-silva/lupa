@@ -80,10 +80,10 @@ const MEDIDA_SOLTA = `(?:(?:(?:1|100|1000|mil|um) ?)?(?:${PESO})|\\d+(?! ?(?:${P
 const SO_MEDIDA = new RegExp(`^${MEDIDA_SOLTA}(?: ${MEDIDA_SOLTA})*$`);
 
 /** Tira das pontas as palavras de moldura: "do peito de frango" -> "peito de frango". */
-function semMoldura(t) {
+export function semMoldura(t, moldura = MOLDURA) {
   const ws = t.split(' ').filter(Boolean);
-  while (ws.length && MOLDURA.has(ws[0])) ws.shift();
-  while (ws.length && MOLDURA.has(ws.at(-1))) ws.pop();
+  while (ws.length && moldura.has(ws[0])) ws.shift();
+  while (ws.length && moldura.has(ws.at(-1))) ws.pop();
   return ws.join(' ');
 }
 
