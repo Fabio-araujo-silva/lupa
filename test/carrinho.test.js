@@ -218,6 +218,7 @@ test('compra guardada antes de o escolhido ter nome: vale o nome que a compra gu
   const nome = (a) => preparar({ tipo: 'mercado' }, [it], [a])[0].fixo.nome;
   assert.equal(nome(antes), 'Macarrão Espaguete Renata 500g');
   assert.equal(nome({ ...antes, item: 5 }), 'Macarrão', 'a compra era de outro produto');
+  assert.equal(nome({ ...antes, nome: undefined }), 'Macarrão');
 });
 
 test('limpa o que chega da tela', () => {
