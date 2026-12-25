@@ -220,7 +220,7 @@ export function repetirCarrinho(indice, itens, anteriores, opcoes = {}) {
   // itens que estavam na compra de antes e já não estão na lista entram como sumidos só se a lista os trouxe
   base.total = r2(base.linhas.reduce((s, l) => s + l.subtotal, 0));
   // o que mais economiza primeiro
-  const peso = { 'mais-barato': 0, sumiu: 1, subiu: 2, oferta: 3, caiu: 4 };
+  const peso = { 'mais-barato': 0, sumiu: 1, 'outro-mercado': 2, subiu: 3, oferta: 4, caiu: 5 };
   mudancas.sort((x, y) => peso[x.tipo] - peso[y.tipo] || (y.economia || 0) - (x.economia || 0));
   return { ...base, mudancas };
 }
