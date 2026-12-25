@@ -99,3 +99,19 @@ const DIZ = [
   [/^(?:desodorante|antitranspirante)\b.*\b[3-6]\d ?ml\b/, 'rollon', /\b(?:aeros|spray|roll|creme|gel|stick|barra)/], // o aerossol tem 150
 ];
 
+/** Palavras que são marca: quase sempre estão no nome de quem fabrica ("nestle" no "Cereal Nescau Nestlé"). */
+function marcasDe(indice) {
+  if (indice.palavrasDeMarca) return indice.palavrasDeMarca;
+  const vistas = new Map();
+  for (const l of indice.linhas) {
+    if (!l.m) continue; // a Nissei não diz a marca de quase nada
+    const marca = new Set(l.m.split(' ').map(singular)); // a marca é "Johnsons Baby", e o nome diz "Johnson's"
+    for (const w of palavrasDe(l).map(singular)) {
+      const v = vistas.get(w) ?? vistas.set(w, { n: 0, dela: 0 }).get(w);
+      v.n++;
+      if (marca.has(w)) v.dela++;
+    }
+  }
+  return (indice.palavrasDeMarca = new Set([...vistas].filter(([, v]) => v.dela >= v.n * 0.6).map(([w]) => w)));
+}
+
