@@ -42,3 +42,7 @@ test('da unidade chega-se à caixa, e da caixa à unidade', () => {
   assert.equal(unidadeECaixas('070330728509')[0], '70330728509', 'na forma em que se guarda');
 });
 
+test('a loja só acha pelo jeito dela de escrever: pergunta-se por todos', () => {
+  assert.deepEqual(comoEscrevem('7891000100103'), ['7891000100103']);
+  assert.deepEqual(comoEscrevem('70330728509'), ['70330728509', '070330728509', '0070330728509']);
+});
