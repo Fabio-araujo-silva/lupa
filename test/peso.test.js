@@ -108,6 +108,10 @@ test('produto de unidade que a loja passa a cadastrar por quilo continua com a h
   await coletor.gravarLote(fonte, [porPeso(10, nome, 57.25, 0.4)], '2028-11-30');
   assert.deepEqual(await historia(10), [['2027-01-10', 18.9], ['2027-12-10', 19.9], ['2028-11-29', 22.9]]);
   assert.equal((await veredito(10)).codigo, 'normal');
+
+  // daí em diante é uma peça como as outras: muda de peso, a história acompanha
+  await coletor.gravarLote(fonte, [porPeso(10, nome, 57.25, 0.8)], '2028-12-01');
+  assert.deepEqual(await historia(10), [['2027-01-10', 37.8], ['2027-12-10', 39.8], ['2028-11-29', 45.8]]);
 });
 
 test('o tamanho é o que a loja cobra, mesmo quando o nome diz outra coisa', async () => {
