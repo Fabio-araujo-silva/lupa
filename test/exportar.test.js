@@ -57,3 +57,12 @@ test('cada tabela vira um CSV que se abre sozinho', async () => {
   assert.equal(ler('a', 'lojas.csv.gz').length, 8);
 });
 
+test('o ano que terminou não é pedido de novo ao banco; o de dezembro ainda pode mudar em janeiro', async () => {
+  const quando = async (hoje) => (await exportar(db, pasta('b'), { hoje }))['precos-2026.csv.gz'].em;
+  assert.equal(await quando('2027-01-04'), '2027-01-04');
+  assert.equal(await quando('2027-02-01'), '2027-02-01', 'a de janeiro não vale para sempre');
+  assert.equal(await quando('2027-06-01'), '2027-02-01', 'a de fevereiro vale');
+  fs.rmSync(path.join(pasta('b'), 'precos-2026.csv.gz'));
+  assert.equal(await quando('2027-06-02'), '2027-06-02', 'quem apagou o arquivo ganha outro');
+});
+
