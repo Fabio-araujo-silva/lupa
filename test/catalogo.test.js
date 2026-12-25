@@ -67,3 +67,12 @@ test('duas buscas ao mesmo tempo pedem o catálogo uma vez só', async () => {
   assert.deepEqual(pedidas, MERCADOS);
 });
 
+test('a instância que acorda acha o catálogo no cofre, sem pedir nada ao banco', async () => {
+  const c = cofre();
+  const [ind] = await lendo(() => criarCatalogo(db, c).indice('mercado'));
+  await guardou(c, 4);
+  const [outra, pedidas] = await lendo(() => criarCatalogo(db, c).indice('mercado'));
+  assert.deepEqual(pedidas, []);
+  assert.deepEqual(outra.linhas, ind.linhas);
+});
+
