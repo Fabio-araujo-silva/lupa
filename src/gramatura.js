@@ -11,6 +11,10 @@ const MEDIDA =
   /(\d+(?:[.,]\d+)?)\s*(kg|kilo|quilo|kgs|g|gr|grs|gramas?|mg|l|lt|lts|litros?|ml|un|und|unid|unidades?|caps?|capsulas?|comp|comprimidos?|rolos?|folhas?|saches?)\b/gi;
 // nestes o peso do nome já é o da bandeja ou da caixa: "Activia 450g pack com 6 unidades"
 const PESO_DO_TODO = /\b(?:iogurtes?|leites? fermentados?|bombo(?:m|ns)|capsulas?)\b/;
+// e nestes, até este tamanho e esta quantidade, é o de cada um: "Sabonete Dove 8 Unidades 90g", "Cerveja Império 350ml com 15"
+const PESO_DE_UM = [
+  [/^(?:kit |pack )?(?:sabonetes?|creme dental|gel dental|desodorantes?|hamburguer|sabao)\b(?!.*\blencos?\b)/, 200, 60],
+];
 
 function numeroBr(s) {
   s = s.trim();
