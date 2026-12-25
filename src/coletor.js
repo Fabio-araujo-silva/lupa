@@ -128,6 +128,7 @@ export function criarColetor(db) {
     if (antes && Math.abs(antes - kg) < MESMO_PESO) return;
     await q.guardaPeso.run(itemId, dia, kg);
     await q.precosPeloPeso.run(kg / (antes ?? 1), itemId);
+    await q.antigosPeloPeso.run(kg / (antes ?? 1), itemId);
     await q.embalagensPeloPeso.run(gramas, itemId);
   }
 
