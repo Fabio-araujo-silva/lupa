@@ -68,6 +68,9 @@ const MOLDURA = new Set(`a o as os um uma uns umas de da do das dos em no na nos
   item itens produto produtos coisa coisas alimento alimentos comida comidas opcao opcoes marca marcas tipo tipos cada todo todos
   toda todas mais maior maiores melhor melhores preco precos valor valores ranking top so sozinho sozinhos ordem`.split(/\s+/));
 
+// "café da manhã com muita proteína", "compras ricas em proteína": quer o carrinho pronto, e não a lista de proteínas
+const CARRINHO = /\b(?:listas? (?:de|do|da|para o|pro) (?:compras?|mercado|supermercado|feira)|compras|carrinho|cestas?|cardapios?|dietas?|receitas?|refeic(?:ao|oes)|marmitas?|cafe da manha|almocos?|jantar(?:es)?|jantas?|lanches?|ceias?|churrascos?)\b.* (?:prot|fibra|carbo|calor|kcal)/;
+export const pedeCarrinho = (texto) => CARRINHO.test(normalizar(texto));
 // é para uma hora do dia: a lista é a mesma, mas a IA, se estiver ligada, sabe o que combina
 const OCASIAO = /\b(?:cafe da manha|(?:pre|pos) treino|lanches?|almocos?|almocar|jantar(?:es)?|jantas?|ceias?|marmitas?)\b/;
 
