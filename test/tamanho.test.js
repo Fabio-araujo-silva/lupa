@@ -38,5 +38,6 @@ test('900 g serve para quem quer 1 kg; meio quilo não; litro e quilo não se co
 
 test('o tamanho do saco de lixo e do copo é quanto cabe neles', () => {
   assert.deepEqual(tamanhoDe(produto('Saco para Lixo Embalixo 50L 50un', 7.98)), { v: 50, u: 'L' });
+  assert.deepEqual(tamanhoDe(produto('Copo Nadir Bristol Rocks 410ml un', 6.99)), { v: 0.41, u: 'L' });
 });
 
