@@ -231,7 +231,8 @@ function separar(consulta, tipo) {
   const custo = /\bcusto beneficio\b/.test(t);
   const barato = tirar(BARATO);
   const medido = NUTRIENTE.find(([, re]) => tirar(new RegExp(`\\b${MEDIDO}(?:${re.source})`, 'g')))?.[0] ?? null;
-  const por = tirar(POR);
+  const naCapsula = tipo !== 'farmacia' && tirar(POR_CAPSULA);
+  const por = tirar(POR) || naCapsula;
   const promocao = tirar(PROMOCAO);
   tirar(/\btop \d+\b/g);
   return { t: t.trim(), mercado: lojas.length > 1 ? lojas : lojas[0] ?? null, naLoja, ate, custo, barato, medido, por, promocao };
