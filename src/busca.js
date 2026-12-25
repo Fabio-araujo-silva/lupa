@@ -379,7 +379,7 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
   for (const l of indice.linhas) {
     if (!naLoja(l)) continue;
     const dita = ehDita(l);
-    const direto = diretos.has(l) && (dita || !foraDoSetor(l)) ? diretos.get(l) : 0;
+    const direto = diretos.has(l) && (dita || ehBase(l) || !foraDoSetor(l)) ? diretos.get(l) : 0;
     const porCategoria = !direto && l.fina && dominantes.has(l.k) && !ruim(l) && !bichos.has(l) && mesmoRemedio(l);
     const ehTipo = direto > 0 || porCategoria;
     const ehMarca = temMarca(l, marca);
