@@ -11,6 +11,7 @@ import { normalizar, normalizarCategoria, setorDe } from './texto.js';
 import { leitorDe, tamanhoPorPeso } from './gramatura.js';
 import { avaliar, mudancaDeEmbalagem, substituicoes, TROCA } from './veredito.js';
 import { paraJulgar } from './falta.js';
+import { lerPeriodos } from './historico.js';
 import { cruzarMercados } from './cidade.js';
 import { diaNum, somaDias } from './tempo.js';
 
