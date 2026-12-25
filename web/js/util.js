@@ -127,6 +127,7 @@ function subirAvisos(caixa) {
 
 export function aviso(texto, ms = 4200) {
   const caixa = $('#avisos');
+  subirAvisos(caixa);
   const el = h('div', { class: 'aviso' }, texto);
   caixa.append(el);
   setTimeout(() => el.remove(), ms);
