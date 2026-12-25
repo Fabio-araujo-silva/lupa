@@ -205,5 +205,7 @@ test('só com o nome guardado: o setor vem dos vizinhos, e o de bicho não vira 
   const ls = [...nomes.map((x) => linha(x, { mercado: 'atacadao' })), linha('Biscoito Pedigree para Cães 500g', { c: 'pet' }), linha('Biscoito Tostines 300g')];
   const ix = indice(ls);
   assert.equal(soPeloNome(ix, 'Biscoito Aymoré 300g').c, 'mercearia');
+  const deCao = soPeloNome(ix, 'Biscoito Pedigree Cães Adultos 500g');
+  assert.equal(deCao.c, 'pet');
 });
 
