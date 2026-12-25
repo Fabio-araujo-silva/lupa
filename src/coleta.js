@@ -15,6 +15,7 @@ import { criarColetor } from './coletor.js';
 import { fontesAtivas, pracaAtual } from './pracas.js';
 import { lerMeta } from './banco.js';
 import { hojeSP, horaSP } from './tempo.js';
+import { recusou } from './http.js';
 
 const MAX_TENTATIVAS = 3;      // falhas seguidas antes de desistir de uma tarefa
 const RECUSAS = 3;             // tarefas seguidas que o site recusou (403, 429): por hoje, chega
@@ -103,7 +104,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
       await db.prepare(`UPDATE tarefas SET tentativas = tentativas + 1, estado = ?, detalhe = ?
         WHERE fonte_id = ? AND dia = ? AND chave = ?`).run(desiste ? 'falhou' : 'pendente', String(e.message).slice(0, 300), ...onde);
       if (!desiste) return 'de novo';
-      return e.status === 403 || e.status === 429 ? 'recusada' : 'falhou';
+      return recusou(e) ? 'recusada' : 'falhou';
     }
   }
 
