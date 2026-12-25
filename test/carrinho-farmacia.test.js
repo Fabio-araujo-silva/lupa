@@ -111,7 +111,7 @@ test('gotas não viram comprimido; 250mg/5ml é o que se chama de 250mg', async 
 
 test('quem pediu a marca leva a marca; genérico é a pessoa que decide', async () => {
   const ind = await indice([
-    p('drogariasp', DIPIRONA, 'Analgésico e Antitérmico Novalgina 1g Dipirona Adulto 10 comprimidos', 23.09, { m: 'novalgina' }),
+    p('drogariasp', DIPIRONA, 'Analgésico e Antitérmico Novalgina 1g Dipirona Adulto 10 comprimidos', 23.09, { marca: 'novalgina' }),
     p('nissei', DOR, 'Dipirona 1g 10 Comprimidos Cimed Genérico', 6.98),
     p('rosario', DOR, 'Dipirona 1G 10Comprimidos', 10.29),
   ]);
