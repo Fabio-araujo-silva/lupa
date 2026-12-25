@@ -195,6 +195,9 @@ export function temMarca(l, marca) {
   return l.m === marca || contemFrase(l.n, marca) || (l.m && (l.m.startsWith(marca + ' ') || l.m.endsWith(' ' + marca)));
 }
 
+/** Só os produtos dessa loja, ou dessas; null = de todas. */
+export const daLoja = (mercado) => { const lojas = mercado && new Set([mercado].flat()); return (l) => !lojas || lojas.has(l.mercado); };
+
 // nestas, o nome sozinho é uma coisa só: leite não é o fermentado, ovo não é o de codorna, batata não é a doce
 const SO_ELA = new Set(['leite', 'ovo', 'batata']);
 // e estas não são nome de comida: "creme" não é o de ricota, nem "barra" a de proteína
@@ -243,7 +246,7 @@ export const ehDeBicho = (l) => /^pet\b/.test(l.c || '') || PARA_BICHO.test(l.n)
 /**
  * Aplica um grupo da interpretação ao índice e devolve os produtos em ordem.
  * @param grupo { marca, termos, evitar, substancia? }: com a substância, as outras marcas são só do mesmo remédio
- * @param o.mercado só os produtos dessa loja
+ * @param o.mercado só os produtos dessa loja (ou dessas)
  * @param o.serve   (linha, { direto, ehMarca }) => boolean: quem monta o carrinho recusa o que não pode entrar
  * @param o.limite  quantos produtos, no máximo
  * @param o.ordenar 'preco' | 'unidade' | 'desconto' | 'relevancia' (o padrão)
@@ -317,9 +320,9 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
   const comeca = (l) => comecos.some((w) => l.n.startsWith(w));
   // "Molho de Tomate" está na categoria dos tomates, mas havendo quem se chame tomate, tomate são eles
   const temQuemComeca = [...diretos.keys()].filter((l) => l.disp && comeca(l)).length >= 3;
-  const saida = [];
+  const saida = [], naLoja = daLoja(mercado);
   for (const l of indice.linhas) {
-    if (mercado && l.mercado !== mercado) continue;
+    if (!naLoja(l)) continue;
     const dita = ehDita(l);
     const direto = diretos.has(l) && (dita || !foraDoSetor(l)) ? diretos.get(l) : 0;
     const porCategoria = !direto && l.fina && dominantes.has(l.k) && !ruim(l) && !bichos.has(l) && mesmoRemedio(l);
