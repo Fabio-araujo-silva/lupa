@@ -168,3 +168,8 @@ test('para onde ele vai: lábio, corpo, vaso, sala, carro', () => {
   assert.deepEqual(noLugarDe([gel, { c: 'bazar > produtos automotivos' }], [['Odorizador Gel Nytro 60g', { c: 'bazar' }]]), ['Odorizador Gel Nytro 60g'], 'só "Bazar" não diz que não é de carro');
 });
 
+test('fórmula infantil: nem outra fase, nem outra linha, nem o composto lácteo comum', () => {
+  const o = { c: 'bebe', marca: 'Nestlé' };
+  naoServe('Fórmula Infantil NAN Comfor 1 0 a 6 meses 800g', 'Fórmula Infantil NAN Comfor 2 6 a 12 meses 800g', o);
+});
+
