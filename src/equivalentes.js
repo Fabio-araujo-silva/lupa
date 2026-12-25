@@ -275,7 +275,7 @@ const MUDA = /^(?:light|integral|desnatado|semidesnatado|organic[ao]|descafeinad
 const MUDA_NELE = [[/^(?:ovos?|frango|galinha)\b/, /^(?:caipira|branco|vermelho)$/], [/^arroz\b/, /^(?:branco|parboilizado|basmati|arboreo|japones)$/],
   [/^papel (?:higienico|toalha)\b/, /^(?:simples?|dupla|tripla)$/], [/\bbarbeador\b/, /^feminino$/]];
 const mudancas = (l) => (l.mu ??= [...new Set(palavrasDe(l).map(singular).filter((w) => MUDA.test(w) || MUDA_NELE.some(([quem, qual]) => qual.test(w) && quem.test(nomeDe(l)))))]);
-const palavrasDe = (l) => (l.pd ??= [...new Set(nomeDe(l).split(' ').filter((w, k) => w.length > 1 && !/^\d/.test(w) && (!k || !ENFEITE.test(w))))]);
+export const palavrasDe = (l) => (l.pd ??= [...new Set(nomeDe(l).split(' ').filter((w, k) => w.length > 1 && !/^\d/.test(w) && (!k || !ENFEITE.test(w))))]);
 
 // o escolhido diz que é de hot dog e o outro cala: pode ser, mas quem diz o mesmo vem antes
 const MELHOR_DIZER = ['pao', 'feijao', 'carne', 'luva', 'fermento'];
