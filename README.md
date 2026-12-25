@@ -81,6 +81,8 @@ apagado, para que dê para comparar o preço de hoje com o de daqui a dez anos.
 `npm run historico` copia tudo para `dados/historico` (ou para a pasta que você disser): CSV comprimido, um arquivo de
 preços por ano, para abrir em Python, R ou Excel. O `LEIA-ME.txt` que vai junto explica cada coluna e traz um exemplo
 de análise. Com o `DATABASE_URL` do site em `.env.local`, a cópia é a do site. Vale rodar de vez em quando para uma pasta
+fora do PC (`npm run historico -- "G:/Meu Drive/Lupa"`): se um dia o banco sumir, a história não some junto. Ano que já
+terminou não é copiado de novo, e um banco com menos história nunca substitui uma cópia boa.
 
 ## Modo farmácia
 
