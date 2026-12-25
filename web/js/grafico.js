@@ -306,7 +306,7 @@ export function criarGrafico(dados) {
 
   // ---------- leitura: mira + pontos + dica ----------
   function periodoEm(sr, d) {
-    for (const p of sr.periodos) if (p.a <= d && d < p.b) return p;
+    for (const p of geo.degraus(sr)) if (p.a <= d && d < p.b) return p;
     return null;
   }
 
