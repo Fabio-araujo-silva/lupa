@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS precos_antigos (
   preco_de BIGINT[],
   marcas SMALLINT[],            -- 1 = anunciada como oferta, 2 = em falta
   faltas SMALLINT[],            -- dias do período em que o produto não foi visto
-  selo TEXT[], preco_atacado INTEGER[], qtd_atacado INTEGER[], origem TEXT[],
+  selo TEXT[], preco_atacado BIGINT[], qtd_atacado INTEGER[], origem TEXT[],
   PRIMARY KEY (fonte_id, item_id, ano)
 );
 
