@@ -218,6 +218,8 @@ export const daLoja = (mercado) => { const lojas = mercado && new Set([mercado].
 const SO_ELA = new Set(['leite', 'ovo', 'batata']);
 // e estas não são nome de comida: "creme" não é o de ricota, nem "barra" a de proteína
 const VAGAS = new Set(['creme', 'barra', 'pasta', 'bebida', 'composto', 'complemento', 'semente', 'file', 'steak']);
+// o que se diz de uma delas sem que ela vire outra: "leite integral" ainda é leite, "leite de coco" não
+const AINDA_E = /^(?:(leite) (?:integral|uht|longa vida|tipo [abc]|fresco|gelado)|(ovo)s? (?:brancos?|vermelhos?|caipiras?|grandes?|jumbo|extra)|(batata)s? (?:inglesas?|lavadas?|asterix|comum))$/;
 const nomeDaComida = (t) => `${palavrasDaComida(t).join(' ')} `;
 const NOMES = ALIMENTOS.map((a) => [nomeDaComida(a.nome), a]);
 
