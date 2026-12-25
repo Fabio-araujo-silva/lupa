@@ -129,3 +129,23 @@ test('a pilha, a fralda, o pote e o whisky têm a medida deles', () => {
   mercado.naoTroca('bebidas', 'Whisky Escocês Chivas 12 Anos 1L', 'Whisky Escocês White Horse 8 Anos 1L');
 });
 
+test('a carne resfriada não é a congelada', () => {
+  mercado.troca('carnes', 'Filé de Peito de Frango Congelado Sadia 1kg', 'Filé de Peito de Frango Congelado Lar 1kg');
+  mercado.naoTroca('carnes', 'Filé de Peito de Frango Resfriado Sadia 1kg', 'Filé de Peito de Frango Congelado Lar 1kg');
+  mercado.naoTroca('mercearia', 'Milho Verde Congelado Daucy 300g', 'Milho Verde Quero Lata 300g');
+  mercado.naoTroca('mercearia', 'Milho Verde Quero Lata 800g', 'Milho Verde Bandeja 800g');
+});
+
+test('o sabor faz do produto outra compra; o cheiro do amaciante, não, mas o mesmo cheiro vem antes', () => {
+  mercado.naoTroca('mercearia', 'Suco Concentrado Maguary Goiaba 500ml', 'Suco Concentrado Dafruta Uva 500ml');
+  mercado.troca('limpeza', 'Desinfetante Pinho Sol Floral 1L', 'Desinfetante Urca Lavanda 1L');
+  const r = achar('mercado', 'limpeza', ['Desinfetante Kalipto Lavanda 2L', 12], ['Desinfetante Urca Floral 2L', 6], ['Desinfetante Sanol Lavanda 2L', 8]);
+  assert.deepEqual(r.aqui, ['Desinfetante Sanol Lavanda 2L']);
+});
+
+test('o refrigerante que não diz o sabor só troca com o da mesma marca', () => {
+  const r = achar('mercado', 'bebidas', ['Refrigerante Coca-Cola 600ml', 6],
+    ['Refrigerante Coca-Cola 1,5L', 9], ['Refrigerante Dolly 600ml', 3]);
+  assert.deepEqual(r.aqui, ['Refrigerante Coca-Cola 1,5L']);
+});
+
