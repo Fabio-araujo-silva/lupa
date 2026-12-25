@@ -272,4 +272,6 @@ test('pão, feijão, carne e fermento: o tipo dito nos dois tem de ser o mesmo',
 
 test('a mesma coisa com outro nome: aparelho de barbear, semi desnatado', () => {
   serve('Aparelho de Barbear Bic 2 un', 'Barbeador Bic 2 un', { c: 'higiene', marca: 'Bic' });
+  serve('Leite Semi Desnatado Italac 1L', 'Leite Semidesnatado Italac 1L', { marca: 'Italac' });
+  assert.deepEqual(noLugarDe('Leite Semidesnatado Italac 1L', ['Leite Integral Parmalat 1L', 'Leite Semidesnatado Parmalat 1L'])[0], 'Leite Semidesnatado Parmalat 1L');
 });
