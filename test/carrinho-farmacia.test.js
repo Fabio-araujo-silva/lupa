@@ -279,6 +279,19 @@ test('creme, pomada e gel do mesmo remédio são compras diferentes', async () =
   assert.equal(gel.confira, 'forma');
 });
 
+test('a pomada que outra farmácia guarda em "bebê": o nome igual vem antes, e o creme pede para conferir', async () => {
+  const BEBE = 'Mãe e bebê > Assaduras';
+  const ind = await indice([
+    p('rosario', 'Medicamentos > Assaduras', 'Hipoglós Pomada 45G', 25.9),
+    p('nissei', BEBE, 'Creme Hipoglós 45g', 19.9),
+    p('nissei', BEBE, 'Pomada Hipoglós 45g', 23.9),
+    p('drogariasp', BEBE, 'Creme Hipoglós 45g', 21.9),
+  ]);
+  const it = daFicha(ind, 0);
+  const r = montar(ind, it);
+  assert.deepEqual([r.nissei, r.drogariasp, r.confira], ['Pomada Hipoglós 45g', 'Creme Hipoglós 45g', null]);
+});
+
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
   const PELE = 'Pele > Protetor solar';
   const ind = await indice([
