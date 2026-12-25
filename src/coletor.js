@@ -13,6 +13,7 @@ import { avaliar, mudancaDeEmbalagem, substituicoes, TROCA } from './veredito.js
 import { paraJulgar } from './falta.js';
 import { guardando, lerPeriodos } from './historico.js';
 import { cruzarMercados } from './cidade.js';
+import { limparCodigo } from './codigo.js';
 import { avisar } from './catalogo.js';
 import { diaNum, somaDias } from './tempo.js';
 
@@ -44,7 +45,7 @@ function lerRegistro(tipo, r) {
     externo: String(r.idExterno), nome: r.nome || null, nome_norm: normalizar(r.nome), marca, marca_norm: normalizar(marca),
     categoria: r.categoria || null, cat_norm: cat, setor: setorDe(cat, tipo), link: r.link ?? null, imagem: r.imagem ?? null,
     total: legivel ? g.total : null, un: legivel ? g.un : null, familia: leitor.familia(r.nome || '', marca || ''),
-    ean: r.ean || null, kg: r.peso || null, preco: r.preco, preco_de: r.precoDe ?? null, anunciada: r.anunciada ? 1 : 0,
+    ean: limparCodigo(r.ean), kg: r.peso || null, preco: r.preco, preco_de: r.precoDe ?? null, anunciada: r.anunciada ? 1 : 0,
     selo: r.selo ?? null, atacado: r.precoAtacado ?? null, qtd: r.qtdAtacado ?? null, disponivel: r.disponivel === false ? 0 : 1,
   };
 }
