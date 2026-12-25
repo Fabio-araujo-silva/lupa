@@ -118,7 +118,7 @@ export function criarColetor(db) {
    */
   async function acertarPeso(itemId, kg, dia, gramas) {
     const antes = (await q.peso.get(itemId))?.kg;
-    if (antes && Math.abs(antes - kg) < 0.0005) return;
+    if (antes && Math.abs(antes - kg) < MESMO_PESO) return;
     await q.guardaPeso.run(itemId, dia, kg);
     await q.precosPeloPeso.run(kg / (antes ?? 1), itemId);
     await q.embalagensPeloPeso.run(gramas, itemId);
