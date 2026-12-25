@@ -51,6 +51,7 @@ test('o peso da bandeja ou da caixa não é multiplicado pelas unidades', () => 
 
 test('caixa de sachês, com cem ou mais', () => {
   assert.deepEqual(g('Ketchup Tradicional Ekma 168x7g'), [1176, 'g']);
+  assert.deepEqual(g('Sal Lebre 1000x0,8g'), [800, 'g']);
 });
 
 test('sem medida no nome: confiança baixa e sem preço por quilo', () => {
