@@ -179,3 +179,18 @@ function outroFrio(indice, a, b) {
   return Boolean(dito) && ((calado === 'hortifruti' && dito !== 'fresco') || (calado === 'mercearia' && dito !== 'cozido'));
 }
 
+/** O pote de 800 ml não é o de 530, nem o saco de lixo de 50 litros, o de 110. */
+function cabeOMesmo(a, b) {
+  const [x, y] = [capacidade(a.n), capacidade(b.n)];
+  return x === y || (x !== null && y !== null && Math.abs(Math.log(x / y)) < 0.15);
+}
+
+/** O "Eximia Fortalize S" não é o Eximia Fortalize, nem a vitamina D, a E, nem o ômega 3-6-9, o 3. O S de "Johnson's" não diz nada. */
+function letras(l) {
+  const n = /['’´`]s\b/i.test(l.nome) ? l.n.replace(/ s\b/g, '') : l.n;
+  return (n.match(/\bvitamina [a-z]\b|\b[bdks]\b|\b3\W?6\W?9\b/g) ?? []).sort().join();
+}
+/** Na farmácia, fora dos remédios: a mesma vitamina, com a mesma dose; o creme com 10% de ureia não é o de 20%. */
+const mesmaDose = (a, b) => setorDe(b.c, 'farmacia') !== 'medicamentos' && remedioDe(a).cruas.join() === remedioDe(b).cruas.join() && letras(a) === letras(b)
+  && !outraComposicao(composicao(a.nome), composicao(b.nome));
+
