@@ -77,5 +77,6 @@ test('a fruta é a fruta, e não o que tem o gosto dela', async () => {
     p('atacadao', 'Limpeza > Cozinha', 'Detergente Ypê Limão 500ml', 1.99, 'Ypê'),
   ]);
   assert.deepEqual(pedir(ind, 'limão, abacaxi'), ['Limão Taiti 1kg', 'Abacaxi Fresco Unidade']);
+  assert.deepEqual(pedir(ind, 'limão, abacaxi', { modo: 'mercado', mercado: 'atacadao' }), [null, 'Abacaxi em Calda Tozzi 400g'], 'sem limão, "não achei": o detergente e a bebida não servem');
 });
 
