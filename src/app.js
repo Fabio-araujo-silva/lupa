@@ -16,9 +16,9 @@ import { manterBanco } from './manutencao.js';
 import { config } from './config.js';
 import { criarConsultas } from './consulta.js';
 import { criarColeta } from './coleta.js';
-import { criarIndice, interpretarSimples, resolver } from './busca.js';
-import { lerCriterio } from './criterio.js';
-import { comidasDaIA, nutriDoCartao, rankear } from './ranking.js';
+import { criarIndice, daLoja, interpretarSimples, resolver, separarTamanhoDito } from './busca.js';
+import { lerCriterio, pedeCarrinho, umaPergunta } from './criterio.js';
+import { comidasDaIA, emLista, nutriDoCartao, pesquisar, redondo } from './ranking.js';
 import { NUTRIENTES } from './nutrientes.js';
 import { criarIA } from './ia.js';
 import { candidatos, limparAnteriores, limparItens, montarCarrinho, preparar, repetirCarrinho, substituto } from './carrinho.js';
@@ -193,9 +193,11 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   /**
    * "Proteína por kg mais barata": só os itens, cada um com o preço do quilo do NUTRIENTE (src/ranking.js).
    * Não gasta IA e não precisa de juiz: quem diz o que é comida é a tabela.
+   * @returns {Promise<{ lista: object, sobra: string[] } | null>} `sobra` = palavras do pedido que ficaram de fora
    */
-  async function porNutriente(ind, { nutriente, comidas, mercado }) {
-    const grupos = await Promise.all(rankear(ind, { nutriente, comidas, mercado }).map(async (g) => {
+  async function porNutriente(ind, { nutriente, comidas, mercado, ate = null }, explica = null) {
+    const { grupos: achados, sobra, semTeto } = pesquisar(ind, { nutriente, comidas, mercado, ate });
+    const grupos = await Promise.all(achados.map(async (g) => {
       const conta = new Map(g.itens.map(({ l, v }) => [`${l.fonte}-${l.item}`, v]));
       const cartoes = (await consultas.cartoes(g.itens.map(({ l }) => [l.fonte, l.item]))).filter((c) => c.disponivel && c.preco > 0);
       const itens = cartoes.map((c) => ({ ...c, nutri: nutriDoCartao(c.preco, nutriente, conta.get(c.id)) })).sort((a, b) => a.nutri.valor - b.nutri.valor);
@@ -203,11 +205,15 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     }));
     if (!grupos.some((g) => g.itens.length)) return null;
     const { nome, artigo, comparar, nota } = NUTRIENTES[nutriente];
-    return {
-      modo: 'criterio', entendi: comparar, nota, grupos: grupos.filter((g) => g.itens.length),
+    const lista = {
+      modo: 'criterio', nota, grupos: grupos.filter((g) => g.itens.length),
+      entendi: [sobra.length ? `Não achei “${sobra.join(' ')}”.` : '', semTeto ? nadaAte(ate) : '', explica || comparar].filter(Boolean).join(' '),
       criterio: { ordenar: 'nutriente', nutriente, mercado, rotulo: `${nome.replace(/^./, (c) => c.toUpperCase())} mais barat${artigo}` },
     };
+    return { lista, sobra };
   }
+
+  const nadaAte = (ate) => `Nada até ${redondo(ate)} hoje: a lista é sem o limite.`;
 
   /** O que a tela diz quando a pessoa pediu uma ordem ("arroz mais barato", "café em promoção"). */
   const ORDENADA = {
@@ -218,7 +224,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     desconto: (tipo) => ({ rotulo: 'Em oferta', frase: tipo === 'farmacia' ? 'Só o que a farmácia anuncia com desconto hoje.' : 'Só o que está em oferta hoje.' }),
   };
 
-  async function buscar(q, { tipo, mercado }, usuario) {
+  /** `daFrase`: a loja escrita na busca ("arroz no Tenda") vale mais que a do filtro. */
+  async function buscar(q, { tipo, mercado, daFrase = !mercado }, usuario) {
     const praca = await pracaAtual(db);
     const consulta = String(q || '').trim().slice(0, 120);
     if (normalizar(consulta).length < 2) return { consulta, modo: 'simples', entendi: '', grupos: [], total: 0 };
@@ -234,20 +241,26 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
 
     // o critério dito na busca ("proteína mais barata", "arroz mais barato no Tenda") é lido sem IA
     const crit = lerCriterio(consulta, tipo);
-    if (crit?.mercado) mercado = crit.mercado;
+    const dita = daFrase && crit?.mercado;
+    if (dita) mercado = dita;
+    const ate = crit?.ate ?? null;
+    let reserva = null; // a lista da regra, para quando a IA não puder ajudar
     if (crit?.nutriente) {
       const r = await porNutriente(ind, { ...crit, mercado });
-      if (r) return responder(r);
+      // sobrou palavra que a regra não conhece, ou é para uma refeição: a IA pode saber o que combina
+      if (r && !r.sobra.length && !crit.ocasiao) return responder(r.lista);
+      reserva = r?.lista;
     }
     // sem as palavras do critério, a busca é a de sempre: "arroz mais barato" aproveita o que a IA já disse de "arroz"
     const texto = crit && !crit.nutriente ? crit.texto : consulta;
     const resp = await ia.interpretar(texto, { tipo, autorizar: autorizador(usuario) });
     const recusada = resp?.recusada || null;
+    if (reserva && resp?.modo !== 'ia') return responder({ ...reserva, recusada });
     const simples = () => interpretarSimples(ind, crit?.texto || texto);
     let interp = resp?.modo === 'ia' ? resp : simples();
     if (interp.ordenar === 'nutriente') {
-      const r = await porNutriente(ind, { nutriente: interp.nutriente, comidas: comidasDaIA(interp.grupos), mercado });
-      if (r) return responder({ ...r, entendi: interp.entendi || r.entendi });
+      const r = await porNutriente(ind, { nutriente: interp.nutriente, comidas: comidasDaIA(interp.grupos), mercado, ate }, interp.entendi);
+      if (r) return responder(r.lista);
       if (!interp.grupos.length) interp = { ...simples(), modo: 'ia', entendi: interp.entendi };
     }
     let ordenar = crit?.nutriente ? 'unidade' : [crit?.ordenar, interp.ordenar].find((o) => ORDENADA[o]) ?? 'relevancia';
@@ -282,6 +295,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       });
     };
     grupos = await peneirar(grupos);
+    if (reserva && vazio(grupos)) return responder({ ...reserva, recusada });
 
     // grupo vazio depois do juiz: pergunta direto aos sites, com a grafia que a IA corrigiu, e guarda o que
     // voltar (uma vez por dia para cada busca; no máximo 15 s de espera)
@@ -341,11 +355,14 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const limpo = String(texto || '').trim().slice(0, MAX_PEDIDO);
     if (normalizar(limpo).length < 2) throw erro(400, 'Diga o que você quer comprar.');
     // "proteína por kg mais barata" não é uma lista de compras: a tela mostra os itens, para a pessoa escolher
-    const crit = limpo.length <= 120 && !/[\n;,]/.test(limpo) ? lerCriterio(limpo, tipo) : null;
-    if (crit?.nutriente && rankear(await pegarIndice(tipo), crit).length) return { pesquisa: true, consulta: limpo, resumo: '', itens: [], perguntas: [], modo: 'criterio' };
+    const crit = limpo.length <= 120 && umaPergunta(limpo, tipo) ? lerCriterio(limpo, tipo) : null;
+    const pesquisa = crit?.nutriente && pesquisar(await pegarIndice(tipo), crit).grupos.length
+      ? { pesquisa: true, consulta: limpo, resumo: '', itens: [], perguntas: [], modo: 'criterio' } : null;
+    // já "café da manhã com muita proteína" é carrinho; sem a IA para montar, a lista ajuda mais que nada
+    if (pesquisa && !pedeCarrinho(limpo)) return pesquisa;
     const r = await ia.entenderPedido(limpo, { tipo, autorizar: autorizador(usuario) });
     if (r && !r.recusada) return { ...r, modo: 'ia' };
-    return { ...pedidoSimples(limpo, tipo), recusada: r?.recusada || null };
+    return pesquisa ?? { ...pedidoSimples(limpo, tipo), recusada: r?.recusada || null };
   }
 
   async function montar(corpo, usuario) {
