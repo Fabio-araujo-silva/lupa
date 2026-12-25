@@ -174,7 +174,7 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
       escolha: escolha ? { fonte: escolha.fonte, item: escolha.item } : null,
       alternativas: alternativas.map(({ l, tipo }) => ({ fonte: l.fonte, item: l.item, tipo })),
       subtotal: escolha ? r2(escolha.preco * qtd) : 0,
-      ...(it.ref && { confira: escolha ? it.ref.confira : null, remedio: it.ref.estrito }),
+      ...(it.ref && { confira: escolha ? conferir(it, escolha) : null, remedio: it.ref.estrito }),
     };
   });
   return {
