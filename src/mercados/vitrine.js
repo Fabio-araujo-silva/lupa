@@ -67,6 +67,23 @@ export function setorDoCaminho(caminho, tabela) {
 // ---------- coleta em tarefas ----------
 
 /**
+ * Os caminhos das categorias, pelo mapa que o site publica. Se ele não abrir, valem os que a Lupa já leu: os preços
+ * do dia não dependem do mapa, e um pedido recusado não pode custar o dia todo.
+ * @param {RegExp} endereco como o mapa escreve uma categoria (o grupo 1 é o caminho)
+ * @param {Map<string, string>} tentadas chave da tarefa -> quando foi a última vez dela
+ */
+export async function lerMapa(base, endereco, tentadas = new Map()) {
+  try {
+    const mapa = await abrirPagina(base, '/sitemaps/categorias.xml');
+    return [...new Set([...mapa.matchAll(endereco)].map((m) => m[1]))];
+  } catch (e) {
+    const lidas = [...tentadas.keys()].filter((c) => c.startsWith('lista:')).map((c) => c.slice('lista:'.length));
+    if (!lidas.length) throw e;
+    return lidas;
+  }
+}
+
+/**
  * Tarefas do dia.
  * @param {Array<{caminho:string, nome:string}>} categorias o catálogo todo
  * @param {Map<string, string>} tentadas chave da tarefa -> quando foi a última vez dela (ver src/coleta.js)
