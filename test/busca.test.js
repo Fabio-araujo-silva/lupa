@@ -189,6 +189,7 @@ test('mercado: o tamanho dito se separa do resto, e o número da marca fica', ()
   assert.deepEqual(sep('macarrão nº 8'), ['macarrao', 'n 8']);
   assert.deepEqual(sep('café 3 corações 1kg'), ['cafe 3 coracoes', '1kg']);
   assert.deepEqual(sep('coca cola 2,5 l zero'), ['coca cola zero', '2,5 l']);
+  for (const q of ['leite', '400g', '51 ice', 'h2o', '']) assert.equal(sep(q), null, q);
 });
 
 test('duas lojas de uma vez', async () => {
