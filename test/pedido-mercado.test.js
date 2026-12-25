@@ -90,6 +90,16 @@ test('o mercado que não tem ovo não ganha com o macarrão com ovos, nem com a 
   assert.deepEqual(pedir(ind, 'ovos', { modo: 'um' }), ['Ovo Branco Galinha Pintadinha Mantiqueira Com 12'], 'tudo num lugar só: naquele que tem ovo');
 });
 
+test('um mercado escreve "Ovo Branco", e o outro, "Ovos Grandes": disputam o mesmo preço', async () => {
+  const ind = await indice([
+    p('savegnago', 'Hortifruti > Ovos', 'Ovo Branco Mantiqueira Com 30 Médio PVC', 15.55), p('savegnago', 'Hortifruti > Ovos', 'Ovo Branco Mantiqueira Extra Com 10 Unidades', 8.95),
+    p('tenda', 'Hortifruti > Ovos', 'Ovos Grandes Branco 30 Unidades', 17.99), p('tenda', 'Hortifruti > Ovos', 'Ovos Grandes Branco 12 Unidades', 8.49),
+    p('atacadao', 'Higiene > Bebês', 'Fralda Descartável Capricho Evolution G 30 un', 16.5), p('atacadao', 'Higiene > Bebês', 'Fralda Descartável Bulnez M 34 un', 19.9),
+    p('americanas', 'Higiene > Bebês', 'Fraldas Huggies Rápida Absorção Mega M com 42 unidades', 53.99),
+  ]);
+  assert.deepEqual(pedir(ind, '30 ovos, uma dúzia de ovos, fraldas'), ['Ovo Branco Mantiqueira Com 30 Médio PVC', 'Ovos Grandes Branco 12 Unidades', 'Fralda Descartável Capricho Evolution G 30 un']);
+});
+
 test('sem dizer mais nada, é o comum: café de coar, sal refinado, ração seca, achocolatado em pó', async () => {
   const PET = 'Pet Shop > Rações';
   const ind = await indice([
