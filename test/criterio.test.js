@@ -177,6 +177,7 @@ test('proteína em oferta: a promoção vai junto com o nutriente', () => {
 test('de um pedido, só o produto, com as palavras da pessoa', () => {
   const casos = {
     'Quero pão francês mais barato, por favor': 'pão francês', 'arroz de 5 kg de São Carlos': 'arroz de 5 kg', 'café em promoção no Tenda': 'café',
+    'leite': 'leite', 'me vê um detergente aí': 'detergente', 'vitamina e': 'vitamina e',
   };
   for (const [frase, esperado] of Object.entries(casos)) assert.equal(soOProduto(frase), esperado, frase);
 });
