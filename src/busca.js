@@ -283,6 +283,7 @@ const INCOMUM = new Map([
 const INCOMUM_PARA_LEVAR = new Map([
   ['arroz', /\b(?:integral|arboreo|japones|sushi|negro|preto|vermelho|basmati|jasmim?n?e?|graos|selvagem|doce|pronto|carreteiro|temperado|cozido)\b/],
   ['feijao', /\b(?:prontos?|cozidos?|lata|tropeiro|fradinho|brancos?|rajado|jalo|vermelho|azuki|adzuki|de corda|verdes?|rosinha|bolinha)\b|\b[1-4]\d\d ?g\b/], // com menos de meio quilo, é o cozido
+  ['farinha', /\b(?:rosca|milho|lactea|panko|aveia|arroz|linhaca|amendoas?|amendoim|coco|centeio|soja|tapioca|temperada|mand|mandioca|integral)\b/],
 ]);
 
 /** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
