@@ -140,7 +140,7 @@ test('mercado: "carne", "peixe" e "ovo" trazem os cortes, os peixes e os ovos, q
   assert.deepEqual(maisBarato(ind, 'carne').slice(0, 2), ['Coxa e Sobrecoxa de Frango Congelada 1kg', 'Acém Bovino em Pedaços 1kg']);
   assert.deepEqual(maisBarato(ind, 'peixe').slice(0, 2), ['Sardinha Inteira Congelada Costa Sul 800g', 'Filé de Tilápia Copacol 800g']);
   assert.ok(achar(ind, 'vinagre peixe').every((n) => n.startsWith('Vinagre')), 'com a palavra vinagre, Peixe é a marca');
-  assert.equal(maisBarato(ind, 'ovo')[0], 'Ovos Brancos Grandes 30 Unidades');
+  for (const q of ['ovo', 'ovos', 'ovos de galinha']) assert.equal(maisBarato(ind, q)[0], 'Ovos Brancos Grandes 30 Unidades', q);
 });
 
 test('mercado: o molho de tomate não passa na frente do tomate', async () => {
