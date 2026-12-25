@@ -175,3 +175,45 @@ function crescer(semente, forca, ux, uy, cols, lins) {
   return { u: (u0 + u1) / 2, dx, dy, meio: (u1 - u0) / 2, altura, peso };
 }
 
+// ---------- o perfil de uma linha ----------
+
+const TIRAS = 5; // linhas vizinhas de que cada ponto é a média
+// O borrão mistura luz, mas a câmera grava os escuros esticados: sem desfazer isso, a barra fina desfocada some e o 2 vira 8.
+// Desfazer por inteiro (2,2) aumenta o ruído e o reflexo; 1,5 leu mais.
+const LUZ = Float64Array.from({ length: 256 }, (_, i) => 255 * (i / 255) ** 1.5);
+
+/** O claro/escuro ao longo da linha que atravessa a mancha na altura v, com sobra dos dois lados. */
+function tirarPerfil({ cinza, largura, altura }, m, v) {
+  const { dx, dy } = m, ox = m.u * dx - v * dy, oy = m.u * dy + v * dx, sobra = (TIRAS + 1) / 2;
+  // até onde a linha (com as vizinhas) fica dentro da imagem
+  let de = -Math.min(2.2 * m.meio, m.meio + 250) - 60, ate = -de;
+  for (const [o, d, lado] of [[ox, dx, largura], [oy, dy, altura]]) {
+    if (Math.abs(d) < 1e-6) {
+      if (o < sobra || o > lado - 1 - sobra) return null;
+      continue;
+    }
+    const a = (sobra - o) / d, b = (lado - 1 - sobra - o) / d;
+    de = Math.max(de, Math.min(a, b));
+    ate = Math.min(ate, Math.max(a, b));
+  }
+  const n = Math.floor(ate - de);
+  if (n < 80) return null;
+  const p = new Float64Array(n);
+  for (let t = 0; t < TIRAS; t++) {
+    const k = t - (TIRAS - 1) / 2;
+    let x = ox + de * dx - k * dy, y = oy + de * dy + k * dx;
+    for (let i = 0; i < n; i++, x += dx, y += dy) {
+      const xi = x | 0, yi = y | 0, fx = x - xi, fy = y - yi, j = yi * largura + xi;
+      const a = LUZ[cinza[j]], b = LUZ[cinza[j + 1]], c = LUZ[cinza[j + largura]], d = LUZ[cinza[j + largura + 1]];
+      const cima = a + (b - a) * fx;
+      p[i] += cima + (c + (d - c) * fx - cima) * fy;
+    }
+  }
+  // a soma corrida dá a média de qualquer trecho numa conta só
+  const soma = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) soma[i + 1] = soma[i] + p[i];
+  return { p, soma, de, x: ox + de * dx, y: oy + de * dy, dx, dy };
+}
+
+const alisar = (p) => p.map((v, i) => (i < 2 || i > p.length - 3 ? v : (p[i - 2] + p[i + 2] + 2 * (p[i - 1] + p[i + 1]) + 3 * v) / 9));
+
