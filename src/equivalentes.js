@@ -211,6 +211,7 @@ function detalhes(l) {
   const t = nomeDe(l);
   return (l.dt = {
     ...lerVariantes(l.n), // o tamanho da fralda, o FPS e a fase da fórmula infantil
+    volts: /\bbivolt\b/.test(t) ? [] : todos(/\b(110|127|220) ?v(?:olts)?\b/g, t).map((v) => (v === '127' ? '110' : v)),
   });
 }
 
