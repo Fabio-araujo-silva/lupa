@@ -279,6 +279,21 @@ test('a oferta que falta uns dias na lista e volta no mesmo preço é oferta de 
   assert.equal((await coletor.gravarLote(f, [oferta], '2026-10-27')).length, 0, 'e amanhã volta ao caminho curto');
 });
 
+test('loja que não foi conferida ontem é julgada na gravação', async () => {
+  const f = { ...fontes.tenda, primeira_coleta: '2026-10-01' }, codigo = async () => (await db.prepare('SELECT codigo, em_oferta FROM vereditos WHERE item_id = ?').get(await idDe(71)));
+  const conferida = (dia) => db.prepare('UPDATE fontes SET ultima_coleta = ? WHERE id = ?').run(dia, f.id);
+  try {
+    for (let k = 0; k < 41; k++) await coletor.gravarLote(f, [item(71, 'Macarrão Espaguete Renata 500g', k < 20 ? 30 : 24)], somaDias('2026-10-01', k));
+    const queda = await codigo();
+    assert.equal(queda.em_oferta, 1, 'baixou há menos de três semanas');
+    await conferida('2026-11-10');
+    assert.equal((await coletor.gravarLote(f, [item(71, 'Macarrão Espaguete Renata 500g', 24)], '2026-11-11')).length, 0);
+    assert.deepEqual(await codigo(), queda);
+    assert.equal((await coletor.gravarLote(f, [item(71, 'Macarrão Espaguete Renata 500g', 24)], '2026-11-12')).length, 1);
+    assert.deepEqual(await codigo(), { codigo: 'normal', em_oferta: 0 }, 'o preço que baixou já é o de sempre');
+  } finally { await conferida(null); }
+});
+
 test('gravar só o que mudou deixa o banco como ficaria se gravasse tudo', async () => {
   const outro = await abrirBanco(':memory:');
   try {
