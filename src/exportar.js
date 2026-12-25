@@ -43,4 +43,9 @@ const ARQUIVOS = {
     de: 'itens i LEFT JOIN produtos p ON p.id = i.produto_id', chave: 'i.id', ordem: 'i.id',
   },
   nomes: { colunas: { item: valor('n.item_id'), nome: texto('n.nome'), ate: valor('n.ate') }, de: 'nomes n', chave: 'n.item_id', ordem: 'n.item_id, n.ate' },
+  tamanhos: {
+    colunas: { item: valor('e.item_id'), desde: valor('e.dia'), tamanho: numero('e.gram_total'), unidade: valor('e.gram_un'), nome: texto('e.nome') },
+    de: 'embalagens e', chave: 'e.item_id', ordem: 'e.item_id, e.dia',
+    so: 'e.item_id IN (SELECT item_id FROM embalagens GROUP BY item_id HAVING COUNT(*) > 1)', // o de quem nunca mudou está em produtos
+  },
 };
