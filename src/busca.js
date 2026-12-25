@@ -143,7 +143,7 @@ function pedacos(t) {
  * do fim ("losartana 50") também sai, para a categoria do remédio valer em qualquer dose.
  */
 function lerTermo(termo, tipo) {
-  if (tipo !== 'farmacia') { const t = normalizar(termo); return { t, toks: pedacos(t) }; }
+  if (tipo !== 'farmacia') { const t = separarFator(normalizar(termo)); return { t, toks: pedacos(t) }; }
   const { nome, doses } = separarDose(termo);
   let t = normalizar(nome), numero = null;
   if (!t) return { t: normalizar(termo), toks: pedacos(termo) };
