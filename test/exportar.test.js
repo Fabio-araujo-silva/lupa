@@ -66,3 +66,12 @@ test('o ano que terminou não é pedido de novo ao banco; o de dezembro ainda po
   assert.equal(await quando('2027-06-02'), '2027-06-02', 'quem apagou o arquivo ganha outro');
 });
 
+test('banco com menos história não troca a cópia boa', async () => {
+  await exportar(db, pasta('c'), { hoje: '2027-01-04' });
+  const antes = Object.fromEntries(fs.readdirSync(pasta('c')).map((f) => [f, fs.readFileSync(path.join(pasta('c'), f), 'latin1')]));
+  const vazio = await abrirBanco(':memory:');
+  await garantirPracaPadrao(vazio);
+  await assert.rejects(exportar(vazio, pasta('c'), { hoje: '2027-01-05' }), /menos história/);
+  await vazio.fechar();
+  assert.deepEqual(Object.fromEntries(fs.readdirSync(pasta('c')).map((f) => [f, fs.readFileSync(path.join(pasta('c'), f), 'latin1')])), antes);
+});
