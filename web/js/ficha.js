@@ -84,26 +84,7 @@ export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAd
     const de = p.precoDe && p.precoDe > p.preco + 0.004 ? h('s', { class: 'de num' }, brl(p.precoDe)) : null;
     const extras = [];
     if (completo) {
-      if (aoAdicionar && p.disponivel) {
-        let livre = 0; // o segundo clique de um clique duplo não abre o carrinho
-        const botao = h('button', { class: 'botao', type: 'button' });
-        const mais = h('button', { class: 'botao claro', type: 'button', title: 'Mais um' });
-        const pintar = (n) => {
-          botao.textContent = n ? '✓ No carrinho · ver' : '+ Adicionar ao carrinho';
-          botao.onclick = () => {
-            if (performance.now() < livre) return;
-            if (n) { aoVerCarrinho?.(); return; }
-            livre = performance.now() + SEGURA;
-            pintar(aoAdicionar(p));
-          };
-          mais.hidden = !n;
-          mais.textContent = n > 1 ? `+1 (${n})` : '+1';
-          mais.setAttribute('aria-label', `Adicionar mais um: ${n} no carrinho`);
-        };
-        mais.addEventListener('click', () => pintar(aoAdicionar(p)));
-        pintar(noCarrinho?.(p) ?? 0);
-        extras.push(botao, mais);
-      }
+      if (aoAdicionar && p.disponivel) extras.push(...comprar(p));
       if (p.link) extras.push(h('a', { class: 'botao claro', href: p.link, target: '_blank', rel: 'noopener noreferrer' }, `Ver no site ${doMercado(p.mercado)}`, icone('seta')));
       extras.push(h('span', null, p.disponivel ? `visto ${quando(p.visto, estado().hoje)}` : `sem estoque (visto ${quando(p.visto, estado().hoje)})`));
       const un = unidade(p.unit);
