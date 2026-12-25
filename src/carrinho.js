@@ -208,8 +208,10 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
       // escolhido a dedo: fica ele, mesmo que outro mercado tenha um parecido mais barato; se acabou, o mesmo em outro
       escolha = fixa && (primeiros.find((l) => l === fixa) ?? primeiros.filter((l) => fixa.p && l.p === fixa.p).sort((a, b) => a.preco - b.preco)[0]);
       if (!escolha) {
-        const disputa = indice.tipo === 'farmacia' ? disputam(it, primeiros) : primeiros;
-        escolha = [...disputa].sort((a, b) => deOutroTamanho[k](a) - deOutroTamanho[k](b) || a.preco - b.preco)[0] ?? null;
+        const disputa = indice.tipo === 'farmacia' ? disputam(it, primeiros) : doMesmoNome(it, primeiros, c.nivel);
+        // a miniatura do mercado que só tem ela não ganha da embalagem comum dos outros
+        const pior = (l) => Number(deOutroTamanho[k](l) || c.serve?.(l) === false);
+        escolha = [...disputa].sort((a, b) => pior(a) - pior(b) || a.preco - b.preco)[0] ?? null;
       }
     }
     // similares para troca: os outros candidatos do item e depois os substitutos que a IA sugeriu ("parecidos")
