@@ -44,3 +44,10 @@ test('o ingrediente não é o produto, nem o sabor é o tipo', () => {
   serve('Suco Soja Ades Uva 1L', 'Bebida de Soja Ades Uva 1L', { c: 'bebidas', marca: 'Ades' });
 });
 
+test('o nome que começa pela marca diz o tipo depois dela', () => {
+  // o catálogo ensina: "chocolate" é tipo porque abre o nome de muitos produtos
+  const abrem = 'abcdefgh'.split('').map((x) => [`Chocolate ${x}${x}${x} 90g`, { mercado: 'savegnago' }]);
+  const cafe = ['Neugebauer Barra de Chocolate 1891 Café 90g', { marca: 'Neugebauer' }];
+  assert.deepEqual(noLugarDe('Café Caboclo Tradicional 250g', [...abrem, cafe]), []);
+});
+
