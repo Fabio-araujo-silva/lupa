@@ -554,7 +554,7 @@ lista.addEventListener('click', (ev) => {
 });
 
 window.addEventListener('popstate', () => {
-  const antes = { q: st.q, mercado: st.mercado, grupo: st.grupo, setor: st.setor, cidade: st.cidade, ordem: st.ordem };
+  const antes = { q: st.q, mercado: st.mercado, toda: st.toda, grupo: st.grupo, setor: st.setor, cidade: st.cidade, ordem: st.ordem };
   const tipoAntes = tipoAtual();
   const p = lerEndereco();
   if (tipoAntes !== tipoAtual()) { agente.fechar(); aplicarModo(); }
