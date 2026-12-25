@@ -416,6 +416,14 @@ export function criarColetor(db) {
       .slice(0, quantos).map(({ id, idExterno, link }) => ({ id, idExterno, link }));
   }
 
+  /** Destes itens, os que ainda não têm código de barras e cuja página não foi aberta há pouco. Na mesma ordem. */
+  async function semCodigoEntre(itens, dia) {
+    const linhas = await db.prepare(`SELECT i.id, i.id_externo AS idExterno, i.link FROM itens i JOIN produtos p ON p.id = i.produto_id
+      WHERE i.id = ANY(?::int[]) AND p.ean IS NULL AND NOT EXISTS (SELECT 1 FROM sem_codigo s WHERE s.item_id = i.id AND s.dia >= ?)`)
+      .all(itens, somaDias(dia, -SEM_CODIGO));
+    return linhas.sort((a, b) => itens.indexOf(a.id) - itens.indexOf(b.id));
+  }
+
   /**
    * Anota o código de barras achado: o item passa a ser o mesmo produto das outras lojas. Sem código, anota que já olhou:
    * a página que não o traz volta à fila em 60 dias, e a que `falhou` (site fora do ar), em 3.
@@ -438,5 +446,5 @@ export function criarColetor(db) {
     if (fonte.praca) await cruzarMercados(db, fonte.praca, { itens: [itemId] });
   }
 
-  return { gravarLote, avaliarFonte, salvarItem, salvarPreco, pendentesDoTenda, conhecidos, semCodigo, guardarCodigo };
+  return { gravarLote, avaliarFonte, salvarItem, salvarPreco, pendentesDoTenda, conhecidos, semCodigo, semCodigoEntre, guardarCodigo };
 }
