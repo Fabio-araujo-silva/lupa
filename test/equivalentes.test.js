@@ -183,3 +183,8 @@ test('o tamanho mais perto vem primeiro, e acima de três vezes não serve', () 
   naoServe('Sachê Whiskas Carne 85g', 'Ração Whiskas Carne 10,1kg', { c: 'pet', marca: 'Whiskas' });
 });
 
+test('o mesmo código de barras vale com outro nome; sem nada em comum no nome, só no mesmo tamanho', () => {
+  const p = 77;
+  assert.deepEqual(noLugarDe(['Bisc. Rech. Trakinas Mor. 126g', { p }], [['Biscoito Recheado Trakinas Morango', { p }]]), ['Biscoito Recheado Trakinas Morango']);
+});
+
