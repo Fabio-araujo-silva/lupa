@@ -168,6 +168,24 @@ test('na farmácia, só a primeira pergunta que muda cada remédio vai para a te
   assert.deepEqual(await ids('mercado'), ['xr', 'generico', 'tem'], 'no mercado continua como era');
 });
 
+test('"pode ser outra marca" tira a marca pedida; "prefere o desnatado" não', async () => {
+  const { criarIA } = await import('../src/ia.js');
+  const item = { id: 'lc', titulo: 'Leite Moça', emoji: '🥛', quantidade: 1, tamanho: null, marca: 'Moça', termos: ['leite condensado'], evitar: ['doce de leite'], parecidos: [] };
+  const nada = { acao: 'manter', marca: null, termos: [], evitar: [] };
+  const muda = (extra) => ({ ...nada, acao: 'ajustar', ...extra });
+  const perguntas = [
+    ['Pode ser de outra marca?', muda({ termos: ['leite condensado integral'] }), nada, [true, undefined]],
+    ['Tem que ser Moça mesmo?', nada, muda({ termos: ['Leite Condensado'], evitar: ['doce de leite'] }), [undefined, true]],
+    ['Prefere o desnatado?', muda({ termos: ['leite condensado desnatado'] }), nada, [undefined, undefined]],
+    ['Quer sem lactose?', muda({ evitar: ['integral'] }), nada, [undefined, undefined]],
+    ['Pode ser da marca Italac?', muda({ marca: 'Italac' }), nada, [undefined, undefined]],
+  ];
+  responder = () => mensagem({ resumo: 'ok', itens: [item], perguntas: perguntas.map(([texto, sim, nao], k) => ({ id: `p${k}`, item: 'lc', texto, sim, nao })) });
+  const r = await criarIA(await bancoVazio(), { modelo: 'claude-opus-5-5' }).entenderPedido('leite moça');
+  assert.deepEqual(r.perguntas.map((p) => [p.sim.semMarca, p.nao.semMarca]), perguntas.map((p) => p[3]));
+  assert.equal(r.perguntas[4].sim.marca, 'Italac');
+});
+
 test('recusa da IA ou resposta vazia: devolve null (a busca cai no modo simples)', async () => {
   const { criarIA } = await import('../src/ia.js');
   const db = await bancoVazio();
