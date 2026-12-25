@@ -66,5 +66,10 @@ BEGIN
       RETURN NULL;
     END $corpo$;
   END IF;
+  FOREACH t IN ARRAY ARRAY[${PARA_SEMPRE.map((t) => `'${t}'`).join(', ')}] LOOP
+    IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'nao_apagar' AND tgrelid = to_regclass(t)) THEN
+      EXECUTE format('CREATE TRIGGER nao_apagar BEFORE DELETE OR TRUNCATE ON %I FOR EACH STATEMENT EXECUTE FUNCTION nao_apagar()', t);
+    END IF;
+  END LOOP;
 END $feito$;
 `;
