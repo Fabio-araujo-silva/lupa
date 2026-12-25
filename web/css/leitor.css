@@ -83,3 +83,21 @@
 .l-digitar label.botao { position: relative; width: 44px; padding: 0; justify-content: center; cursor: pointer; }
 .l-digitar label.botao:focus-within { outline: 2px solid var(--acento); outline-offset: 2px; }
 
+/* ---------- 2. em qual loja você está? ---------- */
+
+.leitor[data-passo="loja"] .leitor-corpo { gap: 16px; }
+.l-produto { display: flex; align-items: center; gap: 12px; min-height: 48px; padding-right: 44px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.l-produto img { width: 48px; height: 48px; flex: none; object-fit: contain; border-radius: 12px; background: #fff; }
+.l-produto b { color: var(--tinta); font-size: 15px; line-height: 1.25; }
+.l-produto + .l-titulo { margin-top: -4px; }
+.leitor-corpo > .l-titulo:first-child { padding-right: 44px; min-height: 36px; }
+.l-grupo { display: grid; gap: 8px; }
+.l-grupo h3 { font-size: 13px; font-weight: 600; color: var(--tinta-2); }
+.l-lojas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.l-lojas button, .l-outra { min-height: 52px; padding: 8px 14px; border-radius: 16px; font-weight: 650; font-size: 15px; line-height: 1.2; }
+.l-lojas button { display: flex; align-items: center; gap: 10px; text-align: left; background: #fff; box-shadow: inset 0 0 0 1px var(--fio); }
+.l-lojas button:hover { box-shadow: inset 0 0 0 1.5px rgba(31, 95, 208, 0.5); }
+.l-lojas .ponto { width: 10px; height: 10px; }
+.l-outra { color: var(--tinta-2); background: rgba(14, 21, 38, 0.05); }
+.l-outra:hover { background: rgba(14, 21, 38, 0.1); }
+
