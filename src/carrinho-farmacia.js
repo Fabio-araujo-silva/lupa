@@ -40,6 +40,7 @@ const FRALDA = /\bfraldas?\b/;
 const DE_ADULTO = /\b(?:geriatric|adult|idos|incontinencia|bigfral|plenitud|tena\b)/;
 /** Fralda de bebê e de adulto têm os mesmos tamanhos no nome (P, M, G, XG) e não são a mesma compra. */
 const publico = (texto, adulto = DE_ADULTO.test(texto)) => (FRALDA.test(texto) ? [adulto ? 'adulto' : 'bebe'] : []);
+const achados = (n, re) => [...new Set([...n.matchAll(re)].map((m) => (/^\d/.test(m[1]) ? String(Number(m[1].replace(',', '.'))) : m[1])))];
 
 /** O que faz dele outra compra: a cor da tintura, o tom da base, a caixa que é um kit, a medida da seringa, a idade da chupeta. */
 const variantesDe = (l) => (l.v ??= {
