@@ -82,6 +82,7 @@ test('mercado: salmão e carne seca são comida, por mais ração que haja com o
   assert.deepEqual(maisBarato(ind, 'salmão'), ['Filé de Salmão Aquachile 500g']);
   assert.deepEqual(maisBarato(ind, 'carne seca'), ['Charque Traseiro Vilheto Carne Seca 500g']);
   assert.equal(achar(ind, 'ração').length, 3);
+  assert.ok(achar(ind, 'whiskas').some((n) => /Whiskas/.test(n)), 'a marca do bicho continua achando');
 });
 
 test('mercado: "o mais barato" ordena pelo quilo, e não pelo preço da embalagem', async () => {
