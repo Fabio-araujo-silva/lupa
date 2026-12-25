@@ -1,5 +1,6 @@
 // O pedido do carrinho lido sem IA (desligada, sem login ou no limite): cada linha ou vÃ­rgula vira um item.
 
+import { comoNoCatalogo } from './busca.js';
 import { rotuloGramatura } from './gramatura.js';
 import { separarDose, separarTamanho } from './remedio.js';
 import { normalizar } from './texto.js';
@@ -14,7 +15,8 @@ const itemDe = (nome, quantidade, tamanho = null) => ({ titulo: nome, emoji: 'ðŸ
 function doMercado(partes) {
   return partes.map((p) => {
     const m = p.match(QUANTIDADE);
-    return itemDe((m ? m[2] : p).slice(0, 60), m ? Number(m[1]) : 1);
+    const item = itemDe((m ? m[2] : p).slice(0, 60), m ? Number(m[1]) : 1);
+    return { ...item, termos: [comoNoCatalogo(item.titulo)] };
   });
 }
 
