@@ -387,6 +387,8 @@ async function carregarBusca(serie) {
   const r = await api.busca({ tipo: tipoAtual(), q: st.q, mercado: st.mercado || (st.toda ? TODA : ''), nova: st.nova ? 1 : '' }, cancelar.signal);
   if (serie !== st.serie) return;
   const antes = `${st.ordem} ${st.mercado}`;
+  // "proteína mais barata" já diz a ordem: "Menor preço", escolhido na busca anterior, passaria por cima dela
+  if (st.nova && r.criterio?.rotulo) st.ordem = 'melhores';
   // a loja dita na frase aparece marcada no filtro; duas ("no Tenda e no Savegnago") não cabem nele
   const dita = r.criterio?.mercado;
   if (dita) st.mercado = Array.isArray(dita) ? '' : dita;
