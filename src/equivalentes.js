@@ -118,3 +118,5 @@ function tiposDe(l, abre) {
   }
   return (l.tp = tipos);
 }
+// a peça tem o nome do aparelho inteiro dentro do dela
+const PECA = /^(?:resistencia|refil|capa|suporte|tampa|porta|adaptador|cabo|carregador|bico|peca)\b/;
