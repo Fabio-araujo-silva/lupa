@@ -73,3 +73,5 @@ const SOZINHA = /^(?:shampoo|condicionador|sabonete|dentifricio|escovadental|enx
 // famílias que são comida pronta: o biscoito de polvilho não é polvilho, e o vinho espanhol não é o licor espanhol
 const PRATO = /^(?:molho|biscoito|pao|doce|bebida|licor|suco|refrigerante|cerveja|vinho|peixe|empanado)$/;
 const INGREDIENTE = /^(?:leite|chocolate|mel|polvilho|coco|amendoim|castanha|gergelim|acai|soja|milho|aveia|arroz|trigo|queijo|manteiga|cafe|cacau|canela|gengibre|banana|morango|uva|laranja|limao|maca|manga|pessego|goiaba|maracuja|ameixa|abobora|tomate|pimenta|batata|cebola|alho|azeitona|carne|frango|calabresa|presunto|picanha|sal|ovo|hamburguer|pizza|salada|lasanha|macarrao|churrasco)$/;
+// não é tipo de nada: "Bombom Recheado" não é "Biscoito Recheado"
+const QUALIDADE = /^(?:super|natal|rechead[ao]|tradicional|original|torrado|integral|cremos[ao])$/;
