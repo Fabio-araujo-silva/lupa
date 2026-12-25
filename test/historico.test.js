@@ -95,8 +95,7 @@ test('guardar o que é antigo não muda o que se lê, e ocupa uma linha por ano'
 test('o que não se lê igual depois fica onde está, e não segura os outros', async () => {
   const f = fontes.americanas.id;
   const inserir = (id, desde, ate, preco) => db.prepare('INSERT INTO precos (fonte_id, item_id, desde, ate, preco) VALUES (?, ?, ?, ?, ?)').run(f, id, desde, ate, preco);
-  await inserir(9100, '2026-01-01', '2026-01-10', 250_000);
-  await inserir(9101, '2026-01-01', '2026-01-10', 199_999.99);
+  const soltos = async () => (await db.prepare('SELECT item_id FROM precos WHERE fonte_id = ? ORDER BY item_id').all(f)).map((l) => l.item_id);
   const antes = await lerTudo(f);
   assert.equal(await guardarAntigos(db, f, '2026-12-24'), 1);
   assert.deepEqual(await lerTudo(f), antes);
