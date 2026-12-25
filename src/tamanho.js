@@ -10,6 +10,7 @@ export const PERTO = 0.35;
 export function lerTamanho(texto) {
   const t = normalizar(texto || '').replace(',', '.');
   if (!t) return null;
+  if (/\bduzias?\b/.test(t)) return { v: 12 * (Number(t.match(/[\d.]+/)?.[0]) || (/\bmeia\b/.test(t) ? 0.5 : 1)), u: 'un' };
   const m = t.match(/([\d.]+)\s*(kg|quilos?|g|gramas?|l|litros?|ml|un|unidades?|rolos?|pacotes?)\b/);
   if (!m) return null;
   const n = Number(m[1]);
