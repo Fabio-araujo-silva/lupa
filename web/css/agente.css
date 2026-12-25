@@ -387,6 +387,7 @@
 .ag-barra-m[data-mercado="nissei"] .ag-trilho i { background: var(--nissei); }
 .ag-barra-m .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
 .ag-barra-m .v small { display: block; font-weight: 500; color: var(--tinta-3); font-size: 11px; line-height: 1.25; }
+.ag-barra-m .v small.falta { color: var(--critico-tinta); }
 .ag-barra-m.melhor .v { color: var(--bom-tinta); }
 
 .ag-grupo-m { margin-top: 18px; }
