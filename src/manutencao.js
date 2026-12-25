@@ -96,6 +96,7 @@ export async function manterBanco(db) {
   if ((await lerMeta(db, 'gramatura_versao')) !== VERSAO_GRAMATURA) {
     feito.gramaturas = await reprocessarGramaturas(db);
     await gravarMeta(db, 'gramatura_versao', VERSAO_GRAMATURA);
+    for (const f of await db.prepare('SELECT id FROM fontes').all()) await avisar(db, f.id); // o preço por quilo mudou
   }
   // a coleta mantém a comparação em dia; aqui só quando a regra muda (ou o banco é de antes dela)
   if ((await lerMeta(db, 'cruzamento_versao')) !== VERSAO_CRUZAMENTO) {
