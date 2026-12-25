@@ -25,6 +25,12 @@ test('a proteína mais barata da cidade, dita de muitos jeitos', () => {
   });
 });
 
+test('o que a pessoa conta sobre si não é comida: compra, dieta, treino, hora do dia', () => {
+  confere({
+    'comprar proteína barata': 'proteina:', 'dieta com mais proteína': 'proteina:', 'o que comer com mais proteína': 'proteina:', '10 alimentos com mais proteína': 'proteina:',
+  });
+});
+
 test('o quilo, os 100 g e o real da proteína', () => {
   confere({
     'preço do kg da proteína': 'proteina:', 'quanto custa 100g de proteína': 'proteina:', 'quanto custa 1 kg de proteína': 'proteina:', 'R$ por grama de proteína': 'proteina:',
