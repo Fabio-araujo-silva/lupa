@@ -84,7 +84,7 @@ test('na ficha: o preço de cada comprimido, a mesma dose em outra caixa e só a
 
 test('a busca olha só as lojas do modo escolhido', async () => {
   const nomes = async (tipo, q) => {
-    const indice = await criarIndice(db, praca.slug, tipo);
+    const indice = await criarCatalogo(db).indice(tipo);
     const pares = resolver(indice, interpretarSimples(indice, q)).flatMap((g) => g.itens.map((x) => [x.fonte, x.item]));
     return (await consultas.cartoes(pares)).map((c) => `${c.mercado}:${c.nome}`);
   };
