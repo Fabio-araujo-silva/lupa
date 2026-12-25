@@ -87,6 +87,7 @@ test('mercado: o plural acha o mesmo que o singular', async () => {
   assert.equal(achar(ind, 'detergentes').length, 2);
   assert.equal(achar(ind, 'papéis higiênicos').length, 2);
   assert.equal(achar(ind, 'lenços').length, 3, 'e o que só existe no plural continua achando');
+  assert.ok(achar(ind, 'velas').every((n) => n.startsWith('Vela')), '"velas" não é a marca Vegas escrita errado');
 });
 
 test('mercado: salmão e carne seca são comida, por mais ração que haja com o nome', async () => {
