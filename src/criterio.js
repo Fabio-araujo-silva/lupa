@@ -178,6 +178,7 @@ function lerNegado(t, aparar) {
  *   `rotulo` ou `texto` é como a tela chama a condição; `adjetivo`, se ela vem logo depois de "Proteína"
  */
 export function lerComidas(texto, aparar = semMoldura) {
+  for (const [de, para] of POUCO) texto = texto.replace(de, para);
   const nega = NEGA.exec(texto);
   const saida = nega ? [lerNegado(nega[1], aparar)].filter(Boolean) : [];
   const t = aparar(nega ? texto.slice(0, nega.index) : texto);
