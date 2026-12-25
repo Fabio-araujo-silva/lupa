@@ -70,6 +70,10 @@ export function extrairGramatura(nome) {
     const valor = numeroBr(leve[1]) * c.fator;
     return { valor, un: c.un, qtd: 1, total: valor, confianca: 'alta' };
   }
+  const [, leva, paga] = LEVE_PAGUE.exec(texto)?.map(Number) ?? [];
+  if (leva > paga) {
+    qtd = leva;
+  }
 
   // "Fígado Bovino Congelado Kg": sem número, o preço é o do quilo
   if (cands.length === 0 && /\bkg$/.test(texto)) return { valor: 1000, un: 'g', qtd: 1, total: 1000, confianca: 'media' };
