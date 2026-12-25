@@ -173,8 +173,7 @@ setores.addEventListener('click', (ev) => {
 function buscar(texto) {
   const q = String(texto || '').trim().slice(0, 120);
   if (q === st.q) return;
-  st.q = q;
-  if (!q) st.busca = null;
+  Object.assign(st, { q, busca: null, toda: false, nova: true });
   campo.value = q;
   aplicarFiltros();
 }
