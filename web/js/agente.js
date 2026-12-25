@@ -987,6 +987,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
             m.economia ? h('span', { class: 'economia' }, `economia de ${brl(m.economia)}`) : null, ' Troco?'],
           sim: 'Trocar', nao: 'Manter',
           aoSim: () => { if (l && p) { l.alternativas = [{ id: l.escolha, tipo: 'mesmo' }, ...l.alternativas.filter((a) => a.id !== p.id)]; l.escolha = p.id; fixar(l, p); } },
+          aoNao: semComparar, // o que ficou custa mais que o da conta de cada mercado
         });
       } else if (m.tipo === 'sumiu' || m.tipo === 'outro-mercado') { // 'outro-mercado': existe, mas não onde tudo vai ser comprado
         const p = produto(m.sugestao);
