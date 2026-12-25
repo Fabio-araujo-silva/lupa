@@ -126,3 +126,11 @@ test('só a marca: o produto dela, e não o que leva o nome', async () => {
   assert.equal(heineken, 'Cerveja Heineken 350ml');
 });
 
+test('a miniatura não ganha da embalagem comum, nem no mercado que só tem ela', async () => {
+  const S = 'Higiene > Cabelo', ind = await indice([
+    p('atacadao', S, 'Shampoo Monange Viagem 30ml', 1.99, 'Monange'), p('savegnago', S, 'Shampoo Monange Detox 325ml', 7.19, 'Monange'), p('tenda', S, 'Shampoo Palmolive Naturals 350ml', 9.9, 'Palmolive'),
+    p('savegnago', S, 'Shampoo Seda Ceramidas 325ml', 9.49, 'Seda'), p('tenda', S, 'Shampoo Clear Men 400ml', 21.9, 'Clear'),
+  ]);
+  assert.deepEqual(pedir(ind, 'shampoo'), ['Shampoo Monange Detox 325ml']);
+});
+
