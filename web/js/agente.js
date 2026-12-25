@@ -1083,7 +1083,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     return [...new Set([3, 2, 1].map((n) => ws.slice(0, n).join(' ').replace(/( (de|da|do|das|dos|com|sem|em|para))+$/, '')))].filter(Boolean);
   }
 
-  /** Põe no carrinho um produto (ou soma mais um, se já está). Devolve quantos desse há no carrinho. */
+  /** Põe no carrinho um produto (ou soma mais um, se já está). Devolve quantos desse há no carrinho: 0 se não coube. */
   function adicionarProduto(p) {
     s = sacolas[estado()?.rotulos?.tipos?.[p.mercado]] || sacolas[tipoAtual()];
     const chave = `${p.fonte}-${p.item}`;
