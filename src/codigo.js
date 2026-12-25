@@ -8,3 +8,6 @@ export function limparCodigo(v) {
   const c = String(v ?? '').trim().replace(/^0+/, '');
   return /^\d{7,14}$/.test(c) ? c : null;
 }
+
+/** Como está na embalagem: 8, 12 ou 13 dígitos (com 14, é o da caixa fechada). */
+export const comoImpresso = (codigo) => codigo.padStart([8, 12, 13, 14].find((n) => codigo.length <= n), '0');
