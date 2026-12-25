@@ -96,7 +96,7 @@ test('pedido escrito sem IA: a dose fica no nome e a caixa vira o tamanho', asyn
   assert.deepEqual(ler(await pedir('POST', '/api/carrinho/entender', { tipo: 'farmacia', texto: 'hidroclorotiazida 12,5mg, 30 comprimidos, 2 caixas de novalgina 1g e soro fisiológico 500ml' })), [
     [1, 'hidroclorotiazida 12,5mg', '30 un.'], [2, 'novalgina 1g', null], [1, 'soro fisiológico', '500 ml'],
   ]);
-  assert.deepEqual(ler(await pedir('POST', '/api/carrinho/entender', { texto: '2 leite, 1,5kg de carne e arroz' })), [[2, 'leite', null], [1, '1,5kg de carne', null], [1, 'arroz', null]]);
+  assert.deepEqual(ler(await pedir('POST', '/api/carrinho/entender', { texto: '2 leite, 1,5kg de carne e arroz' })), [[2, 'leite', null], [1, 'carne', '1,5 kg'], [1, 'arroz', null]]);
 });
 
 // ---------- a busca por critério ----------
