@@ -117,3 +117,23 @@ function acharDirecoes({ cinza, largura }, cols, lins) {
   return { forca, ux, uy };
 }
 
+/** Manchas de bordas paralelas, a mais forte e mais central primeiro. (dx, dy) atravessa as barras; u se mede nessa direção e v ao longo delas. */
+function acharManchas(imagem, quantas) {
+  const { largura, altura } = imagem, cols = Math.floor((largura - 2) / LADRILHO), lins = Math.floor((altura - 2) / LADRILHO);
+  if (cols < 3 || lins < 3) return [];
+  const { forca, ux, uy } = acharDirecoes(imagem, cols, lins);
+  const ordem = [...forca.keys()].filter((i) => forca[i] > 0).sort((i, j) => forca[j] - forca[i]);
+  const manchas = [];
+  for (const semente of ordem) {
+    if (!forca[semente]) continue;
+    const m = crescer(semente, forca, ux, uy, cols, lins);
+    if (m) manchas.push(m);
+  }
+  const longe = Math.hypot(largura, altura) / 2;
+  for (const m of manchas) {
+    const v = m.altura(0.5), x = m.u * m.dx - v * m.dy, y = m.u * m.dy + v * m.dx;
+    m.peso *= 1 - 0.6 * (Math.hypot(x - largura / 2, y - altura / 2) / longe);
+  }
+  return manchas.sort((a, b) => b.peso - a.peso).slice(0, quantas);
+}
+
