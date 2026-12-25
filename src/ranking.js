@@ -2,7 +2,7 @@
 // do mais barato ao mais caro. Aqui não há busca por nome nem IA: quem diz o que é comida é a tabela
 // (src/alimentos.js), e só entra o que está à venda hoje.
 
-import { ehComida } from './alimentos.js';
+import { ALIMENTOS, ehComida } from './alimentos.js';
 import { corrigir, daLoja, temMarca } from './busca.js';
 import { naPrateleira, palavrasDaComida, semMoldura } from './criterio.js';
 import { MERCADOS } from './mercados/index.js';
