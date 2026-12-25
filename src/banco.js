@@ -17,6 +17,7 @@
 // tradução para o Postgres ($1, apelidos entre aspas) é feita aqui.
 
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { ESQUEMA_HISTORICO } from './historico.js';
 
