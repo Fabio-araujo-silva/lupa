@@ -775,13 +775,13 @@ async function iniciar() {
   const vidro = iniciarVidro(fundo);
   window.lupa = { st, vidro, get janela() { return janelas[0] ?? null; }, get janelas() { return janelas; } }; // para inspeção no console
 
-  const produtoAberto = lerEndereco(true);
+  const { p: produtoAberto, em } = lerEndereco(true);
   aplicarModo();
   try {
     const dados = await api.estado();
-    // link direto de um produto: o modo é o da loja dele
+    // link direto de um produto: o modo é o da loja dele, ou o da loja em que a pessoa está
     const dono = produtoAberto && dados.fontes.find((f) => f.id === Number(produtoAberto.split('-')[0]));
-    if (dono) definirTipo(dono.tipo);
+    if (dono) definirTipo(dados.rotulos.tipos[em] ?? dono.tipo);
     receberEstado(dados);
   } catch (e) {
     console.error('Lupa, ao abrir:', e);
@@ -791,7 +791,7 @@ async function iniciar() {
   if (!produtoAberto) gravarEndereco(); // o modo lembrado da última visita aparece no endereço
   sincronizarControles();
   await carregar();
-  if (produtoAberto) abrirProduto(produtoAberto, { empurrar: false });
+  if (produtoAberto) abrirProduto(produtoAberto, { empurrar: false, em });
   vigiarColeta();
 }
 
