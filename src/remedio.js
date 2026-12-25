@@ -210,6 +210,7 @@ export function separarTamanho(texto) {
 const SAL = /\b(?:succinato|dipropionato|propionato|valerato|furoato|butirato|acetato|maleato|besilato|mesilato|nitrato|sulfato|citrato|fosfato|decanoato|enantato|undecilato|cipionato)\b|tartarato\b|fumarato\b|(?:clorid|bromid)rato\b|\b(?:sodi|potassi|magnesi)c[ao]\b|\bdietilamonio\b|(?<=\bdiclofenaco (?:de )?)(?:sodio|potassio)\b/g;
 const TAMANHOS = /(?<![\d.,] ?)\b(rn|x{0,3}g|eg|gg|pp?|m)\b/g;
 const FPS = /\b(?:fps|pfs) ?(\d{2,3})/g; // "PFS30" está escrito assim no site
+const VOLUMES = /\b(\d{2}) ?vol(?:umes?|s)?\b/g; // a água oxigenada de 10 limpa machucado; a de 40 descolore o cabelo e queima a pele
 
 const INSULINA = /\b(?:insulinas?|humulin|novolin|insunorm|humalog|novomix|novorapid|fiasp)\b/;
 /** NPH age devagar e a regular, rápido; a mistura das duas é outra. Trocar uma pela outra é perigoso, e só uma letra no nome as separa. */
