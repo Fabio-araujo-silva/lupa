@@ -76,3 +76,31 @@ async function escrever(arquivo, colunas, partes) {
   await fim;
   return n;
 }
+
+/**
+ * Copia o histórico inteiro para uma pasta. O ano que já terminou (e já tem cópia) não é pedido de novo ao banco.
+ * @returns {Promise<Record<string, {linhas:number, em:string}>>} o que ficou em cada arquivo
+ */
+export async function exportar(db, pasta, { hoje = hojeSP() } = {}) {
+  fs.mkdirSync(pasta, { recursive: true });
+  const onde = (nome) => path.join(pasta, nome), indice = onde('resumo.json');
+  const antes = fs.existsSync(indice) ? JSON.parse(fs.readFileSync(indice, 'utf8')) : {};
+  const novos = {};
+  for (const [nome, a] of Object.entries(ARQUIVOS)) novos[`${nome}.csv.gz`] = { linhas: await escrever(onde(`${nome}.csv.gz`), a.colunas, paginas(db, a)), em: hoje };
+
+  const lojas = (await db.prepare('SELECT id FROM fontes ORDER BY id').all()).map((f) => f.id);
+  const anos = await db.prepare('SELECT DISTINCT ano::int AS ano FROM precos_antigos UNION SELECT DISTINCT left(ate, 4)::int FROM precos ORDER BY ano').all();
+  const velhos = {};
+  for (const { ano } of anos) {
+    const nome = `precos-${ano}.csv.gz`;
+    // em janeiro o último período de dezembro ainda pode ser esticado (e mudar de ano); em fevereiro, não mais
+    if (antes[nome]?.em >= `${ano + 1}-02-01` && fs.existsSync(onde(nome))) { velhos[nome] = antes[nome]; continue; }
+    const partes = lojas.map((id) => paginas(db, PRECOS, id, ano));
+    novos[nome] = { linhas: await escrever(onde(nome), PRECOS.colunas, emSequencia(...partes)), em: hoje };
+  }
+
+  const depois = { ...velhos, ...novos };
+  for (const nome of Object.keys(novos)) fs.renameSync(`${onde(nome)}.parte`, onde(nome));
+  fs.writeFileSync(indice, `${JSON.stringify(depois, null, 2)}\n`);
+  return depois;
+}
