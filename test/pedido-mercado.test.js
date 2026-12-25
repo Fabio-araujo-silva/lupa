@@ -69,3 +69,13 @@ const OVOS = [
   p('atacadao', 'Mercearia > Massas', 'Macarrão Parafuso com Ovos Flor de Lis 500g', 2.29), p('tenda', 'Hortifruti > Ovos', 'Ovo de Codorna com 30', 5.9),
 ];
 
+test('a fruta é a fruta, e não o que tem o gosto dela', async () => {
+  const ind = await indice([
+    p('savegnago', FEIRA, 'Limão Taiti 1kg', 3.35), p('tenda', FEIRA, 'Limão Tahiti Saco 500g', 3.99), p('tenda', FEIRA, 'Abacaxi Fresco Unidade', 9.99),
+    p('tenda', BEB, 'Refresco em Pó Sabor Limão Frisco 18g', 0.65, 'Frisco'), p('tenda', BEB, 'Refresco em Pó Sabor Abacaxi Frisco 18g', 0.65, 'Frisco'),
+    p('atacadao', BEB, 'Bebida 51 Ice Limão 275ml', 4.99, '51'), p('atacadao', 'Mercearia > Doces', 'Abacaxi em Calda Tozzi 400g', 6.9, 'Tozzi'),
+    p('atacadao', 'Limpeza > Cozinha', 'Detergente Ypê Limão 500ml', 1.99, 'Ypê'),
+  ]);
+  assert.deepEqual(pedir(ind, 'limão, abacaxi'), ['Limão Taiti 1kg', 'Abacaxi Fresco Unidade']);
+});
+
