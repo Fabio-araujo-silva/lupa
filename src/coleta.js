@@ -39,8 +39,15 @@ export function ordenarTarefas(lista, vezes) {
     const partes = t.tipo === 'departamento' ? [...vezes].filter(([c]) => c.startsWith(`sub:${t.dados.slug}/`)).map(([, v]) => v) : [];
     return partes.reduce((a, b) => (b < a ? b : a), sua);
   };
-  return lista.map((t) => ({ t, lugar: LUGAR[t.tipo] ?? 1, vez: vez(t) }))
-    .sort((a, b) => a.lugar - b.lugar || (a.vez < b.vez ? -1 : a.vez > b.vez ? 1 : 0)).map((x) => x.t);
+  const ordem = lista.map((t) => ({ t, lugar: LUGAR[t.tipo] ?? 1, vez: vez(t) }))
+    .sort((a, b) => a.lugar - b.lugar || (a.vez < b.vez ? -1 : a.vez > b.vez ? 1 : 0));
+  const quantas = {};
+  for (const x of ordem) {
+    const falhou = Number(x.vez !== '' && !x.vez.endsWith('feita')), grupo = `${x.lugar} ${falhou}`;
+    quantas[grupo] = (quantas[grupo] ?? 0) + 1;
+    x.posicao = 2 * quantas[grupo] + falhou;
+  }
+  return ordem.sort((a, b) => a.lugar - b.lugar || a.posicao - b.posicao).map((x) => x.t);
 }
 
 export function criarColeta(db, { aoAtualizar } = {}) {
