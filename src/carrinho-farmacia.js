@@ -241,8 +241,8 @@ function doPedido(indice, item, veto) {
   const salDe = (l) => [...variantesDe(l).sal].sort().join('+');
   const outroSal = variantes.sal.length > 0 && achados.some(({ l }) => variantesDe(l).sal.some((s) => !variantes.sal.includes(s)));
   const comum = {
-    estrito: false, doses: pedidas.length === 1 ? pedidas[0] : null, forma: null, prolongada: null, infantil: null, substancia: null, comercial: null, produto: null, confira: null,
-    variantes, exige: ['tam', 'fps', 'insulina', ...(outroSal ? ['sal'] : [])].filter((k) => variantes[k].length), tamanho: pedido, pedido, composicao: composicao(titulo),
+    estrito: false, doses: pedidas.length === 1 ? pedidas[0] : null, forma: null, prolongada: null, infantil: null, substancia: null, comercial: null, produto: null, jeito: n.match(APLICA) ?? [], confira: null,
+    variantes, exige: ['tam', 'fps', 'insulina', 'linha', ...(outroSal ? ['sal'] : [])].filter((k) => variantes[k].length), tamanho: pedido, pedido, composicao: composicao(titulo),
   };
 
   const casaram = achados.filter(({ l }) => variantesBatem(variantes, variantesDe(l)));
