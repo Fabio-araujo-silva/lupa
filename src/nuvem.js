@@ -4,6 +4,7 @@
 // disso: o que sobrar continua no horário seguinte do agendador (vercel.json).
 
 import { config } from './config.js';
+import { dormir } from './http.js';
 import { MERCADOS } from './mercados/index.js';
 
 const enderecoColeta = ({ forcar, so }) => {
