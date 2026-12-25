@@ -6,57 +6,32 @@
 // Funções puras sobre o índice da busca: quem transforma em cartões é o app.js.
 // Na farmácia quem escolhe os candidatos é src/carrinho-farmacia.js, que não deixa trocar dose nem remédio.
 
-import { casarGrupo, ehDeBicho, temMarca } from './busca.js';
-import { candidatosFarmacia, disputam, referencia } from './carrinho-farmacia.js';
+import { casarGrupo } from './busca.js';
+import { candidatosFarmacia, conferir, disputam, outraCaixa, referencia } from './carrinho-farmacia.js';
+import { equivalentes, soPeloNome } from './equivalentes.js';
 import { faixaComum } from './gramatura.js';
-import { alimentoDaLinha } from './nutrientes.js';
+import { PERTO, distanciaTamanho, lerTamanho, tamanhoDe } from './tamanho.js';
 import { normalizar, setorDe, soComoIngrediente } from './texto.js';
 
-export { soComoIngrediente };
+export { lerTamanho, soComoIngrediente };
 export const MODOS = ['um', 'mercado', 'qualquer'];
 const OLHAR = 14;      // quantos candidatos do topo da busca entram na escolha
 const ALTERNATIVAS = 8; // similares oferecidos para troca
 
-/** "1kg" -> { v: 1, u: 'kg' }; "500 g" -> 0,5 kg; "2 litros" -> 2 L; "12 unidades", "dúzia" -> 12 un. */
-export function lerTamanho(texto) {
-  const t = normalizar(texto || '').replace(',', '.');
-  if (!t) return null;
-  if (/\bduzia\b/.test(t)) return { v: 12 * (Number(t.match(/[\d.]+/)?.[0]) || 1), u: 'un' };
-  const m = t.match(/([\d.]+)\s*(kg|quilos?|g|gramas?|l|litros?|ml|un|unidades?|rolos?|pacotes?)\b/);
-  if (!m) return null;
-  const n = Number(m[1]);
-  if (!(n > 0)) return null;
-  const u = m[2];
-  if (/^(kg|quilo)/.test(u)) return { v: n, u: 'kg' };
-  if (/^g/.test(u)) return { v: n / 1000, u: 'kg' };
-  if (u === 'ml') return { v: n / 1000, u: 'L' };
-  if (/^l/.test(u)) return { v: n, u: 'L' };
-  return { v: n, u: 'un' };
-}
-
-/** Tamanho da embalagem a partir do preço e do preço por unidade (o índice não guarda a gramatura). */
-function tamanhoDe(l) {
-  if (!(l.unit > 0) || !l.un) return null;
-  return { v: l.preco / l.unit, u: l.un };
-}
-
-/** Quão longe uma embalagem está do tamanho pedido (0 = igual; 0,69 = metade ou o dobro). */
-function distanciaTamanho(l, alvo) {
-  const t = tamanhoDe(l);
-  if (!alvo || !t || t.u !== alvo.u) return null;
-  return Math.abs(Math.log(t.v / alvo.v));
-}
-
 const chaves = (indice) => (indice.porChave ??= new Map(indice.linhas.map((l) => [`${l.fonte}-${l.item}`, l])));
 const vetoDe = (veto, item) => (veto instanceof Set ? veto : veto?.get(item.id) || null);
+/** O produto que a pessoa escolheu a dedo; undefined se ele não está mais no catálogo. */
+const escolhido = (indice, item) => item.fixo && chaves(indice).get(`${item.fixo.fonte}-${item.fixo.item}`);
 
 /**
  * Os candidatos de um item, já em ordem de preferência, separados por mercado.
  * O melhor de cada mercado é o primeiro da lista. `veto`: ids de itens que a IA disse que não servem.
  */
 export function candidatos(indice, item, veto = null) {
-  const fixa = item.fixo && chaves(indice).get(`${item.fixo.fonte}-${item.fixo.item}`);
-  const porMercado = (indice.tipo === 'farmacia' ? candidatosFarmacia : fixa ? equivalentes : candidatosMercado)(indice, item, veto, fixa);
+  const fixa = escolhido(indice, item);
+  const porMercado = indice.tipo === 'farmacia' ? candidatosFarmacia(indice, item, veto)
+    : item.fixo ? equivalentes(indice, fixa ?? soPeloNome(indice, item.fixo.nome || item.titulo), veto)
+      : candidatosMercado(indice, item, veto);
   // o produto que a pessoa escolheu vem primeiro no mercado dele, se ainda está à venda
   if (fixa?.disp) porMercado.set(fixa.mercado, [fixa, ...(porMercado.get(fixa.mercado) || []).filter((l) => l !== fixa)]);
   return porMercado;
@@ -78,47 +53,6 @@ export function substituto(item) {
   const termos = item.ref?.parecidos ?? (item.fixo && !item.parecidos?.length ? item.termos?.slice(-1) : item.parecidos);
   if (!termos?.length) return null;
   return { termos, evitar: item.evitar, tamanho: item.tamanho, ...(item.ref && { ref: { ...item.ref, termos: null } }) };
-}
-
-// não dizem o que o produto é
-const ENFEITE = /^(?:d[aeo]s?|com|sem|em|para|por|tipo|pacote|caixa|garrafa|lata|pet|frasco|bandeja|tampa|peca|vacuo|resfriad[ao]|congelad[ao]|unidades?|longa|vida)$/;
-// fazem dele outro produto
-const MUDA = /^(?:zero|light|diet|integral|desnatado|semidesnatado|lactose|organic[ao]|descafeinado|infantil|kit|refil)$/;
-const semEnfeite = (n) => [...new Set(n.split(' ').filter((w) => w.length > 1 && !/^\d/.test(w) && !ENFEITE.test(w)))];
-
-/**
- * O que foi escolhido a dedo, nos outros mercados: o mesmo código de barras ou, sem ele, o nome mais parecido no mesmo
- * tamanho. De comida, só a mesma (quem escolheu feijão preto não quer fradinho); do resto, o mesmo tipo de produto.
- */
-function equivalentes(indice, item, veto, fixa) {
-  const ws = semEnfeite(fixa.n);
-  const comecos = ws.slice(0, 2);
-  const marca = new Set((fixa.m || '').split(' '));
-  const tipo = comecos.filter((w, k) => !k || !marca.has(w)); // "papel higienico", "detergente"
-  const muda = ws.filter((w) => MUDA.test(w));
-  const comida = alimentoDaLinha(fixa);
-  const setor = setorDe(fixa.c), bicho = ehDeBicho(fixa);
-  const outroSetor = (l) => setor !== 'outros' && ![setor, 'outros'].includes(setorDe(l.c));
-  const alvo = tamanhoDe(fixa);
-  const porMercado = new Map();
-  for (const l of indice.linhas) {
-    if (!l.disp || l === fixa || veto?.has(l.item)) continue;
-    const mesmo = Boolean(fixa.p) && l.p === fixa.p;
-    if (!mesmo && !comecos.some((w) => l.n.includes(w))) continue;
-    const nome = new Set(semEnfeite(l.n));
-    const parte = ws.filter((w) => nome.has(w)).length / ws.length;
-    if (!mesmo && (comida ? alimentoDaLinha(l) !== comida : outroSetor(l) || ehDeBicho(l) !== bicho || !(parte >= 0.6 || tipo.every((w) => nome.has(w))))) continue;
-    const d = distanciaTamanho(l, alvo);
-    const outro = muda.filter((w) => !nome.has(w)).length + [...nome].filter((w) => MUDA.test(w) && !ws.includes(w)).length;
-    const nota = (mesmo ? 9 : 0) + parte + (temMarca(l, fixa.m) ? 0.3 : 0) - outro * 0.5 - (d == null ? 0.3 : d <= 0.35 ? 0 : d <= 0.8 ? 0.4 : 0.6);
-    if (!porMercado.has(l.mercado)) porMercado.set(l.mercado, []);
-    porMercado.get(l.mercado).push({ l, nota });
-  }
-  for (const [m, lista] of porMercado) {
-    lista.sort((a, b) => b.nota - a.nota || (a.l.unit ?? Infinity) - (b.l.unit ?? Infinity) || a.l.preco - b.l.preco);
-    porMercado.set(m, lista.slice(0, OLHAR).map((c) => c.l));
-  }
-  return porMercado;
 }
 
 function candidatosMercado(indice, item, veto) {
