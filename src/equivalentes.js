@@ -24,5 +24,6 @@ const SEIS_VEZES = Math.log(6);    // de litro para quilo a conta é grossa, mas
 // cada loja chama de um jeito
 const SINONIMOS = [
   [/\b(?:creme|gel|pasta) (?:dental|de dentes?)\b/g, 'dentifricio'],
+  [/\b(?:antisseptico|enxaguante|enxaguatorio) bucal\b/g, 'enxaguante'], [/\bescovas? (?:dental|dentais|de dentes?)\b/g, 'escovadental'],
 ];
 
