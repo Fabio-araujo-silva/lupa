@@ -315,6 +315,20 @@ test('fórmula infantil: cada fase é outra compra, e a linha também', async ()
   assert.deepEqual([r.rosario, r.nissei], [null, 'Fórmula Infantil Nestlé NAN Comfor 1 800g']);
 });
 
+test('o que saiu do catálogo: a dose vem do nome inteiro, e a fralda não segue regra de remédio', async () => {
+  const DIABETES = 'Medicamentos > Diabetes', BEBE = 'Mãe e bebê > Fraldas';
+  const ind = await indice([
+    p('drogariasp', 'Medicamentos > Cloridrato de Metformina + Glibenclamida', 'Glucovance Cloridrato De Metformina 500mg + Glibenclamida 2,5mg 30 Comprimidos Revestidos', 47.9),
+    p('nissei', DIABETES, 'Glucovance 500mg + 2,5mg 30 Comprimidos', 46.27),
+    p('rosario', DIABETES, 'Glucovance 500Mg+5Mg 30Comprimidos', 59.9),
+    p('drogariasp', BEBE, 'Fralda Huggies Máxima Proteção G 66 Unidades', 63.99),
+    p('nissei', BEBE, 'Fralda Pampers Confort Sec G 60 Unidades', 69.9),
+  ]);
+  const sumiu = (nome, termo) => montar(ind, pedir(nome.slice(0, 60), { termos: [termo], fixo: { fonte: 5, item: 987654, nome } }));
+  const g = sumiu('Glucovance Cloridrato De Metformina 500mg + Glibenclamida 5mg 30 Comprimidos Revestidos', 'glucovance');
+  assert.equal(g.escolha, 'Glucovance 500Mg+5Mg 30Comprimidos');
+});
+
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
   const PELE = 'Pele > Protetor solar';
   const ind = await indice([
