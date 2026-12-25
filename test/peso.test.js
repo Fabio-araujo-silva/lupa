@@ -150,6 +150,20 @@ test('trinta gramas a mais já são outro peso', async () => {
   assert.deepEqual(await precos(16), [{ desde: '2026-11-29', ate: '2026-11-30', preco: 12.57, precoDe: null }]);
 });
 
+test('a coleta de ontem que passa da meia-noite não desfaz o peso de hoje', async () => {
+  const nome = 'Maminha Bovina Peça', ver = async () => ({
+    precos: await precos(14), pesos: await db.prepare('SELECT desde, kg FROM pesos WHERE item_id = ? ORDER BY desde').all(await idDe(14)),
+    tamanhos: await db.prepare('SELECT dia, gram_total FROM embalagens WHERE item_id = ? ORDER BY dia').all(await idDe(14)),
+    item: await db.prepare('SELECT gram_total, visto_ultimo FROM itens WHERE id = ?').get(await idDe(14)),
+  });
+  await coletor.gravarLote(fonte, [porPeso(14, nome, 40, 2)], '2026-11-28');
+  await coletor.gravarLote(fonte, [porPeso(14, nome, 40, 1.5)], '2026-11-30'); // uma busca, à 0h05
+  const antes = await ver();
+  assert.equal(antes.item.gram_total, 1500);
+  await coletor.gravarLote(fonte, [porPeso(14, nome, 40, 2)], '2026-11-29'); // a página que a coleta de ontem leu
+  assert.deepEqual(await ver(), antes);
+});
+
 test('o tamanho é o que a loja cobra, mesmo quando o nome diz outra coisa', async () => {
   await coletor.gravarLote(fonte, [porPeso(3, 'Coxão Mole Bovino Bandeja 1kg', 50, 0.5)], '2026-12-01');
   const tamanho = () => idDe(3).then((id) => db.prepare('SELECT gram_total AS total, gram_un AS un FROM itens WHERE id = ?').get(id));
