@@ -266,13 +266,19 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       if (!interp.grupos.length) interp = { ...simples(), modo: 'ia', entendi: interp.entendi };
     }
     let ordenar = crit?.nutriente ? 'unidade' : [crit?.ordenar, interp.ordenar].find((o) => ORDENADA[o]) ?? 'relevancia';
-    const resolverEm = (i) => resolver(ind, i, { mercado, ordenar, serve: ordenar === 'desconto' ? (l) => l.anuncia : null });
+    let teto = ate ?? Infinity;
+    const resolverEm = (i) => resolver(ind, i, { mercado, ordenar, serve: ordenar === 'desconto' || ate ? (l) => l.preco <= teto && (ordenar !== 'desconto' || l.anuncia) : null });
     let grupos = resolverEm(interp);
     const vazio = (gs) => gs.every((g) => !g.itens.length);
     const semOferta = ordenar === 'desconto' && vazio(grupos);
     if (semOferta) { // nada em oferta: mostra o mais barato, e diz isso
       ordenar = 'unidade';
       grupos = resolverEm(interp);
+    }
+    if (ate && vazio(grupos)) { // nada até esse preço: mostra os outros, e diz isso
+      teto = Infinity;
+      grupos = resolverEm(interp);
+      if (vazio(grupos)) teto = ate; // nem sem o limite: o produto é que não há
     }
 
     if (interp.modo === 'ia' && vazio(grupos)) {
