@@ -61,7 +61,7 @@ export function extrairGramatura(nome) {
     if (n >= 2 && n <= 144 && !/^(?:%| ?em 1\b)/.test(texto.slice(PACK.lastIndex))) qtd = n; // "com 50% de desconto" não são cinquenta
   }
 
-  const cands = [];
+  const cands = [], vasilha = VASILHA.test(texto);
   MEDIDA.lastIndex = 0;
   while ((m = MEDIDA.exec(texto)) !== null) {
     const c = canonica(m[2]);
