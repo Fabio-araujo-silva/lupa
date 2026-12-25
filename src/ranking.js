@@ -4,7 +4,7 @@
 
 import { ALIMENTOS, ehComida } from './alimentos.js';
 import { corrigir, daLoja, temMarca } from './busca.js';
-import { naPrateleira, palavrasDaComida, semMoldura } from './criterio.js';
+import { COMO_VEM, naPrateleira, palavrasDaComida, semMoldura } from './criterio.js';
 import { MERCADOS } from './mercados/index.js';
 import { ehFonte, NUTRIENTES, precoDoNutriente } from './nutrientes.js';
 import { brl, contemFrase, contemPrefixo, distancia, normalizar } from './texto.js';
