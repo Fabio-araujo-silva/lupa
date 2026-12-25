@@ -64,6 +64,9 @@ const MOLDURA = new Set(`a o as os um uma uns umas de da do das dos em no na nos
   item itens produto produtos coisa coisas alimento alimentos comida comidas opcao opcoes marca marcas tipo tipos cada todo todos
   toda todas mais maior maiores melhor melhores preco precos valor valores ranking top so sozinho sozinhos ordem`.split(/\s+/));
 
+// é para uma hora do dia: a lista é a mesma, mas a IA, se estiver ligada, sabe o que combina
+const OCASIAO = /\b(?:cafe da manha|(?:pre|pos) treino|lanches?|almocos?|almocar|jantar(?:es)?|jantas?|ceias?|marmitas?)\b/;
+
 /** Tira das pontas as palavras de moldura: "do peito de frango" -> "peito de frango". */
 function semMoldura(t) {
   const ws = t.split(' ').filter(Boolean);
