@@ -226,4 +226,6 @@ test('o que só serve num aparelho: cápsula, carga de barbear, lâmpada', () =>
   const h = { c: 'higiene', marca: 'Gillette' };
   naoServe('Carga Gillette Mach3 2 un', 'Carga Barbear Gillette Venus Pele Sensível 2 un', h);
   naoServe('Carga Gillette Mach3 2 un', 'Carga Gillette Fusion Proglide 2 un', h);
+  serve('Carga Gillette Mach3 2 un', 'Carga para Aparelho de Barbear Gillette Mach3 Sensitive 2 un', h);
+  assert.deepEqual(noLugarDe(['Aparelho de Barbear Gillette Venus 2 un', h], [['Barbeador Gillette Prestobarba 2 un', h], ['Aparelho de Depilar Gillette Venus 2 un', h]])[0], 'Aparelho de Depilar Gillette Venus 2 un');
 });
