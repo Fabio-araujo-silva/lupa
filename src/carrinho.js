@@ -67,9 +67,13 @@ export function substituto(item) {
   return { termos, evitar: item.evitar, tamanho: item.tamanho, parecido: true, ...(item.ref && { ref: { ...item.ref, termos: null } }) };
 }
 
-const semLigacao = (t) => t.replace(/ (?:d[eao]s?|para) (?=[a-z])/g, ' ');
-/** O nome abre com o termo inteiro? "Refrigerante guaraná" abre com guaraná, e "saco para lixo", com saco de lixo. */
-const comecaPor = (l, t) => [l.n, semTipo(l.n)].some((n) => `${semLigacao(n)} `.startsWith(`${semLigacao(t)} `));
+/** No singular e sem as palavras de ligação: "Ovos Grandes" e "Ovo Branco" abrem os dois com ovo. */
+const emSingular = (t) => `${palavrasDaComida(t).join(' ')} `;
+/** (linha) => o nome abre com um dos termos inteiro? "Refrigerante guaraná" abre com guaraná, e "saco para lixo", com saco de lixo. */
+function comecaPor(termos) {
+  const comecos = termos.map(emSingular);
+  return (l) => [l.n, semTipo(l.n)].some((n) => comecos.some((c) => emSingular(n).startsWith(c)));
+}
 
 /** O pedido lido sem a IA: uma palavra só, e ninguém confere depois se o que se achou é mesmo aquilo. */
 const semIA = (item) => !item.marca && !item.fixo && item.termos?.length === 1 && !item.evitar?.length && !item.parecidos?.length;
@@ -92,7 +96,8 @@ function candidatosMercado(indice, item, veto) {
   else if (!achados.length) achados = daMarca;
   // havendo o produto mesmo na cidade, "não achei" é melhor que pão de mel; e a gelatina de abacaxi nunca é a fruta
   else if (semIA(item) && (certos || ehDaFeira(termos[0]))) achados = achados.filter((c) => c.nivel < 1);
-  const nome = ({ l }) => Number(termos.some((t) => comecaPor(l, t)));
+  const abre = comecaPor(termos);
+  for (const c of achados) c.nome = Number(abre(c.l));
   const longe = ({ l }) => (alvo ? distanciaTamanho(l, alvo) ?? 9 : 0);
   // com tamanho pedido, serve quem o tem; sem, quem não é miniatura perto do que a cidade vende (no atacado, o comum é o
   // pacote de 5 kg). A fruta se leva até por unidade
@@ -114,7 +119,7 @@ function candidatosMercado(indice, item, veto) {
     const melhor = Math.min(...lista.map((c) => c.faixa));
     // e então o mais barato; no mesmo preço, o tamanho mais perto
     porMercado.set(m, lista.filter((c) => c.faixa === melhor)
-      .sort((a, b) => a.nivel - b.nivel || nome(b) - nome(a) || serve(b) - serve(a) || a.l.preco - b.l.preco || longe(a) - longe(b)).map((c) => c.l));
+      .sort((a, b) => a.nivel - b.nivel || b.nome - a.nome || serve(b) - serve(a) || a.l.preco - b.l.preco || longe(a) - longe(b)).map((c) => c.l));
   }
   porMercado.nivel = new Map(achados.map((c) => [c.l, c.nivel]));
   porMercado.serve = (l) => serve({ l }) === 1;
@@ -150,7 +155,7 @@ function doMesmoNome(item, primeiros, nivel) {
     const menor = Math.min(...primeiros.map((l) => nivel.get(l)));
     const certos = primeiros.filter((l) => nivel.get(l) === menor), termo = normalizar(item.termos[0]);
     // "peixe" é também a sardinha em lata, mas havendo quem se chame peixe, é ele
-    const chamados = termo.includes(' ') ? [] : certos.filter((l) => comecaPor(l, termo));
+    const chamados = termo.includes(' ') ? [] : certos.filter(comecaPor([termo]));
     return chamados.length ? chamados : certos;
   }
   const bons = primeiros.filter(abreCom(item));
