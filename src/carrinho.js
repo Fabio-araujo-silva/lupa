@@ -301,7 +301,7 @@ export const MAXIMO = 100; // itens num carrinho: a tela avisa antes de passar d
 
 /** Confere e limpa a compra anterior que a tela guardou (localStorage). */
 export function limparAnteriores(v) {
-  return (Array.isArray(v) ? v : []).slice(0, 40).map((a) => ({
+  return (Array.isArray(v) ? v : []).slice(0, MAXIMO).map((a) => ({
     id: String(a?.id ?? '').slice(0, 40), fonte: Number(a?.fonte), item: Number(a?.item),
     preco: Number(a?.preco) || 0, nome: String(a?.nome ?? '').slice(0, 120), qtd: Number(a?.qtd) || 1,
   })).filter((a) => a.id && Number.isInteger(a.fonte) && Number.isInteger(a.item));
