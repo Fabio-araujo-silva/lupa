@@ -12,8 +12,8 @@ import { casarGrupo, corrigir, ehDaFeira, grafiaComum, semTipo, soNaMarca } from
 import { candidatosFarmacia, conferir, disputam, outraCaixa, referencia } from './carrinho-farmacia.js';
 import { palavrasDaComida } from './criterio.js';
 import { equivalentes, soPeloNome } from './equivalentes.js';
-import { faixaComum } from './gramatura.js';
-import { PERTO, distanciaTamanho, lerTamanho, tamanhoDe } from './tamanho.js';
+import { miniaturaEntre } from './gramatura.js';
+import { PERTO, distanciaTamanho, lerTamanho, outraConta, tamanhoDe } from './tamanho.js';
 import { normalizar, setorDe, soComoIngrediente } from './texto.js';
 
 export { lerTamanho, soComoIngrediente };
@@ -77,35 +77,44 @@ const semIA = (item) => !item.marca && !item.fixo && item.termos?.length === 1 &
 function candidatosMercado(indice, item, veto) {
   const porChave = chaves(indice);
   const alvo = lerTamanho(item.tamanho);
-  // com tamanho pedido, quem o tem pode estar longe do topo da busca
-  const r = casarGrupo(indice, { marca: item.marca, termos: item.termos, evitar: item.evitar }, alvo ? { limite: Infinity } : {});
   const termos = (item.termos || []).map(normalizar).filter(Boolean);
-  const comeca = (l) => termos.some((t) => l.n.startsWith(`${t} `) || l.n === t);
-  const noTamanho = (l) => Boolean(alvo) && !outroTamanho(l, alvo);
+  // sem limite: quem tem o tamanho pedido, ou o abacaxi atrás de tudo o que tem gosto de abacaxi, fica longe do topo
+  // o feijão comum vem antes do fradinho, menos quando já se procura o que pôr no lugar de outro
+  const achar = (marca, nomes) => casarGrupo(indice, { marca, termos: nomes, evitar: item.evitar }, { escolher: !item.parecido, limite: Infinity }).itens
+    .map((x) => ({ l: porChave.get(`${x.fonte}-${x.item}`), faixa: x.faixa, nivel: x.nivel }))
+    .filter(({ l }) => l?.disp && !veto?.has(l.item) && !soComoIngrediente(l.n, termos));
+  let achados = achar(item.marca, item.termos);
+  const certos = achados.filter((c) => c.nivel < 1).length;
+  // "heineken", "coca cola": quem escreve só a marca quer o produto dela, e não o que por acaso leva o nome
+  const daMarca = !item.marca && termos.length === 1 && (!achados.length || indice.marcas?.get(termos[0]) >= 3) ? achar(termos[0], []) : [];
+  const dela = daMarca.filter(({ l }) => soNaMarca(l, termos[0])); // o copo da Nadir com o logotipo não é da Coca-Cola
+  if (dela.length > certos) achados = dela;
+  else if (!achados.length) achados = daMarca;
+  // havendo o produto mesmo na cidade, "não achei" é melhor que pão de mel; e a gelatina de abacaxi nunca é a fruta
+  else if (semIA(item) && (certos || ehDaFeira(termos[0]))) achados = achados.filter((c) => c.nivel < 1);
+  const nome = ({ l }) => Number(termos.some((t) => comecaPor(l, t)));
+  const longe = ({ l }) => (alvo ? distanciaTamanho(l, alvo) ?? 9 : 0);
+  // com tamanho pedido, serve quem o tem; sem, quem não é miniatura perto do que a cidade vende (no atacado, o comum é o
+  // pacote de 5 kg). A fruta se leva até por unidade
+  const [topo] = [...achados].sort((a, b) => a.faixa - b.faixa || a.nivel - b.nivel);
+  const mini = alvo || termos.some(ehDaFeira) ? () => false
+    : miniaturaEntre(achados.filter((c) => c.faixa === topo.faixa && c.nivel === topo.nivel).map((c) => tamanhoDe(c.l)));
+  const serve = ({ l }) => Number(alvo ? !outroTamanho(l, alvo) : !mini(tamanhoDe(l)));
   const porMercado = new Map();
-  for (const x of r.itens) {
-    const l = porChave.get(`${x.fonte}-${x.item}`);
-    if (!l || !l.disp || veto?.has(l.item) || soComoIngrediente(l.n, termos)) continue;
-    if (!porMercado.has(l.mercado)) porMercado.set(l.mercado, []);
-    porMercado.get(l.mercado).push({ l, faixa: x.faixa });
+  for (const c of achados) {
+    if (!porMercado.has(c.l.mercado)) porMercado.set(c.l.mercado, []);
+    porMercado.get(c.l.mercado).push(c);
   }
   for (const [m, todos] of porMercado) {
-    // os primeiros da busca; com tamanho pedido, os primeiros que o têm
-    const lista = [...todos.filter((c) => noTamanho(c.l)), ...todos.filter((c) => !noTamanho(c.l))].slice(0, OLHAR);
+    // os primeiros da busca entre os que são o que se pediu e servem; com marca pedida, a busca já os pôs na ordem dela
+    const antes = !item.marca ? (a, b) => a.nivel - b.nivel || serve(b) - serve(a) : (a, b) => (alvo ? serve(b) - serve(a) : 0);
+    const melhores = [...todos].sort(antes);
+    const lista = semIA(item) ? melhores.filter((c) => c.nivel === melhores[0].nivel) : melhores.slice(0, OLHAR);
     // só a melhor faixa conta (com marca pedida: a marca; sem: o tipo do produto)
     const melhor = Math.min(...lista.map((c) => c.faixa));
-    const bons = lista.filter((c) => c.faixa === melhor);
-    let ordenada;
-    if (alvo) {
-      // primeiro quem tem o tamanho pedido, depois o mais barato
-      ordenada = [...bons].sort((a, b) => comeca(b.l) - comeca(a.l) || noTamanho(b.l) - noTamanho(a.l) || a.l.preco - b.l.preco);
-    } else {
-      // sem tamanho pedido: evita a embalagem gigante e a miniatura, ficando perto do tamanho mais comum
-      const comum = faixaComum(bons.map((c) => tamanhoDe(c.l)));
-      const normal = (c) => comum(tamanhoDe(c.l));
-      ordenada = [...bons].sort((a, b) => comeca(b.l) - comeca(a.l) || normal(b) - normal(a) || a.l.preco - b.l.preco);
-    }
-    porMercado.set(m, ordenada.map((c) => c.l));
+    // e então o mais barato; no mesmo preço, o tamanho mais perto
+    porMercado.set(m, lista.filter((c) => c.faixa === melhor)
+      .sort((a, b) => a.nivel - b.nivel || nome(b) - nome(a) || serve(b) - serve(a) || a.l.preco - b.l.preco || longe(a) - longe(b)).map((c) => c.l));
   }
   return porMercado;
 }
