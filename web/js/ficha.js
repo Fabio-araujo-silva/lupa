@@ -19,6 +19,8 @@ import { criarGrafico } from './grafico.js';
 export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAdicionar, noCarrinho, aoVerCarrinho, aoTrocarLoja, aoEscanear }) {
   const dlg = $('#ficha');
   const corpo = $('#ficha-corpo');
+  const barra = $('#ficha-barra');
+  let em = ''; // a loja em que a pessoa está, com o produto na mão (ou OUTRA); '' na ficha comum
   let grafico = null;
   let pedido = null;
   let atual = null;
