@@ -103,6 +103,7 @@ export function extrairGramatura(nome) {
   if (escolha.un === 'un') {
     return { valor: escolha.valor, un: 'un', qtd: 1, total: escolha.valor, confianca: 'media' };
   }
+  const varios = qtd > 1 ? qtd : cands.find((c) => c.un === 'un' && c.valor > 1 && c.valor <= 60)?.valor ?? 1;
   // "450g com 6 unidades" já traz o peso total; só multiplica quando o nome diz "6 x 350ml"
   // e em "225g com 9 unidades de 25g" os dois pesos confirmam que o maior é o de tudo
   const somado = qtd > 1 && pesoVol.some((c) => c.un === escolha.un && Math.abs(c.valor * qtd - escolha.valor) <= escolha.valor * 0.02);
