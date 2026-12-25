@@ -131,3 +131,28 @@
 .n-similar { grid-template-columns: 44px 1fr auto; }
 .n-similar .n-foto { width: 44px; height: 44px; border-radius: 12px; }
 .n-similar .n-foto img { width: 38px; height: 38px; }
+/* o nome inteiro: "30 comprimidos" vem no fim, e é o que separa uma caixa da outra */
+.n-similar .nome { display: block; height: auto; line-height: 1.25; overflow-wrap: anywhere; }
+.n-similar .quem { gap: 2px; }
+.n-similar .valor { text-align: right; }
+.n-similar .valor small { display: block; font-size: 13px; font-weight: 700; color: var(--bom-tinta); }
+.n-grupo { margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--tinta-2); }
+.n-grupo + .comparar { margin-top: 6px; }
+.n-tudo { display: inline-flex; margin-top: 22px; min-height: 32px; align-items: center; color: var(--acento); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+
+.n-espera { height: 66px; margin-top: 8px; border-radius: 14px; }
+
+/* há outro produto por baixo deste */
+.ficha-voltar { position: absolute; top: 12px; right: 54px; z-index: 3; background: rgba(14, 21, 38, 0.06); }
+.ficha-voltar:not([hidden]) ~ .ficha-corpo > :is(.f-topo, .n-topo) { padding-right: 84px; }
+.ficha-voltar:not([hidden]) ~ .ficha-corpo > .n-topo { padding-right: 0; }
+.ficha-voltar:not([hidden]) ~ .ficha-corpo .n-onde { padding-right: 88px; }
+
+.ficha-barra {
+  flex: none; display: flex; gap: 8px; padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+  background: #fff; box-shadow: 0 -1px 0 var(--fio);
+}
+.ficha-barra .botao { flex: 1 1 0; justify-content: center; height: 46px; border-radius: 23px; font-size: 15px; white-space: nowrap; }
+.ficha-barra .botao.pouco { flex: none; }
+.ficha:has(.ficha-barra:not([hidden])) .avisos { bottom: 84px; }
+
