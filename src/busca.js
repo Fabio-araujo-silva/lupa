@@ -310,7 +310,8 @@ function comparador(ordenar, xs) {
     const [un, iguais = []] = [...votos].sort((a, b) => b[1].length - a[1].length)[0] ?? [];
     // a um décimo do preço dos outros, a caixa é erro de cadastro; já o genérico custa mesmo um décimo da marca
     const suspeito = (iguais.map((x) => x.l.unit).sort((a, b) => a - b)[iguais.length >> 1] ?? 0) / 10;
-    const conta = ({ l }) => (l.unit > suspeito ? [Number(l.un !== un), l.unit] : !l.unit && peca(l) ? [0, (l.preco / peca(l)) * 1000] : [2, 0]);
+    const certo = (l) => l.unit > suspeito || (l.unit > 0 && !MULTIPLICA.test(l.n));
+    const conta = ({ l }) => (certo(l) ? [Number(l.un !== un), l.unit] : !l.unit && peca(l) ? [0, (l.preco / peca(l)) * 1000] : [2, 0]);
     const contas = new Map(xs.map((x) => [x, conta(x)]));
     return (a, b) => { const [ga, va] = contas.get(a), [gb, vb] = contas.get(b); return a.nivel - b.nivel || ga - gb || va - vb || preco(a, b); };
   }
