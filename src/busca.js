@@ -346,7 +346,9 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, escolher = fa
   const ehBase = (l) => base !== null && base.has(alimentoDaLinha(l));
   const daFeira = so !== null && ehDaFeira(so);
   const semSal = so !== null && !/salgad/.test(so); // e o "pernil suíno" é o fresco
-  const outraCoisa = (l) => (base !== null && !ehBase(l)) || (daFeira && PREPARADA.test(l.n)) || (semSal && /salgad/.test(l.n) && ehSalgado(alimentoDaLinha(l)));
+  const [oQue] = (so ?? '').split(' '), incomum = INCOMUM.get(oQue) ?? (escolher && INCOMUM_PARA_LEVAR.get(oQue));
+  const foraDoComum = (l) => Boolean(incomum) && incomum.test(l.n) && !incomum.test(so);
+  const outraCoisa = (l) => (base !== null && !ehBase(l)) || (daFeira && PREPARADA.test(l.n)) || foraDoComum(l) || (semSal && /salgad/.test(l.n) && ehSalgado(alimentoDaLinha(l)));
 
   // 1) quem casa direto com o tipo de produto
   const diretos = new Map();
