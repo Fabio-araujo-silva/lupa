@@ -6,7 +6,7 @@
 // A camada de leitura (mira, pontos e dica) é feita de elementos soltos movidos por transform,
 // então passar o mouse não redesenha o gráfico.
 
-import { h, s, icone, brl, valor, diaNum, numDia, diaCurto, diaComAno, diaDaSemana, plural, noMercado } from './util.js';
+import { h, s, icone, brl, valor, diaNum, numDia, diaCurto, diaComAno, mesComAno, diaDaSemana, plural, noMercado } from './util.js';
 import { diz } from './modo.js';
 import { segmentado } from './vidro.js';
 
