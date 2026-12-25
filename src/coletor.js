@@ -45,6 +45,11 @@ function lerRegistro(tipo, r) {
     selo: r.selo ?? null, atacado: r.precoAtacado ?? null, qtd: r.qtdAtacado ?? null, disponivel: r.disponivel === false ? 0 : 1,
   };
 }
+const TIPOS_REGISTRO = {
+  externo: 'text', nome: 'text', nome_norm: 'text', marca: 'text', marca_norm: 'text', categoria: 'text', cat_norm: 'text', setor: 'text',
+  link: 'text', imagem: 'text', total: 'float8', un: 'text', familia: 'text', ean: 'text', kg: 'float8', preco: 'float8', preco_de: 'float8',
+  anunciada: 'int', selo: 'text', atacado: 'float8', qtd: 'int', disponivel: 'int',
+};
 
 // Nota para a ordem "melhores primeiro": ofertas de verdade no topo, as só no cartaz por último.
 function nota(v, disponivel) {
