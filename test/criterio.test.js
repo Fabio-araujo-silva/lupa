@@ -129,6 +129,7 @@ test('busca comum não é critério', () => {
 test('as palavras da comida saem no singular e sem as de ligação', () => {
   assert.deepEqual(palavrasDaComida('Barras de Proteínas'), ['barra', 'prote']);
   assert.deepEqual(palavrasDaComida('pães integrais'), ['pao', 'integral']);
+  assert.deepEqual(palavrasDaComida('atuns, amendoins, pastéis e queijo minas'), ['atum', 'amendoim', 'pastel', 'e', 'queijo', 'mina']);
   assert.deepEqual(palavrasDaComida('Whey Protein Isolado'), ['whey', 'isolado']);
 });
 
