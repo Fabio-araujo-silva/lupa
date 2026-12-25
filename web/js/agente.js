@@ -83,6 +83,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     resp: null,              // resposta do /montar
     linhas: [],              // [{ id, titulo, emoji, qtd, escolha: id|null, alternativas: [{id,tipo}], confira, remedio, it: o item do pedido }]
     produtos: new Map(),     // id -> cartão enxuto
+    feito: null,             // o pedido que montou o carrinho na tela: { modo, resumo, texto }. O de cima já pode ser outro
     compraId: null, origem: null, anteriores: null,
     fazer: 'montar',         // 'montar' o carrinho de um pedido ou 'pesquisar' itens soltos
     procura: '', achados: null, abertos: [], rolagem: 0, // a última pesquisa: texto, resposta, quantos de cada grupo à vista
