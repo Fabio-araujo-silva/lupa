@@ -6,7 +6,8 @@ import { abrirBanco } from '../src/banco.js';
 import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
 import { criarColetor } from '../src/coletor.js';
 import { criarConsultas } from '../src/consulta.js';
-import { criarIndice, interpretarSimples, resolver } from '../src/busca.js';
+import { interpretarSimples, resolver } from '../src/busca.js';
+import { criarCatalogo } from '../src/catalogo.js';
 import { repetirCarrinho } from '../src/carrinho.js';
 
 const DIA = '2026-12-24';
