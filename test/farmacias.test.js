@@ -190,6 +190,22 @@ test('vitrine: a pergunta dos preços dá a volta na lista; se o site falha no m
   await assert.rejects(perguntarDe({ depois: 0, inicio: 3 }), /403/, 'sem nada lido, é a tarefa que falhou');
 });
 
+test('vitrine: sem o mapa de categorias, valem as que já foram lidas', async () => {
+  let recusa = false;
+  const servidor = http.createServer((req, res) => {
+    if (recusa) res.statusCode = 403;
+    res.end('<loc>https://x/categorias/medicamentos/dor</loc><loc>https://x/categorias/medicamentos/dor/</loc><loc>https://x/marcas/y</loc>');
+  });
+  await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+  const mapa = (tentadas) => lerMapa(`http://127.0.0.1:${servidor.address().port}`, /\/categorias\/([a-z0-9/-]+?)\/?<\/loc>/g, tentadas);
+  const tentadas = new Map([['precos', '2026-12-24 feita'], ['lista:medicamentos/gripe', '2026-12-24 feita']]);
+  try {
+    assert.deepEqual(await mapa(tentadas), ['medicamentos/dor']);
+  } finally {
+    servidor.close();
+  }
+});
+
 test('vitrine: a lista grava só o que está à venda e segue página a página', async () => {
   const paginas = [{ produtos: [{ idExterno: 'a', nome: 'A', link: 'l' }, { idExterno: 'b', nome: 'B', link: 'l' }], cursor: { pagina: 2 } }, { produtos: [{ idExterno: 'c', nome: 'C', link: 'l' }], cursor: null }];
   const gravados = [];
