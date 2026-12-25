@@ -411,3 +411,10 @@ test('absorvente com e sem abas, preservativo grande, escova de criança', async
   await naoTroca('Higiene Pessoal > Preservativo', 'Preservativo Prudence Extra Large 3 Unidades', 'Preservativo Prudence Clássico 3 Unidades');
   await naoTroca('Higiene Pessoal > Escova Dental', 'Escova Dental Colgate Infantil Minions 1 Unidade', 'Escova Dental Colgate Classic Clean 1 Unidade');
 });
+
+test('a medida: seringa em ml, meia de compressão pelo tamanho, chupeta pelos meses', async () => {
+  const c = 'Curativos e Aparelhos > Seringa';
+  await naoTroca(c, 'Seringa Medix 3mL Estéril', 'Seringa Medix 5mL');
+  await naoTroca(c, 'Seringa Medix 1mL Insulina', 'Seringa Medix 1mL Luer Slip');
+  await troca(c, 'Seringa Medix 5mL', 'Seringa SR Medix Luer Slip 5ml');
+});
