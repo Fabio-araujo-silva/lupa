@@ -60,3 +60,10 @@ test('lê cada loja uma vez, e de novo só a que foi conferida', async () => {
   assert.equal(achar(depois, 'arroz').length, 3);
 });
 
+test('duas buscas ao mesmo tempo pedem o catálogo uma vez só', async () => {
+  const catalogo = criarCatalogo(db);
+  const [[a, b], pedidas] = await lendo(() => Promise.all([catalogo.indice('mercado'), catalogo.indice('mercado')]));
+  assert.equal(a, b);
+  assert.deepEqual(pedidas, MERCADOS);
+});
+
