@@ -135,6 +135,20 @@ const GUARDAR = `WITH saem AS (
   FROM todos GROUP BY item_id, ano
   ON CONFLICT (fonte_id, item_id, ano) DO UPDATE SET ${LISTAS.split(', ').map((c) => `${c} = excluded.${c}`).join(', ')}`;
 
+/** Muda de lugar os períodos destes produtos que terminaram antes do corte. Se algo se lesse diferente depois, desfaz. */
+const mudarDeLugar = (db, fonteId, produtos, corte) => db.transacao(async () => {
+  const onde = [fonteId, produtos.map((p) => p.id), corte];
+  const ano = produtos.reduce((menor, p) => Math.min(menor, p.ano), Infinity); // os anos de antes ninguém toca
+  await guardando(db);
+  const antes = await db.prepare(LEITURA).get(...onde, ano);
+  await db.prepare(GUARDAR).run(...onde);
+  const depois = await db.prepare(LEITURA).get(...onde, ano);
+  if (antes.n !== depois.n || antes.soma !== depois.soma) {
+    throw Object.assign(new Error(`guardar mudaria o que se lê (${antes.n} períodos antes, ${depois.n} depois)`), { code: '22000' });
+  }
+  return produtos.length;
+});
+
 /**
  * Leva para `precos_antigos` os períodos de uma loja que terminaram há mais de RECENTE dias.
  * @returns {Promise<number>} de quantos produtos
