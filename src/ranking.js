@@ -142,6 +142,22 @@ export function rankear(indice, { nutriente, comidas = [], mercado = null, ate =
   ].filter((g) => g.itens.length);
 }
 
+/**
+ * A condição só com as palavras que servem; null = nenhuma serve. As outras vão para `sobra`.
+ * @param serve (palavra) => boolean
+ */
+function enxugar(c, serve, sobra) {
+  if (!c.palavras) return c; // prateleira, "sem carne", grupo da IA: não há palavra solta
+  const texto = semMoldura(c.texto.split(' ').filter((w) => {
+    const [s] = palavrasDaComida(w);
+    if (!s || serve(s)) return true;
+    sobra.push(w);
+    return false;
+  }).join(' '));
+  const palavras = palavrasDaComida(texto);
+  return palavras.length ? { ...c, texto, palavras } : null;
+}
+
 /** O índice não tem acento; para mostrar, cada palavra volta a ser escrita como nos produtos. */
 const escrever = (indice, t) => t.split(' ').map((w) => certa(indice, w) ?? w).map((w) => indice.escrita?.palavras.get(w) || w).join(' ');
 
