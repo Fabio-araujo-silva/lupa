@@ -4,7 +4,7 @@
 
 import { ehComida } from './alimentos.js';
 import { doTipo } from './mercados/index.js';
-import { normalizar } from './texto.js';
+import { distancia, normalizar } from './texto.js';
 
 // ---------- as palavras do pedido ----------
 
@@ -14,6 +14,14 @@ const NUTRIENTE = [
   ['carboidrato', /\b(?:carboidratos?|carbos?)\b/g],
   ['kcal', /\b(?:calorias?|kcals?|caloric[oa]s?)\b/g],
 ];
+
+const letras = (w) => [...w].sort().join('');
+/** "protenia", "porteina" e "proteinha" são proteína digitada com pressa; "protegida" e "prolina" são outras palavras. */
+function digitada(w) {
+  if (!/^p[a-z]{5,9}$/.test(w) || /^prot(?:(?:e|ei|i)nas?|eic[oa]s?|ein)$/.test(w)) return w;
+  const uma = w.replace(/s$/, ''), erros = distancia(uma, 'proteina');
+  return erros <= 1 || (erros === 2 && letras(uma) === letras('proteina')) ? 'proteina' : w;
+}
 
 // a resposta é uma lista em ordem de preço
 const BARATO = /\b(?:mais (?:barat[oa]s?|em conta|economic[oa]s?)|barat(?:o|a|os|as|inh[oa]s?|issim[oa]s?)|(?:menor|melhor)(?:es)? (?:precos?|valor(?:es)?)|custo beneficio|que (?:mais )?vale[m]? (?:mais )?a pena|gastando (?:pouco|menos)|que custam? (?:menos|pouco))\b/g;
