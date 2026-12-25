@@ -86,6 +86,7 @@ test('mercado: o plural acha o mesmo que o singular', async () => {
   assert.deepEqual(achar(ind, 'limões').sort(), ['Limão Siciliano 1kg', 'Limão Tahiti 1kg']);
   assert.equal(achar(ind, 'detergentes').length, 2);
   assert.equal(achar(ind, 'papéis higiênicos').length, 2);
+  assert.equal(achar(ind, 'lenços').length, 3, 'e o que só existe no plural continua achando');
 });
 
 test('mercado: salmão e carne seca são comida, por mais ração que haja com o nome', async () => {
