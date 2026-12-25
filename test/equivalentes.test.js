@@ -150,5 +150,7 @@ test('loja que arquiva no setor errado: vale o setor da maioria', () => {
 
 test('balde e vassoura estão na limpeza de uma loja e na casa de outra', () => {
   assert.deepEqual(noLugarDe(['Balde Plasutil 9l', { c: 'limpeza', marca: 'Plasutil' }], [['Balde Sanremo 8L', { c: 'bazar' }]]), ['Balde Sanremo 8L']);
+  const outros = ['Perfumado Zulu', 'Sintético Itaqua', 'Multiuso Búfalo', 'PVC Tigre'].map((x) => [`Removedor ${x} 500ml`, 'limpeza']).concat(['Farmax', 'Ideal', 'Zulu'].map((x) => [`Removedor de Esmalte ${x} 100ml`, 'higiene']));
+  assert.deepEqual(comVizinhos(['Removedor Faísca 500ml', { c: 'limpeza', marca: 'Faísca' }], outros, [['Removedor de Esmalte Farmax 500ml', 'higiene']]), [], 'na higiene já é outro produto');
 });
 
