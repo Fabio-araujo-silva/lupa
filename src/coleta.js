@@ -103,7 +103,11 @@ export function criarColeta(db, { aoAtualizar } = {}) {
 
   async function planejar(fonte, dia, deNovo) {
     const vezes = await tentadas(fonte);
-    const lista = ordenarTarefas(await MERCADOS[fonte.mercado].modulo.planejar(fonte, vezes), vezes);
+    // outra tentativa no mesmo dia: vale o plano da primeira, sem perguntar de novo ao site o que ele tem
+    const doDia = deNovo ? [] : await db.prepare(`SELECT chave, tipo, nome, dados FROM tarefas
+      WHERE fonte_id = ? AND dia = ? AND tipo <> 'avaliar' ORDER BY ordem, chave`).all(fonte.id, dia);
+    const plano = doDia.length ? doDia.map((t) => ({ ...t, dados: json(t.dados) })) : await MERCADOS[fonte.mercado].modulo.planejar(fonte, vezes);
+    const lista = ordenarTarefas(plano, vezes);
     const antes = (await db.prepare('SELECT COUNT(*) AS n FROM vereditos WHERE fonte_id = ?').get(fonte.id)).n;
     await db.transacao(async () => {
       // o que já foi lido hoje fica lido; o que faltou volta para a fila, e a tarefa que perdeu uma página recomeça do início
