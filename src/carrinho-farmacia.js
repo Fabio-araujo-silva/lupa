@@ -9,6 +9,7 @@
 // Só entra no item o que bate com a referência. Se uma farmácia não tem, o item fica sem produto lá, nunca com outro.
 
 import { casarGrupo, principiosDe, remedioDe, temMarca } from './busca.js';
+import { corDaTintura } from './equivalentes.js';
 import { faixaComum } from './gramatura.js';
 import { comoTermo, nomeCurto } from './principios.js';
 import { composicao, dosesSeNegam, lerRemedio, lerVariantes, outraComposicao, separarDose, variantesBatem } from './remedio.js';
