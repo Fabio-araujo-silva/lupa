@@ -7,7 +7,7 @@ import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
 import { criarColetor } from '../src/coletor.js';
 import { criarConsultas } from '../src/consulta.js';
 import { comparavel, comparar, cruzarMercados, resumoDaCidade, MENOR, MAIS_CARO } from '../src/cidade.js';
-import { manterBanco, reprocessarGramaturas, VERSAO_GRAMATURA } from '../src/manutencao.js';
+import { manterBanco, reprocessarGramaturas, VERSAO_CODIGOS, VERSAO_GRAMATURA } from '../src/manutencao.js';
 
 // ---------- regras (sem banco) ----------
 
@@ -176,6 +176,32 @@ test('loja desligada sai da comparação; refazer sem mudança não regrava nada
   await db.prepare('UPDATE fontes SET ativa = 1 WHERE id = ?').run(fontes.tenda.id);
   await cruzarMercados(db, praca.slug);
   assert.equal((await veredito('savegnago', 2)).cidade, MENOR);
+});
+
+// ---------- os códigos de barras que tinham sido guardados com os zeros da frente ----------
+
+test('"0070330728509" e "070330728509" viram um produto só, e as lojas passam a se comparar', async () => {
+  await coletor.gravarLote(fontes.savegnago, [item(90, 'Isqueiro Bic Maxi', 6.5, { ean: '70330728509' })], DIA);
+  await coletor.gravarLote(fontes.tenda, [item(90, 'Isqueiro Bic Maxi', 5.2, { ean: '7891000000901' }), item(91, 'Isqueiro Bic Mini', 4.1, { ean: '7891000000918' })], DIA);
+  const guardado = (mercado, id) => db.prepare(`SELECT p.id, p.ean FROM itens i JOIN produtos p ON p.id = i.produto_id WHERE i.mercado = ? AND i.id_externo = ?`).get(mercado, String(id));
+  const maxi = await guardado('savegnago', 90), solto = await guardado('tenda', 90), mini = await guardado('tenda', 91);
+  // como a versão antiga guardava: do jeito que cada loja escreve
+  await db.prepare("UPDATE produtos SET ean = '0070330728509' WHERE id = ?").run(solto.id);
+  await db.prepare("UPDATE produtos SET ean = '070330728493' WHERE id = ?").run(mini.id);
+  await db.prepare("DELETE FROM meta WHERE chave = 'codigos_versao'").run();
+  assert.equal((await veredito('savegnago', 90)).cidade, null, 'antes, um não via o outro');
+
+  assert.equal((await manterBanco(db)).codigos, 1, 'um item mudou de produto');
+  assert.equal(await lerMeta(db, 'codigos_versao'), VERSAO_CODIGOS);
+  assert.deepEqual(await guardado('tenda', 90), maxi, 'os dois são o mesmo produto');
+  assert.deepEqual(await guardado('tenda', 91), { id: mini.id, ean: '70330728493' }, 'quem não tinha par só mudou a escrita');
+  assert.deepEqual([(await veredito('savegnago', 90)).cidade, (await veredito('tenda', 90)).cidade], [MAIS_CARO, MENOR]);
+  assert.equal((await manterBanco(db)).codigos, 0, 'na segunda vez não há o que juntar');
+
+  // e a coleta seguinte, com a loja escrevendo do jeito dela, não separa de novo
+  await coletor.gravarLote(fontes.tenda, [item(90, 'Isqueiro Bic Maxi', 5.2, { ean: '0070330728509' })], AMANHA);
+  assert.deepEqual(await guardado('tenda', 90), maxi);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM nomes n JOIN itens i ON i.id = n.item_id WHERE i.mercado = 'tenda' AND i.id_externo = '90'").get()).n, 0, 'nem anota troca de código');
 });
 
 // ---------- releitura das gramaturas ----------
