@@ -1,0 +1,11 @@
+// Código de barras: a forma única de guardar, a conta do último dígito e o que não é código de produto.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { comoEscrevem, comoImpresso, daPropriaLoja, digitoCerto, limparCodigo, unidadeECaixas } from '../src/codigo.js';
+
+test('com zeros na frente ou sem eles, é o mesmo código', () => {
+  for (const c of ['70330728509', '070330728509', '0070330728509', ' 0070330728509 ', 70330728509]) assert.equal(limparCodigo(c), '70330728509');
+  assert.equal(limparCodigo('7891000100103'), '7891000100103');
+});
+
