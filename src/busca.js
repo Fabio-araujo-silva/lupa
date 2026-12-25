@@ -336,7 +336,7 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, escolher = fa
   const marca = normalizar(grupo.marca || '');
   const pedidos = (grupo.termos || []).map((t) => lerTermo(t, indice.tipo)).filter((x) => x.t);
   const termos = pedidos.flatMap((x) => formas(indice, x));
-  const evitar = (grupo.evitar || []).map(normalizar).filter(Boolean);
+  const evitar = [...(grupo.evitar || []).map(normalizar).filter(Boolean), ...pedidos.flatMap(({ t }) => contrario(t))];
   const ruim = (l) => evitar.some((e) => contemFrase(l.n, e));
   const so = indice.tipo !== 'farmacia' && pedidos.length === 1 ? termos[0].t : null;
   const ditas = so && comidasDitas(so);
