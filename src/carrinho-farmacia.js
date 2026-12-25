@@ -47,6 +47,8 @@ const SOMA = /\s\+(?:\s|\d+\s?(?:ml|g)\b)|\b(?:shampoo|condicionador|sabonete|cr
 /** O que faz dele outra compra: a cor da tintura, o tom da base, a caixa que é um kit, a medida da seringa, a idade da chupeta. */
 const variantesDe = (l) => (l.v ??= {
   ...lerVariantes(l.nome), publico: publico(`${l.n} ${l.c || ''}`, setor(l) !== 'bebe' || DE_ADULTO.test(l.n)),
+  // "Mach3 + 2 Cargas" sem dizer que é kit pode ser um dos dois
+  kit: /\bkit\b/.test(l.n) && (SOMA.test(l.nome) || /\bshampoo\b.*\bcondicionador\b/.test(l.n)) ? ['kit'] : SOMA.test(l.nome) ? [] : ['um'],
 });
 
 
