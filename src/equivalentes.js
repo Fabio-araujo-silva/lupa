@@ -72,3 +72,4 @@ const FAMILIA = /^(?:kit|molho|biscoito|doce|pao|barra|tablete|refil|mini|peixe|
 const SOZINHA = /^(?:shampoo|condicionador|sabonete|dentifricio|escovadental|enxaguante|desodorante|hidratante|amaciante|detergente|desinfetante|desodorizador|chiclete|fralda|chips|barracereal|pedemoleque)$/;
 // famílias que são comida pronta: o biscoito de polvilho não é polvilho, e o vinho espanhol não é o licor espanhol
 const PRATO = /^(?:molho|biscoito|pao|doce|bebida|licor|suco|refrigerante|cerveja|vinho|peixe|empanado)$/;
+const INGREDIENTE = /^(?:leite|chocolate|mel|polvilho|coco|amendoim|castanha|gergelim|acai|soja|milho|aveia|arroz|trigo|queijo|manteiga|cafe|cacau|canela|gengibre|banana|morango|uva|laranja|limao|maca|manga|pessego|goiaba|maracuja|ameixa|abobora|tomate|pimenta|batata|cebola|alho|azeitona|carne|frango|calabresa|presunto|picanha|sal|ovo|hamburguer|pizza|salada|lasanha|macarrao|churrasco)$/;
