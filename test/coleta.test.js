@@ -403,7 +403,7 @@ test('a corrente parou no meio: a busca fica sabendo do que já foi lido', async
   await db.prepare("DELETE FROM meta WHERE chave LIKE 'catalogo:%'").run();
   await criarColeta(db).mostrarMetades({ savegnago: 'ok', atacadao: 'continua', tenda: 'presa', americanas: 'erro: caiu', nissei: 'ocupada', rosario: 'parcial' });
   const avisadas = new Set([...(await avisos()).keys()].map((c) => Number(c.split(':')[1])));
-  assert.deepEqual(todas.filter((f) => avisadas.has(f.id)).map((f) => f.mercado).sort(), ['americanas', 'atacadao', 'tenda']);
+  assert.deepEqual(todas.filter((f) => avisadas.has(f.id)).map((f) => f.mercado).sort(), ['americanas', 'atacadao', 'nissei', 'tenda']);
 });
 
 test('loja que aceita a conexão e não responde não segura as outras', async () => {
