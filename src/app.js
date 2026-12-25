@@ -495,7 +495,6 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       else if (corpo.mercado && corpo.ref) await trocarLoja(db, (await pracaAtual(db)).slug, corpo.mercado, String(corpo.ref));
       else throw erro(400, 'Informe a cidade ou a loja.');
       await cruzarMercados(db, (await pracaAtual(db)).slug); // outra loja na praça: a comparação entre mercados muda
-      indices.clear();
       disparar({}); // a loja nova começa a ser acompanhada já
       return estado(u);
     },
