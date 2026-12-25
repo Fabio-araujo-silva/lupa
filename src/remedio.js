@@ -232,6 +232,7 @@ function formulaInfantil(t) {
   const idade = n.match(/\b(\d{1,2})(?: a | ?- ?| )(\d{1,2}) ?(mes|m\b|ano)/);
   const [de, ate] = idade ? [idade[1], idade[2]].map((x) => x * (idade[3] === 'ano' ? 12 : 1))
     : /\bninho fases 3|\bneslac\b/.test(n) ? FASES[3]
+      : /\b(?:nanlac|aptanutri|nestonutri|milnutri|plura|ninho fases|nutrigold)\b|primeira infancia/.test(n) ? FASES[2]
         // "Nestogeno 1", "Aptamil Premium 2": o número é a fase
         : FASES[n.match(/\b(?:nan|nestogeno|aptamil|enfamil)\b(?: [a-z]+)* ([123])(?= |$)(?! ?(?:kg|g|un|latas?)\b)/)?.[1] - 1] ?? [0, 0];
   return { fase: FASES.filter(([a, b]) => de < b && ate > a).map(([a]) => String(a)), linha: linha ? [linha] : [] };
