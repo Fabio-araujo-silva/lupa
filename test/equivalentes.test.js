@@ -269,3 +269,7 @@ test('pão, feijão, carne e fermento: o tipo dito nos dois tem de ser o mesmo',
   // quem diz o mesmo vem antes de quem não diz
   assert.deepEqual(noLugarDe('Pão de Hambúrguer Wickbold 200g', ['Pão Artesanal Panco 200g', 'Pão de Hambúrguer Panco 200g'])[0], 'Pão de Hambúrguer Panco 200g');
 });
+
+test('a mesma coisa com outro nome: aparelho de barbear, semi desnatado', () => {
+  serve('Aparelho de Barbear Bic 2 un', 'Barbeador Bic 2 un', { c: 'higiene', marca: 'Bic' });
+});
