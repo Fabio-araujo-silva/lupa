@@ -122,7 +122,11 @@ function candidatosMercado(indice, item, veto) {
       .sort((a, b) => a.nivel - b.nivel || b.nome - a.nome || serve(b) - serve(a) || a.l.preco - b.l.preco || longe(a) - longe(b)).map((c) => c.l));
   }
   porMercado.nivel = new Map(achados.map((c) => [c.l, c.nivel]));
-  porMercado.faixa = item.marca ? new Map(achados.map((c) => [c.l, c.faixa])) : null;
+  if (item.marca) {
+    porMercado.faixa = new Map(achados.map((c) => [c.l, c.faixa]));
+    // o mesmo produto, de outras marcas: a troca mostra quanto se economiza com elas
+    porMercado.deOutra = achados.filter((c) => c.faixa === 2 && c.nivel <= topo.nivel && serve(c)).map((c) => c.l).sort((a, b) => a.preco - b.preco);
+  }
   porMercado.serve = (l) => serve({ l }) === 1;
   return porMercado;
 }
