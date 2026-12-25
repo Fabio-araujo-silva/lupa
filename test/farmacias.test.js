@@ -163,7 +163,7 @@ test('vitrine: atualiza o preço do que já conhece, guarda onde parou e anota u
   const o = { aoLote: async (r) => { gravados.push(...r); }, conhecidos: async (depois, n) => itens.filter((i) => i.id > depois).slice(0, n) };
   const tarefa = { tipo: 'precos', dados: null };
   let r = await executarVitrine(site, tarefa, null, { ...o, prazo: 0 });
-  assert.deepEqual(r.cursor, { depois: 2 }, 'o prazo acabou: continua do produto 2');
+  assert.deepEqual(r.cursor, { depois: 2, inicio: 0 }, 'o prazo acabou: continua do produto 2');
   r = await executarVitrine(site, tarefa, r.cursor, { ...o, prazo: Date.now() + 60_000 });
   assert.equal(r.cursor, null);
   assert.deepEqual(gravados.map((g) => [g.idExterno, g.preco, g.disponivel]), [['p1', 10, true], ['p2', 20, false]], 'p3 já estava em falta; p4 saiu do site');
