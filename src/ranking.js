@@ -164,6 +164,17 @@ function enxugar(c, serve, sobra) {
   return palavras.length ? { ...c, texto, palavras } : null;
 }
 
+/** "Peixe em lata": o que está na prateleira de peixe e diz "lata". O "congelado" do peixe é o "congelada" da tilápia. */
+function daPrateleira(indice, c, sobra) {
+  const com = [];
+  for (const w of palavrasDaComida(c.resto)) {
+    const x = certa(indice, w);
+    if (x) com.push(x.length > 5 ? x.replace(/[ao]$/, '') : x);
+    else sobra.push(w);
+  }
+  return c.prateleira.map((p) => (p.classes ? { ...p, com, rotulo: null, texto: c.texto } : p));
+}
+
 /**
  * A lista de um pedido como a pessoa escreveu, que pode trazer o que não é comida ("pra levar na viagem") ou um preço
  * em que nada cabe. Em vez de lista vazia, vem a que dá, e o que ficou de fora.
