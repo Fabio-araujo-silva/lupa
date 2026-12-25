@@ -170,6 +170,18 @@ test('a oferta é julgada igual, esteja o passado onde estiver; e a ficha mostra
 
 // ---------- o que conta como mudança ----------
 
+test('cada coisa que a loja muda abre um período; na segunda leitura do dia, corrige o de hoje', async () => {
+  const f = fontes.atacadao, cheio = { precoDe: 12, anunciada: true, selo: 'x', precoAtacado: 9, qtdAtacado: 6 };
+  const trocas = [['preco', 10.01, 'preco'], ['precoDe', 12.01, 'preco_de'], ['anunciada', false, 'anunciada', 0], ['disponivel', false, 'disponivel', 0],
+    ['selo', 'y', 'selo'], ['precoAtacado', 9.01, 'preco_atacado'], ['qtdAtacado', 12, 'qtd_atacado']];
+  for (const [k, [campo, novo, coluna, fica = novo]] of trocas.entries()) {
+    const antes = item(80 + k, `Produto ${80 + k} 200g`, 10, cheio), depois = { ...antes, [campo]: novo };
+    for (const [dia, reg] of [['2026-12-01', antes], ['2026-12-02', antes], ['2026-12-02', depois], ['2026-12-03', antes], ['2026-12-03', depois]]) await coletor.gravarLote(f, [reg], dia);
+    const ps = await db.prepare(`SELECT desde, ate, ${coluna} AS v FROM precos WHERE item_id = ? ORDER BY desde`).all(await idDe(80 + k, 'atacadao'));
+    assert.deepEqual(ps.map((p) => [p.desde, p.ate, p.v === fica]), [['2026-12-01', '2026-12-01', false], ['2026-12-02', '2026-12-02', true], ['2026-12-03', '2026-12-03', true]], campo);
+  }
+});
+
 test('etiqueta e preço de atacado também são história; a tela não os mostra como outro preço', async () => {
   const f = fontes.tenda, reg = (extra) => [item(30, 'Leite Integral Italac 1L', 4.99, extra)];
   await coletor.gravarLote(f, reg({ precoAtacado: 4.79, qtdAtacado: 12 }), '2026-12-20');
