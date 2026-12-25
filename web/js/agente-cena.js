@@ -191,6 +191,7 @@ export function contar(el, ate, formatar, ms = 900) {
   el.dataset.v = ate;
   const t0 = performance.now();
   const passo = (t) => {
+    if (Number(el.dataset.v) !== ate) return; // o valor mudou no meio: outra contagem já está correndo
     const x = Math.min(1, (t - t0) / ms);
     const e = 1 - (1 - x) ** 3;
     el.textContent = formatar(de + (ate - de) * e);
