@@ -847,7 +847,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       try {
         const r = await api.entender(t, s.tipo);
         if (minha !== serie) return;
-        if (r.pesquisa) { pesquisar(r.consulta); return; }
+        if (r.pesquisa) { s.somando = ''; pesquisar(r.consulta); return; }
         const ids = idsUsados();
         const extras = (r.itens || []).map((x) => { let id = x.id; while (ids.has(id)) id += '2'; ids.add(id); return { ...x, id }; });
         if (!extras.length) { falhou('Não achei itens nisso.'); return; }
