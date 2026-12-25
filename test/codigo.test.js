@@ -13,3 +13,10 @@ test('o que não é código de barras não vira um', () => {
   for (const c of [null, undefined, '', 'SEM GTIN', '0000000000000', '00000123', '789100010010X', '789100010010312']) assert.equal(limparCodigo(c), null);
 });
 
+test('na tela, o código sai como está na embalagem', () => {
+  assert.equal(comoImpresso('78914940'), '78914940', 'EAN-8');
+  assert.equal(comoImpresso('70330728509'), '070330728509', 'o americano, de 12 dígitos, começa com zero');
+  assert.equal(comoImpresso('7891000100103'), '7891000100103');
+  assert.equal(comoImpresso('17896036000806'), '17896036000806', 'o da caixa');
+});
+
