@@ -33,3 +33,10 @@ function pedir(ind, texto, opcoes = {}) {
   return r.linhas.map((l) => nomes.get(l.escolha?.item) ?? null);
 }
 
+test('a quantidade: na frente, no fim, por extenso, com a vasilha ou copiada das notas', () => {
+  confere({
+    '2 leites': '2x leites', 'dois leites': '2x leites', '2x leite': '2x leite', 'leite x2': '2x leite', 'café (2 pacotes)': '2x café', '2 caixas de leite': '2x leite',
+    'uma lata de milho': '1x milho', '3 pacotes de macarrão': '3x macarrão', '1. arroz': '1x arroz', '2) feijão': '1x feijão',
+  });
+});
+
