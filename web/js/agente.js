@@ -822,8 +822,12 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     }
   }
 
+  /** Carrinho vazio: o próximo é outra compra, e não uma mudança na que já foi guardada. */
+  const esvaziar = () => Object.assign(s, { pedido: null, itens: [], linhas: [], resp: null, compraId: null, anteriores: null, destino: null, montados: new Set() });
+
   function novoPedido() {
-    Object.assign(s, { texto: '', pedido: null, itens: [], linhas: [], resp: null, compraId: null, anteriores: null, fazer: 'montar' });
+    esvaziar();
+    Object.assign(s, { texto: '', fazer: 'montar' });
     pilha = [];
     etapaPedido({ empilhar: false });
   }
