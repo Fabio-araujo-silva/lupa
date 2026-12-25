@@ -328,6 +328,7 @@ export function equivalentes(indice, fixa, veto = null) {
     if (!gemeo) {
       if (comida) { if (alimentoDaLinha(l) !== comida) continue; }
       else if (outroSetor(l) || ehDeBicho(l) !== bicho || !(parte >= 0.6 || tipos.some((t) => t.every((w) => nome.has(w)))) || !(mesmoTipo(fixa, l, abre) || nomeQuaseIgual(fixa, l, nome))) continue;
+      if (d > TRES_VEZES || (d == null && deLitroParaQuilo(tamanhoDe(l), alvo) > SEIS_VEZES) || faltas(l) !== faltas(fixa) || perdeARestricao(fixa, l) || !variantesBatem(detalhes(fixa), detalhes(l))) continue;
     }
     const outro = muda.filter((w) => !nome.has(w)).length + [...nome].filter((w) => MUDA.test(w) && !ws.includes(w)).length;
     const nota = (gemeo ? 9 : 0) + parte + (temMarca(l, fixa.m) ? 0.3 : 0) - outro * 0.5 - (d == null ? 0.3 : d <= PERTO ? 0 : d <= 0.8 ? 0.4 : 0.6)
