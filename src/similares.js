@@ -146,3 +146,36 @@ function lerNome(indice, l) {
 /** Os produtos de um índice pelo que importa no nome deles: quem diz outra coisa nem é olhado. */
 const porNome = (indice) => (indice.porNome ??= Map.groupBy(indice.linhas, (l) => lerNome(indice, l).importa));
 
+// ---------- os do mesmo tipo ----------
+
+// sem dizer o sabor ou o formato, o nome não diz o que é: o "Refrigerante Dolly 2L" pode ser qualquer um
+const PEDE_SABOR = 'refrigerante suco nectar refresco biscoito cookie wafer bala chiclete pirulito salgadinho chips sorvete picole chocolate bombom barracereal '
+  + 'gelatina bolo cha sopa tempero molho pizza pao doce isotonico vinho licor iogurte bebida macarrao mistura sobremesa queijo petisco '
+  + 'kit brinquedo acessorio aperitivo whisky sabonete desodorante hidratante shampoo condicionador';
+const NAO_E_SABOR = raizes(`${PEDE_SABOR} aerossol aerosol roll on spray barra tinto light zero diet liquido po recheado crocante cremoso mini `
+  + 'integral desnatado instantaneo infantil lacteo refrescante refrigerado concentrado pronto fruta misto duplo triplo duo chip elma cereal matinal '
+  + 'suplemento complemento polivitaminico multivitaminico alimentar vitaminico nutricional vita capsula comprimido drageas goma softgel revestido '
+  + 'mole gelatinosa premium mulher homem senior adulto cabelo');
+const pedemSabor = new Set(`${PEDE_SABOR} cereal suplemento vitamina complemento polivitaminico multivitaminico creme gel locao serum pomada`.split(' '));
+function dizOSabor(l) {
+  const daMarca = l.lido.marca.split(' '), tipo = nomeDe(l).split(' ').find((w) => !daMarca.includes(singular(w))); // "Dersani Creme Hidratante"
+  const diz = (w) => w && w !== raiz(tipo ?? '') && !NAO_E_SABOR.has(w) && !/^(?:sem|fps|\d)/.test(w);
+  return !pedemSabor.has(tipo) || composicao(l.n).length > 0 || l.lido.tudo.split(' ').some(diz);
+}
+
+const EMBALAGEM = /\b(?:lata|garrafa|caixa|pacote|sache|pote|vidro|pet|bandeja|galao|balde|maco|refil)\b/g;
+const embalagem = (l) => [...new Set(l.n.match(EMBALAGEM) ?? [])].sort().join();
+/** "Panela 20cm", "Pilha 9V", "Balão Nº 5 un": os números que são da peça, e não quanto vem. */
+const numeros = (l) => (l.n.replace(/(?<!\bn[ .o]*|\d)\d+(?:[.,]\d+)? ?(?:un\w*|ml|l|kg|g|gr)\b/g, ' ').match(/\d+(?:[.,]\d+)?/g) ?? []).sort().join();
+const tamanhoDaFralda = (l) => (/\bfralda\b/.test(nomeDe(l)) ? lerVariantes(l.n).tam.join() || '?' : '');
+/** A carne resfriada não é a congelada, nem o milho da lata, o do freezer. */
+const CONSERVADO = [['congelado', /\bcongelad/], ['cozido', /\bvapza\b|\bcozid/], ['fresco', /\b(?:resfriad|fresc|bandeja)/]];
+const conservado = (l) => CONSERVADO.find(([, re]) => re.test(l.n))?.[0];
+function outroFrio(indice, a, b) {
+  const [x, y] = [conservado(a), conservado(b)];
+  if (x && y) return x !== y;
+  // sem dizer, o da feira é fresco e o da mercearia, de prateleira; já no balcão de carnes e frios pode ser qualquer um
+  const calado = setorDe((x ? b : a).c, indice.tipo), dito = x ?? y;
+  return Boolean(dito) && ((calado === 'hortifruti' && dito !== 'fresco') || (calado === 'mercearia' && dito !== 'cozido'));
+}
+
