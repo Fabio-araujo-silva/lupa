@@ -336,7 +336,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       if (r.cortado || aDedo.length + r.itens.length > MAXIMO) aviso(CHEIO);
       s.itens = s.pedido.itens.map((i) => ({ ...i }));
       s.montados = new Set();
-      s.anteriores = null; s.origem = null; s.compraId = null;
+      s.anteriores = null; s.origem = null; s.compraId = null; s.somando = '';
       if (r.recusada === 'limite') aviso('Você usou as buscas com IA de hoje: montei a lista item por item.');
       etapaOnde();
     } catch (e) {
