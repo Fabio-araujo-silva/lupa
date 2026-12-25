@@ -90,3 +90,14 @@ test('cada pasta é a cópia de um banco só: outro, mesmo maior, não a troca',
   assert.deepEqual(ler('d', 'produtos.csv.gz'), nomes);
   await exportar(db, pasta('d'), { hoje: '2027-03-02' });
 });
+
+test('índice estragado ou apagado: a cópia boa fica como está, e o erro diz o que fazer', async () => {
+  await exportar(db, pasta('e'), { hoje: '2027-02-01' });
+  const indice = path.join(pasta('e'), 'resumo.json');
+  for (const estrago of ['', '{"produtos', '\0'.repeat(300)]) {
+    fs.writeFileSync(indice, estrago);
+    await assert.rejects(exportar(db, pasta('e'), { hoje: '2027-02-02' }), /índice da cópia/);
+  }
+  fs.rmSync(indice);
+  await assert.rejects(exportar(db, pasta('e'), { hoje: '2027-02-03' }), /índice da cópia/);
+});
