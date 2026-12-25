@@ -265,3 +265,20 @@ function acharBordas(p) {
   return { xs, sinais, extremos };
 }
 
+// ---------- onde começa cada dígito ----------
+// Os cortes de um código: [começo, 7 (ou 5) divisas da esquerda, 7 (ou 5) da direita, fim]. O código de cabeça para
+// baixo tem os cortes no mesmo lugar; o sentido só se decide no fim, pelos dígitos.
+
+const parecido = (a, b, tanto) => a < b * tanto && b < a * tanto;
+
+/** Há mesmo papel claro antes do começo e depois do fim? Quem seguiu o desenho pode ter parado no meio de um código maior. */
+function temMargem({ p }, cortes, { claro }) {
+  const m0 = (cortes[2] - cortes[1]) / 7, m1 = (cortes.at(-2) - cortes.at(-3)) / 7;
+  return [[cortes[0], -m0], [cortes.at(-1), m1]].every(([x, m]) => {
+    const trechoDe = (a, b) => p.subarray(Math.max(0, Math.ceil(Math.min(x + a * m, x + b * m))), Math.max(0, Math.floor(Math.max(x + a * m, x + b * m))));
+    const guarda = trechoDe(-3, 0), nivel = (Math.min(...guarda) + Math.max(...guarda)) / 2;
+    // fora da imagem não se sabe: o código pode continuar
+    return x + claro * m >= 0 && x + claro * m <= p.length && trechoDe(0.7, claro).every((v) => v > nivel);
+  });
+}
+
