@@ -83,5 +83,6 @@ test('a fruta é a fruta, e não o que tem o gosto dela', async () => {
 test('o mercado que não tem ovo não ganha com o macarrão com ovos, nem com a codorna', async () => {
   const ind = await indice(OVOS);
   assert.deepEqual(pedir(ind, 'ovos'), ['Ovo Branco Galinha Pintadinha Mantiqueira Com 12']);
+  assert.deepEqual(pedir(ind, '30 ovos'), ['Ovo Vermelho Mantiqueira Com 30 Gde Pvc']);
 });
 
