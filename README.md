@@ -51,6 +51,9 @@ for menor que 3 vezes e, quando as duas embalagens têm peso no nome, se o peso 
 farmácia o limite é de 6 vezes, com o tamanho igual nos dois nomes: genérico varia muito de uma para a outra.
 Ainda assim, um mesmo código de barras pode ser uma embalagem diferente: a ficha mostra o nome de cada uma.
 
+**O que está em falta**: o site do Savegnago troca o preço do que acabou por outro (o pão de R$ 12,95 aparece a R$ 9,50).
+O que o site disse fica guardado, mas o que se julga e se mostra é o último preço de quando havia (`src/falta.js`).
+
 ## O mais barato por um critério
 
 A caixa de busca e o agente do carrinho também entendem pedidos assim. A resposta é uma lista de produtos soltos,
