@@ -56,6 +56,8 @@ test('modo "qualquer": a marca pedida vem de quem a tem, mesmo com outra mais ba
   const pedir = (extra) => montarCarrinho(ind, [{ id: 'a', titulo: 'Nescau', quantidade: 1, termos: ['achocolatado em pó'], marca: 'Nescau', ...extra }],
     { modo: 'qualquer', mercados: MERCADOS }).linhas[0];
   assert.equal(nomeDe(ind, pedir()), 'Achocolatado em Pó Nescau 400g');
+  assert.equal(nomeDe(ind, pedir({ tamanho: '800g' })), 'Achocolatado em Pó Nescau 800g');
+  assert.equal(nomeDe(ind, pedir({ marca: 'Ovomaltine' })), 'Achocolatado em Pó Toddy 400g', 'sem a marca na cidade, a mais barata');
 });
 
 test('modo "um": o mercado que tem tudo e sai mais barato', () => {
