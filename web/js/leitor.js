@@ -137,3 +137,41 @@ function acharManchas(imagem, quantas) {
   return manchas.sort((a, b) => b.peso - a.peso).slice(0, quantas);
 }
 
+/** Junta à semente os ladrilhos vizinhos que têm bordas na mesma direção. */
+function crescer(semente, forca, ux, uy, cols, lins) {
+  // o contorno apagado de uma foto, ao lado das barras e na mesma direção, não é do código
+  const pilha = [semente], dentro = [], fraca = 0.06 * forca[semente];
+  let sx = ux[semente] * forca[semente], sy = uy[semente] * forca[semente], peso = 0;
+  const pegar = (i) => {
+    dentro.push({ i, f: forca[i] });
+    sx += ux[i] * forca[i];
+    sy += uy[i] * forca[i];
+    peso += forca[i];
+    forca[i] = 0;
+  };
+  pegar(semente);
+  while (pilha.length) {
+    const i = pilha.pop(), c = i % cols, l = (i - c) / cols, norma = Math.hypot(sx, sy);
+    for (const [u, v] of [[c - 1, l], [c + 1, l], [c, l - 1], [c, l + 1]]) {
+      const j = v * cols + u;
+      if (u < 0 || v < 0 || u >= cols || v >= lins || forca[j] < fraca || (ux[j] * sx + uy[j] * sy) < 0.88 * norma) continue;
+      pegar(j);
+      pilha.push(j);
+    }
+  }
+  if (dentro.length < 5) return null;
+  const angulo = Math.atan2(sy, sx) / 2, dx = Math.cos(angulo), dy = Math.sin(angulo);
+  const pontos = dentro.map(({ i, f }) => {
+    const x = ((i % cols) + 0.5) * LADRILHO + 1, y = (Math.floor(i / cols) + 0.5) * LADRILHO + 1;
+    return { u: x * dx + y * dy, v: y * dx - x * dy, f };
+  }).sort((a, b) => a.v - b.v);
+  const us = pontos.map((q) => q.u), u0 = Math.min(...us), u1 = Math.max(...us);
+  if (u1 - u0 < 3 * LADRILHO) return null;
+  // a altura em que ficou para trás tanto da força da mancha: as linhas se espalham por onde há barras
+  const altura = (parte) => {
+    let falta = parte * peso;
+    return pontos.find((q) => (falta -= q.f) <= 0)?.v ?? pontos.at(-1).v;
+  };
+  return { u: (u0 + u1) / 2, dx, dy, meio: (u1 - u0) / 2, altura, peso };
+}
+
