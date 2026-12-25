@@ -45,7 +45,7 @@ export const erro = (status, mensagem) => Object.assign(new Error(mensagem), { s
  * @param {(opcoes:{forcar?:boolean, so?:string[]|null}) => void} [o.disparar] como começar uma coleta agora
  * @param {() => boolean} [o.coletando] há coleta rodando neste processo (no PC)
  */
-export async function criarApp({ publico = config.nuvem, disparar = () => {}, coletando = () => false } = {}) {
+export async function criarApp({ publico = config.nuvem, disparar = () => {}, coletando = () => false, cofre = null } = {}) {
   const db = await abrirBanco(config.banco);
   await garantirPracaPadrao(db);
   await manterBanco(db);
