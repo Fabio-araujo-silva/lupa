@@ -390,3 +390,13 @@ test('"FPS70", "FPS 70" e "PFS70" são o mesmo fator, no nome e no pedido', asyn
   assert.ok(!achar(ind, 'protetor solar fps70').some((n) => /FPS30/.test(n)));
 });
 
+test('farmácia: a substância escrita de dois jeitos; e quem busca a marca acha a associação dela', async () => {
+  const ind = await indice(guardar([
+    dsp('Cefadroxila', 'Cefadroxila 500mg Genérico EMS 8 Cápsulas', 25.9), dsp('Cefadroxila', 'Cefadroxil 500mg Genérico Eurofarma 8 Cápsulas', 21.9),
+    dsp('Cefadroxila', 'Cefadroxila 500mg Genérico Medley 8 Cápsulas', 27.9), dsp('Cefadroxila', 'Cefadroxila 500mg Genérico Teuto 8 Cápsulas', 28.9),
+    dsp('Paracetamol', 'Paracetamol 750mg Genérico EMS 20 Comprimidos', 9.9), dsp('Paracetamol + Cafeína', 'Tylenol DC Paracetamol 500mg + Cafeína 65mg 20 Comprimidos', 25.9, 'Tylenol'),
+    dsp('Paracetamol', 'Tylenol Paracetamol 750mg 20 Comprimidos', 29.9, 'Tylenol'),
+  ]), 'farmacia');
+  const porPreco = resolver(ind, interpretarSimples(ind, 'cefadroxila'), { ordenar: 'preco' }).flatMap((g) => g.itens.map((x) => nomes.get(x.item)));
+  assert.deepEqual(porPreco, ['Cefadroxil 500mg Genérico Eurofarma 8 Cápsulas', 'Cefadroxila 500mg Genérico EMS 8 Cápsulas', 'Cefadroxila 500mg Genérico Medley 8 Cápsulas', 'Cefadroxila 500mg Genérico Teuto 8 Cápsulas'], 'pelo preço, e não pela escrita');
+});
