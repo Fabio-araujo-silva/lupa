@@ -160,6 +160,11 @@ test('duas doses se negam, a não ser que uma seja a soma, uma parte ou a mesma 
   assert.ok(negam('Cefalexina 250mg/5ml Suspensão', 'Cefalexina 500mg/5ml Suspensão'), 'o dobro é outra dose');
 });
 
+test('gotas ou xarope, e a fase e a linha da fórmula infantil, separam dois nomes parecidos', () => {
+  const batem = (a, b) => variantesBatem(lerVariantes(a), lerVariantes(b));
+  assert.ok(!batem('Ambroxol Gotas 50ml', 'Ambroxol Xarope 120ml'));
+});
+
 test('kit de caixas: conta os comprimidos de todas', () => {
   assert.equal(tamanhoFarmacia('Kit Losartana Potássica 50mg Genérico EMS 30 Comprimidos 10 Unidades').total, 300);
   assert.equal(tamanhoFarmacia('Losartana Potássica 50mg Genérico EMS 30 Comprimidos').total, 30);
