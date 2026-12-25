@@ -389,7 +389,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     if (pesquisa && !pedeCarrinho(limpo)) return pesquisa;
     const itemPorItem = async (t) => {
       const r = pedidoSimples(t, tipo);
-      if (tipo === 'mercado') r.itens = emPartes(await pegarIndice(tipo), r.itens);
+      if (tipo === 'mercado') r.itens = emPartes(await catalogo.indice(tipo), r.itens);
       return { ...r, cortado: r.cortado || inteiro.length > MAX_PEDIDO }; // a tela avisa que não leu a lista toda
     };
     // a IA para no 25º item: da compra do mês, o resto é lido item por item
