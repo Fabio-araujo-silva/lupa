@@ -150,7 +150,8 @@ const mudarDeLugar = (db, fonteId, produtos, corte) => db.transacao(async () => 
 });
 
 /**
- * Leva para `precos_antigos` os períodos de uma loja que terminaram há mais de RECENTE dias.
+ * Leva para `precos_antigos` os períodos de uma loja que terminaram há mais de RECENTE dias. O produto que não der para
+ * guardar fica onde está, e não segura os outros: a lista é partida ao meio até ele ficar sozinho.
  * @returns {Promise<number>} de quantos produtos
  */
 export async function guardarAntigos(db, fonteId, dia, { porVez = POR_VEZ } = {}) {
