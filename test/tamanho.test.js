@@ -9,4 +9,5 @@ test('o tamanho escrito, de qualquer jeito', () => {
   assert.deepEqual(lerTamanho('dúzia'), { v: 12, u: 'un' });
   assert.deepEqual(lerTamanho('meia dúzia'), { v: 6, u: 'un' });
   assert.deepEqual(lerTamanho('2 dúzias'), { v: 24, u: 'un' });
+  assert.deepEqual(lerTamanho('1,5 litros'), { v: 1.5, u: 'L' });
 });
