@@ -91,3 +91,11 @@ test('o banco falhou uma vez: a busca seguinte tenta de novo', async () => {
   assert.equal(achar(await catalogo.indice('mercado'), 'feijao').length, 1);
 });
 
+test('durante a coleta, a busca só relê a loja de hora em hora', async () => {
+  const { id } = fontes.savegnago;
+  assert.ok(await avisar(db, id));
+  assert.equal(await avisar(db, id, HORA), undefined);
+  await db.prepare("UPDATE meta SET valor = ? WHERE chave = 'catalogo:' || ?::int").run(String(Date.now() - HORA), id);
+  assert.ok(await avisar(db, id, HORA));
+});
+
