@@ -208,6 +208,7 @@ test('farmácia: o plural vale para o produto, e não para o nome do remédio', 
     ...['Creme dos Pés 50g', 'Lixa dos Pés', 'Talco dos Pés 100g'].map((nome) => nis(nome, 9.9)),
   ]), 'farmacia');
   assert.equal(achar(ind, 'protetores solares').length, 3);
+  assert.ok(achar(ind, 'doss').length >= 2 && !achar(ind, 'doss').some((n) => / dos /.test(n)), 'Doss não é "dos" no plural');
 });
 
 test('farmácia: "30Comprimidos" colado é achado por "30 comprimidos"', async () => {
