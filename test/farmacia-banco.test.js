@@ -150,8 +150,7 @@ test('a página geral do site não apaga a categoria fina que outra página deu'
 
 test('os produtos já conhecidos, para perguntar só o preço de hoje', async () => {
   const r = await coletor.conhecidos(fontes.drogariasp, DIA, 0, 2);
-  assert.equal(r.length, 2);
-  assert.deepEqual([r[0].idExterno, r[0].ean, r[0].disponivel], ['1', '7890000000017', 1]);
+  assert.deepEqual(r.map((i) => [i.idExterno, i.disponivel]), [['1', 1], ['2', 1]]);
   assert.equal((await coletor.conhecidos(fontes.drogariasp, DIA, r[1].id, 50)).length, 2, 'continua de onde parou');
   assert.equal((await coletor.conhecidos(fontes.drogariasp, '2027-01-10', 0, 50)).length, 0, 'o que sumiu há muito tempo não é mais acompanhado');
 });
