@@ -132,6 +132,7 @@ export function criarColetor(db) {
         AND (r.marca IS NULL OR (i.marca = r.marca AND i.marca_norm = r.marca_norm))
         AND (r.categoria IS NULL OR starts_with(i.categoria, r.categoria || ' > ') OR (i.categoria = r.categoria AND i.cat_norm = r.cat_norm AND i.setor IS NOT DISTINCT FROM r.setor))
         AND (r.ean IS NULL OR p.ean = r.ean) AND (r.kg IS NULL OR abs(k.kg - r.kg) < ${MESMO_PESO})
+        AND NOT (v.em_oferta = 0 AND v.disponivel = 1 AND v.grupo <> 'nenhum')
     ), esticados AS (
       UPDATE precos p SET ate = ?3, obs = p.obs + 1 FROM iguais x WHERE p.fonte_id = ?2 AND p.item_id = x.id AND p.desde = x.desde AND p.ate < ?3
     ), vistos AS (
