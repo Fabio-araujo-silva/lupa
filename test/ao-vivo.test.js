@@ -23,3 +23,8 @@ after(async () => {
   await app.db.fechar();
 });
 
+test('a loja que responde a tempo já aparece', async () => {
+  responde('atacadao', async (f, termo) => (termo === 'canjica' ? [produto(1, 'Canjica Yoki 500g', 5.99)] : []));
+  assert.deepEqual(await buscar('canjica'), ['Canjica Yoki 500g']);
+});
+
