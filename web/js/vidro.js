@@ -462,7 +462,7 @@ export function segmentado(el, aoEscolher) {
     get valor() { return atual?.dataset.valor; },
     /** null = nenhum dos botões diz o que está valendo. */
     escolher(v, opcoes) {
-      marcar(botoes.find((b) => b.dataset.valor === v) || botoes[0], opcoes);
+      marcar(v === null ? null : botoes.find((b) => b.dataset.valor === v) || botoes[0], { silencioso: true, ...opcoes });
     },
   };
 }
