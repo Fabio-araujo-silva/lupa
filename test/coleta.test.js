@@ -167,6 +167,7 @@ test('rotina do PC: espera a loja ocupada sem voltar a insistir na que deu erro'
   const r = await criarRotina(null, { coleta, ocupada: 60 }).coletarAgora();
   assert.deepEqual(chamadas, [null, ['a'], ['a']]);
   assert.ok(quando[1] - quando[0] >= 50 && quando[2] - quando[1] < 50, 'espera só enquanto outra janela está com a loja');
+  assert.deepEqual(r.lojas, { a: 'parcial', b: 'erro: site fora do ar', c: 'ok' });
 });
 
 test('loja que aceita a conexão e não responde não segura as outras', async () => {
