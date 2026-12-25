@@ -56,3 +56,11 @@ test('o código lido mostra o produto em cada loja, mercado ou farmácia', async
   assert.equal(r.produtos[2].disponivel, false, 'a loja sem estoque aparece, e diz isso');
   assert.deepEqual(perguntas, [], 'quem já sabe não pergunta');
 });
+
+test('zeros na frente não separam o mesmo produto', async () => {
+  for (const jeito of [AMERICANO, '70330728509', '0070330728509']) {
+    const r = await pedir(`/api/codigo?ean=${jeito}`);
+    assert.deepEqual(lojas(r), ['savegnago 6.5', 'atacadao 5.2'], jeito);
+    assert.equal(r.codigo, AMERICANO, 'mostrado como está na embalagem');
+  }
+});
