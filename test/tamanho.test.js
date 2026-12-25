@@ -41,3 +41,7 @@ test('o tamanho do saco de lixo e do copo é quanto cabe neles', () => {
   assert.deepEqual(tamanhoDe(produto('Copo Nadir Bristol Rocks 410ml un', 6.99)), { v: 0.41, u: 'L' });
 });
 
+test('do mesmo tamanho, mas com outra quantidade dentro: é outra compra', () => {
+  const outra = (a, b) => outraConta(produto(...a), produto(...b));
+  assert.equal(outra(['Goma de Mascar Mentos Pure Fresh 8,5g 15 Unidades', 29.9], ['Goma de Mascar Mentos Pure Fresh 8,5g', 2.49]), true);
+});
