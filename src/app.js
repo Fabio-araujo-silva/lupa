@@ -26,6 +26,7 @@ import { candidatos, emPartes, limparAnteriores, limparItens, montarCarrinho, pr
 import { pedidoSimples, repartir } from './pedido-simples.js';
 import { criarMiniaturas } from './miniaturas.js';
 import { cruzarMercados } from './cidade.js';
+import { espaco } from './historico.js';
 import { doTipo, lerTipo, MERCADOS, ORDEM, TIPOS, tipoDe } from './mercados/index.js';
 import { GRUPOS, ROTULOS } from './veredito.js';
 import { NOME_SETOR, normalizar } from './texto.js';
