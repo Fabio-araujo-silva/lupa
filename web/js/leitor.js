@@ -297,3 +297,19 @@ function cortesDasBordas({ xs, sinais }, { lado, bordas, claro }, n) {
   return achados;
 }
 
+/** O módulo muda devagar de um dígito para o outro, as guardas têm o tamanho certo e as margens não são menores que `antes` e `depois`. */
+function cortesBons(cortes, lado, antes, depois) {
+  const m = [];
+  for (let k = 0; k < 2 * lado; k++) {
+    const [a, b] = trecho(cortes, lado, k);
+    m.push((b - a) / 7);
+  }
+  const ultimo = m.length - 1;
+  if (antes < m[0] || depois < m[ultimo]) return false;
+  if (!parecido((cortes[1] - cortes[0]) / 3, m[0], 1.5)) return false;
+  if (!parecido((cortes.at(-1) - cortes.at(-2)) / 3, m[ultimo], 1.5)) return false;
+  if (!parecido((cortes[lado + 2] - cortes[lado + 1]) / 5, (m[lado - 1] + m[lado]) / 2, 1.4)) return false;
+  for (let k = 1; k <= ultimo; k++) if (!parecido(m[k], m[k - 1], 1.35)) return false;
+  return true;
+}
+
