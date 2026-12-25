@@ -161,4 +161,6 @@ test('menor preço por unidade: no mercado o quilo vem antes, e na farmácia, o 
   await coletor.gravarLote(fontes.drogariasp, [item(9, 'Xarope de Guaco Herbarium 120ml', 1, { categoria: 'Medicamentos > Tosse' })], DIA);
   const f = await nomes('farmacia');
   assert.deepEqual(f.slice(0, 2), ['Dipirona Monoidratada 1g Genérico EMS 20 Comprimidos', 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos'], 'R$ 0,80 e R$ 0,90 o comprimido');
+  assert.ok(f.indexOf('Xarope de Guaco Herbarium 120ml') > f.indexOf('Analgésico Novalgina 1g Dipirona 10 Comprimidos'), 'o que se mede em ml, mesmo o mais barato, vem depois');
+  assert.equal(f.at(-1), 'Escova Dental Curaprox 5460', 'e quem não diz o tamanho, por último');
 });
