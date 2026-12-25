@@ -521,7 +521,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     }
   }
 
-  return { db, api, coleta, miniaturas, pegarIndice };
+  return { db, api, coleta, miniaturas, catalogo };
 }
 
 /** Lê o corpo JSON de um POST (com limite de tamanho). */
