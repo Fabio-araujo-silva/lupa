@@ -155,3 +155,24 @@ test('código cortado ou tampado não se completa por palpite', () => {
   for (const tampa of [[10, 40], [45, 100], [60, 75]]) assert.equal(ler(bits, { tampa }), null, `tampado de ${tampa}`);
 });
 
+test('EAN-8 não sai de um pedaço de EAN-13', () => {
+  for (const c of [CAFE, '5449000000996']) {
+    const bits = barras(c);
+    // 67 módulos, o tamanho do EAN-8, a começar de cada barra
+    for (let i = 0; i + 67 <= bits.length; i++) {
+      if (bits[i] === '1' && bits[i - 1] !== '1') assert.equal(ler(bits.slice(i, i + 67)), null, `${c} a partir de ${i}`);
+    }
+  }
+});
+
+test('outros tipos de código dão null: Code 128, ITF-14 da caixa e Code 39', () => {
+  const code128 = deLarguras(['211232', '212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312', '2331112'].join(''));
+  const DOIS_DE_CINCO = ['11331', '31113', '13113', '33111', '11313', '31311', '13311', '11133', '31131', '13131'];
+  const pares = '17891000100100'.match(/../g).map(([a, b]) => [...DOIS_DE_CINCO[a]].map((n, i) => n + DOIS_DE_CINCO[b][i]).join(''));
+  const itf14 = deLarguras(`1111${pares.join('')}311`);
+  const code39 = deLarguras(['131131311', '311311113', '113311113', '313311111', '111331113', '311331111', '131131311'].join('1'));
+  for (const [nome, bits] of Object.entries({ code128, itf14, code39 })) {
+    for (const modulo of [2, 3]) assert.equal(ler(bits, { modulo }), null, nome);
+  }
+});
+
