@@ -33,3 +33,17 @@ function ler(db, fonteId, externos = null) {
     FROM vereditos v JOIN itens i ON i.id = v.item_id WHERE v.fonte_id = ?1${externos ? ' AND i.id_externo = ANY(?2::text[])' : ''}
     GROUP BY i.categoria, v.unit_un ORDER BY i.categoria, v.unit_un`).all(fonteId, ...(externos ? [externos] : []));
 }
+
+/** Das listas para uma linha por produto. O que vem depois vale mais: é o que a busca ao vivo acabou de trazer. */
+function produtosDe({ id, mercado }, linhas) {
+  // farmácia anuncia "de/por" em quase metade do catálogo: ali só conta a oferta que o histórico confirmou
+  const oferta = tipoDe(mercado) === 'farmacia' ? 2 : 1;
+  const porItem = new Map();
+  for (const { categoria, un, ...l } of linhas) {
+    l.item.forEach((item, k) => porItem.set(item, {
+      fonte: id, item, mercado, nome: l.nome[k], marca: l.marca[k], categoria, p: l.p[k], preco: l.preco[k], unit: l.unit[k], un, ordem: l.ordem[k],
+      disp: l.marcas[k] & 1, anuncia: (l.marcas[k] >> 1) & 1, oferta: (l.marcas[k] >> oferta) & 1,
+    }));
+  }
+  return [...porItem.values()];
+}
