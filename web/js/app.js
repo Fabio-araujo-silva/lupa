@@ -505,6 +505,7 @@ async function carregar() {
 const ficha = criarFicha({
   estado: () => st.dados,
   aoAdicionar: (p) => agente.adicionarProduto(p),
+  noCarrinho: (p) => agente.quantos(`${p.fonte}-${p.item}`),
   // sem voltar no histórico: a entrada anterior pode ser do outro modo, e trocar de modo fecha o carrinho
   aoVerCarrinho: () => { ficha.fechar({ avisar: false }); gravarEndereco(); agente.abrir(); },
   aoFechar: () => {
