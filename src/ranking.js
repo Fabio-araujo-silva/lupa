@@ -135,7 +135,7 @@ export function rankear(indice, { nutriente, comidas = [], mercado = null, ate =
   if (nutriente !== 'proteina') lista = lista.filter((x) => ehFonte(x.v.a, nutriente));
   if (!lista.length) return [];
 
-  const titulo = tituloDe(indice, { nutriente, comidas, mercado, ate });
+  const titulo = tituloDe(indice, { nutriente, comidas, mercado, ate, promocao });
   const grupo = (t, xs, max = MAX_POR_GRUPO) => ({ titulo: t, total: xs.length, itens: xs.slice(0, max) });
 
   const [melhores, outros] = umDeCada(lista.filter((x) => ehFonte(x.v.a, nutriente)));
