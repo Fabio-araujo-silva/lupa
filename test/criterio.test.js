@@ -4,13 +4,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lerComidas, lerCriterio, palavrasDaComida } from '../src/criterio.js';
 
-/** Como o critério fica por dentro, em uma linha: "proteina: frango | ovo @tenda". */
+/** Como o critério fica por dentro, em uma linha: "proteina: frango | ovo @tenda até 10". */
 function resumo(frase, tipo) {
   const c = lerCriterio(frase, tipo);
   if (!c) return null;
   const comida = (x) => x.rotulo ?? (x.palavras ? x.palavras.join('+') : x.texto);
   const oque = c.nutriente ? c.comidas.map(comida).join(' | ') : c.texto;
-  return [`${c.nutriente ?? c.ordenar}:`, oque, c.mercado && `@${c.mercado}`].filter(Boolean).join(' ');
+  return [`${c.nutriente ?? c.ordenar}:`, oque, c.mercado && `@${c.mercado}`, c.ate && `até ${c.ate}`].filter(Boolean).join(' ');
 }
 const confere = (casos, tipo) => { for (const [frase, esperado] of Object.entries(casos)) assert.equal(resumo(frase, tipo), esperado, frase); };
 
