@@ -662,6 +662,8 @@ button.comparar-linha:hover, a.comparar-linha:hover { box-shadow: inset 0 0 0 1p
   .cabeca:has(> .entendi) { flex-wrap: wrap; }
   .entendi { flex-basis: 100%; padding-top: 4px; }
   .entendi p, .entendi[data-modo="criterio"] p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: normal; line-height: 1.25; }
+  /* quem está digitando vê o que escreve: o campo fica com a barra toda */
+  .barra:has(#busca-campo:focus) .botao-vidro { display: none; }
   .cartao.largo { gap: 10px; }
   .cartao.largo .foto { width: 40%; }
   .cartao.largo .foto img { width: 112px; height: 112px; }
