@@ -28,4 +28,5 @@ test('900 g serve para quem quer 1 kg; meio quilo não; litro e quilo não se co
   const alvo = { v: 1, u: 'kg' };
   assert.equal(distanciaTamanho(l(10, 10, 'kg'), alvo), 0);
   assert.ok(distanciaTamanho(l(9, 10, 'kg'), alvo) <= PERTO);
+  assert.ok(distanciaTamanho(l(5, 10, 'kg'), alvo) > PERTO);
 });
