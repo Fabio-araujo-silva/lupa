@@ -134,3 +134,12 @@ test('a miniatura não ganha da embalagem comum, nem no mercado que só tem ela'
   assert.deepEqual(pedir(ind, 'shampoo'), ['Shampoo Monange Detox 325ml']);
 });
 
+test('o tamanho pedido que ninguém vende vira várias embalagens de um', async () => {
+  const L = 'Bebidas > Leites', ind = await indice([
+    p('savegnago', L, 'Leite Longa Vida Nilza Desnatado 1l', 3.85), p('tenda', L, 'Leite Longa Vida Integral Jussara 1L', 5.09),
+    p('tenda', MERC, 'Arroz Tipo 1 Select 1Kg', 4.09), p('atacadao', MERC, 'Arroz Rosalito Agulhinha Tipo 1 5kg', 21.49),
+  ]);
+  const partes = (texto) => emPartes(ind, pedidoSimples(texto).itens).map((i) => [i.quantidade, i.tamanho]);
+  assert.deepEqual(partes('2 litros de leite'), [[2, '1 L']]);
+});
+
