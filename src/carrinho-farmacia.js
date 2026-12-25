@@ -50,6 +50,7 @@ const variantesDe = (l) => (l.v ??= {
   // "Mach3 + 2 Cargas" sem dizer que é kit pode ser um dos dois
   kit: /\bkit\b/.test(l.n) && (SOMA.test(l.nome) || /\bshampoo\b.*\bcondicionador\b/.test(l.n)) ? ['kit'] : SOMA.test(l.nome) ? [] : ['um'],
   cor: corDaTintura(l.n), cabelo: /\b(?:tintura|coloracao|tonalizante|tinta (?:de |para )?cabelos?)\b/.test(l.n) ? achados(l.n, /\b(louro|castanho|preto|ruivo|vermelho|marsala|acaju|chocolate|cinza)\b/g) : [],
+  tom: achados(l.n, /\b(?:cor|tom) (\d+(?:[.,]\d)?)(?![\d.,]| ?(?:g|gr|ml|un)\b)/g), pele: achados(l.n, /\b(?:pele|cor|tom(?: \d+)?) (clar|medi|moren|escur|beg|negr)[ao]?\b/g),
 });
 
 
