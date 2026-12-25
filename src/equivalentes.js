@@ -243,6 +243,7 @@ function detalhes(l) {
     capsula: [/\bcapsulas?\b/.test(t) || (/\bdolce ?gusto\b/.test(t) && !/^(?:cafeteira|maquina)\b/.test(t)) ? 'capsula' : 'solto'],
     maquina: qual(MAQUINA, t),
     uso: /\b(?:limpador|removedor|polidor|desodorizador)\b/.test(t) ? qual(USO, t, /\blimpador\b(?!.*\b(?:desinfetante|cloro)\b)/.test(t) && 'casa') : [],
+    pao: /^(?:pao|tortilhas?|bisnag\w+|wraps?|rap)\b/.test(t) ? qual(PAO, t) : [],
     comodo: /\b(?:limpador|desinfetante|removedor)\b/.test(t) ? qual(COMODO, t) : [],
     luva: /^luva\b/.test(t) ? qual(LUVA, t) : [], mao: /^luva\b/.test(t) ? qual(NUMERO_DA_LUVA, t) : [],
     lugar: HIGIENE.test(t) && !/\b(?:absorvente|protetor diario)\b/.test(t) ? lugarDe(l, t) : [],
