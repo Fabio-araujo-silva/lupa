@@ -291,12 +291,9 @@ export function criarColetor(db) {
       for (let a = 0; a < fam.length;) {
         let b = a;
         while (b < fam.length && fam[b].familia === fam[a].familia) b++;
-        const irmaos = fam.slice(a, b).map((x) => ({ ...x, preco: ultimoPreco.get(x.id) })).filter((x) => x.preco > 0);
-        if (irmaos.length > 1) {
-          for (const s of substituicoes(irmaos, dia, inicio)) {
-            const velho = irmaos.find((x) => x.id === s.substituiu);
-            marcas.push([JSON.stringify({ tipo: 'substituto', ...s, nomeAntes: velho?.nome }), s.itemId]);
-          }
+        const irmaos = fam.slice(a, b);
+        for (const s of substituicoes(irmaos, dia, inicio)) {
+          marcas.push([JSON.stringify({ tipo: 'substituto', ...s, nomeAntes: irmaos.find((x) => x.id === s.substituiu).nome }), s.itemId]);
         }
         a = b;
       }
