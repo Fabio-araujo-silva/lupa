@@ -111,6 +111,7 @@ test('dose: escrita sempre do mesmo jeito', () => {
   for (const nome of ['Massageol Aerosol 120Ml', 'Cataflam Pro Aerossol 60g']) assert.equal(lerRemedio(nome).forma, 'liquido', nome);
   assert.equal(lerRemedio('Propranolol 40MG 30Comprimidos').forma, 'comprimido');
   assert.equal(lerRemedio('Dprev 2.000UI 60 Comp rev').forma, 'comprimido');
+  assert.equal(lerRemedio('Dexametasona 4,0mg Genérico EMS 10 Comprimdos').forma, 'comprimido');
   assert.equal(lerRemedio('Addera D3 5.000 UI 30 Capsulas Gel').forma, 'capsula');
   assert.equal(lerRemedio('Clexane Enoxaparina Sódica 40mg/0,4ml 6 Seringas + Safety Lock').forma, 'injetavel');
   assert.equal(lerRemedio('Risperidona 1mg/ml 30ml Solução Oral + Seringa Dosadora').forma, 'liquido');
