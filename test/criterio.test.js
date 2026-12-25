@@ -141,6 +141,7 @@ test('o mais barato e o que está em oferta', () => {
 test('a barata também é um bicho', () => {
   confere({
     'isca para baratas': null, 'mata barata': null, 'veneno contra barata': null, 'inseticida moscas e baratas': null, 'spray baratas e formigas': null,
+    'isca para barata mais barata': 'unidade: isca para barata', 'banana barata': 'unidade: banana', 'arroz e feijão baratos': 'unidade: arroz e feijao',
   });
 });
 
