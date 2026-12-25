@@ -1,0 +1,10 @@
+// O código de barras do produto: como se guarda, como se confere e o que ele não diz.
+//
+// Cada loja o escreve de um jeito. "70330728509", "070330728509" e "0070330728509" são o mesmo produto: os zeros da
+// frente só completam o tamanho. A Lupa guarda sem eles, e mostra como está na embalagem.
+
+/** Como se guarda: sem os zeros da frente. null = não é um código de barras. */
+export function limparCodigo(v) {
+  const c = String(v ?? '').trim().replace(/^0+/, '');
+  return /^\d{7,14}$/.test(c) ? c : null;
+}
