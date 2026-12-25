@@ -147,3 +147,9 @@ function mesmoTipo(a, b, abre) {
   return x.some((t) => y.includes(t) && (Boolean(p) === Boolean(q) || !INGREDIENTE.test(t)));
 }
 
+// ---------- 2. o que ele anuncia não ter ----------
+
+// em que a falta muda a compra; no resto, dizer ou não é só rótulo
+const IMPORTA = {
+  acucar: /^(?!adocante|vinagre|agua(?! tonica)|coco\b|cafe|leite(?! condensado)|suco\b.*(?:integral|100%))/,
+};
