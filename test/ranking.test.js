@@ -13,8 +13,7 @@ let item = 0;
 function p(mercado, categoria, nome, preco, { mesmo, disp = 1, marca = null } = {}) {
   const u = precoUnitario(preco, extrairGramatura(nome));
   return {
-    fonte: FONTE[mercado], item: ++item, mercado, nome, marca, categoria, n: normalizar(nome), m: normalizar(marca || ''), c: categoria.split(' > ').map(normalizar).join(' > '),
-    preco, unit: u?.valor ?? null, un: u?.un ?? null, ordem: 0, oferta: 0, disp, p: mesmo ?? `x${item}`,
+    fonte: FONTE[mercado], item: ++item, mercado, nome, marca, categoria, preco, unit: u?.valor ?? null, un: u?.un ?? null, ordem: 0, oferta: 0, disp, p: mesmo ?? `x${item}`,
   };
 }
 const G = 'Mercearia > Grãos', C = 'Carnes > Aves', F = 'Frios > Iogurtes', L = 'Bebidas > Leites', H = 'Hortifruti > Ovos', S = 'Mercearia > Suplementos';
