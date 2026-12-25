@@ -102,3 +102,8 @@ export async function lerPeriodos(db, fonteId, { desde, visto = desde, itens = n
     return [l.item, { periodos, gram: { gram_total: l.gram_total, gram_un: l.gram_un } }];
   }));
 }
+
+// ---------- guardar ----------
+
+/** Deixa a transação em curso apagar do histórico. Só para quem põe a mesma coisa em outro lugar. */
+export const guardando = (db) => db.prepare("SELECT set_config('lupa.guardando', 'sim', true)").get();
