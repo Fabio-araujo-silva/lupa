@@ -297,6 +297,8 @@ export function repetirCarrinho(indice, itens, anteriores, opcoes = {}) {
   return { ...base, mudancas };
 }
 
+export const MAXIMO = 100; // itens num carrinho: a tela avisa antes de passar disso
+
 /** Confere e limpa a compra anterior que a tela guardou (localStorage). */
 export function limparAnteriores(v) {
   return (Array.isArray(v) ? v : []).slice(0, 40).map((a) => ({
