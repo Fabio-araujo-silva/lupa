@@ -159,5 +159,6 @@ test('para onde ele vai: lábio, corpo, vaso, sala, carro', () => {
   naoServe('Hidratante Labial Nivea Amora 4,8g', 'Hidratante Nivea Milk 10g', h);
   naoServe('Sabonete Líquido Nivea Creme 200ml', 'Sabonete Líquido Íntimo Nivea Suave 200ml', h);
   serve('Protetor Solar Nivea FPS50 Corpo e Rosto 100ml', 'Protetor Solar Corporal Nivea FPS 50 120ml', h);
+  serve('Protetor Diário Carefree sem Perfume 40 un', 'Protetor Diário Higiene Íntima Carefree 40 Unidades', { c: 'higiene' });
 });
 
