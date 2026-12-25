@@ -125,7 +125,7 @@ const LIGACAO = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'p
 export const palavrasDaComida = (t) => normalizar(t).replace(/\bwhey proteins?\b/g, 'whey').split(/[ ,]+/).filter((w) => w && !LIGACAO.has(w))
   .map((w) => (/^prot(?:e|ei|i)n/.test(w) || /^proteic/.test(w) ? 'prote' : singular(w)));
 
-function lerPedaco(t) {
+function lerPedaco(t, aparar) {
   const achadas = [];
   let sobra = t;
   for (const [re, p] of PRATELEIRAS) {
@@ -133,17 +133,17 @@ function lerPedaco(t) {
     sobra = sobra.replace(re, ' ');
     if (sobra !== antes) achadas.push(p);
   }
-  if (achadas.length && !semMoldura(sobra)) return achadas;
+  if (achadas.length && !aparar(sobra)) return achadas;
   const palavras = palavrasDaComida(t);
   return palavras.length ? [{ palavras, texto: t }] : [];
 }
 
 /** "sem carne nem ovo" tira comidas; "sem lactose" tira o leite que não diz ser sem; "sem glúten" é o que o rótulo anuncia. */
-function lerNegado(t) {
+function lerNegado(t, aparar) {
   const c = { fora: [], tira: [], exige: [], adjetivo: true };
   const nomes = [];
   for (const pedaco of t.split(/ (?:e|ou|nem|,) /)) {
-    const p = semMoldura(pedaco.replace(/^ ?(?:sem|nem|zero) /, ''));
+    const p = aparar(pedaco.replace(/^ ?(?:sem|nem|zero) /, ''));
     if (!p) continue;
     nomes.push(p);
     if (p === 'lactose') c.lactose = true;
@@ -151,7 +151,7 @@ function lerNegado(t) {
     else if (ANUNCIADO.test(p)) c.exige.push(ANUNCIADO.exec(p)[1]);
     else if (/^leites?$/.test(p)) c.fora.push('leite');
     else {
-      for (const x of lerPedaco(p)) {
+      for (const x of lerPedaco(p, aparar)) {
         if (x.classes) c.fora.push(...(x.rotulo === 'carne' ? CARNES : x.classes));
         else if (x.palavras) c.tira.push(x.palavras);
       }
@@ -167,12 +167,13 @@ function lerNegado(t) {
  *   `limpa` (sem osso nem pele), `vegano`, `magra`.
  *   `rotulo` ou `texto` é como a tela chama a condição; `adjetivo`, se ela vem logo depois de "Proteína"
  */
-export function lerComidas(texto) {
+export function lerComidas(texto, aparar = semMoldura) {
   const nega = NEGA.exec(texto);
-  const saida = nega ? [lerNegado(nega[1])].filter(Boolean) : [];
-  const t = semMoldura(nega ? texto.slice(0, nega.index) : texto);
-  for (const pedaco of t.split(/ (?:e|ou|x|vs|versus|,) /)) if (semMoldura(pedaco)) saida.push(...lerPedaco(semMoldura(pedaco)));
-  return saida;
+  const saida = nega ? [lerNegado(nega[1], aparar)].filter(Boolean) : [];
+  const t = aparar(nega ? texto.slice(0, nega.index) : texto);
+  for (const pedaco of t.split(/ (?:e|ou|x|vs|versus|,) /)) if (aparar(pedaco)) saida.push(...lerPedaco(aparar(pedaco), aparar));
+  // "proteína sem gordura" é a magra; já o iogurte sem gordura é o que diz isso no rótulo
+  return saida.map((c) => (c.exige?.length === 1 && c.exige[0] === 'gordura' && saida.length === 1 ? { magra: true, rotulo: 'magra', adjetivo: true } : c));
 }
 
 // ---------- o critério ----------
