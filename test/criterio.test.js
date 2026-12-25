@@ -159,6 +159,10 @@ test('a letra que é o nome da vitamina não some com as de ligação', () => {
   assert.equal(soOProduto('leite tipo a'), 'leite tipo a');
 });
 
+test('"comida para gato" é a ração', () => {
+  confere({ 'comida para gato mais barata': 'unidade: racao para gato', 'comida de cachorro mais barata': 'unidade: racao para cachorro' });
+});
+
 test('a loja dita na busca', () => {
   confere({
     'proteina mais barata no tenda': 'proteina: @tenda', 'proteína mais barata do Atacadão': 'proteina: @atacadao', 'arroz mais barato no savegnago': 'unidade: arroz @savegnago',
