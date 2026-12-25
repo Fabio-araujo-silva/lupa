@@ -103,5 +103,6 @@ test('restrição de saúde só vale numa direção', () => {
   serve('Biscoito Maisena 200g', 'Biscoito Maisena Sem Glúten 200g');
   naoServe('Chocolate Linea 30g Zero Lactose', 'Chocolate Garoto Baton 30g');
   naoServe('Leite Fermentado Zero Lactose Comevap 900g', 'Leite Fermentado líquido Activia 800g zero morango', { c: 'laticinios' }); // zero de quê?
+  serve('Leite Fermentado Zero Lactose Comevap 900g', 'Leite Fermentado Itambé Nolac Baunilha 450g Sem Lactose', { c: 'laticinios' });
 });
 
