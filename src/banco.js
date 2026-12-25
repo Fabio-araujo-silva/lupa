@@ -222,6 +222,7 @@ async function trancar(pasta) {
 async function motorPglite(pasta) {
   const { PGlite } = await import('@electric-sql/pglite');
   if (pasta) fs.mkdirSync(pasta, { recursive: true });
+  const trava = pasta && await trancar(pasta);
   const parsers = { 20: (v) => Number(v), 1700: (v) => Number(v) };
   const db = pasta ? new PGlite(pasta, { parsers }) : new PGlite({ parsers });
   const adaptar = (r) => ({ rows: r.rows, rowCount: r.affectedRows ?? r.rows.length });
