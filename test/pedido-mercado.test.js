@@ -113,3 +113,15 @@ test('feijão é o de cozinhar, farinha é a de trigo e arroz é o branco, a nã
     ['Feijão Fradinho Broto Legal 500g', 'Farinha de Milho Flocada Maratá 500g', 'Arroz Integral Urbano 1Kg', 'Feijão Fradinho Temperado e Cozido Camil 380g']);
 });
 
+test('só a marca: o produto dela, e não o que leva o nome', async () => {
+  const R = 'Bebidas > Refrigerantes', C = 'Bebidas > Cervejas';
+  const ind = await indice([
+    p('savegnago', R, 'Refrigerante Coca Cola Zero 2,5L', 10.49, 'Coca Cola'), p('savegnago', R, 'Refrigerante Coca Cola 2L', 9.49, 'Coca Cola'), p('tenda', R, 'Refrigerante Coca-Cola Lata 350ml', 3.69, 'Coca-Cola'),
+    p('tenda', R, 'Refrigerante Coca-Cola 2L', 9.99, 'Coca-Cola'), p('atacadao', 'Bazar > Copos', 'Copo de Vidro Coca Cola Nadir 300ml', 2.5, 'Nadir'),
+    p('atacadao', C, 'Cerveja Heineken 350ml', 4.89, 'Heineken'), p('tenda', C, 'Cerveja Heineken Lata 350ml', 5.29, 'Heineken'), p('savegnago', C, 'Cerveja Lata Sleek 350ml Heineken', 5.99, 'Heineken'),
+    p('atacadao', C, 'Cerveja Crystal 350ml', 2.39, 'Crystal'),
+  ]);
+  const [coca, heineken] = pedir(ind, 'coca cola, heineken');
+  assert.match(coca, /^Refrigerante Coca/);
+});
+
