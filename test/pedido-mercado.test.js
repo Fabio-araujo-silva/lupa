@@ -172,3 +172,10 @@ test('cada um chama de um jeito: guaraná, shoyu, calabresa, colorau, filme plá
   ]);
 });
 
+test('"saco de lixo" é também o "Saco para Lixo" e o "Saco Lixo", e o barato dos três', async () => {
+  const D = 'Limpeza > Sacos', ind = await indice([
+    p('atacadao', D, 'Saco de Lixo Embalixo 50L 50 un', 12.98), p('tenda', D, 'Saco Lixo Preto 50L 50 un', 9.9), p('savegnago', D, 'Saco para Lixo Dover Roll 50L 50 un', 11.5),
+    p('savegnago', 'Bazar > Lixeiras', 'Lixeira para Saco de Lixo 50L', 8),
+  ]);
+  assert.deepEqual(pedir(ind, 'saco de lixo'), ['Saco Lixo Preto 50L 50 un']);
+});
