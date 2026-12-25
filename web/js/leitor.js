@@ -444,3 +444,27 @@ function seguir({ perfil, formato: { lado, modulos }, x0, x1 }, folego) {
   return [x0, ...cortes];
 }
 
+/** Empurra cada divisa um tantinho para onde os pedaços que ela separa (dois dígitos, ou um e a guarda) encaixam melhor. */
+function ajustar(perfil, cortes, lado, modelo) {
+  const n = 2 * lado, m = (cortes.at(-1) - cortes[0]) / (7 * n + 11);
+  const custo = (k) => {
+    const [a, b] = trecho(cortes, lado, k);
+    return k < n ? sobra(perfil, a, b, modelo.digitos, k < lado ? 1 : -1) : medir(perfil, a, b) - semelhanca(modelo.guardas[k - n], 0, 1) ** 2;
+  };
+  for (const passo of [0.25, 0.12]) {
+    for (let i = 1; i <= n + 2; i++) {
+      const um = i <= lado + 1 ? i - 2 : i - 3, guarda = [1, lado + 1, lado + 2, n + 2].indexOf(i);
+      const vizinhos = guarda < 0 ? [um, um + 1] : [guarda % 2 ? um : um + 1, n + guarda];
+      const x = cortes[i], total = () => custo(vizinhos[0]) + custo(vizinhos[1]);
+      let menor = total(), fica = x;
+      for (const s of [-passo, passo]) {
+        cortes[i] = x + s * m;
+        const c = total();
+        if (c < menor) [menor, fica] = [c, cortes[i]];
+      }
+      cortes[i] = fica;
+    }
+  }
+  return cortes;
+}
+
