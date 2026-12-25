@@ -279,3 +279,25 @@ function salBate(a, b) {
   const [x, y] = [a.split(','), b.split(',')];
   return x.every((s) => y.includes(s)) || y.every((s) => x.includes(s));
 }
+// 1 mg de valerato de estradiol não é 1 mg de estradiol: o éster entra no peso, e aí calar não basta
+const ESTER = /valerat|enantat|cipionat|decanoat|undecilat/;
+/** Mesma substância, dose, forma e liberação. O sal que um nome cala só passa se a substância é vendida com um só. */
+function mesmoRemedio(indice, linha) {
+  const f = formulaDe(indice, linha);
+  if (!f) return [];
+  const { de, daSubstancia, marcaDe } = principiosDe(indice);
+  const daMesma = daSubstancia(de(linha)), semCerteza = marcasNaBoca(marcaDe, daMesma);
+  if (semCerteza(linha)) return [];
+  const iguais = daMesma.filter((l) => formulaDe(indice, l)?.chave === f.chave && !semCerteza(l));
+  const sal = salDe(indice, linha), ditos = iguais.map((l) => salDe(indice, l)).filter(Boolean);
+  const umSal = ditos.every((x) => salBate(x, ditos[0])), pesa = ditos.some((x) => ESTER.test(x));
+  // dois que se calam são o mesmo, menos no éster e no diclofenaco: o potássico age logo, e o sódico, devagar
+  const calados = !pesa && (umSal || !ditos.some((x) => /potassic/.test(x)));
+  function mesmoSal(l) {
+    const s = salDe(indice, l);
+    if (s && sal) return salBate(s, sal);
+    return s || sal ? umSal && !pesa : calados || (marcaDe(l) !== '' && marcaDe(l) === marcaDe(linha));
+  }
+  return iguais.filter((l) => l.disp && mesmoSal(l));
+}
+
