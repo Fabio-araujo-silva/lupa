@@ -1,6 +1,7 @@
-// Coleta na Vercel: o agendador (cron) chama /api/cron/coletar uma vez por dia; cada chamada trabalha
-// uns 4 minutos e, se a coleta não acabou, chama a próxima antes de sair. O botão "Coletar agora" do
-// dono faz a mesma chamada.
+// Coleta na Vercel: o agendador (cron) chama /api/cron/coletar; cada chamada trabalha uns 4 minutos e,
+// se a coleta não acabou, chama a próxima antes de sair. O botão "Coletar agora" do dono faz a mesma
+// chamada. A Vercel corta a função que chama a si mesma vezes demais (508), e uma loja grande passa
+// disso: o que sobrar continua no horário seguinte do agendador (vercel.json).
 
 import { config } from './config.js';
 import { MERCADOS } from './mercados/index.js';
