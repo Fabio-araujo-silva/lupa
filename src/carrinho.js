@@ -197,9 +197,13 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
   // quanto sairia cada mercado sozinho
   const porMercado = mercados.map((m) => {
     let total = 0, cobertos = 0, trocados = 0;
+    const precos = {};
     itens.forEach((it, k) => {
       const l = cands[k].get(m)?.[0];
-      if (l) { total += l.preco * qtdDe(it); cobertos++; trocados += deOutroTamanho[k](l); }
+      if (!l) return;
+      const outro = Number(deOutroTamanho[k](l));
+      total += l.preco * qtdDe(it); cobertos++; trocados += outro;
+      precos[it.id] = [l.preco, outro];
     });
     return { mercado: m, total: r2(total), cobertos, faltam: itens.length - cobertos, outroTamanho: trocados };
   });
