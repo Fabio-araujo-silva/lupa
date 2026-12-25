@@ -257,6 +257,8 @@ test('lista comprida: a IA lê o começo e o resto é lido item a item, sem perd
   assert.deepEqual([paraIA.split(', ').length, resto.split(', ').length], [25, 15]);
   assert.deepEqual([...paraIA.split(', '), ...resto.split(', ')], nomes);
   assert.deepEqual(repartir('leite, pão e ovos'), ['leite, pão e ovos', ''], 'a que cabe vai inteira, do jeito que foi escrita');
+  const [curta] = repartir(Array.from({ length: 20 }, () => 'x'.repeat(200)).join('\n'));
+  assert.ok(curta.length <= 1500, 'nem passa das letras que ela lê');
 });
 
 test('cada mercado diz o preço e se lá é outro tamanho, para as barras seguirem a quantidade', () => {
