@@ -450,7 +450,8 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, escolher = fa
   return {
     total: saida.length,
     daMarca: saida.filter((x) => x.faixa === 1 && marca).length,
-    itens: saida.slice(0, limite).map((x) => ({ fonte: x.l.fonte, item: x.l.item, faixa: x.faixa })),
+    // nivel: 0 = é o que se pediu; meio, é, mas já preparado; de 1 em diante, só parece
+    itens: saida.slice(0, limite).map((x) => ({ fonte: x.l.fonte, item: x.l.item, faixa: x.faixa, nivel: x.nivel })),
   };
 }
 
