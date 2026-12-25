@@ -23,7 +23,8 @@ const pedir = async (metodo, caminho, corpo) => {
 const tentouRede = [];
 globalThis.fetch = async (url) => { tentouRede.push(String(url)); throw new Error('os testes não usam a rede'); };
 
-before(async () => { app = await criarApp({ publico: false, disparar: (o) => pedidos.push(o) }); });
+// o índice da busca é montado na primeira pergunta: o catálogo de mentira entra antes dela
+before(async () => { app = await criarApp({ publico: false, disparar: (o) => pedidos.push(o) }); await gravarComida(); });
 after(() => app.db.fechar());
 
 test('o estado diz o tipo de cada loja e traz os números dos dois modos', async () => {
@@ -119,7 +120,6 @@ const buscar = (q, extra = '') => pedir('GET', `/api/busca?tipo=mercado&q=${enco
 const nomesDe = (g) => g.itens.map((c) => c.nome);
 
 test('"proteína por kg mais barata": só os itens, cada um com o preço do quilo da proteína, e sem IA', async () => {
-  await gravarComida();
   const r = await buscar('proteína por kg mais barato da cidade');
   assert.equal(r.modo, 'criterio');
   assert.deepEqual([r.criterio.ordenar, r.criterio.nutriente, r.criterio.rotulo], ['nutriente', 'proteina', 'Proteína mais barata']);
