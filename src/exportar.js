@@ -141,6 +141,10 @@ tamanhos       só de quem mudou de tamanho: cada um que o item já teve, e desd
 pesos          quanto pesava a unidade do que se vende por peso
 leituras       em que dias cada loja foi lida, e como terminou: ok, parcial (faltou um pedaço) ou falhou
 
+Dia sem período é dia em que o item não foi visto. Se o período de antes já era de falta, ele continuou em falta; se não, a
+loja deixou de vendê-lo ou não foi lida (veja leituras). Até 10 dias sem ver, com tudo igual antes e depois, contam como o
+mesmo período.
+
 Em Python, o preço médio de cada mês, por loja:
 
   import glob, pandas as pd
