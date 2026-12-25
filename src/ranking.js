@@ -50,7 +50,7 @@ const soPrateleira = (c) => Boolean(c.prateleira?.some((p) => p.classes)) && !pa
  */
 function ehOTermo(l, a, termo) {
   if (!termo.every((w) => temPalavra(l.n, w) || temPalavra(a.busca, w))) return false;
-  const nome = termo.find((w) => !CORTE.test(w) && ehComida(w));
+  const nome = termo.find((w) => !CORTE.test(w) && !COMO_VEM.test(w) && ehComida(w));
   return !nome || temPalavra(a.busca, nome);
 }
 
