@@ -205,6 +205,7 @@ test('mercado: "leite integral" ainda é leite, e não o condensado integral', a
     ...['CCGL', 'Ninho'].map((m) => kg(p('atacadao', 'Mercearia > Leite em Pó', `Leite em Pó ${m} Integral 1kg`, 4.9), 4.9)),
   ]), 'mercado');
   assert.deepEqual(maisBarato(ind, 'leite integral').slice(0, 2), ['Leite Longa Vida Integral Italac 1L', 'Leite Longa Vida Integral Jussara 1L']);
+  assert.equal(maisBarato(ind, 'leite condensado')[0], 'Leite Condensado Integral Italac 395g');
 });
 
 test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
