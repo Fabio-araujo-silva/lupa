@@ -67,6 +67,9 @@ const MOLDURA = new Set(`a o as os um uma uns umas de da do das dos em no na nos
 // é para uma hora do dia: a lista é a mesma, mas a IA, se estiver ligada, sabe o que combina
 const OCASIAO = /\b(?:cafe da manha|(?:pre|pos) treino|lanches?|almocos?|almocar|jantar(?:es)?|jantas?|ceias?|marmitas?)\b/;
 
+// com o nutriente dito, isto também não é comida: é o plano da pessoa ("comer mais proteína no dia a dia")
+const PLANO = new Set([...MOLDURA, ...`comer consumir tomar bater meta dieta dia dias diaria diario semana mes quem treina treinar treino academia malhar
+  bom boa bons boas otimo otima saudavel saudaveis facil rapido rapida pratico pratica fazer preparar`.split(/\s+/)]);
 // "pra ganhar massa" é para quê, e não macarrão
 const OBJETIVO = /\b(?:(?:ganh(?:ar|o|ando)|aument(?:ar|o|ando)|constru(?:ir|indo)) (?:de |a |mais )?(?:massa|musculos?|peso)(?: (?:muscular|magra))?|massa (?:muscular|magra)|hipertrofia|emagrec(?:er|imento)|perd(?:er|a de) peso|(?:cafe )?da manha|(?:pre|pos) treino)\b/g;
 /** Tira das pontas as palavras de moldura: "do peito de frango" -> "peito de frango". */
