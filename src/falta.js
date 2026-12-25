@@ -1,0 +1,7 @@
+// Produto em falta: o preço que o site mostra ainda é o dele?
+//
+// No Tenda é: em dezembro de 2026, de 932 produtos que acabaram, 738 ficaram com o mesmo preço. O Savegnago põe
+// outro no lugar: das 163 vezes em que algo acabou, o preço continuou igual em uma, e 1.914 dos 3.054 períodos em
+// falta custavam exatamente R$ 9,50. Se contasse, o pão de R$ 12,95 que volta ao estoque teria "subido 36%".
+//
+// O que o site disse fica guardado como veio; aqui se decide o que vale (`semPrecoNaFalta`, em src/mercados/index.js).
