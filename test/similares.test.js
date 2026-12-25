@@ -42,3 +42,22 @@ const remedio = (substancia) => `Medicamentos > ${substancia}`;
 
 // ---------- mercado ----------
 
+test('outra marca do mesmo produto serve, com a economia por quilo e do mais barato ao mais caro', () => {
+  const r = achar('mercado', 'mercearia', ['Arroz Tipo 1 Tio João 5kg', 30],
+    ['Arroz Agulhinha Tipo 1 Camil 5kg', 27], ['Arroz Branco Tipo 1 Biguá 5kg', 24]);
+  assert.deepEqual(r, { aqui: ['Arroz Branco Tipo 1 Biguá 5kg', 'Arroz Agulhinha Tipo 1 Camil 5kg'], fora: [], economia: [20, 10], remedio: false });
+  mercado.troca('limpeza', 'Detergente Líquido Ypê Neutro 500ml', 'Detergente Líquido Limpol Neutro 500ml');
+  mercado.troca('mercearia', 'Café Pilão Tradicional 500g', 'Café Torrado e Moído Tradicional União 500g');
+});
+
+test('a palavra que muda o que ele é desfaz a troca', () => {
+  mercado.naoTroca('mercearia', 'Arroz Tipo 1 Camil 1kg', 'Arroz Integral Tipo 1 Camil 1kg');
+  mercado.naoTroca('mercearia', 'Leite Longa Vida Integral Italac 1L', 'Leite Longa Vida Desnatado Italac 1L');
+  mercado.naoTroca('mercearia', 'Leite Integral Italac 1L', 'Leite Integral Zero Lactose Italac 1L');
+  mercado.naoTroca('mercearia', 'Maionese Hellmanns 500g', 'Maionese Light Hellmanns 500g');
+  mercado.naoTroca('mercearia', 'Café Pilão 500g', 'Café Descafeinado Pilão 500g');
+  mercado.naoTroca('higiene', 'Creme Dental Colgate 90g', 'Creme Dental Infantil Colgate 90g');
+  mercado.naoTroca('mercearia', 'Ameixa Seca Com Caroço La Violetera 200g', 'Ameixa Seca Sem Caroço La Violetera 200g');
+  mercado.naoTroca('mercearia', 'Azeitona Verde Com Caroço La Violetera 500g', 'Azeitona Verde Sem Caroço Campo Belo 500g');
+});
+
