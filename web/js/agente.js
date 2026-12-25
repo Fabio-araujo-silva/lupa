@@ -511,9 +511,16 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   const perguntasDoPedido = () => (s.pedido?.perguntas || []).filter((p) => !tirado(p.item));
 
   function etapaPerguntas({ empilhar = true } = {}) {
-    // recomeça das respostas zeradas (voltar e responder de novo não acumula)
-    s.itens = s.pedido.itens.map((i) => ({ ...i }));
-    const perguntas = s.pedido.perguntas;
+    const perguntas = perguntasDoPedido();
+    if (!perguntas.length) { etapaOnde({ empilhar }); return; }
+    // recomeça das respostas zeradas (responder de novo não acumula); o que a pessoa mudou no carrinho continua
+    const agora = new Map(s.itens.map((i) => [i.id, i]));
+    const doPedido = new Set(s.pedido.itens.map((i) => i.id));
+    s.itens = [
+      ...s.pedido.itens.filter((i) => !tirado(i.id)).map((i) => ({ ...i, quantidade: agora.get(i.id)?.quantidade ?? i.quantidade })),
+      ...s.itens.filter((i) => !doPedido.has(i.id)),
+    ];
+    s.pedido.respondido = false;
     const pilhaCartas = h('div', { class: 'ag-perguntas' });
     const pontos = h('div', { class: 'ag-pontos', 'aria-hidden': 'true' }, ...perguntas.map(() => h('i')));
     const emojiDe = (p) => s.pedido.itens.find((i) => i.id === p.item)?.emoji || '🛒';
