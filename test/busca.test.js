@@ -82,6 +82,7 @@ test('mercado: o plural acha o mesmo que o singular', async () => {
     ...['Neve', 'Personal'].map((m) => p('tenda', 'Higiene', `Papel Higiênico ${m} 12 Rolos`, 19.9, m)), ...['Umedecido Pampers 48un', 'Umedecidos Huggies 48un', 'Umedecidos Turma da Mônica 100un'].map((x) => p('tenda', 'Bebê', `Lenços ${x}`, 9.9)),
   ]), 'mercado');
   assert.equal(achar(ind, 'cervejas').length, 5);
+  assert.ok(achar(ind, 'cervejas').includes('Kit Cervejas Especiais 3 Garrafas'), 'quem já está no plural não some');
 });
 
 test('mercado: salmão e carne seca são comida, por mais ração que haja com o nome', async () => {
