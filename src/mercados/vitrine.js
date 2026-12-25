@@ -158,18 +158,12 @@ export async function executarVitrine(site, tarefa, cursor, { prazo, aoLote, con
 
   let onde = cursor;
   for (;;) {
-    const { produtos, cursor: proximo } = await site.lerLista(tarefa.dados.caminho, onde);
-    // site que repete a última página para sempre: a mesma página duas vezes seguidas é o fim
-    const cara = produtos.length ? `${produtos[0].idExterno}:${produtos.at(-1).idExterno}:${produtos.length}` : null;
-    if (cara && cara === onde?.cara) return { cursor: null, paginas, erros: 0 };
-    for (let i = 0; i < produtos.length; i += site.porPedido) {
-      const parte = produtos.slice(i, i + site.porPedido);
-      const precos = await site.precos(parte.map((p) => p.idExterno));
-      await emLotes(parte.map((p) => juntar(p, precos.get(p.idExterno))).filter((r) => r?.disponivel), aoLote);
-    }
+    let lida;
+    try { lida = await lerPagina(site, tarefa.dados.caminho, onde, aoLote); } catch (e) { return parar(e, onde); }
+    if (!lida) return { cursor: null, paginas, erros: 0 };
     paginas++;
-    if (!proximo) return { cursor: null, paginas, erros: 0 };
-    onde = { ...proximo, cara };
+    if (!lida.cursor) return { cursor: null, paginas, erros: 0 };
+    onde = lida.cursor;
     if (Date.now() >= prazo) return { cursor: onde, paginas, erros: 0 };
   }
 }
