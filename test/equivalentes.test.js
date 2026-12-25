@@ -25,5 +25,6 @@ const naoServe = (a, b, o) => assert.deepEqual(noLugarDe([a, o], [[b, o]]), [], 
 test('o tipo do produto não muda', () => {
   const c = 'limpeza';
   naoServe('Garrafa Plástica SanRemo', 'Luva Plástica Descartável 100 un', { c });
+  naoServe('Pneu Dunlop Aro 14', 'Limpa Pneu Luxcar 500ml', { c });
 });
 
