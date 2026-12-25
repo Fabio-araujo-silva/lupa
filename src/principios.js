@@ -49,7 +49,8 @@ export const essencia = (texto) => {
 
 /** O nome do produto sem dose, quantidade, classe e forma: "Analgésico Novalgina 1g 10 Comprimidos" -> "novalgina". */
 export function nomeCurto(nome) {
-  const ws = juntar(palavras(nome).join(' ').replace(/(?<=[a-z]{3}) sabor .*$/, '')).split(' ');
+  // "leve 8 pague 6" é o pacote; já em "fluxo leve 8 unidades" a palavra é do produto
+  const ws = juntar(palavras(nome).join(' ').replace(/^kit (?:com )?\d+ (?:un(?:idades?)? )?(?=[a-z]{3})/, '').replace(/(?<=[a-z]{3}) (?:sabor .*|leve \d+(?: e)?(?: pague .*)?)$/, '')).split(' ');
   const numero = ws.findIndex((w) => /^\d/.test(w));
   const inteiro = (numero > 0 ? ws.slice(0, numero) : ws.filter((w) => !/^\d/.test(w))).join(' ');
   const curto = inteiro.replace(COMECO, '').replace(FIM, '');
