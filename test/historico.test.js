@@ -18,3 +18,10 @@ before(async () => {
   coletor = criarColetor(db);
 });
 after(() => db.fechar());
+
+/** Sorteio que se repete: o mesmo teste dá sempre o mesmo resultado. */
+function sorteio(semente) {
+  let s = semente;
+  const proximo = () => { s = (s * 1103515245 + 12345) % 2 ** 31; return s / 2 ** 31; };
+  return { chance: (p) => proximo() < p, um: (lista) => lista[Math.floor(proximo() * lista.length)], entre: (a, b) => a + Math.floor(proximo() * (b - a + 1)) };
+}
