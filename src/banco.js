@@ -21,6 +21,7 @@ import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import net from 'node:net';
+import path from 'node:path';
 import { ESQUEMA_HISTORICO } from './historico.js';
 
 const ESQUEMA = `
