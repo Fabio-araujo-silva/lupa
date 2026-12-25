@@ -92,7 +92,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
       await db.prepare(`UPDATE tarefas SET estado = 'pendente', tentativas = 0, detalhe = NULL
         WHERE fonte_id = ? AND dia = ? AND estado = 'falhou'`).run(fonte.id, dia);
       const ins = db.prepare(`INSERT INTO tarefas (fonte_id, dia, chave, ordem, tipo, nome, dados) VALUES (?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT DO NOTHING`);
+        ON CONFLICT (fonte_id, dia, chave) DO UPDATE SET ordem = excluded.ordem`);
       for (const [i, t] of lista.entries()) await ins.run(fonte.id, dia, t.chave, i, t.tipo, t.nome, JSON.stringify(t.dados ?? null));
       await ins.run(fonte.id, dia, 'avaliar', FIM, 'avaliar', 'Conferindo os preços', null);
       await db.prepare(`INSERT INTO coletas (fonte_id, dia, inicio, status, completa, antes) VALUES (?, ?, ?, 'coletando', 1, ?)`)
