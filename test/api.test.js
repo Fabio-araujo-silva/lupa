@@ -154,6 +154,7 @@ test('a loja da frase e a do filtro: vale a última coisa que a pessoa fez', asy
     assert.deepEqual(await lojas(q, '&mercado=savegnago'), ['savegnago', 'savegnago'], 'clicou em outra loja depois');
     assert.deepEqual(await lojas(q, '&mercado=todos'), ['savegnago,tenda', null], 'clicou em "Toda a cidade"');
   }
+  assert.equal((await buscar('arroz no tenda', '&mercado=todos')).entendi.includes('Só no'), false);
 });
 
 test('"arroz mais barato" vem pelo quilo; "café em promoção", só com oferta, e avisa quando não há', async () => {
