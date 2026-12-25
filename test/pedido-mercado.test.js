@@ -32,11 +32,7 @@ function montar(ind, texto, opcoes = {}) {
   return montarCarrinho(ind, itens, { modo: 'qualquer', mercados: LOJAS, ...opcoes }).linhas;
 }
 /** O que o carrinho escolhe para cada item. */
-function pedir(ind, texto, opcoes = {}) {
-  const itens = preparar(ind, limparItens(emPartes(ind, pedidoSimples(texto).itens)));
-  const r = montarCarrinho(ind, itens, { modo: 'qualquer', mercados: LOJAS, ...opcoes });
-  return r.linhas.map((l) => nomes.get(l.escolha?.item) ?? null);
-}
+const pedir = (ind, texto, opcoes) => montar(ind, texto, opcoes).map((l) => nomes.get(l.escolha?.item) ?? null);
 
 test('a quantidade: na frente, no fim, por extenso, com a vasilha ou copiada das notas', () => {
   confere({
