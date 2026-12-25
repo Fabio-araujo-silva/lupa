@@ -79,6 +79,7 @@ test('"leve 12 pague 11" são doze, escrito de qualquer jeito', () => {
 test('"leve 105 pague 90g": o peso é o que se leva, com a unidade só no fim', () => {
   assert.deepEqual(g('Batata Palha Yoki Leve 105 Pague 90g Tradicional'), [105, 'g']);
   assert.deepEqual(g('Enxaguante Bucal Plax Fresh Mint Leve 750 Pague 500ml'), [750, 'ml']);
+  assert.deepEqual(g('Shampoo Clear Leve 400 Pague 330ml Anticaspa Anticoceira'), [400, 'ml']);
 });
 
 test('"Ovo Caipira c/10" são dez ovos', () => {
