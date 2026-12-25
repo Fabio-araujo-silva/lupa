@@ -10,6 +10,7 @@
 
 import { casarGrupo, corrigir, ehDaFeira, grafiaComum, semTipo, soNaMarca } from './busca.js';
 import { candidatosFarmacia, conferir, disputam, outraCaixa, referencia } from './carrinho-farmacia.js';
+import { palavrasDaComida } from './criterio.js';
 import { equivalentes, soPeloNome } from './equivalentes.js';
 import { faixaComum } from './gramatura.js';
 import { PERTO, distanciaTamanho, lerTamanho, tamanhoDe } from './tamanho.js';
