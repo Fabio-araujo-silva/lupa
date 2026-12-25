@@ -6,3 +6,16 @@ import { normalizar } from './texto.js';
 /** Até ~40% de diferença ainda é "o tamanho pedido": 900 g serve para quem quer 1 kg. */
 export const PERTO = 0.35;
 
+/** "1kg" -> { v: 1, u: 'kg' }; "500 g" -> 0,5 kg; "2 litros" -> 2 L; "12 unidades", "dúzia" -> 12 un. */
+export function lerTamanho(texto) {
+  const t = normalizar(texto || '').replace(',', '.');
+  if (!t) return null;
+  const m = t.match(/([\d.]+)\s*(kg|quilos?|g|gramas?|l|litros?|ml|un|unidades?|rolos?|pacotes?)\b/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (!(n > 0)) return null;
+  const u = m[2];
+  if (/^(kg|quilo)/.test(u)) return { v: n, u: 'kg' };
+  if (/^g/.test(u)) return { v: n / 1000, u: 'kg' };
+}
+
