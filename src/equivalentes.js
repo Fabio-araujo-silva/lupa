@@ -42,5 +42,6 @@ const SINONIMOS = [
   [/^suplemento alimentar\b/g, 'suplemento'], [/^passata\b/g, 'molho passata'], [/^desinfetante (?=.*\bcloro\b)/g, 'cloro '],
   [/\b(?:toalhas?|lencos?) umedecid[ao]s?\b/g, 'lenco umedecido'], [/\btoalhas? (?:de )?papel\b/g, 'papel toalha'],
   [/\bxampu\b/g, 'shampoo'], [/\bcond\b/g, 'condicionador'], [/\bbolachas?\b/g, 'biscoito'], [/\bchopp?\b/g, 'cerveja'], [/\b(?:aguardente|pinga)\b/g, 'cachaca'],
+  [/\bgiovanna baby\b/g, 'giovanna'], [/\b(?:perfume|cheir(?:o|inho)) de bebe\b/g, 'perfume'], [/\b(?:baby|bebes?|kids|junior|criancas?)\b/g, 'infantil'], [/\broupinhas?\b/g, 'pants'], [/\b(fralda|roupa intima|absorvente|aparelho (?:de )?barbear)s? descartave(?:l|is)\b/g, '$1'],
 ];
 
