@@ -23,3 +23,13 @@ const [apertar, abrir] = [promisify(gzip), promisify(gunzip)];
 export const avisar = (db, fonteId, aCada = 0) => db.prepare(`INSERT INTO meta (chave, valor) VALUES ('catalogo:' || ?1::int, ?2::text)
   ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor WHERE meta.valor::bigint <= ?3::bigint RETURNING valor AS versao`)
   .get(fonteId, String(Date.now()), Date.now() - aCada);
+
+/** Os produtos de uma loja, em listas. `externos`: só estes, pelo código que o site dá a eles. */
+function ler(db, fonteId, externos = null) {
+  const lista = (c, apelido) => `array_agg(${c} ORDER BY v.item_id) AS ${apelido}`;
+  return db.prepare(`SELECT i.categoria, v.unit_un AS un, ${lista('v.item_id', 'item')}, ${lista('i.nome', 'nome')}, ${lista('i.marca', 'marca')},
+      ${lista('i.produto_id', 'p')}, ${lista('v.preco', 'preco')}, ${lista('round(v.unit::numeric, 4)::float8', 'unit')},
+      ${lista('round(v.ordem::numeric, 3)::float8', 'ordem')}, ${lista("v.disponivel + 2 * v.em_oferta + 4 * (v.em_oferta = 1 AND v.grupo = 'real')::int", 'marcas')}
+    FROM vereditos v JOIN itens i ON i.id = v.item_id WHERE v.fonte_id = ?1${externos ? ' AND i.id_externo = ANY(?2::text[])' : ''}
+    GROUP BY i.categoria, v.unit_un ORDER BY i.categoria, v.unit_un`).all(fonteId, ...(externos ? [externos] : []));
+}
