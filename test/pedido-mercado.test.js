@@ -26,6 +26,11 @@ const indice = (linhas) => criarIndice({ prepare: () => ({ all: async () => linh
 /** Como o pedido é lido: "2x leite [1 L]". */
 const lido = (texto) => pedidoSimples(texto).itens.map((i) => `${i.quantidade}x ${i.titulo}${i.tamanho ? ` [${i.tamanho}]` : ''}`);
 const confere = (casos) => { for (const [texto, esperado] of Object.entries(casos)) assert.deepEqual(lido(texto), [esperado].flat(), texto); };
+/** As linhas do carrinho que o pedido vira. */
+function montar(ind, texto, opcoes = {}) {
+  const itens = preparar(ind, limparItens(emPartes(ind, pedidoSimples(texto).itens)));
+  return montarCarrinho(ind, itens, { modo: 'qualquer', mercados: LOJAS, ...opcoes }).linhas;
+}
 /** O que o carrinho escolhe para cada item. */
 function pedir(ind, texto, opcoes = {}) {
   const itens = preparar(ind, limparItens(emPartes(ind, pedidoSimples(texto).itens)));
