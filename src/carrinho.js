@@ -250,6 +250,8 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
       .map((l) => ({ l, faixa: mapa.faixa?.get(l) ?? 0, nivel: mapa.nivel?.get(l) ?? 0, fora: foraDoTamanho(l, mapa) }))
       .sort((a, b) => a.faixa - b.faixa || a.nivel - b.nivel || a.fora - b.fora || a.l.preco - b.l.preco).map(({ l }) => l));
     const demais = doMercado(c).filter((l) => l !== escolha);
+    // com marca pedida, sobra lugar para duas de outra: a tela mostra quanto se economiza, e a pessoa decide
+    const deOutra = c.faixa ? demais.filter((l) => c.faixa.get(l) > c.faixa.get(escolha)).slice(0, 2) : [];
     const vistos = new Set([escolha, ...pool]);
     // substituto fica no setor do item (carne troca por carne, nunca por produto de limpeza)
     const setores = new Set([...c.values()].flat().map((l) => setorDe(l.c, indice.tipo)));
