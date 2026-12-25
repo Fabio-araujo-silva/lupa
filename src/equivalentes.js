@@ -194,3 +194,12 @@ function corDaTintura(t) {
 const HIGIENE = /\b(?:shampoo|condicionador|dentifricio|enxaguante|sabonete|escovadental|hidratante|protetor|desodorante|desodorizador)\b/;
 // de beber, o que se vende por quilo é o pó
 const BEBIDA = /^(?:refresco|suco|nectar|bebida|cha|cafe|isotonico|energetico|achocolatado|leite(?! (?:condensado|fermentado)))\b/;
+// para onde vai: o hidratante labial não é o do corpo, e a pedra do vaso não é o spray da sala
+const LUGAR = [[/\bcorp(?:o|oral)\b/, 'comum'], [/\bintim/, 'intimo'], [/\blabial\b/, 'labio'], [/\b(?:facial|rosto)\b/, 'rosto'], [/\bmaos\b/, 'maos'], [/\bpes?\b/, 'pes'], [/\b(?:sanitari[ao]|vaso|acoplada)\b/, 'vaso'], [/\b(?:carros?|automotiv[ao]|auto)\b/, 'carro']];
+function lugarDe(l, t) {
+  const dito = LUGAR.find(([re]) => re.test(t))?.[1];
+  if (dito || !/^desodorizador\b/.test(t)) return [dito ?? 'comum'];
+  // o odorizador de carro muitas vezes só diz que é de carro pela prateleira onde está, e "Bazar" não diz nada
+  const c = normalizar(l.c);
+  return /\bautomotiv|\bcarros?\b/.test(c) ? ['carro'] : /^(?:bazar)?$/.test(c) ? [] : ['comum'];
+}
