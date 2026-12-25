@@ -102,6 +102,37 @@ export function criarColetor(db) {
     embalagensPeloPeso: db.prepare("UPDATE embalagens SET gram_total = ?, gram_un = 'g' WHERE item_id = ?"),
   };
 
+  const mesmoPreco = (a, b) => `(${a} IS NOT DISTINCT FROM ${b} OR abs(${a} - ${b}) < ${MESMO})`;
+  // O dia comum: a loja repete quase tudo o que já dizia. A comparação é feita no banco, que devolve só o número de
+  // quem mudou; os iguais ganham a data de hoje ali mesmo. Trazer cada produto para comparar aqui gastava, em um mês,
+  // o que a Neon grátis deixa sair do banco.
+  const novidades = db.prepare(`WITH r AS (
+      SELECT * FROM unnest(${Object.values(TIPOS_REGISTRO).map((t, k) => `?${k + 5}::${t}[]`).join(', ')}) WITH ORDINALITY AS x (${Object.keys(TIPOS_REGISTRO).join(', ')}, n)
+    ), iguais AS (
+      SELECT r.n, i.id, u.desde FROM r JOIN itens i ON i.mercado = ?1 AND i.id_externo = r.externo
+        JOIN produtos p ON p.id = i.produto_id JOIN vereditos v ON v.fonte_id = ?2 AND v.item_id = i.id
+        CROSS JOIN LATERAL (SELECT * FROM precos WHERE fonte_id = ?2 AND item_id = i.id ORDER BY desde DESC LIMIT 1) u
+        LEFT JOIN LATERAL (SELECT gram_total, gram_un FROM embalagens WHERE item_id = i.id ORDER BY dia DESC LIMIT 1) e ON true
+        LEFT JOIN LATERAL (SELECT kg FROM pesos WHERE item_id = i.id ORDER BY desde DESC LIMIT 1) k ON true
+      WHERE u.desde <= ?3 AND u.ate BETWEEN ?4 AND ?3
+        AND u.anunciada = r.anunciada AND u.disponivel = r.disponivel AND ${mesmoPreco('u.preco', 'r.preco')} AND ${mesmoPreco('u.preco_de', 'r.preco_de')}
+        AND u.selo IS NOT DISTINCT FROM r.selo AND u.qtd_atacado IS NOT DISTINCT FROM r.qtd AND ${mesmoPreco('u.preco_atacado', 'r.atacado')}
+        AND (r.nome IS NULL OR (i.nome = r.nome AND i.nome_norm = r.nome_norm AND i.link IS NOT DISTINCT FROM r.link AND i.imagem IS NOT DISTINCT FROM r.imagem
+          AND i.gram_total IS NOT DISTINCT FROM r.total AND i.gram_un IS NOT DISTINCT FROM r.un
+          AND (r.total IS NULL OR (e.gram_un = r.un AND abs(e.gram_total - r.total) <= r.total * 0.005))
+          AND (i.familia = r.familia OR (r.marca IS NULL AND i.marca IS NOT NULL))))
+        AND (r.marca IS NULL OR (i.marca = r.marca AND i.marca_norm = r.marca_norm))
+        AND (r.categoria IS NULL OR starts_with(i.categoria, r.categoria || ' > ') OR (i.categoria = r.categoria AND i.cat_norm = r.cat_norm AND i.setor IS NOT DISTINCT FROM r.setor))
+        AND (r.ean IS NULL OR p.ean = r.ean) AND (r.kg IS NULL OR abs(k.kg - r.kg) < ${MESMO_PESO})
+    ), esticados AS (
+      UPDATE precos p SET ate = ?3, obs = p.obs + 1 FROM iguais x WHERE p.fonte_id = ?2 AND p.item_id = x.id AND p.desde = x.desde AND p.ate < ?3
+    ), vistos AS (
+      UPDATE itens i SET visto_ultimo = ?3 FROM iguais x WHERE i.id = x.id
+    ), conferidos AS (
+      UPDATE vereditos v SET visto = ?3, dia = ?3 FROM iguais x WHERE v.fonte_id = ?2 AND v.item_id = x.id
+    )
+    SELECT n FROM r WHERE n NOT IN (SELECT n FROM iguais) ORDER BY n`);
+
   const COLUNAS_VEREDITO = ['fonte_id', 'item_id', 'dia', 'visto', 'codigo', 'grupo', 'preliminar', 'anunciada', 'em_oferta', 'disponivel',
     'preco', 'preco_de', 'ref', 'desc_anunciado', 'desc_real', 'dias_hist', 'dias_preco', 'dias_oferta', 'menor_em', 'inicio_preco',
     'unit', 'unit_un', 'selo', 'preco_atacado', 'qtd_atacado', 'resumo', 'ordem'];
