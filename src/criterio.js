@@ -34,6 +34,9 @@ const POR = /\b(?:(?:por|pelo|a cada) (?:cada )?|(?:quanto (?:custa|sai|esta|ta)
 // Já "20 g de proteína" é o que a barra tem
 const MEDIDA = '(?<!\\d )(?:(?:1|100|1000) ?|mil |um |cada )?(?:kgs?|kilos?|quilos?|gramas?|g)(?: d[aeo])?';
 const MEDIDO = `(?:(?:(?:preco|valor|custo|r|reais) )*(?:d?[oa] )?(?:(?:por|pelo|pela|a cada) )?${MEDIDA}|pel[oa]|por) `;
+// "até 10 reais", "por menos de R$ 10,00", "com 10 reais"
+const DINHEIRO = '(\\d{1,4}(?:[.,]\\d{1,2})?)', REAIS = ' ?(?:reais|real|contos?|pilas?)';
+const TETO = new RegExp(`\\b(?:(?:por|custando|que custem?) )?(?:ate|no maximo|com|menos (?:de|que)|abaixo de) (?:rs? ${DINHEIRO}(?:${REAIS})?|${DINHEIRO}${REAIS})(?!\\d)`);
 const PROMOCAO = /\b(?:(?:em|na|com|de|maior(?:es)?|melhor(?:es)?) )?(?:promo(?:c|ss)(?:ao|oes)|promos?|ofertas?|descontos?)\b/g;
 // com o nutriente no texto, basta uma destas para saber que se quer comparar
 const COMPARA = /\b(?:quanto custam?|precos?|valor(?:es)?|ranking|top|melhor(?:es)?|rende[mr]?|compensam?|compar\w+|economi\w+)\b/;
