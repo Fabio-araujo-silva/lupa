@@ -213,16 +213,16 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
 
   // quanto sairia cada mercado sozinho; com `precos`, a tela refaz a conta quando a quantidade muda ou um item sai
   const porMercado = mercados.map((m) => {
-    let total = 0, cobertos = 0, trocados = 0;
+    let total = 0, cobertos = 0, outroTamanho = 0, outraMarca = 0;
     const precos = {};
     itens.forEach((it, k) => {
       const l = cands[k].get(m)?.[0];
       if (!l) return;
-      const outro = Number(deOutroTamanho[k](l));
-      total += l.preco * qtdDe(it); cobertos++; trocados += outro;
-      precos[it.id] = [l.preco, outro];
+      const tamanho = Number(deOutroTamanho[k](l)), marca = Number(deOutraMarca[k](l));
+      total += l.preco * qtdDe(it); cobertos++; outroTamanho += tamanho; outraMarca += marca;
+      precos[it.id] = [l.preco, tamanho, marca];
     });
-    return { mercado: m, total: r2(total), cobertos, faltam: itens.length - cobertos, outroTamanho: trocados, precos };
+    return { mercado: m, total: r2(total), cobertos, faltam: itens.length - cobertos, outroTamanho, outraMarca, precos };
   });
 
   let daVez = null; // o mercado, quando é um só
