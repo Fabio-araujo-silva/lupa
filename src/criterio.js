@@ -264,9 +264,10 @@ function separar(consulta, tipo) {
  * @param {string} consulta o que a pessoa digitou
  * @param {'mercado'|'farmacia'} [tipo]
  * @returns {null | { ordenar: 'nutriente'|'unidade'|'desconto'|'relevancia', nutriente: string|null, texto: string, comidas: Array,
- *   mercado: string|string[]|null, ate: number|null, ocasiao: boolean }}
+ *   mercado: string|string[]|null, ate: number|null, promocao: boolean, ocasiao: boolean }}
  *   null = busca comum. `texto` é a busca sem as palavras do critério ("arroz"); `comidas`, as condições de lerComidas;
- *   `mercado`, a loja dita (ou as lojas); `ate`, o preço máximo; `ocasiao`, se é para uma refeição ("pro café da manhã")
+ *   `mercado`, a loja dita (ou as lojas); `ate`, o preço máximo; `promocao`, se é só o que está em oferta;
+ *   `ocasiao`, se é para uma refeição ("pro café da manhã")
  */
 export function lerCriterio(consulta, tipo = 'mercado') {
   let { t, mercado, naLoja, ate, custo, barato, medido, por, promocao } = separar(consulta, tipo);
