@@ -143,5 +143,7 @@ test('loja que arquiva no setor errado: vale o setor da maioria', () => {
   const fixa = ['Água de Coco Kero Coco 200ml', { c: 'bebidas', marca: 'Kero Coco' }];
   assert.deepEqual(comVizinhos(fixa, coco, [['Água de Coco Nocoko 200ml', 'higiene'], ['Água Oxigenada Beira Alta 90ml', 'higiene'], ['Água Mineral Leven 200ml', 'bebidas']]), ['Água de Coco Nocoko 200ml']);
 
+  const gelatinas = [['Gelatina em Pó Royal Uva 25g', 'mercearia'], ['Gelatina Dr. Oetker Limão 20g', 'mercearia'], ['Gelatina Sol Morango 20g', 'mercearia']];
+  assert.deepEqual(comVizinhos(['Gelatina DaBelle Cachos 270g', { c: 'higiene', marca: 'DaBelle' }], gelatinas, [['Gelatina Qualimax Limão 300g', 'higiene']]), [], 'a de comer não vai no cabelo');
 });
 
