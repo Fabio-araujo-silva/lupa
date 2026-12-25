@@ -166,3 +166,20 @@ test('os do mesmo tamanho têm lugar antes na lista; de três vezes para cima, n
   assert.ok(!cheia.aqui.includes('Feijão Carioca Broto Legal 2kg'), 'o de 2 kg só completa a lista');
 });
 
+test('o mesmo produto em outro tamanho serve quando sai mais barato por quilo', () => {
+  const r = achar('mercado', 'mercearia', ['Achocolatado em Pó Nescau 400g', 10], ['Achocolatado em Pó Nescau 800g', 16]);
+  assert.deepEqual([r.aqui, r.economia], [['Achocolatado em Pó Nescau 800g'], [20]]);
+});
+
+test('iogurte em ml e em gramas se comparam; diferença de centavos e barato demais não contam', () => {
+  mercado.troca('laticinios', 'Iogurte Natural Nestlé 170g', 'Iogurte Natural Batavo 170ml');
+  const uma = (preco) => achar('mercado', 'mercearia', ['Açúcar Refinado União 1kg', 6], ['Açúcar Refinado Guarani 1kg', preco]).aqui.length;
+  assert.deepEqual([uma(5.9), uma(5), uma(1.9)], [0, 1, 0]);
+});
+
+test('sem medida nos dois, compara o preço da mesma embalagem', () => {
+  mercado.troca('bazar', 'Escova Sanitária Condor com Suporte', 'Escova Sanitária Bettanin com Suporte');
+  mercado.naoTroca('bazar', 'Fósforo Longo Paraná Caixa', 'Fósforo Longo Fiat Lux Pacote');
+  mercado.naoTroca('frios', 'Mortadela Tradicional Marba Peça', 'Mortadela Tradicional Perdigão Peça');
+});
+
