@@ -176,7 +176,8 @@ export function criarColetor(db) {
     const u = await q.ultimoPeriodo.get(fonteId, itemId);
     const extras = [r.selo ?? null, r.precoAtacado ?? null, r.qtdAtacado ?? null];
     if (u && u.desde <= dia) {
-      const igual = perto(u.preco, r.preco) && perto(u.preco_de, de) && u.anunciada === anunciada && u.disponivel === disp;
+      const igual = perto(u.preco, r.preco) && perto(u.preco_de, de) && u.anunciada === anunciada && u.disponivel === disp
+        && u.selo === extras[0] && perto(u.preco_atacado, extras[1]) && u.qtd_atacado === extras[2];
       const lacuna = diaNum(dia) - diaNum(u.ate);
       if (igual && lacuna <= LACUNA_MAX) {
         if (u.ate <= dia) await q.estica.run(dia, u.ate < dia ? 1 : 0, ...extras, fonteId, itemId, u.desde);
