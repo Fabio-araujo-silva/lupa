@@ -222,6 +222,7 @@ function separar(consulta, tipo) {
   const [, a, b] = TETO.exec(t) ?? [];
   const ate = Number((a ?? b)?.replace(',', '.')) || null;
   if (ate) tirar(TETO);
+  tirar(/^ (?:[oa]s )?\d{1,2}(?= [a-z]{3,}s .*\bbarat[oa]s )/); // "os 5 vinhos mais baratos"
   const custo = /\bcusto beneficio\b/.test(t);
   const barato = tirar(BARATO);
   const medido = NUTRIENTE.find(([, re]) => tirar(new RegExp(`\\b${MEDIDO}(?:${re.source})`, 'g')))?.[0] ?? null;
