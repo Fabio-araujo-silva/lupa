@@ -165,6 +165,8 @@ test('"comida para gato" é a ração', () => {
 
 test('como a comida vem: em lata, congelada, defumada', () => {
   confere({ 'proteína de peixe em lata': 'proteina: peixe+lata', 'proteína congelada mais barata': 'proteina: congelada', 'proteína de porco defumado': 'proteina: porco+defumado' });
+  const [c] = lerCriterio('proteína do peixe em lata mais barata').comidas;
+  assert.deepEqual([c.prateleira.length, c.resto], [1, 'lata'], 'a prateleira de peixe, e o que sobrou para procurar nela');
 });
 
 test('a loja dita na busca', () => {
