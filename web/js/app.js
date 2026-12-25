@@ -568,6 +568,8 @@ const ficha = criarFicha({
     history.back();
     return true;
   },
+  aoTrocarLoja: (p) => leitor.trocarLoja(p),
+  aoEscanear: () => leitor.abrir(),
 });
 
 const agente = criarAgente({
@@ -588,6 +590,24 @@ function abrirProduto(id, { empurrar = true } = {}) {
   if (empurrar) history.pushState({ p: id }, '', endereco({ p: id }));
   ficha.abrir(fonte, item, st.cartoes.get(id) || null);
 }
+
+const leitor = criarLeitor({
+  estado: () => st.dados,
+  aoAchar: ({ em, produto, trocou }) => {
+    const tipo = rotulos.tipos[em] ?? rotulos.tipos[produto.mercado];
+    if (tipo !== tipoAtual()) { // entrou na farmácia: a busca e o carrinho passam a ser os dela
+      const aberta = ficha.aberta && [history.state, '', location.href];
+      mudarModo(tipo);
+      if (aberta) history.replaceState(...aberta); // a entrada do produto anterior continua sendo dele
+    }
+    abrirProduto(produto.id, { em, previa: produto, noLugar: trocou });
+  },
+  aoProcurar: () => {
+    ficha.fechar();
+    campo.focus();
+  },
+});
+$('#busca-codigo').addEventListener('click', () => leitor.abrir());
 
 lista.addEventListener('click', (ev) => {
   const mais = ev.target.closest('button.mais');
