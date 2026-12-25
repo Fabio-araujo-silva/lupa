@@ -182,6 +182,7 @@ function nomeMaior(nome, fator) {
 // ---------- montagem ----------
 
 fs.rmSync(demo, { recursive: true, force: true });
+// com a Lupa ligada o banco do PC está em uso: a demonstração sai com produtos inventados
 const { itens, lojas } = (await catalogoReal().catch((e) => console.log(e.message))) ?? catalogoInventado();
 const db = await abrirBanco(demo);
 await garantirPracaPadrao(db);
