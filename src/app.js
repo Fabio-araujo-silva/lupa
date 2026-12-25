@@ -312,7 +312,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
         for (const termo of termos) {
           try {
             const regs = await MERCADOS[f.mercado].modulo.buscarAoVivo(f, termo);
-            if (regs.length) { await coleta.coletor.gravarLote(f, regs, dia); aoVivo = true; }
+            await coleta.coletor.gravarLote(f, regs, dia);
+            if (regs.length) achados.push([f.id, regs.map((r) => String(r.idExterno))]);
           } catch { /* um site fora do ar não derruba a busca */ }
         }
       }));
