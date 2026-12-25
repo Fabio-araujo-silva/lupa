@@ -21,3 +21,56 @@ function barras(codigo) {
 /** "2112" -> "110100": larguras de barra e espaço, alternadas, a partir da barra. */
 const deLarguras = (larguras) => [...larguras].map((n, i) => String((i + 1) % 2).repeat(Number(n))).join('');
 
+/** Sorteio que dá sempre o mesmo resultado. */
+function sorteio(semente) {
+  let s = semente;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 2 ** 32;
+  };
+}
+
+const LARGURA = 640, ALTURA = 360, PONTOS = 8; // valores do perfil por módulo
+
+/**
+ * A foto de um código no meio do papel branco. `angulo` em graus; `desfoque` e `tinta` (quanto a barra engrossa) em
+ * módulos; `ruido` em tons de cinza; `texto`: a quantos módulos do código começam as letras, dos dois lados;
+ * `tampa`: o trecho, em módulos, que um papel branco cobre.
+ */
+function foto(bits, { modulo = 3, angulo = 0, desfoque = 0.15, tinta = 0, ruido = 0, texto = 0, tampa = null } = {}) {
+  const FOLGA = 30, perfil = new Float64Array((bits.length + 2 * FOLGA) * PONTOS);
+  for (const { index, 0: barra } of bits.matchAll(/1+/g)) {
+    const de = (index + FOLGA - tinta / 2) * PONTOS, ate = (index + barra.length + FOLGA + tinta / 2) * PONTOS;
+    for (let i = Math.round(de); i < Math.round(ate); i++) perfil[i] = 1;
+  }
+  const borrado = borrar(perfil, desfoque * PONTOS), acaso = sorteio(7), cinza = new Uint8Array(LARGURA * ALTURA);
+  const letras = Array.from({ length: 4096 }, () => acaso() < 0.45);
+  const c = Math.cos(angulo * Math.PI / 180), s = Math.sin(angulo * Math.PI / 180);
+  for (let y = 0, i = 0; y < ALTURA; y++) {
+    for (let x = 0; x < LARGURA; x++, i++) {
+      // u anda pelo código, em módulos, a partir da primeira barra; v, ao longo das barras
+      const u = ((x - LARGURA / 2) * c + (y - ALTURA / 2) * s) / modulo + bits.length / 2, v = ((y - ALTURA / 2) * c - (x - LARGURA / 2) * s) / modulo;
+      let escuro = Math.abs(v) < 20 ? borrado[Math.round((u + FOLGA) * PONTOS)] ?? 0 : 0;
+      const fora = Math.max(-u, u - bits.length);
+      if (texto && fora > texto) escuro = letras[(Math.floor(u / 1.5) & 63) * 64 + (Math.floor(v / 1.5) & 63)] ? 1 : 0;
+      if (tampa && u > tampa[0] && u < tampa[1]) escuro = 0;
+      const chuvisco = ruido && ruido * (acaso() + acaso() + acaso() - 1.5) * 2;
+      cinza[i] = Math.max(0, Math.min(255, 220 - 180 * escuro + chuvisco));
+    }
+  }
+  return cinza;
+}
+
+function borrar(perfil, desvio) {
+  const raio = Math.ceil(3 * desvio), pesos = Array.from({ length: 2 * raio + 1 }, (_, i) => Math.exp(-((i - raio) ** 2) / (2 * desvio ** 2)));
+  const total = pesos.reduce((a, b) => a + b, 0);
+  return perfil.map((_, i) => pesos.reduce((a, p, k) => a + p * (perfil[i + k - raio] ?? 0), 0) / total);
+}
+
+const ler = (bits, opcoes, aFundo) => lerCodigo(foto(bits, opcoes), LARGURA, ALTURA, { aFundo });
+const codigoLido = (codigo, opcoes) => ler(barras(codigo), opcoes)?.codigo;
+
+const CAFE = '7891000100103', BALA = '78912359', IMPORTADO = '036000291452';
+
+// ---------- o dígito verificador e o cinza ----------
+
