@@ -7,7 +7,7 @@ import { corrigir, temMarca } from './busca.js';
 import { palavrasDaComida } from './criterio.js';
 import { MERCADOS } from './mercados/index.js';
 import { ehFonte, NUTRIENTES, precoDoNutriente } from './nutrientes.js';
-import { contemFrase, contemPrefixo, normalizar } from './texto.js';
+import { brl, contemFrase, contemPrefixo, distancia, normalizar } from './texto.js';
 
 const MAX_POR_GRUPO = 96;
 const POUCAS = 4; // com menos comidas diferentes que isto ("whey", "feijão"), a lista é uma só
@@ -51,8 +51,16 @@ function ehOTermo(l, a, termo) {
   return !nome || temPalavra(a.busca, nome);
 }
 
-/** A palavra do pedido como o catálogo a escreve ("feijaum" -> "feijao"). */
-const certa = (indice, w) => (w === 'prote' || indice.vocab.has(w) ? w : corrigir(indice, w));
+/**
+ * A palavra do pedido como o catálogo a escreve ("feijaum" -> "feijao"). null = ele não a conhece: "comprar" não é a
+ * marca Copra escrita errado, nem "comer", Cober.
+ */
+function certa(indice, w) {
+  // "mina" é o singular de "minas"
+  if (w.length < 3 || w === 'prote' || indice.vocab.has(w) || indice.vocab.has(`${w}s`) || ehComida(w)) return w;
+  const c = corrigir(indice, w);
+  return c !== w && (ehComida(c) || (indice.marcas.has(c) && distancia(c, w, 1) <= 1)) ? c : null;
+}
 
 /** Os grupos que a IA devolve, no formato das condições de lerComidas. */
 export const comidasDaIA = (grupos) => grupos.map((g) => ({
@@ -61,9 +69,9 @@ export const comidasDaIA = (grupos) => grupos.map((g) => ({
 
 function filtroDe(indice, comidas) {
   const dentro = comidas.filter((c) => c.classes || c.palavras || c.termos)
-    .map((c) => (c.classes ? c : { marca: c.marca, evitar: c.evitar ?? [], termos: (c.termos ?? [c.palavras]).map((t) => t.map((w) => certa(indice, w))) }));
+    .map((c) => (c.classes ? c : { marca: c.marca, evitar: c.evitar ?? [], termos: (c.termos ?? [c.palavras]).map((t) => t.map((w) => certa(indice, w) ?? w)) }));
   const fora = new Set(comidas.flatMap((c) => c.fora ?? []));
-  const tira = comidas.flatMap((c) => c.tira ?? []).map((t) => t.map((w) => certa(indice, w)));
+  const tira = comidas.flatMap((c) => c.tira ?? []).map((t) => t.map((w) => certa(indice, w))).filter((t) => t.every(Boolean));
   const exige = comidas.flatMap((c) => c.exige ?? []);
   const [vegano, magra, lactose, limpa] = ['vegano', 'magra', 'lactose', 'limpa'].map((k) => comidas.some((c) => c[k]));
 
@@ -133,7 +141,7 @@ export function rankear(indice, { nutriente, comidas = [], mercado = null }) {
 }
 
 /** O índice não tem acento; para mostrar, cada palavra volta a ser escrita como nos produtos. */
-const escrever = (indice, t) => t.split(' ').map((w) => certa(indice, w)).map((w) => indice.escrita?.palavras.get(w) || w).join(' ');
+const escrever = (indice, t) => t.split(' ').map((w) => certa(indice, w) ?? w).map((w) => indice.escrita?.palavras.get(w) || w).join(' ');
 
 /** "Proteína vegetal mais barata da cidade", "Proteína mais barata: peito de frango · Tenda". */
 function tituloDe(indice, nutriente, comidas, mercado) {
