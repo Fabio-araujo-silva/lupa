@@ -196,5 +196,6 @@ test('produto que saiu do catálogo é procurado pelo nome guardado', () => {
   const ix = indice(ls);
   const f = soPeloNome(ix, 'Detergente Ypê Maçã 500ml');
   assert.equal(f.m, 'ype');
+  assert.deepEqual([f.un, f.preco / f.unit], ['L', 0.5]);
 });
 
