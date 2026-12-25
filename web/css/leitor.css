@@ -36,3 +36,12 @@
 .l-titulo { font-size: 20px; line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; text-wrap: balance; }
 .l-titulo:focus { outline: none; } /* recebe o foco só para o leitor de tela dizer o que chegou */
 
+/* ---------- 1. a câmera ---------- */
+
+/* a linha de cima tem a altura do botão de fechar */
+.l-cab { display: flex; align-items: center; min-height: 36px; padding-right: 44px; }
+.l-cab .l-titulo { font-size: 17px; }
+.l-loja { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-weight: 600; text-align: left; }
+.l-loja .ic { color: var(--tinta-3); }
+.l-loja u { margin-left: 2px; color: var(--acento); text-underline-offset: 3px; }
+
