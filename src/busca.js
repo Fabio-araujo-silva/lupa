@@ -273,6 +273,10 @@ const FEIRA = new Map(Object.entries({
 // a fruta que virou outra coisa: "abacaxi" é a fruta, e não a calda
 const PREPARADA = /\b(?:sem pele|alho cebola|congelad[oa]s?|calda|conserva|polpa|doce|geleia|desidratad[oa]s?|passas?|chips|cristalizad[oa]s?|crispy|frit[oa]s?|picad[oa]s?|triturad[oa]s?|em (?:po|pasta|creme)|creme de|granulad[oa]s?|flocos|palha|pelados?|secos?|molho|extrato|cubos|vinagre|pre cozid[oa]s?)\b/;
 const peca = (l) => FEIRA.get(l.n.split(' ')[0]);
+// sem dizer mais nada, é o comum: "café" é o de coar, "sal", o refinado, e "ração", a seca
+const INCOMUM = new Map([
+  ['cafe', /\b(?:soluvel|instantaneo|capsulas?|cappuccino|gelado|com leite|drip|sach[ea]s?)\b/],
+]);
 
 /** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
 function comparador(ordenar, xs) {
