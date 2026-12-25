@@ -9,6 +9,7 @@ const { criarApp } = await import('../src/app.js');
 const { MERCADOS } = await import('../src/mercados/index.js');
 const { fontesAtivas } = await import('../src/pracas.js');
 const { hojeSP } = await import('../src/tempo.js');
+const { avisar } = await import('../src/catalogo.js');
 
 const LEITE = '7891000100103', AMERICANO = '070330728509', EXTRATO = '7896036000809', NOVO = '7896002301060', SUMIDO = '7894900011517', SELENE = '7891317020033', IRMA = '7891317020026';
 const REMEDIO = { categoria: 'Medicamentos > Anticoncepcional' };
@@ -145,6 +146,25 @@ test('a ficha compara com as lojas do mesmo tipo; na loja, com todas', async () 
   const comparadas = async (extra) => (await pedir(`/api/produto?fonte=${fonte}&item=${item}${extra}`)).mercados.map((m) => m.mercado);
   assert.deepEqual(await comparadas(''), ['savegnago', 'atacadao', 'tenda', 'americanas']);
   assert.deepEqual(await comparadas('&todas=1'), ['savegnago', 'atacadao', 'tenda', 'americanas', 'drogariasp']);
+});
+
+test('os similares mais baratos vêm separados: os desta loja e os das outras', async () => {
+  const f = (m) => fontes[m].id, id = async (m, externo) => (await app.db.prepare('SELECT id FROM itens WHERE mercado = ? AND id_externo = ?').get(m, String(externo))).id;
+  const arroz = (n, marca, preco) => produto(n, `Arroz Branco ${marca} Tipo 1 5kg`, preco, null, { marca, categoria: 'Mercearia > Arroz' });
+  await app.coleta.coletor.gravarLote(fontes.savegnago, [arroz(61, 'Camil', 30), arroz(62, 'Solito', 24)], hojeSP());
+  await app.coleta.coletor.gravarLote(fontes.atacadao, [arroz(61, 'Prato Fino', 21)], hojeSP());
+  const camil = await id('savegnago', 61), nomes = (xs) => xs.map((c) => `${c.mercado} ${c.preco} ${Math.round(c.economia * 100)}%`);
+  for (const m of ['savegnago', 'atacadao']) await avisar(app.db, f(m)); // como no fim da coleta
+  const r = await pedir(`/api/similares?fonte=${f('savegnago')}&item=${camil}&em=savegnago`);
+  assert.deepEqual([r.status, nomes(r.aqui), nomes(r.fora), r.remedio], [200, ['savegnago 24 20%'], ['atacadao 21 30%'], false]);
+  const fora = await pedir(`/api/similares?fonte=${f('savegnago')}&item=${camil}&em=outra`);
+  assert.deepEqual([nomes(fora.aqui), nomes(fora.fora).sort()], [[], ['atacadao 21 30%', 'savegnago 24 20%']]);
+  assert.equal((await pedir(`/api/similares?fonte=${f('savegnago')}&item=999999`)).status, 404);
+
+  // este só foi achado agora, pelo código: ainda não está no índice da busca, e a rota o põe lá
+  await app.coleta.coletor.gravarLote(fontes.tenda, [arroz(61, 'Tio João', 40)], hojeSP());
+  const novo = await pedir(`/api/similares?fonte=${f('tenda')}&item=${await id('tenda', 61)}&em=tenda`);
+  assert.deepEqual([nomes(novo.aqui), novo.fora.length > 0], [[], true]);
 });
 
 test('na loja, a unidade e quem a cadastrou pela caixa se comparam, dos dois lados', async () => {
