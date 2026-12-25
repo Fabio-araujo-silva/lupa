@@ -89,7 +89,7 @@ export function criarConsultas(db, { foto = () => null } = {}) {
   /** Transforma linhas do banco nos cartões que a tela desenha. */
   async function cartoesDe(linhas) {
     const s = await series(linhas);
-    return linhas.map((l) => cartao(l, s.get(`${l.fonte}-${l.item}`) || []));
+    return linhas.map((l) => cartao(l, semPrecoInventado(l.mercado, s.get(`${l.fonte}-${l.item}`) || [])));
   }
 
   function cartao(l, periodos) {
