@@ -296,6 +296,8 @@ export const semTipo = (nome) => nome.replace(TIPO_ANTES, '');
 const contrario = (texto) => [...normalizar(texto).matchAll(/\b(com|sem) ([a-z]{3,})/g)]
   .flatMap(([, c, w]) => (c === 'com' ? [`sem ${w}`, `s ${w}`] : [`com ${w}`, `c ${w}`]));
 
+// "Caixa 40x100g", "30g Ref. 1800 un": quando o nome multiplica, o preço pode ser o de uma só
+const MULTIPLICA = /\d ?x ?\d|\bref\b/;
 
 /** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
 function comparador(ordenar, xs) {
