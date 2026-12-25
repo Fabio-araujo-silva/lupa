@@ -284,6 +284,26 @@ test('loja que veio com falhas: horas depois, só o que faltou, pelo plano da pr
   });
 });
 
+test('a pergunta dos preços começa de onde a de ontem parou', async () => {
+  const cursores = [];
+  const modulo = {
+    planejar: async () => [{ chave: 'precos', tipo: 'precos', nome: 'Preços', dados: null }, { chave: 'lista:a', tipo: 'lista', nome: 'a', dados: {} }],
+    async executar(f, t, cursor, { aoLote }) {
+      if (t.tipo === 'lista') { await aoLote(pagina('a', 1)); return { cursor: null, paginas: 1, erros: 0 }; }
+      cursores.push(cursor);
+      if (cursores.length > 1 && cursores.length < 5) throw new Error('site fora do ar');
+      return { cursor: cursores.length === 1 ? { depois: 7, inicio: 0 } : null, paginas: 1, erros: 0 };
+    },
+  };
+  await comLoja('atacadao', modulo, async ({ coletar, voltar }) => {
+    assert.equal(await coletar(), 'parcial');
+    await voltar(1);
+    assert.equal(await coletar(), 'ok');
+    assert.deepEqual(cursores[0], null);
+    assert.deepEqual(cursores.at(-1), { depois: 7, inicio: 7 });
+  });
+});
+
 test('a seção há mais tempo sem leitura vem primeiro; os preços abrem o dia e as conferências fecham', () => {
   const t = (chave, tipo = 'lista', dados = {}) => ({ chave, tipo, dados });
   const lista = [t('a'), t('codigos', 'codigos'), t('b'), t('c'), t('d'), t('e'), t('precos', 'precos')];
