@@ -14,6 +14,11 @@ const VASILHA = /^(?:caixas?|cxs?|frascos?|vidros?|pacotes?|cartelas?|tubos?|pot
 
 const itemDe = (nome, quantidade, tamanho = null) => ({ titulo: nome, emoji: '🛒', quantidade, tamanho, marca: null, termos: [nome], evitar: [], parecidos: [] });
 
+// ---------- no mercado ----------
+
+const NUMEROS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, doze: 12, meio: 0.5, meia: 0.5 };
+const NUMERO = '\\d+(?:[.,]\\d+)?|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|doze';
+const contar = (s) => NUMEROS[normalizar(s)] ?? Number(s.replace(',', '.'));
 function doMercado(partes) {
   return partes.map((p) => {
     const m = p.match(QUANTIDADE);
