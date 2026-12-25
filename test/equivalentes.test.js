@@ -81,5 +81,6 @@ test('cada loja chama de um jeito, e é o mesmo produto', () => {
   serve('Lava Roupa Líquido Urca Coco 3L', 'Sabão Líquido Tixan Ypê Coco e Baunilha 3L', { c });
   serve('Creme Dental Colgate Total 90g', 'Gel Dental Colgate Total 90g', { c: 'higiene', marca: 'Colgate' });
   serve('Tempero Kitano Cebola, alho e salsa 40g', 'Cebola, Alho e Salsa Kitano Pouch 40g', { marca: 'Kitano' });
+  serve('Cebola, Alho e Salsa Kitano Pouch 40g', 'Tempero Kitano Cebola, alho e salsa 40g', { marca: 'Kitano' });
 });
 
