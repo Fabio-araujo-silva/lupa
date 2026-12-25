@@ -761,8 +761,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   function pintarBarras(barras, { animar = true } = {}) {
     const porM = emCada();
     const maior = Math.max(1, ...porM.map((m) => m.total));
-    // o melhor tem tudo e no tamanho pedido: o pacote menor custa menos, mas é outra compra
-    const melhor = porM.filter((m) => !m.faltam).sort((a, b) => a.outroTamanho - b.outroTamanho || a.total - b.total)[0];
+    // o melhor tem tudo, na marca e no tamanho pedidos: o pacote menor custa menos, mas é outra compra
+    const melhor = porM.filter((m) => !m.faltam).sort((a, b) => diferentes(a) - diferentes(b) || a.total - b.total)[0];
     porM.forEach((m, k) => {
       const { el, barra, v } = barras[k];
       const esticar = () => { barra.style.transform = `scaleX(${m.total / maior})`; };
