@@ -155,6 +155,23 @@ test('os produtos já conhecidos, para perguntar só o preço de hoje', async ()
   assert.equal((await coletor.conhecidos(fontes.drogariasp, '2027-01-10', 0, 50)).length, 0, 'o que sumiu há muito tempo não é mais acompanhado');
 });
 
+test('quem só perguntou o preço grava só o preço: o cadastro continua o que era', async () => {
+  const ficha = () => db.prepare(`SELECT i.nome, i.marca, i.categoria, i.setor, i.link, i.imagem, i.familia, i.gram_total, i.visto_ultimo, p.ean
+    FROM itens i JOIN produtos p ON p.id = i.produto_id WHERE i.mercado = 'drogariasp' AND i.id_externo = '70'`).get();
+  const precos = () => db.prepare(`SELECT p.desde, p.ate, p.preco FROM precos p JOIN itens i ON i.id = p.item_id
+    WHERE i.mercado = 'drogariasp' AND i.id_externo = '70' ORDER BY p.desde`).all();
+  const so = (preco) => ({ idExterno: '70', preco, precoDe: null, anunciada: false, disponivel: true, ean: null, marca: null, categoria: null });
+  await coletor.gravarLote(fontes.drogariasp, [item(70, 'Losartana Potássica 50mg EMS 30 Comprimidos', 12.9,
+    { ean: '7890000000700', marca: 'EMS', categoria: 'Medicamentos > Pressão', link: 'https://loja/losartana', imagem: 'https://loja/losartana.jpg', precoDe: null, anunciada: false })], DIA);
+  const antes = await ficha();
+  assert.deepEqual(await coletor.gravarLote(fontes.drogariasp, [so(12.9)], '2026-12-25'), [], 'o mesmo preço não é novidade');
+  assert.deepEqual(await ficha(), { ...antes, visto_ultimo: '2026-12-25' });
+  assert.equal((await coletor.gravarLote(fontes.drogariasp, [so(9.9)], '2026-12-26')).length, 1);
+  assert.deepEqual(await ficha(), { ...antes, visto_ultimo: '2026-12-26' }, 'mudou o preço, e só');
+  assert.deepEqual(await precos(), [{ desde: DIA, ate: '2026-12-25', preco: 12.9 }, { desde: '2026-12-26', ate: '2026-12-26', preco: 9.9 }]);
+  assert.deepEqual(await coletor.gravarLote(fontes.drogariasp, [{ ...so(5), idExterno: 'nunca visto' }], '2026-12-26'), [], 'sem nome não se cria produto');
+});
+
 test('menor preço por unidade: no mercado o quilo vem antes, e na farmácia, o comprimido', async () => {
   const nomes = async (tipo) => (await consultas.ofertas({ praca: praca.slug, tipo, ordem: 'unidade' })).itens.map((c) => c.nome);
   assert.deepEqual(await nomes('mercado'), ['Creme de Leite Nestlé 200g', 'Fralda Pampers XG 58 Unidades'], 'R$ 1,38 por fralda não disputa com R$ 20 por quilo');
