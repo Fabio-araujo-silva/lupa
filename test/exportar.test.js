@@ -22,6 +22,7 @@ before(async () => {
   ({ tenda, rosario } = fontes);
   coletor = criarColetor(db);
   const g = (f, dia, ...regs) => coletor.gravarLote(f, regs, dia);
+  await db.prepare("INSERT INTO coletas (fonte_id, dia, status, produtos) VALUES (?, '2026-03-01', 'parcial', 2)").run(tenda.id);
   await g(tenda, '2026-03-01', item(1, 'Arroz Camil 5kg', 27.9), item(2, 'Queijo "Minas", Fresco Kg', 39.9, { peso: 0.4 }));
   await g(tenda, '2026-03-02', item(1, 'Arroz Camil 5kg', 27.9), item(2, 'Queijo "Minas", Fresco Kg', 39.9, { peso: 0.4 }));
   await g(tenda, '2026-12-30', item(1, 'Arroz Agulhinha Camil 5kg', 31.555, { precoDe: 35, anunciada: true, selo: 'Leve 3, pague 2', precoAtacado: 29, qtdAtacado: 3, ean: '0789600000001' }));
