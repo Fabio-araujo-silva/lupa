@@ -377,7 +377,7 @@ export function equivalentes(indice, fixa, veto = null) {
     porMercado.get(l.mercado).push({ l, nota });
   }
   for (const [m, lista] of porMercado) {
-    lista.sort((a, b) => b.nota - a.nota || (a.l.unit ?? Infinity) - (b.l.unit ?? Infinity) || a.l.preco - b.l.preco);
+    lista.sort((a, b) => b.nota - a.nota || (a.l.unit ?? Infinity) - (b.l.unit ?? Infinity) || a.l.preco - b.l.preco || a.l.item - b.l.item);
     porMercado.set(m, lista.slice(0, OLHAR).map((c) => c.l));
   }
   return porMercado;
