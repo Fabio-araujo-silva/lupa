@@ -60,6 +60,9 @@ const variantesDe = (l) => (l.v ??= {
   meses: /\b(?:chupetas?|mamadeiras?|bicos?)\b/.test(l.n) ? achados(l.n, /\b(\d+)(?: ?(?:a|-|\+)? ?\d*)? ?(?:m|mes|meses)\b/g) : [],
 });
 
+// "Sabonete Dove 90g 6 unidades", "Leve 3": quantos vêm, quando não se sabe o conteúdo ao todo
+const QUANTOS = [/\bleve (\d{1,2})\b(?! ?(?:g|ml)\b)/, /(?<![\d.,])(\d{1,2}) ?(?:unidades?|unids?|unds?|un|frascos|tubos)\b/];
+const quantos = (l) => Number(QUANTOS.map((re) => re.exec(l.n)?.[1]).find(Boolean) ?? 1);
 
 /** Um nome diz creme e o outro, pomada? No remédio são duas compras; no resto cada farmácia chama de um jeito, e o igual só vem antes. */
 const APLICA = /\b(?:creme|pomada|gel|locao|unguento)\b/g;
