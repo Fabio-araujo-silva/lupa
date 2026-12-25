@@ -98,6 +98,8 @@ apagado, para que dê para comparar o preço de hoje com o de daqui a dez anos.
 - O próprio banco recusa apagar essas tabelas: nem um erro no código nem um `DELETE` digitado sem querer passam.
 - Nome, código de barras, tamanho e peso antigos também ficam (`nomes`, `embalagens`, `pesos`): o preço de 2026 só diz
   alguma coisa se der para saber de que produto era.
+- Ao fazer contas direto no banco, só use preço com `disponivel = 1` (o do que está em falta pode ser inventado pelo site).
+  Dia sem período é dia em que o produto não foi visto; `coletas` diz se a loja foi lida.
 - Na ficha do produto, "Tudo" vai até o primeiro dia; com mais de três anos, mostra o preço médio de cada mês.
 
 `npm run historico` copia tudo para `dados/historico` (ou para a pasta que você disser): CSV comprimido, um arquivo de
