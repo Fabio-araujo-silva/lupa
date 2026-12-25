@@ -191,6 +191,7 @@ test('mercado: "frango" e "carne" são os cortes; o fígado, a orelha e o salgad
     kg(p('tenda', P, 'Orelha Suína Salgada 400g', 5.56), 13.89), kg(p('tenda', P, 'Pernil Suíno Salgado 400g', 5.56), 13.89), kg(p('tenda', P, 'Pernil Suíno com Osso Resfriado 500g', 7.95), 15.9),
   ]), 'mercado');
   assert.deepEqual(maisBarato(ind, 'frango').slice(0, 2), ['Coxa e Sobrecoxa de Frango Resfriada 600g', 'Filé de Peito de Frango Seara 1kg']);
+  assert.ok(maisBarato(ind, 'frango').includes('Fígado de Frango Congelado Perdigão 1kg'), 'não some, só não abre a lista');
 });
 
 test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
