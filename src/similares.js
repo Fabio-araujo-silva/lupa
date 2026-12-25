@@ -325,3 +325,42 @@ function economiaDe(fixa, l, remedio) {
   return 1 - (l.unit / (b || 1)) / (fixa.unit / (a || 1));
 }
 
+// ---------- a escolha ----------
+
+/**
+ * Os parecidos que custam menos pela mesma medida.
+ * @param {object} indice   o índice do tipo de loja (catalogo.indice(tipo), montado por montarIndice de src/busca.js)
+ * @param {object} linha    a linha do índice do produto que a pessoa tem na mão: na loja onde ela está ou, se o site de lá
+ *   não o mostra, na loja mais barata que o tem
+ * @param {{ mercado: string|null, quantos?: number }} o   mercado = a loja onde a pessoa está
+ * @returns {{ aqui: {l, economia}[], fora: {l, economia}[], remedio: boolean }} economia = 0.18: 18% mais barato por kg, litro
+ *   ou unidade; aqui = na loja dela; fora = nas outras, só o que ganha do melhor de aqui; remedio = trocar pede o farmacêutico
+ */
+export function similares(indice, linha, { mercado, quantos = 5 } = {}) {
+  const remedio = indice.tipo === 'farmacia' && setorDe(linha.c, 'farmacia') === 'medicamentos';
+  const alvo = tamanhoDe(linha), longe = (l) => distanciaTamanho(l, alvo) ?? 0;
+  const dela = remedio ? null : lerNome(indice, linha);
+  const mesmoNome = (l) => { const { marca, tudo } = lerNome(indice, l); return marca === dela.marca && tudo === dela.tudo; };
+  const oMesmo = (l) => l === linha || (l.p && l.p === linha.p) || (!remedio && longe(l) < 0.03 && mesmoNome(l));
+  const achados = (remedio ? mesmoRemedio(indice, linha) : mesmoTipo(indice, linha)).map((l) => ({ l, economia: economiaDe(linha, l, remedio) }))
+    .filter(({ l, economia }) => economia > VALE && economia < (remedio ? GENERICO : BARATO_DEMAIS) && longe(l) <= TRES_VEZES && !oMesmo(l))
+    .sort((a, b) => b.economia - a.economia || a.l.preco - b.l.preco);
+
+  function escolher(xs, n) {
+    const vistos = new Set(); // um por lista: o que já está em "aqui" pode custar a metade na outra loja, e isso interessa
+    const mesmoCheiro = remedio ? xs : xs.filter(({ l }) => lerNome(indice, l).tudo === dela.tudo);
+    const chave = (l) => (remedio ? `${l.n}|${l.mercado}` : mesmoCheiro.length ? `${lerNome(indice, l).marca}|${dela.tudo}` : lerNome(indice, l).marca);
+    const perto = Map.groupBy(mesmoCheiro.length ? mesmoCheiro : xs, ({ l }) => longe(l) <= PERTO);
+    const saida = [];
+    // quem pegou 500 g quer outro de 500 g; o de um quilo e meio só completa a lista
+    for (const x of [...perto.get(true) ?? [], ...perto.get(false) ?? []]) {
+      if (saida.length === n || vistos.has(x.l.p ?? x.l) || vistos.has(chave(x.l))) continue;
+      vistos.add(x.l.p ?? x.l).add(chave(x.l));
+      saida.push(x);
+    }
+    return saida.sort((a, b) => b.economia - a.economia);
+  }
+  const aqui = escolher(achados.filter(({ l }) => l.mercado === mercado), quantos);
+  const fora = escolher(achados.filter(({ l, economia }) => l.mercado !== mercado && economia > (aqui[0]?.economia ?? 0)), FORA);
+  return { aqui, fora, remedio };
+}
