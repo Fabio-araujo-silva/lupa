@@ -303,6 +303,18 @@ test('a pomada que está em outro setor vem antes do aerossol da mesma marca, me
   assert.equal(montar(ind, daFicha(ind, 0)).nissei, 'Massageol 30g Pomada Dermatológica');
 });
 
+test('fórmula infantil: cada fase é outra compra, e a linha também', async () => {
+  const BEBE = 'Mãe e bebê > Fórmula infantil';
+  const ind = await indice([
+    p('drogariasp', BEBE, 'Fórmula Infantil NAN Comfor 1 Nestlé 0 a 6 meses 800g', 79.9),
+    p('rosario', BEBE, 'NAN Comfor 2 800G', 60),
+    p('rosario', BEBE, 'NAN Supreme Pro 1 800G', 70),
+    p('nissei', BEBE, 'Fórmula Infantil Nestlé NAN Comfor 1 800g', 82.9),
+  ]);
+  const r = montar(ind, daFicha(ind, 0));
+  assert.deepEqual([r.rosario, r.nissei], [null, 'Fórmula Infantil Nestlé NAN Comfor 1 800g']);
+});
+
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
   const PELE = 'Pele > Protetor solar';
   const ind = await indice([
