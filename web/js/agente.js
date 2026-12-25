@@ -333,6 +333,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       const ids = new Set(r.itens.map((i) => i.id));
       const aDedo = escolhidosADedo().map((i) => { let { id } = i; while (ids.has(id)) id += 'x'; ids.add(id); return { ...i, id }; });
       s.pedido = { ...r, itens: [...aDedo, ...r.itens].slice(0, MAXIMO) };
+      if (r.cortado || aDedo.length + r.itens.length > MAXIMO) aviso(CHEIO);
       s.itens = s.pedido.itens.map((i) => ({ ...i }));
       s.montados = new Set();
       s.anteriores = null; s.origem = null; s.compraId = null;
