@@ -36,7 +36,10 @@ export function montarIndice(produtos, tipo = 'mercado') {
   const escrita = criarEscrita(lidos);
   // o índice fica só com o que a busca usa (os textos originais já viraram a "escrita"); na farmácia o nome
   // fica inteiro, porque é dele que saem a dose e a forma
-  const linhas = todas.map(({ nome, marca, categoria, ...l }) => (tipo === 'farmacia' ? { ...l, n: separarFator(l.n).replace(COLADO, '$1 '), nome } : { ...l, n: separarFator(l.n) }));
+  const linhas = lidos.map(({ nome, marca, categoria, ...l }) => {
+    const n = separarFator(normalizar(nome));
+    return tipo === 'farmacia' ? { ...l, n: n.replace(COLADO, '$1 '), nome } : { ...l, n };
+  });
 
   const porCategoria = new Map(); // mercado|categoria -> quantos produtos
   const marcas = new Map(); // marca -> quantos produtos
