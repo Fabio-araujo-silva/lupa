@@ -41,7 +41,7 @@ const PROMOCAO = /\b(?:(?:em|na|com|de|maior(?:es)?|melhor(?:es)?) )?(?:promo(?:
 // com o nutriente no texto, basta uma destas para saber que se quer comparar
 const COMPARA = /\b(?:quanto custam?|precos?|valor(?:es)?|ranking|top|melhor(?:es)?|rende[mr]?|compensam?|compar\w+|economi\w+)\b/;
 
-const LUGAR = /\b(?:d[aeo]s?|n[ao]s?|em|pel[ao]s?|aqui(?: em| n[ao])?) (?:tod[ao]s? )?(?:[ao]s? )?(?:cidade|regiao|sao carlos|mercados?|supermercados?|farmacias?|lojas?)\b/g;
+const LUGAR = /\b(?:d[aeo]s?|n[ao]s?|em|pel[ao]s?|aqui(?: em| n[ao])?) (?:tod[ao]s? )?(?:[ao]s? )?(?:cidade|regiao|bairro|sao carlos|mercados?|supermercados?|farmacias?|lojas?)\b|\b(?:aqui )?perto(?: de (?:mim|casa))?\b/g;
 const LOJA = {
   savegnago: 'savegnagos?', atacadao: 'atacadao', tenda: 'tenda', americanas: '(?:lojas )?americanas',
   drogariasp: 'drogaria (?:sao paulo|sp)|drogasp', rosario: '(?:farmacia )?rosario', nissei: '(?:farmacia )?nissei',
