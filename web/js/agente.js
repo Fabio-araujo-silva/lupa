@@ -76,6 +76,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
   const sacola = (tipo) => ({
     tipo, texto: '', pedido: null, itens: [], modo: 'qualquer', mercado: null,
+    destino: null,           // onde a pessoa acabou de escolher comprar; só vira `modo` e `mercado` quando o carrinho chega
     montados: new Set(),     // os itens do pedido que já foram para o carrinho: o que não está mais lá, ela tirou
     resp: null,              // resposta do /montar
     linhas: [],              // [{ id, titulo, emoji, qtd, escolha: id|null, alternativas: [{id,tipo}], confira, remedio, it: o item do pedido }]
@@ -452,13 +453,14 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const chips = h('div', { class: 'ag-itens-chips' }, ...s.itens.map((it, i) => h('span', { class: 'ag-item-chip', style: { 'animation-delay': `${i * 40}ms` } },
       h('span', { class: 'e' }, it.emoji || '🛒'), it.titulo, it.quantidade > 1 ? h('span', { class: 'q' }, `×${it.quantidade}`) : null)));
     const escolher = (modo, mercado = null) => {
-      s.modo = modo; s.mercado = mercado;
-      if (s.pedido?.perguntas?.length && !s.pedido.respondido) etapaPerguntas();
+      s.destino = { modo, mercado };
+      if (perguntasDoPedido().length && !s.pedido.respondido) etapaPerguntas();
       else montar();
     };
+    const antes = s.destino?.modo ?? s.modo;
     const lista = h('div', { class: 'ag-onde' });
     for (const [modo, [t, d]] of Object.entries(diz('onde'))) {
-      const op = h('button', { class: 'ag-opcao', type: 'button', 'aria-pressed': String(s.modo === modo && empilhar === false) },
+      const op = h('button', { class: 'ag-opcao', type: 'button', 'aria-pressed': String(antes === modo && empilhar === false) },
         h('span', { class: 'ilu' }, ilustracao(modo)),
         h('span', null, h('div', { class: 't' }, t), h('div', { class: 'd' }, d)),
         h('span', { class: 'seta' }, icone('seta')));
@@ -576,11 +578,9 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
   // ---------- 4. o caixa (o servidor monta) ----------
 
-  async function montar({ modo = s.modo, mercado = s.mercado, cenaCurta = false } = {}) {
+  async function montar({ modo, mercado = null } = s.destino ?? s, cenaCurta = false) {
     const minha = ++serie;
     const refazendo = etapaNaTela()?.dataset.etapa === 'carrinho'; // o mesmo carrinho: não vira mais uma página no voltar
-    const antes = { modo: s.modo, mercado: s.mercado };
-    s.modo = modo; s.mercado = mercado;
     const mercados = mercado ? [mercado] : mercadosDaPraca();
     const c = cenaCaixa(s.itens.map((i) => i.emoji || '🛒'), mercados);
     mostrar(c.el, { centro: true, nome: 'caixa', empilhar: !refazendo });
@@ -593,13 +593,13 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       if (minha !== serie) return;
       await c.pronto();
       if (minha !== serie) return;
+      Object.assign(s, { modo, mercado, destino: null }); // só agora: quem fecha no meio fica com o carrinho que tinha
       receber(r);
       if (r.mudancas) etapaChat(r);
       else etapaCarrinho();
     } catch (e) {
       if (minha !== serie) return;
       aviso(e.message);
-      Object.assign(s, antes);
       if (refazendo) etapaCarrinho({ empilhar: false, animar: false });
       else recuar();
     }
@@ -743,8 +743,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         return h('button', { type: 'button', 'aria-pressed': String(ativo), onclick: () => {
           if (ativo) return;
           s.anteriores = null;
-          if (v.startsWith('m:')) montar({ modo: 'mercado', mercado: v.slice(2), cenaCurta: true });
-          else montar({ modo: v, mercado: null, cenaCurta: true });
+          montar(v.startsWith('m:') ? { modo: 'mercado', mercado: v.slice(2) } : { modo: v }, true);
         } }, rot);
       }));
 
@@ -803,8 +802,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         if (!extras.length) { falhou('Não achei itens nisso.'); return; }
         s.itens = [...s.itens, ...extras];
         s.anteriores = null;
-        montar({ cenaCurta: true });
-      } catch (e) { aviso(e.message); } finally { add.disabled = false; novo.disabled = false; }
+        montar(s, true);
+      } catch (e) { falhou(e.message); } finally { add.disabled = false; novo.disabled = false; }
     };
     add.addEventListener('click', adicionar);
     novo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') adicionar(); });
@@ -926,7 +925,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     s.pedido = { resumo: c.titulo, itens: s.itens, perguntas: [], respondido: true };
     s.origem = c; s.compraId = null; s.montados = new Set();
     s.anteriores = c.linhas.map((l) => ({ id: l.id, fonte: l.fonte, item: l.item, preco: l.preco, nome: l.nome, qtd: l.qtd }));
-    montar({ modo: c.modo || 'qualquer', mercado: c.mercado || null, cenaCurta: true });
+    montar({ modo: c.modo || 'qualquer', mercado: c.mercado || null }, true);
   }
 
   function etapaChat(r) {
