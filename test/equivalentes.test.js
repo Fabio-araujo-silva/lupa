@@ -125,5 +125,6 @@ test('o detalhe que faz dele outra compra', () => {
   naoServe('Chá de Camomila Leão 10g', 'Chá Pronto Matte Leão Limão 1,5L', { marca: 'Leão' });
   naoServe('Sandália Havaianas Top 37/38', 'Chinelo Havaianas Top 41/42', { c: 'casa', marca: 'Havaianas' });
   naoServe('Milho Verde Quero Lata 170g', 'Milho de Pipoca Campo Belo 400g');
+  naoServe('Filtro de Papel Brigitta 102 30 un', 'Filtro de Papel Brigitta 103 30 un', { c: 'casa', marca: 'Brigitta' });
 });
 
