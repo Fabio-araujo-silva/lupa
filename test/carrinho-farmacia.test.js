@@ -419,4 +419,5 @@ test('a medida: seringa em ml, meia de compressão pelo tamanho, chupeta pelos m
   await troca(c, 'Seringa Medix 5mL', 'Seringa SR Medix Luer Slip 5ml');
   const m = 'Curativos e Aparelhos > Meias Compressão';
   await naoTroca(m, 'Meia Calça Média Compressão 18-21 Natural M Ativa', 'Meia Calça Média Compressão 18-21 Natural G Ativa');
+  await naoTroca('Mãe e Bebê > Chupetas', 'Chupeta NUK Genius 0-6 meses', 'Chupeta NUK Genius 6-18 meses');
 });
