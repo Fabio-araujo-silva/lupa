@@ -215,3 +215,21 @@ test('de fora, só o que ganha do melhor daqui, e no máximo três', () => {
 
 // ---------- farmácia ----------
 
+test('remédio troca por outro de mesma substância, dose e forma, e avisa que é remédio', () => {
+  const r = achar('farmacia', remedio('Dipirona'), ['Novalgina Dipirona 1g 10 Comprimidos', 23], ['Dipirona Monoidratada 1g Genérico Cimed 10 Comprimidos', 10],
+    ['Dipirona Monoidratada 500mg Genérico Cimed 10 Comprimidos', 4], ['Dipirona Sódica 500mg/ml Genérico Medley 20ml Gotas', 9]);
+  assert.deepEqual([r.aqui, r.remedio], [['Dipirona Monoidratada 1g Genérico Cimed 10 Comprimidos'], true]);
+});
+
+test('o genérico pode custar um décimo da marca', () => {
+  const r = achar('farmacia', remedio('Rosuvastatina Cálcica'), ['Crestor Rosuvastatina Cálcica 10mg 30 Comprimidos', 258],
+    ['Rosuvastatina Cálcica 10mg Genérico EMS 30 Comprimidos', 20]);
+  assert.deepEqual(r.economia, [92]);
+});
+
+test('uma substância a mais é outro remédio', () => {
+  farmacia.naoTroca(remedio('Losartana Potássica'), 'Losartana Potássica 50mg 30 Comprimidos', 'Losartana Potássica 50mg + Hidroclorotiazida 12,5mg 30 Comprimidos');
+  farmacia.troca(remedio('Losartana Potássica Hidroclorotiazida'), 'Losartana Potássica 50mg + Hidroclorotiazida 12,5mg Genérico EMS 30 Comprimidos',
+    'Losartana Potássica 50mg + Hidroclorotiazida 12,5mg Genérico Medley 30 Comprimidos');
+});
+
