@@ -19,5 +19,5 @@ try {
   console.error(e.message);
   process.exitCode = 1;
 } finally {
-  await db.fechar();
+  await db?.fechar();
 }
