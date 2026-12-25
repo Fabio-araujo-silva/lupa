@@ -45,6 +45,7 @@ const SINONIMOS = [
   [/\bgiovanna baby\b/g, 'giovanna'], [/\b(?:perfume|cheir(?:o|inho)) de bebe\b/g, 'perfume'], [/\b(?:baby|bebes?|kids|junior|criancas?)\b/g, 'infantil'], [/\broupinhas?\b/g, 'pants'], [/\b(fralda|roupa intima|absorvente|aparelho (?:de )?barbear)s? descartave(?:l|is)\b/g, '$1'],
   [/\bsnacks?\b/g, 'salgadinho'], [/^(?:salgadinhos? (?:de )?batata|batata (?:frita|chips|ondulada|lisa))\b(?!.*congelad)/g, 'chips'], [/\bcamisinhas?\b/g, 'preservativo'], [/\bfita dental\b/g, 'fio dental'], [/\bducha\b/g, 'chuveiro'],
   [/\baparelhos? (?:descartave(?:l|is) )?(?:de |para )?barbear\b/g, 'barbeador'], [/\baparelhos? (?:descartave(?:l|is) )?(?:de |para )?(?:depilar|depilacao)\b/g, 'barbeador feminino'], [/\bbarbeador (?!feminino)(?=.*\b(?:venus|soleil|women)\b)/g, 'barbeador feminino '],
+  [/\barborio\b/g, 'arboreo'],
 ];
 
 const FALTA = 'acucar|lactose|alcool|sal|gas|gluten';
