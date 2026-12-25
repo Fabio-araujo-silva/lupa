@@ -217,6 +217,7 @@ function detalhes(l) {
     calcado: /^sandalia\b/.test(t) ? todos(/\b(\d{2}) \d{2}\b/g, t) : [],
     genero: todos(/\b(masculin|men\b|feminin|women\b)/g, t).map((x) => (/^m/.test(x) ? 'm' : 'f')),
     vinho: /^(?:vinho|espumante|frisante)\b/.test(t) ? todos(/\b(tinto|branco|rose)\b/g, t) : [],
+    docura: /^(?:vinho|espumante|frisante)\b/.test(t) ? todos(/\b(suave|seco|demi|brut|moscatel)\b/g, t) : [],
   });
 }
 
