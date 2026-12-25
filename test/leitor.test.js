@@ -74,3 +74,15 @@ const CAFE = '7891000100103', BALA = '78912359', IMPORTADO = '036000291452';
 
 // ---------- o dígito verificador e o cinza ----------
 
+test('digitoCerto confere o último dígito nos quatro tamanhos', () => {
+  for (const c of [CAFE, BALA, IMPORTADO, '17891000100100']) assert.equal(digitoCerto(c), true, c);
+  for (const c of ['7891000100104', '7891000100130', '789100010010', '', '789100010010a', '17891000100101']) assert.equal(digitoCerto(c), false, c);
+});
+
+test('paraCinza: azul em cima de vermelho, que quase some na luminância, fica bem separado', () => {
+  const [vermelho, azul] = paraCinza(Uint8ClampedArray.of(220, 30, 30, 255, 20, 40, 150, 255), 2, 1);
+  assert.ok(vermelho - azul > 120, `${vermelho} e ${azul}`);
+});
+
+// ---------- o que tem de ler ----------
+
