@@ -145,7 +145,7 @@ function pedacos(t) {
 function lerTermo(termo, tipo) {
   if (tipo !== 'farmacia') { const t = separarFator(normalizar(termo)); return { t, toks: pedacos(t) }; }
   const { nome, doses } = separarDose(termo);
-  let t = normalizar(nome), numero = null;
+  let t = separarFator(normalizar(nome)), numero = null;
   if (!t) return { t: normalizar(termo), toks: pedacos(termo) };
   const solto = /^(.*[a-z].*) (\d+(?:[.,]\d+)?)$/.exec(t);
   if (solto) [, t, numero] = solto;
