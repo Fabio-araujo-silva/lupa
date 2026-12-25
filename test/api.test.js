@@ -151,6 +151,7 @@ test('a loja da frase e a do filtro: vale a última coisa que a pessoa fez', asy
   };
   for (const q of ['proteína mais barata no tenda', 'arroz mais barato no tenda']) {
     assert.deepEqual(await lojas(q, '&mercado=savegnago&nova=1'), ['tenda', 'tenda'], 'frase nova: a loja escrita vale mais que o filtro que já estava lá');
+    assert.deepEqual(await lojas(q, '&mercado=savegnago'), ['savegnago', 'savegnago'], 'clicou em outra loja depois');
   }
 });
 
