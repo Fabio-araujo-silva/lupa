@@ -3,6 +3,7 @@
 // Forma: linha em degraus (preço vale até mudar), uma por loja, na cor fixa da loja.
 // Um único eixo de preço. Buracos na coleta aparecem como buracos: até 15 dias sem dado a linha
 // segue pontilhada (o motor de veredito também assume que o preço se manteve); mais que isso, quebra.
+// Com mais de três anos à vista os dias não cabem: cada mês vira um degrau, com o preço médio dele.
 // A camada de leitura (mira, pontos e dica) é feita de elementos soltos movidos por transform,
 // então passar o mouse não redesenha o gráfico.
 
