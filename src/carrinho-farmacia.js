@@ -270,6 +270,7 @@ function doPedido(indice, item, veto) {
   // "timolol gotas" é o colírio, e "epitezan pomada" é a oftálmica, se não houver outra
   const vizinhas = /\bgotas?\b/.test(n) ? ['colirio', 'nasal'] : /\bpomada\b/.test(n) ? ['pomada oftalmica'] : [];
   if (lido.forma) so((l) => { const f = formaDe(remedioDe(l)); return f && (f === formaDe(lido) || vizinhas.includes(f)); });
+  const nesteJeito = so((l) => !outroJeito({ jeito: comum.jeito }, l)); // só há a pomada? Vai ela, e a tela pede para conferir
   // quem deu a dose quer a que tem só ela: "tylenol 500mg" não é o de 500 mg com cafeína
   if (pedidas.length) so((l) => pedidas.some((d) => iguais(d, dosesDe(indice, l))) && (!marca || contemPrefixo(l.n, marca.split(' ')[0])));
   const pelaSubstancia = !!substancia && so((l) => de(l) === substancia);
@@ -331,11 +332,11 @@ function doPedido(indice, item, veto) {
   const vitamina = setor(linhas[0]) === 'vitaminas';
   const junto = associado || (pedidas.length === 1 && doses?.length > pedidas[0].length);
   return {
-    ...comum, ...(sal && { variantes: { ...variantes, sal: sal.split('+') } }), achou: true, pedidas: pedidas.length > 0, estrito: true, doses: doses ?? [], incerta: !doses, rotulo: rotulos.includes(dito) ? dito : eleger(linhas, rotuloDe) ?? '', forma, prolongada, infantil: separou ? infantil : null,
+    ...comum, ...(sal && { variantes: { ...variantes, sal: sal.split('+') } }), ...(!nesteJeito && { jeito: [] }), achou: true, pedidas: pedidas.length > 0, estrito: true, doses: doses ?? [], incerta: !doses, rotulo: rotulos.includes(dito) ? dito : eleger(linhas, rotuloDe) ?? '', forma, prolongada, infantil: separou ? infantil : null,
     substancia: eleger(linhas, de), comercial: eleger(linhas, marcaDe), tamanho: pedido || (v ? { v: Number(v), u } : null),
     vitamina, composicao: comum.composicao.length ? comum.composicao : vitamina ? composicao(linhas[0].nome) : [],
     confira: vago ? 'remedio' : junto ? 'associado' : !pedidas.length && (existem.size > 1 || (!doses && !pelaMarca) || negadas(item).length) ? 'dose'
-      : sal ? 'sal' : variasFormas && !vitamina ? 'forma' : duasLiberacoes ? 'liberacao' : null,
+      : sal ? 'sal' : !nesteJeito || (variasFormas && !vitamina) ? 'forma' : duasLiberacoes ? 'liberacao' : null,
   };
 }
 
