@@ -239,7 +239,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const praca = await pracaAtual(db);
     const consulta = String(q || '').trim().slice(0, 120);
     if (normalizar(consulta).length < 2) return { consulta, modo: 'simples', entendi: '', grupos: [], total: 0 };
-    let ind = await pegarIndice(tipo);
+    let ind = await catalogo.indice(tipo);
     const responder = async (r) => {
       const [estadoIA, usados] = await Promise.all([ia.estado(), usoIA(usuario)]);
       return {
