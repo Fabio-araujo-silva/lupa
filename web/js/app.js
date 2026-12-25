@@ -416,6 +416,7 @@ async function carregarBusca(serie) {
     gravarEndereco();
     sincronizarControles();
   }
+  if (nova) mostrarLoja();
   pintarOrdem();
   if (r.ia) {
     st.dados.ia = r.ia;
