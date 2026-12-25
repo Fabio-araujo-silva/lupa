@@ -139,6 +139,19 @@ test('duas buscas ao vivo ao mesmo tempo: nenhuma perde o que a outra trouxe', a
   const ind = await catalogo.indice('mercado');
   assert.deepEqual([achar(ind, 'canjica'), achar(ind, 'grao de bico')], [['canjica yoki 500g'], ['grao de bico yoki 500g']]);
 });
+
+test('quem avisa as outras instâncias também relê a loja: a dela podia ser a de antes da coleta', async () => {
+  const { id } = fontes.tenda, catalogo = criarCatalogo(db);
+  await catalogo.indice('mercado');
+  await db.prepare("UPDATE meta SET valor = ? WHERE chave = 'catalogo:' || ?::int").run(String(Date.now() - 2 * HORA), id);
+  await catalogo.indice('mercado');
+  await coletor.gravarLote(fontes.tenda, [item(2, 'Feijão Preto Camil 1kg', 4.99, { marca: 'Camil' }), item(12, 'Quinoa Yoki 200g', 15.9)], dia);
+  const [ind, pedidas] = await lendo(() => catalogo.juntar('mercado', [[id, ['12']]]));
+  assert.deepEqual(pedidas, ['tenda', 'tenda (só alguns)']);
+  assert.equal(linhaDe(ind, 'feijao preto camil 1kg').preco, 4.99);
+  await gravar('tenda', [item(2, 'Feijão Preto Camil 1kg', 8.49, { marca: 'Camil' })]);
+});
+
 test('na farmácia só conta como oferta a que o histórico confirmou', async () => {
   await gravar('rosario', [item(1, 'Dipirona 500mg 10 Comprimidos', 5, { precoDe: 20, anunciada: true, categoria: 'Medicamentos > Dor' })]);
   await gravar('tenda', [item(5, 'Café Pilão 500g', 15, { precoDe: 20, anunciada: true })]);
