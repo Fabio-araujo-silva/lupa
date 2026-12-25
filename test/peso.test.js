@@ -99,6 +99,17 @@ test('peça que muda de peso com o quilo no mesmo preço não é oferta nem emba
   assert.deepEqual(pesos, [{ desde: '2026-11-01', kg: 2 }, { desde: '2026-11-29', kg: 1.5 }], 'os dois pesos ficam anotados');
 });
 
+// ---------- a história longa ----------
+
+test('produto de unidade que a loja passa a cadastrar por quilo continua com a história da unidade', async () => {
+  const nome = 'Pão de Queijo Forno de Minas 400g', unidade = (preco) => ({ ...porPeso(10, nome, preco, 1), peso: null });
+  for (const [dia, preco] of [['2027-01-10', 18.9], ['2027-12-10', 19.9], ['2028-11-29', 22.9]]) await coletor.gravarLote(fonte, [unidade(preco)], dia);
+  await guardarAntigos(db, fonte.id, '2028-11-29');
+  await coletor.gravarLote(fonte, [porPeso(10, nome, 57.25, 0.4)], '2028-11-30');
+  assert.deepEqual(await historia(10), [['2027-01-10', 18.9], ['2027-12-10', 19.9], ['2028-11-29', 22.9]]);
+  assert.equal((await veredito(10)).codigo, 'normal');
+});
+
 test('o tamanho é o que a loja cobra, mesmo quando o nome diz outra coisa', async () => {
   await coletor.gravarLote(fonte, [porPeso(3, 'Coxão Mole Bovino Bandeja 1kg', 50, 0.5)], '2026-12-01');
   const tamanho = () => idDe(3).then((id) => db.prepare('SELECT gram_total AS total, gram_un AS un FROM itens WHERE id = ?').get(id));
