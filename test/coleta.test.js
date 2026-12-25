@@ -8,7 +8,19 @@ import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
 import { criarColeta, ordenarTarefas } from '../src/coleta.js';
 import { criarRotina } from '../src/rotina.js';
 import { MERCADOS } from '../src/mercados/index.js';
-import { hojeSP, somaDias } from '../src/tempo.js';
+import { hojeSP, horaSP, somaDias } from '../src/tempo.js';
+
+// Aqui é meio-dia, seja a hora que for: antes das 6h a coleta não vale o dia. O relógio anda normalmente.
+const Relogio = Date;
+let adianta;
+/** Que horas são daqui em diante; o dia não muda. */
+const asHoras = (h) => { adianta = (h - horaSP(new Relogio())) * 3_600_000; };
+asHoras(12);
+globalThis.Date = class extends Relogio {
+  constructor(...args) { super(...(args.length ? args : [Relogio.now() + adianta])); }
+
+  static now() { return Relogio.now() + adianta; }
+};
 
 let db, fonte, original;
 const lidas = []; // [tarefa, página] na ordem em que o "site" foi lido
