@@ -28,6 +28,7 @@ test('a proteína mais barata da cidade, dita de muitos jeitos', () => {
 test('o que a pessoa conta sobre si não é comida: compra, dieta, treino, hora do dia', () => {
   confere({
     'comprar proteína barata': 'proteina:', 'dieta com mais proteína': 'proteina:', 'o que comer com mais proteína': 'proteina:', '10 alimentos com mais proteína': 'proteina:',
+    'proteína mais barata do dia': 'proteina:', 'proteína para ganhar massa muscular': 'proteina:', 'proteína barata para hipertrofia': 'proteina:', 'proteína barata pra emagrecer': 'proteina:',
   });
 });
 
