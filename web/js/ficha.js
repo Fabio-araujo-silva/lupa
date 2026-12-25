@@ -47,7 +47,7 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, noCarrinho
     const de = p.precoDe && p.precoDe > p.preco + 0.004 ? h('s', { class: 'de num' }, brl(p.precoDe)) : null;
     const extras = [];
     if (completo) {
-      if (aoAdicionar) {
+      if (aoAdicionar && p.disponivel) {
         const botao = h('button', { class: 'botao', type: 'button' });
         const mais = h('button', { class: 'botao claro', type: 'button', title: 'Mais um' });
         const pintar = (n) => {
