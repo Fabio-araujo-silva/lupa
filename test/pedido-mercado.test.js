@@ -33,6 +33,8 @@ function montar(ind, texto, opcoes = {}) {
 }
 /** O que o carrinho escolhe para cada item. */
 const pedir = (ind, texto, opcoes) => montar(ind, texto, opcoes).map((l) => nomes.get(l.escolha?.item) ?? null);
+/** O que ele oferece no lugar do primeiro item, na ordem. */
+const trocas = (ind, texto, opcoes) => montar(ind, texto, opcoes)[0].alternativas.map((a) => nomes.get(a.item));
 
 test('a quantidade: na frente, no fim, por extenso, com a vasilha ou copiada das notas', () => {
   confere({
