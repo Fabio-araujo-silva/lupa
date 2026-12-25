@@ -112,6 +112,8 @@ const pelaFrase = (frase, i = ind) => pesquisar(i, lerCriterio(frase, i.tipo));
 test('palavra que não é comida nem marca não esvazia a lista, e a resposta diz qual foi', () => {
   const viagem = pelaFrase('proteína barata pra levar na viagem');
   assert.deepEqual([viagem.sobra, viagem.grupos[0].titulo], [['levar', 'viagem'], 'Proteína mais barata da cidade']);
+  const unicornio = pelaFrase('proteina de unicornio mais barata');
+  assert.deepEqual([unicornio.sobra, nomes(unicornio.grupos[0])[0]], [['unicornio'], 'Feijão Preto Vasconcelos 1kg']);
 });
 
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
