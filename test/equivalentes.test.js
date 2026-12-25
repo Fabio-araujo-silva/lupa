@@ -93,5 +93,6 @@ test('o que ele anuncia não ter continua valendo', () => {
   naoServe('Refrigerante Guaraná Antarctica 2L', 'Refrigerante Guaraná Zero 2L');
   serve('Refrigerante Guaraná Sem Açúcar 2L', 'Refrigerante Guaraná Zero 2L');
   naoServe('Leite Zero Lactose Piracanjuba 1L', 'Leite Integral Piracanjuba 1L', { c: 'laticinios' });
+  naoServe('Água Mineral Bonafont 500ml', 'Água Mineral com Gás Crystal 500ml', { c: 'bebidas' });
 });
 
