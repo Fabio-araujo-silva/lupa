@@ -34,7 +34,7 @@ import {
   garantirPracaPadrao, pracaAtual, fontesAtivas, descreverFonte, cidades, lojasDaCidade, trocarLoja, escolherCidade, atualizarLojas,
 } from './pracas.js';
 
-const MAX_PEDIDO = 1500; // letras de um pedido (25 itens de 60)
+const MAX_PEDIDO = 4000; // letras de um pedido (100 itens de 40)
 
 export const erro = (status, mensagem) => Object.assign(new Error(mensagem), { status });
 
