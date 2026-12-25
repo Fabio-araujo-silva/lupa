@@ -95,6 +95,10 @@ test('o número da referência, do aro e da vela não é quantos vêm', () => {
   }
 });
 
+test('saco, copo e pote se comparam por unidade: o volume é quanto cabe neles', () => {
+  assert.deepEqual(g('Saco para Lixo Embalixo Super econômico 50L 50un'), [50, 'un']);
+});
+
 test('"Ovo Caipira c/10" são dez ovos', () => {
   assert.deepEqual(precoUnitario(12.9, extrairGramatura('Ovo Caipira Coag c/10')), { valor: 1.29, un: 'un' });
   assert.deepEqual(precoUnitario(15, extrairGramatura('Ovo Branco Mantiqueira Com 30 Médio PVC')), { valor: 0.5, un: 'un' });
