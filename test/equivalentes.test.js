@@ -104,5 +104,6 @@ test('restrição de saúde só vale numa direção', () => {
   naoServe('Chocolate Linea 30g Zero Lactose', 'Chocolate Garoto Baton 30g');
   naoServe('Leite Fermentado Zero Lactose Comevap 900g', 'Leite Fermentado líquido Activia 800g zero morango', { c: 'laticinios' }); // zero de quê?
   serve('Leite Fermentado Zero Lactose Comevap 900g', 'Leite Fermentado Itambé Nolac Baunilha 450g Sem Lactose', { c: 'laticinios' });
+  naoServe('Enxaguante Bucal Listerine Sem Álcool 500ml', 'Enxaguante Bucal Listerine Cool Mint 500ml', { c: 'higiene', marca: 'Listerine' });
 });
 
