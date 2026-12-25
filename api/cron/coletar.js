@@ -3,7 +3,7 @@
 // Responde na hora (202) e trabalha em segundo plano até perto do limite da função.
 
 import { waitUntil } from '@vercel/functions';
-import { abrirBanco } from '../../src/banco.js';
+import { abrirBanco, gravarMeta } from '../../src/banco.js';
 import { config } from '../../src/config.js';
 import { criarColeta } from '../../src/coleta.js';
 import { manterBanco } from '../../src/manutencao.js';
