@@ -132,6 +132,14 @@ function conferirTamanho(indice, item) {
   return (l) => l !== fixa && ((Boolean(alvo) && outroTamanho(l, alvo)) || Boolean(fixa && outraConta(fixa, l)));
 }
 
+/** A palavra que diz o que o produto é: "refrigerante guaraná" abre com guaraná, e "queijo mussarela", com mussarela. */
+const abertura = (t) => palavrasDaComida(semTipo(normalizar(t)))[0]?.replace(/^muss?arela$/, 'mucarela');
+/** (linha) => o nome dela abre com o que foi pedido? */
+function abreCom(item) {
+  const pedidas = new Set((item.termos || []).map(abertura).filter(Boolean));
+  return (l) => pedidas.has(abertura(l.n));
+}
+
 const r2 = (v) => Math.round(v * 100) / 100;
 const qtdDe = (item) => Math.max(1, Math.min(99, Math.round(Number(item.quantidade) || 1)));
 
