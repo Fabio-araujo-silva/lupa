@@ -101,3 +101,10 @@ test('índice estragado ou apagado: a cópia boa fica como está, e o erro diz o
   fs.rmSync(indice);
   await assert.rejects(exportar(db, pasta('e'), { hoje: '2027-02-03' }), /índice da cópia/);
 });
+
+test('a primeira cópia caiu no meio: a seguinte termina o serviço', async () => {
+  await exportar(db, pasta('f'), { hoje: '2027-02-01' });
+  for (const nome of ['resumo.json', 'LEIA-ME.txt', 'produtos.csv.gz']) fs.rmSync(path.join(pasta('f'), nome));
+  await exportar(db, pasta('f'), { hoje: '2027-02-02' });
+  assert.deepEqual(ler('f', 'produtos.csv.gz'), ler('d', 'produtos.csv.gz'));
+});
