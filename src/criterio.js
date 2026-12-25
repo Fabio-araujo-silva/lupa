@@ -168,7 +168,8 @@ function lerPedaco(t, aparar) {
   const resto = aparar(sobra);
   if (achadas.length && !resto) return achadas;
   const palavras = palavrasDaComida(t);
-  return palavras.length ? [{ palavras, texto: t }] : [];
+  if (!palavras.length) return [];
+  return [achadas.length ? { palavras, texto: t, prateleira: achadas, resto } : { palavras, texto: t }];
 }
 
 /** "sem carne nem ovo" tira comidas; "sem lactose" tira o leite que não diz ser sem; "sem glúten" é o que o rótulo anuncia. */
