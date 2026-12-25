@@ -92,7 +92,7 @@ test('guardar o que é antigo não muda o que se lê, e ocupa uma linha por ano'
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos_antigos WHERE fonte_id = ?').get(f)).n, 24);
 });
 
-test('o que não cabe ou não se lê igual depois fica onde está', async () => {
+test('o que não se lê igual depois fica onde está, e não segura os outros', async () => {
   const f = fontes.americanas.id;
   const inserir = (id, desde, ate, preco) => db.prepare('INSERT INTO precos (fonte_id, item_id, desde, ate, preco) VALUES (?, ?, ?, ?, ?)').run(f, id, desde, ate, preco);
   await inserir(9100, '2026-01-01', '2026-01-10', 250_000);
