@@ -662,10 +662,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       porMercado[p.mercado] = (porMercado[p.mercado] || 0) + v;
     }
     // quanto sairia o mesmo pedido no mercado mais caro que tem tudo, no tamanho pedido (a economia de usar a Lupa)
-    const cheios = (s.resp?.porMercado || []).filter((m) => m.faltam === 0 && !m.outroTamanho && m.total > 0);
-    const pior = cheios.length ? Math.max(...cheios.map((m) => m.total)) : 0;
-    // só vale para o pedido como o servidor montou: mexeu em quantidade ou trocou item, a comparação não serve mais
-    const economia = !s.alterado && pior > total + 0.5 ? pior - total : 0;
+    const pior = Math.max(0, ...emCada().filter((m) => !m.faltam && !m.outroTamanho).map((m) => m.total));
+    const economia = pior > total + 0.5 ? pior - total : 0;
     return { total: Math.round(total * 100) / 100, porMercado, economia: Math.round(economia * 100) / 100 };
   }
 
