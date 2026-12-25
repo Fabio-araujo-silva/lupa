@@ -40,6 +40,7 @@ export const ABSURDO = 0.4;
 const ABSURDEZ = `GREATEST(CASE WHEN v.grupo = 'real' THEN v.desc_real END,
   CASE WHEN v.cidade = 1 AND v.outro_preco > 0 THEN 1 - v.preco / v.outro_preco END)`;
 
+const FARMACIAS = doTipo('farmacia').map((m) => `'${m}'`).join(', ');
 const ORDENS = {
   melhores: `${NOTA} DESC, v.preco ASC`,
   desconto: `COALESCE(CASE WHEN v.grupo IN ('real','parcial') THEN v.desc_real END, v.desc_anunciado, 0) DESC, v.ordem DESC`,
