@@ -161,6 +161,7 @@ test('em pó, magra e com pouco carboidrato', async () => {
   const de = (frase) => pelaFrase(frase, i).grupos.flatMap(nomes).join(' | ');
   assert.doesNotMatch(de('proteína com menos gordura'), /Mussarela|Coxa/);
   assert.match(de('proteína com menos gordura'), /Filé de Peito/);
+  assert.doesNotMatch(de('proteína low carb'), /Feijão|Lentilha|Arroz/);
 });
 
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
