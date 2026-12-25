@@ -758,7 +758,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       return h('div', { class: `ag-barra-m${m === menorCheio ? ' melhor' : ''}`, 'data-mercado': m.mercado },
         h('span', { class: 'nome' }, h('i', { class: 'ponto', 'data-mercado': m.mercado }), nomeMercado(m.mercado)),
         h('span', { class: 'ag-trilho' }, barra),
-        h('span', { class: 'v' }, brl(m.total), m.faltam ? h('small', null, `faltam ${m.faltam}`) : null));
+        h('span', { class: 'v' }, brl(m.total), m.faltam ? h('small', { class: 'falta' }, m.faltam === 1 ? 'falta 1' : `faltam ${m.faltam}`) : null,
+          m.outroTamanho ? h('small', null, `${m.outroTamanho} em outro tamanho`) : null));
     })) : null;
 
     // itens agrupados por mercado
