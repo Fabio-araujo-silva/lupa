@@ -120,3 +120,13 @@ function tiposDe(l, abre) {
 }
 // a peça tem o nome do aparelho inteiro dentro do dela
 const PECA = /^(?:resistencia|refil|capa|suporte|tampa|porta|adaptador|cabo|carregador|bico|peca)\b/;
+/** As palavras sem as quais o outro não é o mesmo tipo: "papel higienico", "wafer" (de "Biscoito Wafer"), "shampoo". */
+function tipoPedido(l, ws = palavrasDe(l)) {
+  // na Água de Coco da marca Kero Coco, um dos dois "coco" é o tipo
+  const nome = nomeDe(l).split(' '), daMarca = (l.m || '').split(' '), vezes = (xs, w) => xs.filter((x) => x === w).length;
+  const marca = new Set(daMarca.filter((w) => vezes(nome, w) <= vezes(daMarca, w))), kit = ws[0] === 'kit';
+  ws = VAGA.test(ws[0]) ? ws.filter((w, k) => !k || !marca.has(w)).slice(0, 2) : ws.slice(0, 2).filter((w, k) => !k || !marca.has(w));
+  if (SOZINHA.test(ws[0])) return ws.slice(0, 1);
+  const certas = ws.filter((w) => !FAMILIA.test(singular(w)));
+  return certas.length ? certas : ws;
+}
