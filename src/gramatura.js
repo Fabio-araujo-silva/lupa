@@ -106,7 +106,7 @@ export function extrairGramatura(nome) {
 
   // "6 x 350ml", "2x500g": o número depois do x tem de ser a medida.
   // ("Shampoo 2x1 650ml" é um 2 em 1, não duas embalagens.)
-  const x = texto.match(/(?<![\d.])(\d{1,4})\s*x\s*\d+(?:\.\d+)?\s*(?:kg|kgs|g|gr|grs|mg|ml|l|lt|lts|litros?|gramas?|un|und|unid|unidades?)\b/);
+  const x = texto.match(/(?<![\d.])(\d{1,4})\s*x\s*(\d+(?:\.\d+)?)\s*(?:kg|kgs|g|gr|grs|mg|ml|l|lt|lts|litros?|gramas?|un|und|unid|unidades?)\b/);
   if (x && qtd === 1) {
     const n = parseInt(x[1], 10);
     if (n >= 2 && n <= 1000) qtd = n; // a caixa de sachês do restaurante: "Ketchup 168x7g"
