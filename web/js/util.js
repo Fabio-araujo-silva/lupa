@@ -140,6 +140,14 @@ export const guarda = {
 /** Quanto o que acabou de abrir espera para aceitar cliques: o segundo de um clique duplo não é para ele. */
 export const SEGURA = 380;
 
+/** Clicar fora da caixa fecha o diálogo; arrastar a seleção de um texto até lá, ou abri-lo com um clique duplo, não. */
+export function fecharFora(dlg) {
+  let apertou = false, abriu = 0;
+  new MutationObserver(() => { abriu = performance.now(); }).observe(dlg, { attributeFilter: ['open'] });
+  dlg.addEventListener('pointerdown', (ev) => { apertou = ev.target === dlg && performance.now() - abriu > SEGURA; });
+  dlg.addEventListener('click', (ev) => { if (apertou && ev.target === dlg) dlg.close(); });
+}
+
 /** O que a busca entendeu, como frase. */
 export const entendido = (r) => maiuscula((r.entendi || '').replace(/^Busca simples:\s*/i, ''));
 
