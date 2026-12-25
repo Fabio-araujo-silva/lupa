@@ -46,8 +46,8 @@ const comONome = (it, a) => (it.fixo && a?.fonte === it.fixo.fonte && a.item ===
  * @param anteriores a compra que está sendo repetida: a referência passa a ser o que a pessoa levou
  */
 export function preparar(indice, itens, anteriores = [], veto = null) {
-  if (indice.tipo !== 'farmacia') return itens;
   const antes = new Map(anteriores.map((a) => [a.id, a]));
+  if (indice.tipo !== 'farmacia') return itens.map((it) => comONome(it, antes.get(it.id)));
   return itens.map((it) => ({ ...it, ref: referencia(indice, { ...it, antes: antes.get(it.id) }, vetoDe(veto, it)) }));
 }
 
