@@ -123,5 +123,6 @@ test('o detalhe que faz dele outra compra', () => {
   naoServe('Café Caboclo a Vácuo 250g', 'Café Solúvel Nescafé 200g');
   naoServe('Chocolate Granulado Mavalério 120g', 'Chocolate Nestlé ao Leite 90g');
   naoServe('Chá de Camomila Leão 10g', 'Chá Pronto Matte Leão Limão 1,5L', { marca: 'Leão' });
+  naoServe('Sandália Havaianas Top 37/38', 'Chinelo Havaianas Top 41/42', { c: 'casa', marca: 'Havaianas' });
 });
 
