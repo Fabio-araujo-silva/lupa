@@ -45,8 +45,9 @@ export function extrairGramatura(nome) {
   // em "Total 5 L'Oréal" não há 5 litros
   const texto = normalizar(nome).replace(/(\d),(\d)/g, '$1.$2').replace(/\bl[^a-z0-9]*oreal\b/g, 'loreal')
     .replace(/\b(\d) (\d{3}) ?kg\b/g, '$1.$2kg'); // "1 500kg": faltou a vírgula
-  // "leve 770g pague 620g": o que vai na embalagem é o "leve"
-  const leve = texto.match(/leve\s+(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\b/);
+  // "leve 770g pague 620g", "L 500 P 350ml": o que vai na embalagem é o "leve"
+  const leve = texto.match(/leve\s+(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\b/)
+    ?? texto.match(/\b(?:leve|lv|l) ?(\d+(?:\.\d+)?) ?(?:e )?(?:pague|pg|p) ?\d+(?:\.\d+)? ?(kg|g|ml|l)\b/);
 
   let qtd = 1;
   let m;
