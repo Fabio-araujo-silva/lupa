@@ -69,6 +69,7 @@
 .ag-etapa { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 24px 24px; display: flex; flex-direction: column; }
 .ag-etapa.centro { justify-content: center; }
 
+.ag-h:focus, .ag-total-caixa:focus { outline: none; } /* recebem o foco só para o leitor de tela dizer o que chegou */
 .ag-h { font-size: 26px; line-height: 1.15; font-weight: 780; letter-spacing: -0.025em; margin: 6px 0 6px; }
 .ag-sub { color: var(--tinta-2); margin: 0 0 16px; font-size: 15px; }
 .ag-nota { color: var(--tinta-3); font-size: 13px; margin: 8px 0 0; }
