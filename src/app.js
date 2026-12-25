@@ -298,7 +298,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
 
     // grupo vazio depois do juiz: pergunta direto aos sites, com a grafia que a IA corrigiu, e guarda o que
     // voltar (uma vez por dia para cada busca; no máximo 15 s de espera)
-    let aoVivo = false;
+    let aoVivo = false; // trouxe o que a busca ainda não conhecia
     const vazios = grupos.filter((g) => !g.itens.length);
     const chaveVivo = `${hojeSP()}|${tipo}|${normalizar(consulta)}|${mercado || ''}`;
     if (vazios.length && ordenar !== 'desconto' && !config.demo && !tentouAoVivo.has(chaveVivo)) {
