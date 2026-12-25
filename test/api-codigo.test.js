@@ -78,3 +78,14 @@ test('o que não é código de barras é recusado, e a etiqueta da balança é e
   assert.deepEqual([r.status, r.interno, r.produtos], [200, true, []]);
   assert.deepEqual(perguntas, []);
 });
+
+test('se nenhuma loja o conhece, pergunta a todas que sabem responder, guarda e não pergunta de novo', async () => {
+  respostas[`atacadao ${NOVO}`] = [produto(9, 'Farinha de Rosca Yoki 500g', 8.5, NOVO)];
+  const r = await pedir(`/api/codigo?ean=${NOVO}`);
+  assert.deepEqual(lojas(r), ['atacadao 8.5']);
+  assert.deepEqual(perguntas.splice(0).sort(), ['americanas', 'atacadao', 'drogariasp', 'savegnago'].map((m) => `${m} ${NOVO}`));
+  assert.deepEqual(lojas(await pedir(`/api/codigo?ean=${NOVO}`)), ['atacadao 8.5']);
+  const achou = await pedir('/api/busca?tipo=mercado&q=farinha%20de%20rosca');
+  assert.deepEqual(achou.grupos.flatMap((g) => g.itens.map((c) => c.nome)), ['Farinha de Rosca Yoki 500g'], 'e a busca já o conhece');
+  assert.deepEqual(perguntas, []);
+});
