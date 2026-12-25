@@ -170,6 +170,7 @@ test('gotas ou xarope, e a fase e a linha da fórmula infantil, separam dois nom
   assert.ok(!batem('Nestogeno 2 800g', 'Nestogeno 1 800g'));
   assert.ok(!batem('NAN Supreme Pro 2 800g', 'NAN Comfor 2 800g'));
   assert.ok(!batem('Aptamil Premium 1 800g', 'Aptanutri Premium 3 800g'));
+  assert.deepEqual(formula('Leite em Pó Ninho Integral 380g'), ['', ''], 'leite comum não tem fase');
 });
 
 test('kit de caixas: conta os comprimidos de todas', () => {
