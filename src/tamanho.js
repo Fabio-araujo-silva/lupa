@@ -44,3 +44,8 @@ const QUANTAS = [
   /(?<![\d.,])(\d{1,3}) ?(?:unidades?|unids?|unds?|un|capsulas|barras)\b/,
   /\b(?:com|c|leve|kit) 0?(\d{1,2})\b(?! ?(?:%|(?:g|gr|kg|ml|l|x|em|graos|cereais|camadas|laminas|folhas|fibras|vitaminas)\b))/,
 ];
+function quantasVem(l) {
+  if (capacidade(l.n)) return { n: l.un === 'un' && l.unit > 0 ? Math.round(l.preco / l.unit) : 1, exata: true };
+  const { qtd } = extrairGramatura(l.n);
+  return qtd > 1 ? { n: qtd, somada: true } : { n: Number(QUANTAS.map((re) => re.exec(l.n)?.[1]).find(Boolean) ?? 1) };
+}
