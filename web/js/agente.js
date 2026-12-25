@@ -590,6 +590,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
   // ---------- 4. o caixa (o servidor monta) ----------
 
+  /** @returns {Promise<boolean|undefined>} o carrinho chegou? undefined: a pessoa saiu antes, e nada na tela é dele */
   async function montar({ modo, mercado = null } = s.destino ?? s, cenaCurta = false) {
     const minha = ++serie;
     const refazendo = etapaNaTela()?.dataset.etapa === 'carrinho'; // o mesmo carrinho: não vira mais uma página no voltar
