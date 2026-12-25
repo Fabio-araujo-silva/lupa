@@ -1,0 +1,58 @@
+// O código de barras lido na loja: em que lojas o produto está, o que se pergunta na hora e a comparação com todas.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.DATABASE_URL = ':memory:';
+process.env.LUPA_IA = 'off';
+const { criarApp } = await import('../src/app.js');
+const { MERCADOS } = await import('../src/mercados/index.js');
+const { fontesAtivas } = await import('../src/pracas.js');
+const { hojeSP } = await import('../src/tempo.js');
+
+const LEITE = '7891000100103', AMERICANO = '070330728509', EXTRATO = '7896036000809', NOVO = '7896002301060', SUMIDO = '7894900011517', SELENE = '7891317020033', IRMA = '7891317020026';
+const REMEDIO = { categoria: 'Medicamentos > Anticoncepcional' };
+const produto = (id, nome, preco, ean, extra = {}) => ({ idExterno: String(id), nome, categoria: 'Mercearia > Básicos', preco, ean, link: 'l', ...extra });
+
+// cada loja responde pelo código de barras o que o teste mandar, e nenhuma usa a rede
+const originais = new Map(Object.entries(MERCADOS).map(([m, x]) => [m, x.modulo]));
+const perguntas = [], respostas = {}, paginas = {}, abertas = [];
+let app, fontes, fim;
+const pedir = async (caminho) => {
+  const [status, r] = await app.api({ method: 'GET', headers: {} }, new URL(caminho, 'http://x'));
+  await fim;
+  return { status, ...r };
+};
+const lojas = (r) => r.produtos.map((c) => `${c.mercado} ${c.preco}`);
+
+before(async () => {
+  for (const [m, modulo] of originais) {
+    const { buscarPorCodigo, ...resto } = modulo;
+    MERCADOS[m].modulo = { ...resto, buscarAoVivo: async () => [] };
+    if (buscarPorCodigo) MERCADOS[m].modulo.buscarPorCodigo = async (f, codigo) => { perguntas.push(`${m} ${codigo}`); return respostas[`${m} ${codigo}`] ?? []; };
+  }
+  // o site da Nissei só mostra o código na página do produto
+  MERCADOS.nissei.modulo.codigoNaPagina = async ({ idExterno }) => { abertas.push(Number(idExterno)); return paginas[idExterno] ?? { codigo: null, falhou: false }; };
+  app = await criarApp({ publico: false, depois: (p) => { fim = p; } });
+  fontes = Object.fromEntries((await fontesAtivas(app.db, 'sao-carlos')).map((f) => [f.mercado, f]));
+  const gravar = (mercado, ...itens) => app.coleta.coletor.gravarLote(fontes[mercado], itens, hojeSP());
+  await gravar('savegnago', produto(1, 'Leite Condensado Moça 395g', 7.99, LEITE), produto(2, 'Isqueiro Bic Maxi', 6.5, '70330728509'), produto(3, 'Extrato de Tomate Elefante 275g', 5.49, EXTRATO));
+  await gravar('atacadao', produto(1, 'Leite Condensado Moça Lata 395g', 6.89, LEITE), produto(2, 'Isqueiro Bic Maxi Unidade', 5.2, '0070330728509'));
+  await gravar('tenda', produto(1, 'Extrato de Tomate Elefante 275g', 5.25, '17896036000806'), produto(2, 'Leite Condensado Moça 395g', 7.2, LEITE, { disponivel: false }));
+  await gravar('drogariasp', produto(1, 'Leite Condensado Moça 395g', 9.9, LEITE, { categoria: 'Conveniência' }),
+    produto(2, 'Selene Etinilestradiol 0,035mg + Acetato de Ciproterona 2mg 63 Comprimidos', 89.9, SELENE, REMEDIO));
+  await gravar('nissei', produto(1, 'Selene 63 Comprimidos Bayer', 79.9, null, REMEDIO), produto(2, 'Dipirona 500mg 10 Comprimidos EMS', 4.9, null, REMEDIO),
+    produto(3, 'Selene 63 Comprimidos', 69.9, null, REMEDIO), ...['Losartana 50mg 30', 'Ibuprofeno 600mg 20', 'Loratadina 10mg 12', 'Yaz 24', 'Diclin 21', 'Elani 63'].map((n, i) => produto(10 + i, `${n} Comprimidos`, 9 + i, null, REMEDIO)));
+});
+after(async () => {
+  for (const [m, modulo] of originais) MERCADOS[m].modulo = modulo;
+  await app.db.fechar();
+});
+
+test('o código lido mostra o produto em cada loja, mercado ou farmácia', async () => {
+  const r = await pedir(`/api/codigo?ean=${LEITE}`);
+  assert.deepEqual([r.status, r.codigo, r.interno], [200, LEITE, false]);
+  assert.deepEqual(lojas(r), ['savegnago 7.99', 'atacadao 6.89', 'tenda 7.2', 'drogariasp 9.9']);
+  assert.equal(r.produtos[2].disponivel, false, 'a loja sem estoque aparece, e diz isso');
+  assert.deepEqual(perguntas, [], 'quem já sabe não pergunta');
+});
