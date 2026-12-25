@@ -745,6 +745,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     refs.eco.hidden = !c.economia;
     refs.ecoTxt.textContent = `Economia de ${brl(c.economia)} contra ${diz('maisCaro')}`;
     for (const [m, el] of refs.subs) el.textContent = brl(c.porMercado[m] || 0);
+    pintarBarras(refs.barras);
   }
 
   function pintarBarras(barras, { animar = true } = {}) {
@@ -888,7 +889,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         h('button', { class: 'ag-secundario', type: 'button', onclick: novoPedido }, 'Novo pedido'),
         h('span', { class: 'espaco' }), copiar, zap),
     ], { empilhar, nome: 'carrinho' });
-    refs = { total, caixaTotal, eco, ecoTxt, subs, etapa };
+    refs = { total, caixaTotal, eco, ecoTxt, subs, barras, etapa };
     repintar = () => etapaCarrinho({ empilhar: false, animar: false });
     ecoTxt.textContent = `Economia de ${brl(c.economia)} contra ${diz('maisCaro')}`;
     if (animar) {
