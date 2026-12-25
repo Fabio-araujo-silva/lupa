@@ -210,6 +210,28 @@ test('outra tentativa no mesmo dia só pede o que faltou', async () => {
   }
 });
 
+/**
+ * Uma loja de mentira pelo tempo de `fn`, que recebe:
+ *   coletar(o)  uma chamada da coleta só para ela; devolve o resultado da loja
+ *   voltar(n)   faz de conta que tudo o que ela já coletou foi há n dias
+ */
+async function comLoja(mercado, modulo, fn) {
+  const original = MERCADOS[mercado].modulo;
+  MERCADOS[mercado].modulo = { info: original.info, ...modulo };
+  const { id } = await db.prepare('SELECT id FROM fontes WHERE mercado = ?').get(mercado);
+  const coletar = async (o) => (await criarColeta(db).trabalhar({ prazo: Date.now() + 120_000, so: [mercado], ...o })).lojas[mercado];
+  const voltar = async (n) => {
+    const dia = somaDias(hojeSP(), -n);
+    for (const t of ['tarefas', 'coletas']) await db.prepare(`UPDATE ${t} SET dia = ? WHERE fonte_id = ?`).run(dia, id);
+    await db.prepare('UPDATE precos SET desde = ?, ate = ? WHERE fonte_id = ?').run(dia, dia, id);
+    await db.prepare('UPDATE fontes SET ultima_coleta = ? WHERE id = ?').run(dia, id);
+  };
+  try { await fn({ id, coletar, voltar }); } finally {
+    MERCADOS[mercado].modulo = original;
+    asHoras(12);
+  }
+}
+
 test('a seção há mais tempo sem leitura vem primeiro; os preços abrem o dia e as conferências fecham', () => {
   const t = (chave, tipo = 'lista', dados = {}) => ({ chave, tipo, dados });
   const lista = [t('a'), t('codigos', 'codigos'), t('b'), t('c'), t('d'), t('e'), t('precos', 'precos')];
