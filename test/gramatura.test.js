@@ -98,6 +98,7 @@ test('o número da referência, do aro e da vela não é quantos vêm', () => {
 test('saco, copo e pote se comparam por unidade: o volume é quanto cabe neles', () => {
   assert.deepEqual(g('Saco para Lixo Embalixo Super econômico 50L 50un'), [50, 'un']);
   assert.deepEqual(g('Saco Lixo Preto 100L com 30'), [30, 'un']);
+  assert.deepEqual(g('Copo Descartável Kerocopo Transparente ABNT 200ml 100 un'), [100, 'un']);
 });
 
 test('"Ovo Caipira c/10" são dez ovos', () => {
