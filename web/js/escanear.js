@@ -18,3 +18,9 @@ const SEM_CAMERA = {
   sem: 'Não encontrei uma câmera aqui. Digite os números ou mande uma foto do código.',
 };
 
+/** Só os números do que foi digitado ou lido, se formam um código de barras. */
+export function codigoDe(texto) {
+  const n = String(texto ?? '').replace(/[\s.-]/g, '');
+  return /^\d{8}$|^\d{12,14}$/.test(n) && digitoCerto(n) ? n : null;
+}
+
