@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { criarIndice } from '../src/busca.js';
 import { lerCriterio } from '../src/criterio.js';
 import { extrairGramatura, precoUnitario } from '../src/gramatura.js';
-import { comidasDaIA, nutriDoCartao, rankear } from '../src/ranking.js';
+import { comidasDaIA, nutriDoCartao, pesquisar, rankear } from '../src/ranking.js';
 import { normalizar } from '../src/texto.js';
 
 const FONTE = { savegnago: 1, atacadao: 2, tenda: 3, americanas: 4, drogariasp: 5 };
@@ -104,6 +104,14 @@ test('digitado errado, a palavra é corrigida pela do catálogo', () => {
   const [g] = pedir('proteina do feijaum mais barata');
   assert.ok(nomes(g).includes('Feijão Preto Vasconcelos 1kg'));
   assert.equal(g.titulo, 'Proteína mais barata: feijão');
+});
+
+/** O caminho da tela: a frase como a pessoa escreveu. */
+const pelaFrase = (frase, i = ind) => pesquisar(i, lerCriterio(frase, i.tipo));
+
+test('palavra que não é comida nem marca não esvazia a lista, e a resposta diz qual foi', () => {
+  const viagem = pelaFrase('proteína barata pra levar na viagem');
+  assert.deepEqual([viagem.sobra, viagem.grupos[0].titulo], [['levar', 'viagem'], 'Proteína mais barata da cidade']);
 });
 
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
