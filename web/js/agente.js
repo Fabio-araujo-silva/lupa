@@ -487,7 +487,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const nota = s.pedido?.modo === 'simples' && s.pedido?.recusada === 'login'
       ? h('p', { class: 'ag-nota' }, 'Montei a lista item por item. ', h('button', { class: 'lnk', type: 'button', onclick: entrar }, 'Entre com o Google'), ' para a IA entender o pedido.')
       : null;
-    const aDedo = s.itens.filter((it) => it.fixo).length;
+    const aDedo = s.itens.filter(foiADedo).length;
     const mais = !aDedo ? '' : aDedo === 1 ? ' Mais o que você já escolheu.' : ` Mais os ${aDedo} que você já escolheu.`;
     mostrar([
       h('h2', { class: 'ag-h' }, 'Onde você quer comprar?'),
