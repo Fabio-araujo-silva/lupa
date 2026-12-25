@@ -84,6 +84,7 @@ test('"leve 105 pague 90g": o peso é o que se leva, com a unidade só no fim', 
 
 test('desconto não é quantidade', () => {
   assert.deepEqual(g('Limpador Multiuso Veja Gold Original 500ml com 10% de Desconto'), [500, 'ml']);
+  assert.deepEqual(g('Limpador Tira Limo Veja X14 para Banheiro 500ml 2 unidades com 50% de desconto na 2ª'), [1000, 'ml']);
 });
 
 test('"Ovo Caipira c/10" são dez ovos', () => {
