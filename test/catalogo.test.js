@@ -110,6 +110,7 @@ test('o que a busca ao vivo trouxe entra no índice sem reler a loja', async () 
   const { id } = fontes.tenda;
   const [mesmo, lidas] = await lendo(() => catalogo.juntar('mercado', [[id, ['1', '2']]]));
   assert.ok(mesmo === aqui, 'já conhecia tudo: o índice é o mesmo');
+  assert.deepEqual(lidas, ['tenda (só alguns)']);
 
   await coletor.gravarLote(fontes.tenda, [item(9, 'Lentilha Kisabor 400g', 7.99)], dia);
   const [ind, pedidas] = await lendo(() => catalogo.juntar('mercado', [[id, ['9', 'nunca-visto']]]));
