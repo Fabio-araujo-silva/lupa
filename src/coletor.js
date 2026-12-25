@@ -7,7 +7,7 @@
 
 import { MERCADOS, doTipo, tipoDe } from './mercados/index.js';
 import { transacao } from './banco.js';
-import { normalizar, setorDe } from './texto.js';
+import { normalizar, normalizarCategoria, setorDe } from './texto.js';
 import { leitorDe, tamanhoPorPeso } from './gramatura.js';
 import { avaliar, mudancaDeEmbalagem, substituicoes } from './veredito.js';
 import { paraJulgar } from './falta.js';
