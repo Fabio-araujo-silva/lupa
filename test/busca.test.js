@@ -80,6 +80,7 @@ test('mercado: salmão e carne seca são comida, por mais ração que haja com o
     kg(p('tenda', 'Açougue > Bovinos', 'Charque Traseiro Vilheto Carne Seca 500g', 23.69), 47.38), ...['Bonzo', 'Dog Chow', 'Pedigree'].map((m) => kg(p('tenda', 'Pet Shop > Cães', `Ração Seca ${m} para Cães Carne 10kg`, 89.9, m), 8.99)),
   ]), 'mercado');
   assert.deepEqual(maisBarato(ind, 'salmão'), ['Filé de Salmão Aquachile 500g']);
+  assert.deepEqual(maisBarato(ind, 'carne seca'), ['Charque Traseiro Vilheto Carne Seca 500g']);
 });
 
 test('mercado: "o mais barato" ordena pelo quilo, e não pelo preço da embalagem', async () => {
