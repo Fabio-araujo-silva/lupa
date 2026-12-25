@@ -1,6 +1,6 @@
 // Lupa: a ficha de um produto (linha do tempo, por que o veredito, o mesmo produto nas outras lojas).
 
-import { $, h, por, icone, brl, pct, pctDesconto, plural, diaCurto, diaComAno, quando, nomeMercado, noMercado, doMercado, oMercado } from './util.js';
+import { $, h, por, icone, brl, pct, pctDesconto, plural, diaCurto, diaComAno, quando, nomeMercado, noMercado, doMercado, oMercado, fecharFora } from './util.js';
 import { api } from './api.js';
 import { diz } from './modo.js';
 import { carimbo, mercadoEl, precoEl, unidade, fraseCidade, precoNutri, detalheNutri, contaNutri } from './cartao.js';
@@ -25,7 +25,7 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
     if (!calado) aoFechar();
     calado = false;
   });
-  dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); }); // clique fora da caixa
+  fecharFora(dlg);
   $('#ficha-fechar').addEventListener('click', () => dlg.close());
 
   function foto(img, lado) {
