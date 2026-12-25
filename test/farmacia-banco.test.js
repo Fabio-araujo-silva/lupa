@@ -96,7 +96,7 @@ test('a busca olha só as lojas do modo escolhido', async () => {
 
 test('ao repetir a compra, o "de/por" da farmácia só é oferta depois que o histórico confirma', async () => {
   const mudancas = async (tipo, nome) => {
-    const indice = await criarIndice(db, praca.slug, tipo);
+    const indice = await criarCatalogo(db).indice(tipo);
     const { id } = await db.prepare('SELECT i.id FROM itens i JOIN fontes f ON f.mercado = i.mercado WHERE i.nome = ? AND f.id = ANY(?::int[])').get(nome, [fontes.savegnago.id, fontes.drogariasp.id]);
     const l = indice.linhas.find((x) => x.item === Number(id));
     const itens = [{ id: 'a', titulo: nome, termos: [nome], evitar: [], parecidos: [] }];
