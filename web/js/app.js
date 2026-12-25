@@ -634,9 +634,18 @@ lista.addEventListener('click', (ev) => {
 window.addEventListener('popstate', () => {
   const antes = { q: st.q, mercado: st.mercado, toda: st.toda, grupo: st.grupo, setor: st.setor, cidade: st.cidade, ordem: st.ordem };
   const tipoAntes = tipoAtual();
-  const p = lerEndereco();
+  const { p, em } = lerEndereco();
+  leitor.fechar();
+  if (fechando) {
+    // vale a lista que está à vista, mesmo que a entrada seja de antes de trocar de modo ou o link direto do produto
+    fechando = false;
+    definirTipo(tipoAntes);
+    Object.assign(st, antes);
+    gravarEndereco();
+    return;
+  }
   if (tipoAntes !== tipoAtual()) { agente.fechar(); aplicarModo(); }
-  if (p) abrirProduto(p, { empurrar: false });
+  if (p) abrirProduto(p, { empurrar: false, em });
   else ficha.fechar({ avisar: false });
   if (tipoAntes !== tipoAtual() || Object.keys(antes).some((k) => antes[k] !== st[k])) {
     sincronizarControles();
