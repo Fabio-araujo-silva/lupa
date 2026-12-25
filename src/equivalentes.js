@@ -288,3 +288,14 @@ function setoresDe(indice, l) {
   return (l.ss = certeza === 1 ? [dela, maioria] : [dela]);
 }
 
+/** O escolhido que já não está no catálogo: só resta o nome que a tela guardou. */
+export function soPeloNome(indice, nome) {
+  const n = normalizar(nome);
+  const u = precoUnitario(1, extrairGramatura(nome));
+  const abre = aberturas(indice); // há quem cadastre "Coquetel" como marca
+  const m = [...indice.marcas.keys()].filter((x) => x.length > 2 && contemFrase(n, x) && !(abre.get(singular(x)) >= COMUM)).sort((a, b) => b.length - a.length)[0] ?? '';
+  const l = { n, m, c: '', p: null, disp: 0, preco: 1, unit: u?.valor ?? null, un: u?.un ?? null };
+  l.c = DE_BICHO.test(n) ? 'pet' : prateleiraDe(indice, l).categoria;
+  return l;
+}
+
