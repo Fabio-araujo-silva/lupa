@@ -301,3 +301,27 @@ function mesmoRemedio(indice, linha) {
   return iguais.filter((l) => l.disp && mesmoSal(l));
 }
 
+// ---------- quanto custa pela mesma medida ----------
+
+// pesam quase o mesmo que a água: 170 g e 170 ml são o mesmo pote
+const POTE = /^(?:iogurte|leite fermentado|bebida lactea|requeijao|ketchup|catchup|maionese|mostarda|molho|condicionador|hidratante|dentifricio)\b/;
+const metros = (l) => (/^papel higienico\b/.test(l.n) ? Number(/(\d+) ?m(?:ts?|etros?)?\b/.exec(l.n)?.[1] ?? 0) : 0);
+/** "Azitromicina 900mg 12ml" e "22,5ml": colher nenhuma leva 600 mg, então a dose é a do frasco inteiro, com mais ou menos água. */
+function doseDoFrasco(l) {
+  const { forma, un, cruas } = remedioDe(l);
+  return forma === 'liquido' && un === 'ml' && cruas.length === 1 && parseFloat(cruas[0]) >= 600 && !/mg ?\//i.test(l.nome);
+}
+/** Quanto `l` é mais barato que `fixa` pela mesma medida (0.18 = 18%); null = não dá para comparar. */
+function economiaDe(fixa, l, remedio) {
+  if (remedio && doseDoFrasco(fixa)) return 1 - l.preco / fixa.preco;
+  if (!(fixa.unit > 0) && !(l.unit > 0)) {
+    if (/\b(?:peca|inteir[oa])\b/.test(`${fixa.n} ${l.n}`)) return null; // a mortadela em peça pode ter um quilo e meio ou cinco
+    return embalagem(l) === embalagem(fixa) && numeros(l) === numeros(fixa) ? 1 - l.preco / fixa.preco : null;
+  }
+  if (!(fixa.unit > 0 && l.unit > 0)) return null;
+  const [a, b] = [metros(fixa), metros(l)]; // o rolo de 20 m não sai pelo preço do de 30 m
+  if (Boolean(a) !== Boolean(b) || Math.abs(Math.log(a / b)) > TRES_VEZES) return null; // nem o rolo de 300 m serve no banheiro de casa
+  if (fixa.un !== l.un && !(/^(?:kg,L|L,kg|100 g,100 ml|100 ml,100 g)$/.test(`${fixa.un},${l.un}`) && POTE.test(nomeDe(l)))) return null;
+  return 1 - (l.unit / (b || 1)) / (fixa.unit / (a || 1));
+}
+
