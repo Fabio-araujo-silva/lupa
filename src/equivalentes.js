@@ -133,3 +133,6 @@ function tipoPedido(l, ws = palavrasDe(l)) {
   const certas = ws.filter((w) => !FAMILIA.test(singular(w)));
   return certas.length ? certas : ws;
 }
+/** "Cebola, Alho e Salsa Kitano" e "Tempero Kitano Cebola, alho e salsa": ao outro só falta a palavra da família. */
+const nomeQuaseIgual = (a, b, nome) => palavrasDe(a).length > 2 && PECA.test(a.n) === PECA.test(b.n)
+  && palavrasDe(a).every((w) => nome.has(w) || w === 'tempero' || FAMILIA.test(singular(w))) && ![a, b].some((l) => SOZINHA.test(l.tp?.[0]));
