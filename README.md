@@ -74,6 +74,8 @@ apagado, para que dê para comparar o preço de hoje com o de daqui a dez anos.
   vai para um formato seis vezes menor (`precos_antigos`). A troca só vale se o que se lia antes e o que se lê depois
   forem iguais. Quem quer o passado lê a visão `historico`, que junta os dois (`src/historico.js`).
 - O próprio banco recusa apagar essas tabelas: nem um erro no código nem um `DELETE` digitado sem querer passam.
+- Nome, tamanho e peso antigos também ficam (`nomes`, `embalagens`, `pesos`): o preço de 2026 só diz alguma coisa se
+  der para saber de que produto era.
 
 ## Modo farmácia
 
