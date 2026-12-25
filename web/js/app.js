@@ -474,10 +474,11 @@ function pintarBusca() {
 
   if (!blocos.length) {
     const semFiltros = () => { Object.assign(st, { grupo: '', cidade: '' }); aplicarFiltros({ soPintar: true }); };
+    const loja = st.dita ?? st.mercado;
     lista.replaceChildren(h('div', { class: 'grade' }, todos.length
       ? vazio('Nada com esse filtro', `A busca achou ${plural(todos.length, 'produto', 'produtos')}, mas nenhum passa nos filtros escolhidos.`, [h('button', { type: 'button', class: 'botao', onclick: semFiltros }, 'Ver todos')])
-      : vazio(`Nada encontrado para “${r.consulta}”`, st.mercado ? `Nenhum produto assim ${noMercado(st.mercado)}. Tente em toda a cidade.` : 'Tente outra palavra, a marca ou o tipo do produto.',
-        st.mercado ? [h('button', { type: 'button', class: 'botao', onclick: () => { Object.assign(st, { mercado: '', toda: true }); aplicarFiltros(); } }, 'Buscar em toda a cidade')] : [])));
+      : vazio(`Nada encontrado para “${r.consulta}”`, loja ? `Nenhum produto assim ${Array.isArray(loja) ? 'nessas lojas' : noMercado(loja)}. Tente em toda a cidade.` : 'Tente outra palavra, a marca ou o tipo do produto.',
+        loja ? [h('button', { type: 'button', class: 'botao', onclick: () => { Object.assign(st, { mercado: '', dita: null, toda: true }); aplicarFiltros(); } }, 'Buscar em toda a cidade')] : [])));
     return;
   }
 
