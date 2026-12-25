@@ -145,8 +145,8 @@ export function criarColetor(db) {
       produtoId = (await q.novoProduto.get(l.nome, marca, dia)).id;
     }
 
-    const campos = [r.nome, normalizar(r.nome), marca, normalizar(marca), categoria, cat, setorDe(cat, tipo),
-      r.link ?? null, r.imagem ?? null, gramTotal, gramUn, leitor.familia(r.nome, marca || '')];
+    const campos = [l.nome, l.nome_norm, marca, normalizar(marca), categoria, cat, setorDe(cat, tipo), l.link, l.imagem, l.total, l.un,
+      leitorDe(tipo).familia(l.nome, marca || '')];
     let id;
     if (existente) {
       id = existente.id;
