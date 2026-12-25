@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { porQuantidade } from '../src/mercados/promocao.js';
-import { executarVitrine, perguntar, planejarVitrine } from '../src/mercados/vitrine.js';
+import { executarVitrine, lerMapa, perguntar, planejarVitrine } from '../src/mercados/vitrine.js';
 import * as drogariasp from '../src/mercados/drogariasp.js';
 import * as rosario from '../src/mercados/rosario.js';
 import * as nissei from '../src/mercados/nissei.js';
