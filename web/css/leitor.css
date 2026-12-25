@@ -101,3 +101,12 @@
 .l-outra { color: var(--tinta-2); background: rgba(14, 21, 38, 0.05); }
 .l-outra:hover { background: rgba(14, 21, 38, 0.1); }
 
+/* ---------- 3. procurando, ou não achei ---------- */
+
+.l-procurando, .l-recado { display: grid; justify-items: center; align-content: center; gap: 10px; flex: 1; min-height: 240px; padding: 24px 12px; text-align: center; color: var(--tinta-2); }
+.l-procurando .l-titulo, .l-recado .l-titulo { color: var(--tinta); }
+.l-procurando p { font-variant-numeric: tabular-nums; }
+.l-procurando > .ic { width: 44px; height: 44px; color: var(--acento); animation: pulsa 0.9s ease-in-out infinite; }
+.l-recado p { max-width: 34ch; font-size: 15px; }
+.l-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+
