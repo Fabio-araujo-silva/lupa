@@ -142,3 +142,16 @@ test('a foto única também lê, e continua sem inventar', () => {
 
 // ---------- o que tem de dar null ----------
 
+test('dígito trocado: as barras são perfeitas, mas a conta não fecha', () => {
+  for (const c of ['7891000100104', '7891000100203', '78912358', '036000291453']) assert.equal(codigoLido(c), undefined, c);
+});
+
+test('código cortado ou tampado não se completa por palpite', () => {
+  const bits = barras(CAFE);
+  for (const n of [8, 47]) {
+    assert.equal(ler(bits.slice(n)), null, `sem os ${n} primeiros módulos`);
+    assert.equal(ler(bits.slice(0, -n)), null, `sem os ${n} últimos módulos`);
+  }
+  for (const tampa of [[10, 40], [45, 100], [60, 75]]) assert.equal(ler(bits, { tampa }), null, `tampado de ${tampa}`);
+});
+
