@@ -336,6 +336,7 @@ export function criarColetor(db) {
         await db.prepare(`UPDATE vereditos v SET reduflacao = x.j FROM unnest(?::text[], ?::int[]) AS x (j, item)
           WHERE v.fonte_id = ? AND v.item_id = x.item`).run(parte.map((m) => m[0]), parte.map((m) => m[1]), fonte.id);
       }
+      await avisar(db, fonte.id);
     });
     // os vereditos desta loja foram refeitos do zero: refaz a comparação com as outras
     if (fonte.praca) await cruzarMercados(db, fonte.praca, { fonte: fonte.id });
