@@ -7,3 +7,8 @@
 //   nao_apagar      o próprio banco recusa DELETE e TRUNCATE nas tabelas que contam a história
 //
 // Mudar de lugar não muda nada: a troca só vale se o que se lia antes e o que se lê depois forem iguais.
+
+import { numDia, somaDias } from './tempo.js';
+
+/** Dias que um período fica em `precos` depois de terminar. As telas e a coleta olham no máximo 60. */
+export const RECENTE = 120;
