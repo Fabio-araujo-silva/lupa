@@ -100,3 +100,17 @@ test('dizendo a loja, só ela é perguntada, e só se ainda não tem o produto',
   await pedir(`/api/codigo?ean=${LEITE}&em=rosario`);
   assert.deepEqual(perguntas, [], 'o site da Rosário não tem como perguntar pelo código');
 });
+
+test('a Nissei só mostra o código na página: abre as dos nomes parecidos até achar, e guarda todo código que vir', async () => {
+  Object.assign(paginas, { 3: { codigo: IRMA, falhou: false }, 1: { codigo: SELENE, falhou: false } });
+  const antes = await pedir(`/api/codigo?ean=${SELENE}`);
+  assert.deepEqual(lojas(antes), ['drogariasp 89.9'], 'sem dizer a loja, basta uma que o conheça');
+  const r = await pedir(`/api/codigo?ean=${SELENE}&em=nissei`);
+  assert.deepEqual(lojas(r), ['drogariasp 89.9', 'nissei 79.9']);
+  assert.deepEqual(abertas, [3, 1], 'a de nome igual primeiro; achou na segunda e parou');
+  const irma = await app.db.prepare("SELECT p.ean FROM itens i JOIN produtos p ON p.id = i.produto_id WHERE i.mercado = 'nissei' AND i.id_externo = '3'").get();
+  assert.equal(irma.ean, IRMA, 'o código da outra caixa também ficou');
+  abertas.length = 0;
+  assert.deepEqual(lojas(await pedir(`/api/codigo?ean=${SELENE}&em=nissei`)), ['drogariasp 89.9', 'nissei 79.9']);
+  assert.deepEqual(abertas, []);
+});
