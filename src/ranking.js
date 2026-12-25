@@ -111,16 +111,17 @@ function umDeCada(xs) {
  * @param indice     da busca (src/busca.js)
  * @param o.nutriente 'proteina' | 'fibra' | 'carboidrato' | 'kcal'
  * @param o.comidas  condições de lerComidas ou comidasDaIA; vazio = qualquer comida
- * @param o.mercado  só dessa loja
+ * @param o.mercado  só dessa loja (ou dessas)
+ * @param o.ate      só o que custa até isto
  * @returns {Array<{ titulo: string, total: number, itens: Array<{ l: object, v: object }> }>} vazio = nada com esse nutriente
  */
-export function rankear(indice, { nutriente, comidas = [], mercado = null }) {
+export function rankear(indice, { nutriente, comidas = [], mercado = null, ate = null }) {
   if (indice.tipo === 'farmacia' && nutriente !== 'proteina') return []; // lá a tabela só conhece os suplementos de proteína
-  const passa = filtroDe(indice, comidas);
+  const passa = filtroDe(indice, comidas), naLoja = daLoja(mercado);
   const vistos = new Set();
   let lista = tabela(indice, nutriente).filter((x) => {
     // o mesmo produto em três lojas aparece uma vez, na mais barata
-    if ((mercado && x.l.mercado !== mercado) || vistos.has(x.l.p) || !passa(x)) return false;
+    if (!naLoja(x.l) || vistos.has(x.l.p) || (ate && x.l.preco > ate) || !passa(x)) return false;
     vistos.add(x.l.p);
     return true;
   });
