@@ -9,8 +9,9 @@ import { config, RAIZ } from '../src/config.js';
 import { exportar } from '../src/exportar.js';
 
 const pasta = path.resolve(process.argv[2] || path.join(RAIZ, 'dados', 'historico'));
-const db = await abrirBanco(config.banco);
+let db;
 try {
+  db = await abrirBanco(config.banco);
   const arquivos = await exportar(db, pasta);
   for (const [nome, { linhas, em }] of Object.entries(arquivos)) console.log(`${nome.padEnd(20)} ${linhas.toLocaleString('pt-BR').padStart(11)} linhas  (${em})`);
   console.log(`\nEm ${pasta} (o que é cada arquivo: LEIA-ME.txt)`);
