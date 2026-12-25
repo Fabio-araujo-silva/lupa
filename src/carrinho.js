@@ -228,8 +228,9 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
   let daVez = null; // o mercado, quando é um só
   if (modo === 'mercado' && mercados.includes(mercado)) daVez = mercado;
   else if (modo === 'um') {
-    // o que tem mais itens; entre esses, o que os tem no tamanho pedido; e só então o mais barato
-    const melhor = [...porMercado].sort((a, b) => b.cobertos - a.cobertos || a.outroTamanho - b.outroTamanho || a.total - b.total)[0];
+    // o que tem mais itens; entre esses, o que os tem na marca e no tamanho pedidos; e só então o mais barato
+    const outros = (m) => m.outroTamanho + m.outraMarca;
+    const melhor = [...porMercado].sort((a, b) => b.cobertos - a.cobertos || outros(a) - outros(b) || a.total - b.total)[0];
     daVez = melhor?.cobertos ? melhor.mercado : null;
   } else modo = 'qualquer';
 
