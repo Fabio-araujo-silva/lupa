@@ -188,9 +188,6 @@ function tamanhoComum(tamanhos, fracao) {
 
 /** Sem tamanho pedido, vale o perto do mais comum: nem a miniatura nem a embalagem gigante. O que não se sabe passa. */
 export function faixaComum(tamanhos) {
-  const certos = tamanhos.filter(Boolean);
-  const u = certos[0]?.u;
-  const vs = certos.filter((t) => t.u === u).map((t) => t.v).sort((a, b) => a - b);
-  const mediana = vs.length ? vs[Math.floor(vs.length / 2)] : null;
-  return (t) => !mediana || !t || t.u !== u || (t.v >= mediana / 2.2 && t.v <= mediana * 2.2);
+  const c = tamanhoComum(tamanhos, 1 / 2);
+  return (t) => !c || t?.u !== c.u || (t.v >= c.v / FOLGA && t.v <= c.v * FOLGA);
 }
