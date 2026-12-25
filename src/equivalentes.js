@@ -216,6 +216,7 @@ const USO = [['vaso', /\b(?:sanitari[ao]|vaso|privada|acoplada)\b|\bpastilha ade
 // a cápsula só serve na máquina dela, e a do Dolce Gusto não serve em nenhuma outra
 const MAQUINA = [['dolce gusto', /\bdolce ?gusto\b/], ['outra', /\b(?:capsulas?|nespresso|espresso|ristretto|lungo)\b/]];
 const COMODO = [['banheiro', /\b(?:banheiros?|limo|box|sanitari[ao]|vaso|harpic)\b/], ['cozinha', /\b(?:cozinhas?|gordura|desengordura\w*)\b/]];
+const LUVA = [['carro', /\bautomove(?:l|is)\b|\bmicrofr?ibra\b/], ['forno', /\bsilicone\b|\btermica\b/], ['descartavel', /\bvinil|\bdescartave(?:l|is)\b|\bnitrilica\b/], ['limpeza', /\blatex\b|\bmultiuso\b|\bconfort\b|\bveloute\b/]];
 
 /** Só há conflito quando os dois nomes dizem e dizem coisas diferentes. */
 function detalhes(l) {
