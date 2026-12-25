@@ -84,5 +84,6 @@ test('cada loja chama de um jeito, e é o mesmo produto', () => {
   serve('Cebola, Alho e Salsa Kitano Pouch 40g', 'Tempero Kitano Cebola, alho e salsa 40g', { marca: 'Kitano' });
   serve('Papel Toalha Mili 200 Folhas', 'Toalha Papel Mili Gran Chef 200 Folhas', { c, marca: 'Mili' });
   serve('Salgadinho Batata Lay\'s Natural 62g', 'Batata Frita Lisa Clássica Lay\'s 62g');
+  serve('Cápsula de Café Baggio Clássico 10 un', 'Café em Cápsulas 3 Corações Cerrado 10 un');
 });
 
