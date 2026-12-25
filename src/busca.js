@@ -377,6 +377,13 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
 
 // ---------- modo simples (sem IA) ----------
 
+// como se fala, e o catálogo não escreve
+const FALADO = [
+  [/\bbolachas?\b/g, 'biscoito'], [/\bmiojos?\b/g, 'macarrao instantaneo'], [/\bpastas? de dentes?\b/g, 'creme dental'], [/\bcandida\b/g, 'agua sanitaria'],
+];
+/** O pedido com as palavras do catálogo: "bolacha" -> "biscoito", "pasta de dente" -> "creme dental". */
+export const comoNoCatalogo = (texto) => FALADO.reduce((t, [de, para]) => t.replace(de, para), normalizar(texto));
+
 /** A palavra como o catálogo a escreve: "nescal" -> "nescau". */
 export function corrigir(indice, tok) {
   if (indice.vocab.has(tok) || tok.length < 4 || /^\d/.test(tok)) return tok;
