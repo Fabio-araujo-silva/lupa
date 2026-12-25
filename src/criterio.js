@@ -116,6 +116,9 @@ const PRATELEIRAS = [
   [/\bmagr[oa]s?\b/g, { magra: true, rotulo: 'magra', adjetivo: true }],
 ];
 
+/** A comida é dessa prateleira? "Proteína em pó" é o suplemento que não é barra nem bebida pronta. */
+export const naPrateleira = (c, a) => c.classes.includes(a.classe) && (!c.po || (a.un !== 'ml' && a.grupo !== 'barra-proteina'));
+
 const NEGA = /\b(?:sem ser|sem|zero|exceto|menos|tirando|fora|(?:que )?nao (?:seja[m]?|tenha[m]?|e|sao)) (.+)$/;
 // o que a embalagem anuncia que não tem: aí a pessoa quer quem anuncia, e não que se tire um alimento da lista
 const ANUNCIADO = /^(?:adicao de )?(gluten|acucar|sal|sodio|gordura|conservante|corante)(?:e?s)?$/;
