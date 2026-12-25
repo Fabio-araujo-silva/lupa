@@ -214,6 +214,7 @@ test('o preço máximo dito na busca', async () => {
   assert.match(arroz.entendi, /Só até R\$ 10\.$/);
   const nenhum = await buscar('arroz até 2 reais');
   assert.equal(nenhum.grupos[0].itens.length, 2);
+  assert.match(nenhum.entendi, /Nada até R\$ 2 hoje: a lista é sem o limite\.$/);
 });
 
 test('nenhuma destas buscas precisou perguntar às lojas ao vivo', () => assert.deepEqual(tentouRede, []));
