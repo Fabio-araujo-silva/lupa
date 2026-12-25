@@ -216,6 +216,7 @@ test('mercado: a fruta e a verdura vendidas por unidade ou maço não vão para 
     kg(p('savegnago', 'Hortifruti > Frutas', 'Banana Nanica 1kg', 6.99), 6.99), p('tenda', 'Hortifruti > Frutas', 'Banana Prata Unidade', 1.48),
   ]), 'mercado');
   assert.deepEqual(maisBarato(ind, 'alface'), ['Alface Lisa Unidade', 'Alface Crespa Unidade', 'Alface Americana Regina 180g']);
+  assert.deepEqual(maisBarato(ind, 'abacaxi'), ['Abacaxi Fresco Unidade', 'Abacaxi em Calda Tozzi 400g', 'Refrigerante Jaboti Abacaxi 2L']);
 });
 
 test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
