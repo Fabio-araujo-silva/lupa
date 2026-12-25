@@ -67,6 +67,10 @@ export function substituto(item) {
   return { termos, evitar: item.evitar, tamanho: item.tamanho, parecido: true, ...(item.ref && { ref: { ...item.ref, termos: null } }) };
 }
 
+const semLigacao = (t) => t.replace(/ (?:d[eao]s?|para) (?=[a-z])/g, ' ');
+/** O nome abre com o termo inteiro? "Refrigerante guaraná" abre com guaraná, e "saco para lixo", com saco de lixo. */
+const comecaPor = (l, t) => [l.n, semTipo(l.n)].some((n) => `${semLigacao(n)} `.startsWith(`${semLigacao(t)} `));
+
 function candidatosMercado(indice, item, veto) {
   const porChave = chaves(indice);
   const alvo = lerTamanho(item.tamanho);
