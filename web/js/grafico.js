@@ -319,7 +319,7 @@ export function criarGrafico(dados) {
       if (p.anunciada) partes.push(p.precoDe && p.precoDe > p.preco ? `em oferta, “de” ${brl(p.precoDe)}` : 'em oferta');
       if (p.disponivel === false) partes.push('sem estoque');
       if (p.antigo) partes.push('coleta avulsa');
-    } else partes.push(geo.resumido ? 'sem coleta neste mês' : 'sem coleta neste dia');
+    } else partes.push(geo.resumido && diaAtivo < hoje ? 'sem preço neste mês' : 'sem coleta neste dia');
     return h('div', { class: 'l' },
       h('i', { style: { '--cor': cor(sr.mercado) } }),
       h('b', null, p ? brl(p.preco) : '—'),
