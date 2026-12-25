@@ -429,7 +429,7 @@ export function segmentado(el, aoEscolher) {
     el.toggleAttribute('data-nenhum', !b);
     for (const x of botoes) {
       x.setAttribute('aria-checked', String(x === b));
-      x.tabIndex = x === b ? 0 : -1;
+      x.tabIndex = x === (b ?? botoes[0]) ? 0 : -1;
     }
     posicionar(animar && mudou);
     if (mudou && !silencioso) aoEscolher(b.dataset.valor, b);
