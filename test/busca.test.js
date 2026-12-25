@@ -90,6 +90,15 @@ test('mercado: o plural acha o mesmo que o singular', async () => {
   assert.ok(achar(ind, 'velas').every((n) => n.startsWith('Vela')), '"velas" não é a marca Vegas escrita errado');
 });
 
+test('mercado: mussarela e muçarela são o mesmo queijo, e o nome inteiro abre com ele', async () => {
+  const Q = 'Frios > Queijos';
+  const ind = await indice(guardar([
+    p('tenda', Q, 'Queijo Mussarela Fatiado Zero Lactose Président 130g', 12.39, 'Président'), p('savegnago', Q, 'Queijo Muçarela Président 150g Fatiado', 12.95, 'Président'), p('savegnago', Q, 'Queijo Muçarela Italac 150g Fatiado', 11.95, 'Italac'),
+    p('tenda', Q, 'Queijo Parmesão Ralado Président 50g', 5.49, 'Président'), p('tenda', 'Congelados > Pizzas', 'Pizza Mussarela Aurora 440g', 18.49, 'Aurora'), p('savegnago', 'Congelados > Pizzas', 'Pizza Seara Muçarela 220g', 15.9, 'Seara'),
+  ]), 'mercado');
+  for (const q of ['mussarela', 'muçarela', 'queijo mussarela']) assert.equal(achar(ind, q).filter((n) => /^Queijo Mu/.test(n)).length, 3, q);
+});
+
 test('mercado: salmão e carne seca são comida, por mais ração que haja com o nome', async () => {
   const PET = 'Pet Shop > Gatos';
   const ind = await indice(guardar([
