@@ -311,7 +311,7 @@ export function limparAnteriores(v) {
 export function limparItens(itens) {
   const corta = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
   const lista = (v, n) => (Array.isArray(v) ? v : []).map((x) => corta(x, 60)).filter(Boolean).slice(0, n);
-  return (Array.isArray(itens) ? itens : []).slice(0, 40).map((it, k) => ({
+  return (Array.isArray(itens) ? itens : []).slice(0, MAXIMO).map((it, k) => ({
     id: corta(it?.id, 40) || `i${k}`,
     titulo: corta(it?.titulo, 60),
     quantidade: Math.max(1, Math.min(99, Math.round(Number(it?.quantidade) || 1))),
