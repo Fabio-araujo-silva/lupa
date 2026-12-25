@@ -947,6 +947,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     s.texto = c.pedido;
     s.itens = c.itens.map((i) => ({
       ...i, quantidade: c.linhas.find((l) => l.id === i.id)?.qtd ?? i.quantidade,
+      ...(i.trocado && { fixo: null, trocado: undefined }), // o que foi trocado daquela vez pode ganhar uma sugestão melhor hoje
     }));
     s.pedido = { modo: SO_A_CONTAGEM.test(c.titulo) ? 'simples' : 'ia', resumo: c.titulo, itens: s.itens, perguntas: [], respondido: true };
     s.origem = c; s.compraId = null; s.montados = new Set();
