@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lerTamanho, montarCarrinho, preparar, repetirCarrinho, soComoIngrediente, limparItens } from '../src/carrinho.js';
-import { pedidoSimples } from '../src/pedido-simples.js';
+import { pedidoSimples, repartir } from '../src/pedido-simples.js';
 import { normalizar } from '../src/texto.js';
 
 let n = 0;
