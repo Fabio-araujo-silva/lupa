@@ -4,6 +4,7 @@ import { config } from './config.js';
 import { comoImpresso, daPropriaLoja, digitoCerto, limparCodigo } from './codigo.js';
 import { MERCADOS, TIPOS, tipoDe } from './mercados/index.js';
 import { fontesAtivas, pracaAtual } from './pracas.js';
+import { similares } from './similares.js';
 import { normalizar } from './texto.js';
 import { hojeSP } from './tempo.js';
 
@@ -91,5 +92,30 @@ export function criarNaLoja({ db, consultas, coletor, catalogo, perguntarAsLojas
     return { codigo: comoImpresso(codigo), interno: false, produtos };
   }
 
-  return { peloCodigo };
+  /**
+   * Os parecidos com este produto que custam menos pela mesma medida.
+   * @param {string|null} em a loja em que a pessoa está; null = nenhuma das acompanhadas, e vêm todos em `fora`
+   * @returns {Promise<{aqui: object[], fora: object[], remedio: boolean}>} cartões, com `economia` (0.18 = 18% mais barato)
+   */
+  async function parecidos(fonteId, itemId, em) {
+    const item = await db.prepare(`SELECT f.mercado, i.id_externo AS idExterno FROM fontes f JOIN itens i ON i.mercado = f.mercado
+      WHERE f.id = ? AND i.id = ? AND f.ativa = 1`).get(fonteId, itemId);
+    if (!item) return null;
+    const tipo = tipoDe(item.mercado), acha = (indice) => indice.linhas.find((l) => l.fonte === fonteId && l.item === itemId);
+    let indice = await catalogo.indice(tipo), linha = acha(indice);
+    if (!linha) { // acabou de ser achado no site: ainda não está no índice da busca
+      indice = await catalogo.juntar(tipo, [[fonteId, [item.idExterno]]]);
+      linha = acha(indice);
+    }
+    if (!linha) return { aqui: [], fora: [], remedio: false };
+    const { aqui, fora, remedio } = similares(indice, linha, { mercado: em });
+    const cartoes = await consultas.cartoes([...aqui, ...fora].map(({ l }) => [l.fonte, l.item]));
+    const comEconomia = (xs) => xs.flatMap(({ l, economia }) => {
+      const c = cartoes.find((x) => x.fonte === l.fonte && x.item === l.item);
+      return c ? [{ ...c, economia }] : [];
+    });
+    return { aqui: comEconomia(aqui), fora: comEconomia(fora), remedio };
+  }
+
+  return { peloCodigo, parecidos };
 }
