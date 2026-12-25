@@ -101,6 +101,14 @@ test('um mercado escreve "Ovo Branco", e o outro, "Ovos Grandes": disputam o mes
   assert.deepEqual(pedir(ind, 'ovo, fralda'), ['Ovos Grandes Branco 12 Unidades', 'Fralda Descartável Capricho Evolution G 30 un'], 'no singular dá no mesmo');
 });
 
+test('para trocar, primeiro o que tem o tamanho pedido; a amostra e a embalagem menor vêm depois', async () => {
+  const C = 'Mercearia > Cafés', ind = await indice([
+    p('savegnago', 'Hortifruti > Ovos', 'Ovo Branco Mantiqueira Com 30 Médio PVC', 15.55), p('savegnago', 'Hortifruti > Ovos', 'Ovo Branco Mantiqueira Extra Com 10 Unidades', 7.95),
+    p('tenda', 'Hortifruti > Ovos', 'Ovos Grandes Branco 30 Unidades', 17.99), p('tenda', 'Hortifruti > Ovos', 'Ovos Grandes Branco 12 Unidades', 8.49),
+  ]);
+  assert.deepEqual(trocas(ind, '30 ovos'), ['Ovos Grandes Branco 30 Unidades', 'Ovo Branco Mantiqueira Extra Com 10 Unidades', 'Ovos Grandes Branco 12 Unidades']);
+});
+
 test('sem dizer mais nada, é o comum: café de coar, sal refinado, ração seca, achocolatado em pó', async () => {
   const PET = 'Pet Shop > Rações';
   const ind = await indice([
