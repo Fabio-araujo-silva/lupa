@@ -203,6 +203,14 @@ test('tamanho pedido à parte do nome (é assim que a IA devolve) vem antes do p
   assert.equal(montarCarrinho(ind, arroz, { modo: 'um', mercados: MERCADOS }).mercado, 'atacadao', 'o Tenda é mais barato porque o pacote é menor');
 });
 
+test('escolhido a dedo que saiu do catálogo é procurado pelo nome inteiro, não pelo título cortado', () => {
+  const ind = indice([linha('tenda', 'Refrigerante Cola Black Zero Açúcar Pepsi 350ml', 4, { marca: 'Pepsi' }), linha('tenda', 'Refrigerante Cola Pepsi 350ml', 3, { marca: 'Pepsi' })]);
+  const it = { id: 'x', titulo: 'Refrigerante Cola Pepsi', quantidade: 1, termos: ['refrigerante cola pepsi'], fixo: { fonte: 9, item: 9 } };
+  const com = (nome) => nomeDe(ind, montarCarrinho(ind, limparItens([{ ...it, fixo: { ...it.fixo, nome } }]), { modo: 'qualquer', mercados: MERCADOS }).linhas[0]);
+  ind.marcas = new Map([['pepsi', 2]]);
+  assert.equal(com('Refrigerante Cola Pepsi Black Sem Açúcar 350ml'), 'Refrigerante Cola Black Zero Açúcar Pepsi 350ml');
+});
+
 test('limpa o que chega da tela', () => {
   const r = limparItens([{ id: 'a', titulo: '  Leite ', quantidade: 500, termos: ['leite integral', ''], marca: '' }, { titulo: 'sem termos' }]);
   assert.equal(r.length, 1);
