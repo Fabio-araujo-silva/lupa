@@ -1,7 +1,7 @@
 // Gravação: o que chega dos sites vira itens, períodos de preço e vereditos.
 //
-// O histórico é guardado como PERÍODOS: enquanto preço, preço "de" e marca de oferta não mudam,
-// o mesmo período só tem a data final esticada. Mudou qualquer um, abre-se um período novo.
+// O histórico é guardado como PERÍODOS: enquanto o que a loja diz do preço não muda (o preço, o "de", a marca de
+// oferta, a etiqueta, o de atacado), o mesmo período só tem a data final esticada. Mudou qualquer um, abre-se outro.
 //
 // Quem decide o que ler e quando é src/coleta.js (a coleta do dia em pedaços); aqui só se grava.
 
