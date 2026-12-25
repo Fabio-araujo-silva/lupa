@@ -281,6 +281,7 @@ function setoresDe(indice, l) {
   if (l.ss) return l.ss;
   const { categoria, certeza } = prateleiraDe(indice, l);
   const dela = (l.s ??= setorDe(l.c)), maioria = setorDe(categoria), mal = ARQUIVA_MAL.has(l.mercado);
+  if (maioria === 'outros') return (l.ss = mal && !COMIDA.test(dela) && !DE_CORPO.test(l.n) ? ['outros'] : [dela]);
   if (dela === 'outros' || COMIDA.test(dela) === COMIDA.test(maioria)) return (l.ss = [dela, maioria]);
   return (l.ss = certeza === 1 ? [dela, maioria] : [dela]);
 }
