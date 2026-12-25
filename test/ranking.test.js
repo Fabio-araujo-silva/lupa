@@ -196,5 +196,7 @@ test('"em promoção": só o que está em oferta; se nada está, a lista vem int
   const r = pelaFrase('proteína barata em promoção', i);
   assert.deepEqual(nomes(r.grupos[0]), ['Feijão Carioca 5 Estrelas 1kg', 'Coxa de Frango Congelada Sadia 1kg']);
   assert.equal(r.semOferta, false);
+  const nada = pelaFrase('proteína barata em promoção');
+  assert.ok(nada.semOferta && nada.grupos.flatMap(nomes).length > 5);
 });
 
