@@ -214,6 +214,9 @@ export function lerComidas(texto, aparar = semMoldura) {
 
 // ---------- o critério ----------
 
+/** "Congelada", "defumado": como a comida vem. Vale nos dois gêneros, e nenhuma dessas palavras é nome de comida. */
+export const COMO_VEM = /^(congelad|resfriad|refrigerad|defumad|temperad|empanad|cozid|moid|fatiad|ralad|desfiad|salgad|torrad|assad|grelhad)[oa]?$/;
+
 // "sabonete proteína do leite" e "ração com proteína de frango" são produtos: quem pergunta da comida começa por ela
 const PARTE = /^(?:claras?|gemas?|file|filezinho|bife|posta|peca|pedaco|fatia)$/;
 const falaDaComida = (palavras) => (ehComida(palavras[0]) || PARTE.test(palavras[0])) && !palavras.some((w) => /^\d/.test(w));
