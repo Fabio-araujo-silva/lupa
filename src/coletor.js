@@ -124,7 +124,7 @@ export function criarColetor(db) {
     await q.embalagensPeloPeso.run(gramas, itemId);
   }
 
-  /** Grava (ou atualiza) o item. Devolve o id e o tamanho lido do nome (ou o peso que a loja cobra). */
+  /** Grava (ou atualiza) o item. Devolve o id. */
   async function salvarItem(mercado, r, dia) {
     const tipo = tipoDe(mercado), l = lerRegistro(tipo, r);
     const existente = await q.item.get(mercado, l.externo);
@@ -162,7 +162,7 @@ export function criarColetor(db) {
         await q.novaEmbalagem.run(id, dia, l.nome, l.total, l.un);
       }
     }
-    return { id, gram: { gram_total: gramTotal, gram_un: gramUn } };
+    return { id };
   }
 
   async function salvarPreco(fonteId, itemId, r, dia, origem = null) {
