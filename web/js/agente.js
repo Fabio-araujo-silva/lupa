@@ -703,7 +703,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         h('div', { class: 'det' }, `${brl(p.preco)}${p.unit ? ` · ${brl(p.unit.valor)}/${p.unit.un}` : ''}`, oferta,
           l.alternativas.length ? h('button', { class: 'trocar', type: 'button', onclick: () => abrirTroca(l) }, icone('troca'), 'Trocar') : null),
         CONFIRA[l.confira] ? h('div', { class: 'confira' }, CONFIRA[l.confira]) : null),
-      h('div', { class: 'ag-qtd' }, h('button', { type: 'button', 'aria-label': 'Menos um', onclick: () => mudar(-1) }, '−'), qtd, h('button', { type: 'button', 'aria-label': 'Mais um', onclick: () => mudar(1) }, '+')),
+      h('div', { class: 'ag-qtd' }, h('button', { type: 'button', 'aria-label': `Menos um: ${p.nome}`, onclick: () => mudar(-1) }, '−'), qtd, h('button', { type: 'button', 'aria-label': `Mais um: ${p.nome}`, onclick: () => mudar(1) }, '+')),
       sub);
   }
 
