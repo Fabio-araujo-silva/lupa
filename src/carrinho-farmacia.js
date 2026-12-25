@@ -190,6 +190,15 @@ function eleger(linhas, valorDe) {
   return [...votos].sort(([a, x], [b, y]) => y.lojas.size - x.lojas.size || y.n - x.n || (String(a) < String(b) ? -1 : 1))[0]?.[0] ?? null;
 }
 
+/** "Água Oxigenada 20 Volumes Cremosa Farmax": o nome curto para no número, e a marca vem depois dele. */
+function marcaDepois(indice, l, curto) {
+  const ditas = curto.split(' '), ws = l.n.split(' ');
+  const daLoja = (l.m || '').split(' ')[0];
+  if (daLoja.length > 2) return ws.includes(daLoja) && !ditas.includes(daLoja) ? daLoja : '';
+  const ehMarca = (w) => w.length > 2 && (indice.marcas?.get(w) ?? 0) >= 3; // a Nissei não diz a marca à parte
+  return ditas.some(ehMarca) ? '' : ws.find((w) => !ditas.includes(w) && ehMarca(w)) ?? '';
+}
+
 /** A referência de um produto que a pessoa escolheu. */
 function doProduto(indice, item, base) {
   const r = remedioDe(base);
