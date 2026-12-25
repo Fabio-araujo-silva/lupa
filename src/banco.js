@@ -207,6 +207,11 @@ async function motorPg(url) {
   };
 }
 
+async function trancar(pasta) {
+  if (process.platform !== 'win32') return null;
+  const nome = createHash('sha1').update(path.resolve(pasta).toLowerCase()).digest('hex');
+}
+
 async function motorPglite(pasta) {
   const { PGlite } = await import('@electric-sql/pglite');
   if (pasta) fs.mkdirSync(pasta, { recursive: true });
