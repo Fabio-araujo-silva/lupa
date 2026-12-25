@@ -72,6 +72,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   let repintar = null;       // o que a etapa na tela refaz quando o carrinho muda por fora dela
   let serie = 0;             // descarta respostas de pedidos abandonados
   let solta = 0;             // relógio de segurarCliques()
+  let fecharTroca = null;    // fecha a folha "Trocar", quando ela está aberta
 
   const sacola = (tipo) => ({
     tipo, texto: '', pedido: null, itens: [], modo: 'qualquer', mercado: null,
@@ -157,8 +158,9 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   }
   botao.addEventListener('click', abrir);
   $('#ag-fechar').addEventListener('click', () => dialogo.close());
-  dialogo.addEventListener('close', () => { pararCena(); pararEscuta(); serie++; pintarBotao(); aoMudar?.(); });
-  dialogo.addEventListener('click', (ev) => { if (ev.target === dialogo) dialogo.close(); });
+  dialogo.addEventListener('close', () => { pararCena(); pararEscuta(); fecharTroca?.(); serie++; pintarBotao(); aoMudar?.(); });
+  dialogo.addEventListener('cancel', (ev) => { if (fecharTroca) { ev.preventDefault(); fecharTroca(); } }); // Esc fecha primeiro a folha de cima
+  fecharFora(dialogo);
   const rotulo = h('span', { class: 'rot' });
   const contagem = h('span', { class: 'ag-ia' });
   por(botao, svgCarrinho({ cheio: true, classe: 'ag-carrinho' }), rotulo, contagem);
