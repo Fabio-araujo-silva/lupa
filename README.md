@@ -191,6 +191,8 @@ nada; com `DATABASE_URL`, é o Postgres dessa URL (o Neon, no site público).
 - A loja que terminou com falhas é visitada de novo 3 horas depois, só no que faltou. Se o site recusar
   várias vezes (403 ou 429), a Lupa para e deixa a loja em paz até essa visita ou o dia seguinte, que começa pelo
   que ficou para trás.
+- Da nuvem, o Tenda não abre a página de cada produto. A promoção que some da lista dele só se sabe que acabou quando o
+  produto volta a aparecer; até lá, depois de dois dias, a Lupa para de chamá-la de oferta.
 - **O que cabe no plano grátis**: a Neon dá 1 GB de disco e 5 GB de saída por mês; sem saída, o banco para até o mês
   virar. Por isso a coleta compara os preços dentro do banco e só recebe de volta o que mudou, e o catálogo da busca
   (uns 8 MB por modo) só é relido quando a loja foi conferida de novo; entre uma visita e outra ele fica no Runtime
