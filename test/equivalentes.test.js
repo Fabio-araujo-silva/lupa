@@ -260,3 +260,7 @@ test('o que limpa vidro não limpa forno, e o sabão em barra não é o líquido
   naoServe('Sabão em Barra Ypê Neutro 800g', 'Sabão Líquido Ypê Neutro 1L', { c, marca: 'Ypê' });
   serve('Sabão em Barra Ypê Neutro 800g', 'Sabão em Pedra Ypê Coco 900g', { c, marca: 'Ypê' });
 });
+
+test('pão, feijão, carne e fermento: o tipo dito nos dois tem de ser o mesmo', () => {
+  naoServe('Pão de Hambúrguer Select 480g', 'Pão de Forma Select 500g', { marca: 'Select' });
+});
