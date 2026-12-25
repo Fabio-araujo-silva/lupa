@@ -79,3 +79,8 @@ test('na ficha, os dias em falta aparecem no último preço, e a linha do tempo 
   assert.deepEqual(c.eventos.map((e) => [e.dia, e.tipo]), [['2026-12-13', 'estoque'], ['2026-12-10', 'falta'], ['2026-12-01', 'inicio']]);
   assert.deepEqual([...new Set(c.serie.map((s) => s[2]))], [12.95], 'nem a miniatura do cartão mostra o preço inventado');
 });
+
+test('o que acabou continua na busca com o último preço de verdade', async () => {
+  const c = await cartao('savegnago', ACABOU);
+  assert.deepEqual([c.preco, c.disponivel, c.emOferta, c.visto], [7, false, false, '2026-12-20']);
+});
