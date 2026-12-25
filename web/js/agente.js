@@ -77,7 +77,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   const sacola = (tipo) => ({
     tipo, texto: '', pedido: null, itens: [], modo: 'qualquer', mercado: null,
     resp: null,              // resposta do /montar
-    linhas: [],              // [{ id, titulo, emoji, qtd, escolha: id|null, alternativas: [{id,tipo}], confira, remedio }]
+    linhas: [],              // [{ id, titulo, emoji, qtd, escolha: id|null, alternativas: [{id,tipo}], confira, remedio, it: o item do pedido }]
     produtos: new Map(),     // id -> cartão enxuto
     compraId: null, origem: null, anteriores: null,
     fazer: 'montar',         // 'montar' o carrinho de um pedido ou 'pesquisar' itens soltos
@@ -602,6 +602,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     s.linhas = r.linhas.map((l) => ({
       id: l.id, titulo: l.titulo, emoji: l.emoji, qtd: l.qtd, escolha: chave(l.escolha),
       alternativas: l.alternativas.map((a) => ({ id: chave(a), tipo: a.tipo })), confira: l.confira, remedio: l.remedio,
+      it: s.itens.find((i) => i.id === l.id),
     }));
     s.compraId ??= `c${Date.now().toString(36)}`;
   }
