@@ -9,3 +9,17 @@ import { extrairGramatura, precoUnitario } from '../src/gramatura.js';
 import { pedidoSimples } from '../src/pedido-simples.js';
 import { normalizar } from '../src/texto.js';
 
+const FONTE = { savegnago: 1, atacadao: 2, tenda: 3, americanas: 4 };
+const LOJAS = Object.keys(FONTE);
+let item = 0;
+const nomes = new Map(); // o índice do mercado não guarda o nome como está na loja
+const p = (mercado, categoria, nome, preco, marca = null) => {
+  const u = precoUnitario(preco, extrairGramatura(nome));
+  nomes.set(item + 1, nome);
+  return {
+    fonte: FONTE[mercado], item: ++item, mercado, nome, marca, categoria, n: normalizar(nome), m: normalizar(marca || ''),
+    c: categoria.split(' > ').map(normalizar).join(' > '), preco, unit: u?.valor ?? null, un: u?.un ?? null, ordem: 0, oferta: 0, disp: 1, p: item,
+  };
+};
+const indice = (linhas) => criarIndice({ prepare: () => ({ all: async () => linhas }) }, 'sao-carlos', 'mercado');
+
