@@ -28,7 +28,8 @@ const json = (s) => (s ? JSON.parse(s) : null);
 const LUGAR = { precos: 0, acompanhar: 2, codigos: 2 }; // os preços abrem o dia; as conferências de um em um fecham
 /**
  * A ordem do dia. Entre as seções do site, a que está há mais tempo sem leitura vem primeiro: quando ele recusa depois
- * de tantos pedidos, sem isso ficariam de fora sempre as mesmas, as do fim da lista.
+ * de tantos pedidos, sem isso ficariam de fora sempre as mesmas, as do fim da lista. A que falhou da última vez alterna
+ * com uma que foi lida: três que ele nunca abre, juntas no começo, fariam a coleta desistir da loja sem ler nada.
  * @param {Map<string, string>} vezes chave da tarefa -> quando foi a última vez dela
  */
 export function ordenarTarefas(lista, vezes) {
