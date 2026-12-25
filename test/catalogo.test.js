@@ -46,3 +46,17 @@ const MERCADOS = ['americanas', 'atacadao', 'savegnago', 'tenda'];
 const cofre = () => { const m = new Map(); return { m, ler: async (k) => m.get(k) ?? null, guardar: async (k, v) => { m.set(k, await v); } }; };
 const guardou = async (c, n) => { while (c.m.size < n) await new Promise((r) => setTimeout(r, 5)); };
 
+test('lê cada loja uma vez, e de novo só a que foi conferida', async () => {
+  const catalogo = criarCatalogo(db);
+  const [ind, primeira] = await lendo(() => catalogo.indice('mercado'));
+  assert.deepEqual(primeira, MERCADOS);
+  assert.deepEqual(achar(ind, 'arroz').sort(), ['arroz camil 5kg', 'arroz tio joao 5kg']);
+  assert.deepEqual(await lendo(() => catalogo.indice('mercado')), [ind, []], 'nada mudou: o mesmo índice');
+
+  await new Promise((r) => setTimeout(r, 2)); // o aviso é a hora, em milissegundos
+  await gravar('tenda', [item(3, 'Arroz Prato Fino 5kg', 25.9)]);
+  const [depois, segunda] = await lendo(() => catalogo.indice('mercado'));
+  assert.deepEqual(segunda, ['tenda']);
+  assert.equal(achar(depois, 'arroz').length, 3);
+});
+
