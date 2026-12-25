@@ -56,6 +56,7 @@ const variantesDe = (l) => (l.v ??= {
   // a de insulina se mede em unidades (100 UI = 1 ml)
   seringa: !/^seringas?\b/.test(l.n) ? [] : /\binsulina\b|\d ?ui\b/.test(l.n) ? ['insulina'] : achados(l.n, /\b(\d+(?:[.,]\d)?) ?ml\b/g),
   preservativo: /\b(?:preservativos?|camisinhas?)\b/.test(l.n) ? [/\b(?:xl|large|extra ?large|extra grande|magnum)\b/.test(l.n) ? 'grande' : 'comum'] : [],
+  escova: /\bescovas? (?:dental|dentais|de dentes?)\b/.test(l.n) ? [INFANTIL.test(l.n) || /\banos\b/.test(l.n) ? 'infantil' : 'todos'] : [],
 });
 
 
