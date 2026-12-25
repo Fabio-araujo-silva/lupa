@@ -72,10 +72,11 @@ export function criarColetor(db) {
     ultimaEmbalagem: db.prepare('SELECT gram_total, gram_un FROM embalagens WHERE item_id = ? ORDER BY dia DESC LIMIT 1'),
     novaEmbalagem: db.prepare(`INSERT INTO embalagens (item_id, dia, nome, gram_total, gram_un) VALUES (?, ?, ?, ?, ?)
       ON CONFLICT (item_id, dia) DO UPDATE SET nome = excluded.nome, gram_total = excluded.gram_total, gram_un = excluded.gram_un`),
-    ultimoPeriodo: db.prepare('SELECT * FROM precos WHERE fonte_id = ? AND item_id = ? ORDER BY desde DESC LIMIT 1'),
-    estica: db.prepare(`UPDATE precos SET ate = ?, obs = obs + ?, selo = ?, preco_atacado = ?, qtd_atacado = ?
-      WHERE fonte_id = ? AND item_id = ? AND desde = ?`),
-    encolhe: db.prepare('UPDATE precos SET ate = ? WHERE fonte_id = ? AND item_id = ? AND desde = ?'),
+    ultimoPeriodo: db.prepare(`SELECT desde, ate, preco, preco_de, anunciada, disponivel, selo, preco_atacado, qtd_atacado
+      FROM precos WHERE fonte_id = ? AND item_id = ? ORDER BY desde DESC LIMIT 1`),
+    estica: db.prepare('UPDATE precos SET ate = ?, obs = obs + 1 WHERE fonte_id = ? AND item_id = ? AND desde = ?'),
+    // hoje já tinha sido contado neste período, e não é mais dele
+    encolhe: db.prepare('UPDATE precos SET ate = ?, obs = GREATEST(obs - 1, 1) WHERE fonte_id = ? AND item_id = ? AND desde = ?'),
     regrava: db.prepare(`UPDATE precos SET preco = ?, preco_de = ?, anunciada = ?, selo = ?, preco_atacado = ?, qtd_atacado = ?, disponivel = ?
       WHERE fonte_id = ? AND item_id = ? AND desde = ?`),
     novoPeriodo: db.prepare(`INSERT INTO precos (fonte_id, item_id, desde, ate, preco, preco_de, anunciada, selo, preco_atacado, qtd_atacado, disponivel, obs, origem)
@@ -180,7 +181,7 @@ export function criarColetor(db) {
         && u.selo === extras[0] && perto(u.preco_atacado, extras[1]) && u.qtd_atacado === extras[2];
       const lacuna = diaNum(dia) - diaNum(u.ate);
       if (igual && lacuna <= LACUNA_MAX) {
-        if (u.ate <= dia) await q.estica.run(dia, u.ate < dia ? 1 : 0, ...extras, fonteId, itemId, u.desde);
+        if (u.ate < dia) await q.estica.run(dia, fonteId, itemId, u.desde);
         return;
       }
       if (u.desde === dia) { // segunda leitura no mesmo dia com valor diferente: vale a mais nova
