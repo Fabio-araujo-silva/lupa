@@ -222,7 +222,6 @@ export function criarColeta(db, { aoAtualizar } = {}) {
           const status = await concluir(fonte, dia);
           await db.prepare(`UPDATE tarefas SET estado = 'feita', detalhe = ? WHERE fonte_id = ? AND dia = ? AND chave = 'avaliar'`)
             .run(status, fonte.id, dia);
-          aoAtualizar?.(fonte, status);
           return status;
         }
         const fim = await fazerTarefa(fonte, dia, t, prazo, recusas);
