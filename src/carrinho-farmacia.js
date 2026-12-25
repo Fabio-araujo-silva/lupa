@@ -364,6 +364,9 @@ function longe(ref, l) {
 /** A caixa é de outro tamanho que a pedida (ou que a do produto escolhido)? */
 export const outraCaixa = (item, l) => Boolean(item.ref?.tamanho) && longe(item.ref, l) > 1;
 
+/** O que a pessoa precisa conferir no produto que ficou: o que se supôs do pedido ou o creme no lugar da pomada. */
+export const conferir = (item, l) => item.ref.confira ?? (outroJeito(item.ref, l) ? 'forma' : null);
+
 /** Miniatura: na mesma lista há uma com mais que o dobro do conteúdo por quase o mesmo preço. */
 function miniatura(l, lista) {
   const t = tamanhoDe(remedioDe(l));
