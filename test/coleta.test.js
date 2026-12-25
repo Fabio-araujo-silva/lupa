@@ -202,8 +202,8 @@ test('a seção há mais tempo sem leitura vem primeiro; os preços abrem o dia 
   const t = (chave, tipo = 'lista', dados = {}) => ({ chave, tipo, dados });
   const lista = [t('a'), t('codigos', 'codigos'), t('b'), t('c'), t('d'), t('e'), t('precos', 'precos')];
   const vezes = new Map([['precos', '2026-12-24 feita'], ['codigos', '2026-12-01'], ['a', '2026-12-24 feita'], ['b', '2026-12-23 feita'], ['c', '2026-12-24'], ['e', '2026-12-24 feita']]);
-  assert.deepEqual(ordenarTarefas(lista, vezes).map((x) => x.chave), ['precos', 'd', 'b', 'c', 'a', 'e', 'codigos'],
-    'nunca lida, lida ontem, recusada hoje, lidas hoje (na ordem do site)');
+  assert.deepEqual(ordenarTarefas(lista, vezes).map((x) => x.chave), ['precos', 'd', 'c', 'b', 'a', 'e', 'codigos'],
+    'nunca lida, lida ontem, lidas hoje (na ordem do site); a recusada entra depois da primeira');
   assert.deepEqual(ordenarTarefas(lista, new Map()).map((x) => x.chave), ['precos', 'a', 'b', 'c', 'd', 'e', 'codigos'], 'sem histórico, a ordem do site');
   // o departamento que se divide em subcategorias espera pela mais atrasada delas
   const deps = [t('dep:x', 'departamento', { slug: 'x' }), t('dep:y', 'departamento', { slug: 'y' })];
