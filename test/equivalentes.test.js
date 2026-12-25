@@ -216,3 +216,9 @@ test('palavra que abre muitos nomes não é marca, mesmo cadastrada como marca',
   const ix = indice([...coqueteis, linha('Revista Coquetel Palavras', { marca: 'Coquetel', c: 'bazar' })]);
   assert.equal(soPeloNome(ix, 'Coquetel Alcoólico Catuaba 900ml').m, '');
 });
+
+test('o que só serve num aparelho: cápsula, carga de barbear, lâmpada', () => {
+  const c = 'mercearia';
+  naoServe('Café em Cápsula Nescafé Dolce Gusto Espresso 10 Cápsulas', 'Café em Cápsula Compatível com Nespresso 3 Corações 10 un', { c });
+  naoServe('Café em Cápsula Starbucks Colombia by Nespresso 10 cápsulas', 'Café em Cápsulas Dolce Gusto Cappuccino 10 un', { c });
+});
