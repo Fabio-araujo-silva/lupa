@@ -8,3 +8,14 @@
 //   4. o tamanho da embalagem, acima de três vezes.
 // Sem ninguém assim, o mercado não tem: a pessoa vê que falta e troca se quiser.
 
+import { ehDeBicho, temMarca } from './busca.js';
+import { extrairGramatura, precoUnitario } from './gramatura.js';
+import { alimentoDaLinha } from './nutrientes.js';
+import { lerVariantes, variantesBatem } from './remedio.js';
+import { PERTO, distanciaTamanho, tamanhoDe } from './tamanho.js';
+import { contemFrase, normalizar, setorDe } from './texto.js';
+
+const OLHAR = 14;                  // quantos de cada mercado seguem para a escolha
+const TRES_VEZES = Math.log(3.01); // o sachê de 85 g não é o saco de 15 kg
+const SEIS_VEZES = Math.log(6);    // de litro para quilo a conta é grossa, mas o pote de 1,3 L não é o picolé de 106 g
+
