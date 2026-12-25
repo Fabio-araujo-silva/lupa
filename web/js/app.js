@@ -177,7 +177,7 @@ $('#chips-cidade').addEventListener('click', (ev) => {
 
 ordemSel.addEventListener('change', () => {
   st.ordem = ordemSel.value;
-  aplicarFiltros({ soPintar: true });
+  aplicarFiltros({ soPintar: Boolean(st.busca?.criterio?.nutriente) }); // só a lista da proteína se ordena aqui mesmo
 });
 
 setores.addEventListener('click', (ev) => {
