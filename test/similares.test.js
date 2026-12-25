@@ -300,3 +300,23 @@ test('sem saber a dose, a conta ou a substância, a lista fica vazia', () => {
   farmacia.naoTroca(remedio('Fitoterápicos'), 'Calmante Pasalix 50mg 30 Comprimidos', 'Laxante Tamarine 50mg 30 Comprimidos');
 });
 
+test('vitamina: a mesma, com a mesma dose', () => {
+  const c = 'Vitaminas e Suplementos > Vitaminas';
+  farmacia.troca(c, 'Ômega 3 Catarinense 1000mg 60 Cápsulas', 'Ômega 3 Lavitan 1000mg 60 Cápsulas');
+  farmacia.naoTroca(c, 'Vitamina D 2.000UI 30 Cápsulas', 'Vitamina D 1.000UI 30 Cápsulas');
+  farmacia.naoTroca(c, 'Vitamina D 400UI 30 Cápsulas', 'Vitamina E 400UI 30 Cápsulas');
+  farmacia.naoTroca(c, 'Ômega 3-6-9 Catarinense 1000mg 60 Cápsulas', 'Ômega 3 Lavitan 1000mg 60 Cápsulas');
+  farmacia.naoTroca(c, 'Eximia Fortalize S 30 Comprimidos', 'Eximia Fortalize 60 Comprimidos');
+  farmacia.naoTroca(c, 'Suplemento Alimentar Ferrofacil 30 Cápsulas', 'Suplemento Alimentar Flexitrex 30 Cápsulas');
+  farmacia.naoTroca(c, 'Suplemento Alimentar 50+ Mulher Lavitan 60 Comprimidos', 'Suplemento Alimentar Mulher Lavitan 90 Comprimidos');
+  farmacia.naoTroca(c, 'Colágeno Tipo 2 Flexitrex 60 Cápsulas', 'Lavitan Colágeno 60 Cápsulas');
+});
+
+test('na higiene da farmácia vale a regra do mercado, e o fator do protetor é o mesmo', () => {
+  const r = achar('farmacia', 'Higiene pessoal > Creme dental', ['Creme Dental Colgate Total Whitening 90g', 12], ['Creme Dental Colgate Total Whitening 140g', 15]);
+  assert.deepEqual([r.aqui, r.remedio], [['Creme Dental Colgate Total Whitening 140g'], false]);
+  farmacia.naoTroca('Pele > Protetor solar', 'Protetor Solar Nivea FPS 50 200ml', 'Protetor Solar Nivea FPS 30 200ml');
+  farmacia.naoTroca('Pele > Protetor solar', 'Protetor Solar Nivea Bronzer FPS30 120g', 'Protetor Solar Nivea Bronzer FPS8 200g');
+  farmacia.naoTroca('Higiene pessoal > Creme dental', 'Gel Dental Malvatrikids 70g', 'Creme Dental Colgate 90g');
+  farmacia.naoTroca('Pele > Tratamento', 'Acnase Creme 25g', 'Creme Nivea 29g');
+});
