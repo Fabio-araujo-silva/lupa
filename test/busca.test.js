@@ -387,5 +387,6 @@ test('"FPS70", "FPS 70" e "PFS70" são o mesmo fator, no nome e no pedido', asyn
   const linhas = guardar([p('drogariasp', S, 'Protetor Solar Ever Care FPS70 40g', 29.99), p('nissei', S, 'Protetor Solar Sundown FPS 70 200ml', 65), p('rosario', S, 'Protetor Solar Anasol PFS70 60g', 44.9), p('rosario', S, 'Protetor Solar Anasol FPS30 60g', 30)]);
   const ind = await indice(linhas, 'farmacia');
   for (const q of ['protetor solar fps70', 'protetor solar fps 70', 'protetor solar 70']) assert.equal(achar(ind, q).filter((n) => /70/.test(n)).length, 3, q);
+  assert.ok(!achar(ind, 'protetor solar fps70').some((n) => /FPS30/.test(n)));
 });
 
