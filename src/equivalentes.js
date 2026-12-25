@@ -190,3 +190,5 @@ function corDaTintura(t) {
   return n ? [`${n[1]}${n[2] ?? ''}`.replace(/(?<=\d)0+$/, '')] : [];
 }
 
+// de adulto e de criança são compras diferentes, e só o de criança se anuncia
+const HIGIENE = /\b(?:shampoo|condicionador|dentifricio|enxaguante|sabonete|escovadental|hidratante|protetor|desodorante|desodorizador)\b/;
