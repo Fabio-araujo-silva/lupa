@@ -69,7 +69,6 @@ export function criarColetor(db) {
     novoProdutoEan: db.prepare(`INSERT INTO produtos (ean, nome, marca, criado) VALUES (?, ?, ?, ?)
       ON CONFLICT (ean) DO UPDATE SET ean = excluded.ean RETURNING id`),
     novoProduto: db.prepare('INSERT INTO produtos (ean, nome, marca, criado) VALUES (NULL, ?, ?, ?) RETURNING id'),
-    eanDoProduto: db.prepare('SELECT ean FROM produtos WHERE id = ?'),
     novoItem: db.prepare(`INSERT INTO itens (produto_id, mercado, id_externo, nome, nome_norm, marca, marca_norm, categoria, cat_norm,
         setor, link, imagem, gram_total, gram_un, familia, visto_primeiro, visto_ultimo)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`),
@@ -181,15 +180,8 @@ export function criarColetor(db) {
     const cat = normalizarCategoria(categoria);
 
     let produtoId = existente?.produto_id ?? null;
-    if (l.ean) {
-      const p = await q.produtoPorEan.get(l.ean);
-      if (p) produtoId = p.id;
-      else if (!existente || (await q.eanDoProduto.get(existente.produto_id))?.ean !== l.ean) {
-        produtoId = (await q.novoProdutoEan.get(l.ean, l.nome, marca, dia)).id;
-      }
-    } else if (!existente) {
-      produtoId = (await q.novoProduto.get(l.nome, marca, dia)).id;
-    }
+    if (l.ean) produtoId = (await q.produtoPorEan.get(l.ean) ?? await q.novoProdutoEan.get(l.ean, l.nome, marca, dia)).id;
+    else if (!existente) produtoId = (await q.novoProduto.get(l.nome, marca, dia)).id;
 
     const campos = [l.nome, l.nome_norm, marca, normalizar(marca), categoria, cat, setorDe(cat, tipo), l.link, l.imagem, l.total, l.un,
       leitorDe(tipo).familia(l.nome, marca || '')];
