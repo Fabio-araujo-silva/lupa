@@ -20,3 +20,20 @@ const PARA_SEMPRE = ['precos', 'precos_antigos', 'itens', 'fontes', 'nomes', 'em
 
 const LISTAS = 'desde, dias, preco, preco_de, marcas, faltas, selo, preco_atacado, qtd_atacado, origem';
 const ABERTAS = `unnest(${LISTAS.split(', ').map((c) => `a.${c}`).join(', ')}) AS x (${LISTAS})`;
+
+export const ESQUEMA_HISTORICO = `
+CREATE TABLE IF NOT EXISTS precos_antigos (
+  fonte_id INTEGER NOT NULL, item_id INTEGER NOT NULL,
+  ano SMALLINT NOT NULL,        -- em que os períodos desta linha terminaram
+  -- um elemento por período, do mais antigo ao mais novo, em todas as listas
+  desde SMALLINT[] NOT NULL,    -- o dia em que começou, contado de 1º de janeiro do ano (negativo = começou antes dele)
+  dias SMALLINT[] NOT NULL,     -- o período vai de desde a desde + dias
+  preco INTEGER[] NOT NULL,     -- em décimos de milésimo de real: o que se vende por peso tem fração de centavo
+  -- nas outras listas, a que não teria nada para dizer é nula
+  preco_de INTEGER[],
+  marcas SMALLINT[],            -- 1 = anunciada como oferta, 2 = em falta
+  faltas SMALLINT[],            -- dias do período em que o produto não foi visto
+  selo TEXT[], preco_atacado INTEGER[], qtd_atacado INTEGER[], origem TEXT[],
+  PRIMARY KEY (fonte_id, item_id, ano)
+);
+`;
