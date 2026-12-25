@@ -107,3 +107,8 @@ test('restrição de saúde só vale numa direção', () => {
   naoServe('Enxaguante Bucal Listerine Sem Álcool 500ml', 'Enxaguante Bucal Listerine Cool Mint 500ml', { c: 'higiene', marca: 'Listerine' });
 });
 
+test('o detalhe que faz dele outra compra', () => {
+  const h = { c: 'higiene' };
+  naoServe('Protetor Solar Nivea FPS 70 200ml', 'Protetor Solar Nivea FPS 30 200ml', { ...h, marca: 'Nivea' });
+});
+
