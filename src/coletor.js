@@ -30,6 +30,21 @@ function arrumarMarca(m) {
 
 const perto = (a, b) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) < MESMO);
 
+/** O que a loja disse de um produto, do jeito que se guarda. Nulo é o que ela não disse desta vez. */
+function lerRegistro(tipo, r) {
+  const leitor = leitorDe(tipo), marca = arrumarMarca(r.marca), cat = normalizarCategoria(r.categoria);
+  const doNome = leitor.tamanho(r.nome || '');
+  const g = r.peso ? tamanhoPorPeso(r.peso, doNome) : doNome;
+  const legivel = g.confianca !== 'baixa';
+  return {
+    externo: String(r.idExterno), nome: r.nome || null, nome_norm: normalizar(r.nome), marca, marca_norm: normalizar(marca),
+    categoria: r.categoria || null, cat_norm: cat, setor: setorDe(cat, tipo), link: r.link ?? null, imagem: r.imagem ?? null,
+    total: legivel ? g.total : null, un: legivel ? g.un : null, familia: leitor.familia(r.nome || '', marca || ''),
+    ean: r.ean || null, kg: r.peso || null, preco: r.preco, preco_de: r.precoDe ?? null, anunciada: r.anunciada ? 1 : 0,
+    selo: r.selo ?? null, atacado: r.precoAtacado ?? null, qtd: r.qtdAtacado ?? null, disponivel: r.disponivel === false ? 0 : 1,
+  };
+}
+
 // Nota para a ordem "melhores primeiro": ofertas de verdade no topo, as só no cartaz por último.
 function nota(v, disponivel) {
   const base = { real: 3000, parcial: 2000, conferindo: 1000, falsa: 0, nenhum: -1000 }[v.grupo];
