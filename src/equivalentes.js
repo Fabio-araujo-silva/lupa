@@ -54,7 +54,7 @@ const SEM_X = new RegExp(`\\b(?:sem|zero|livre de|s)(?: adicao)?(?: de)? (${FALT
 const zeroDeQue = (n) => (/\b(?:cerveja|chopp?|sidra|espumante|vinho|enxaguante|antisseptico)\b/.test(n) ? 'semalcool' : /^(?:leite(?! fermentado)|requeijao|queijo|creme de leite)\b/.test(n) ? 'semlactose' : 'semacucar');
 
 /** O nome com as mesmas palavras em qualquer loja: "Lava Roupas Líquido s/ Perfume" -> "sabao liquido s perfume". */
-function nomeDe(l) {
+export function nomeDe(l) {
   if (l.nd !== undefined) return l.nd;
   let n = l.n;
   for (const [de, para] of SINONIMOS) n = n.replace(de, para);
