@@ -22,6 +22,7 @@ import { ESQUEMA_HISTORICO } from './historico.js';
 
 const ESQUEMA = `
 CREATE TABLE IF NOT EXISTS meta (chave TEXT PRIMARY KEY, valor TEXT);
+INSERT INTO meta (chave, valor) VALUES ('banco', gen_random_uuid()::text) ON CONFLICT (chave) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS lojas (
   id TEXT PRIMARY KEY,            -- 'savegnago:savegnagoiosaocarlos29'
