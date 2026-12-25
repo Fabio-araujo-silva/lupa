@@ -25,6 +25,23 @@ const FIM = 1_000_000;         // ordem da tarefa final (conferir os preços)
 
 const json = (s) => (s ? JSON.parse(s) : null);
 
+const LUGAR = { precos: 0, acompanhar: 2, codigos: 2 }; // os preços abrem o dia; as conferências de um em um fecham
+/**
+ * A ordem do dia. Entre as seções do site, a que está há mais tempo sem leitura vem primeiro: quando ele recusa depois
+ * de tantos pedidos, sem isso ficariam de fora sempre as mesmas, as do fim da lista.
+ * @param {Map<string, string>} vezes chave da tarefa -> quando foi a última vez dela
+ */
+export function ordenarTarefas(lista, vezes) {
+  const vez = (t) => {
+    const sua = vezes.get(t.chave) ?? '';
+    // o departamento grande vira uma tarefa por subcategoria: conta a mais atrasada
+    const partes = t.tipo === 'departamento' ? [...vezes].filter(([c]) => c.startsWith(`sub:${t.dados.slug}/`)).map(([, v]) => v) : [];
+    return partes.reduce((a, b) => (b < a ? b : a), sua);
+  };
+  return lista.map((t) => ({ t, lugar: LUGAR[t.tipo] ?? 1, vez: vez(t) }))
+    .sort((a, b) => a.lugar - b.lugar || (a.vez < b.vez ? -1 : a.vez > b.vez ? 1 : 0)).map((x) => x.t);
+}
+
 export function criarColeta(db, { aoAtualizar } = {}) {
   const coletor = criarColetor(db);
   const dono = randomUUID();
