@@ -341,3 +341,17 @@ function pontas(perfil, { xs, sinais, extremos }, formato) {
   return achadas;
 }
 
+/** Onde a margem clara acaba. Borrada, a guarda é um degrau cinza entre a margem e a barra seguinte: a borda cai depois dela. */
+function beira(p, claro, escuro) {
+  const passo = Math.sign(escuro - claro), nivel = 0.7 * p[claro] + 0.3 * p[escuro];
+  let i = claro;
+  while (p[i + passo] > nivel) i += passo;
+  return i + passo * (p[i] - nivel) / (p[i] - p[i + passo]);
+}
+
+/** 0 = igual ao desenho da guarda, nítido ou borrado; 1 = nada a ver. */
+function caraDeGuarda(perfil, x, modulo, guarda) {
+  const forca = medir(perfil, x, x + 7 * modulo) || 1;
+  return 1 - Math.max(...MODELOS.map((m) => semelhanca(m[NORMAL].guardas[guarda], 0, 1))) ** 2 / forca;
+}
+
