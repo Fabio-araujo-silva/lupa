@@ -248,4 +248,6 @@ test('o número faz parte: vela de aniversário, tamanho da luva, volume da águ
   naoServe('Luva Látex Danny Amarela G Par', 'Luva Látex Danny Amarela P Par', luva);
   naoServe('Luva Látex Danny Amarela G Par', 'Luva Vinil Descartável Danny G 100 un', luva);
   serve('Luva Látex Danny Amarela G Par', 'Luva Látex Danny Silver Grande Par', luva);
+  naoServe('Água Oxigenada Cremosa Farmax 30 Volumes 90ml', 'Água Oxigenada Cremosa Farmax 40 Volumes 90ml', { c: 'higiene', marca: 'Farmax' });
+  serve('Água Oxigenada Cremosa Farmax 30 Volumes 90ml', 'Água Oxigenada Beira Alta 30 volumes 90ml', { c: 'higiene' });
 });
