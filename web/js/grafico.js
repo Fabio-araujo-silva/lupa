@@ -378,7 +378,7 @@ export function criarGrafico(dados) {
   area.addEventListener('blur', esconder);
   area.addEventListener('keydown', (ev) => {
     if (!geo) return;
-    const passo = ev.shiftKey ? 7 : 1;
+    const passo = (ev.shiftKey ? 7 : 1) * (geo.resumido ? 30 : 1);
     const base = diaAtivo ?? hoje;
     if (ev.key === 'ArrowLeft') mostrar(base - passo, true);
     else if (ev.key === 'ArrowRight') mostrar(base + passo, true);
