@@ -9,6 +9,10 @@ let pronto = null;
 const cache = getCache({ namespace: 'lupa' });
 const app = () => (pronto ??= criarApp({
   publico: true,
+  cofre: {
+    ler: (chave) => cache.get(chave),
+    guardar: (chave, valor) => waitUntil(valor.then((v) => cache.set(chave, v, { ttl: 3 * 86_400 })).catch((e) => console.error('cofre:', e))),
+  },
   // a coleta roda na função dela (com 5 minutos de vida); aqui só se dá o sinal
   disparar: (o) => waitUntil(chamarColeta(o).catch((e) => console.error('disparar coleta:', e))),
 }).catch((e) => { pronto = null; throw e; }));
