@@ -205,7 +205,7 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
       total += l.preco * qtdDe(it); cobertos++; trocados += outro;
       precos[it.id] = [l.preco, outro];
     });
-    return { mercado: m, total: r2(total), cobertos, faltam: itens.length - cobertos, outroTamanho: trocados };
+    return { mercado: m, total: r2(total), cobertos, faltam: itens.length - cobertos, outroTamanho: trocados, precos };
   });
 
   let daVez = null; // o mercado, quando é um só
