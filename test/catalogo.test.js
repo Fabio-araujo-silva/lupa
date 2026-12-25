@@ -120,7 +120,7 @@ test('o que a busca ao vivo trouxe entra no índice sem reler a loja', async () 
 
 const linhaDe = (ind, nome) => ind.linhas.find((l) => l.n === nome);
 
-test('a busca ao vivo traz o que já se conhecia por outro preço, ou de volta ao estoque', async () => {
+test('a busca ao vivo traz o que já se conhecia por outro preço, em oferta ou de volta ao estoque', async () => {
   const { id } = fontes.tenda, arroz = (extra) => item(1, 'Arroz Camil 5kg', 27.9, { marca: 'Camil', ...extra });
   const catalogo = criarCatalogo(db);
   assert.equal(linhaDe(await catalogo.indice('mercado'), 'arroz camil 5kg').preco, 27.9);
