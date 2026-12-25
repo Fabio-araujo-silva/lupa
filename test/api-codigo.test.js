@@ -132,3 +132,10 @@ test('pedindo todas, as lojas que não o têm são perguntadas uma vez', async (
   await pedir(`/api/codigo?ean=${SELENE}&todas=1`);
   assert.deepEqual(perguntas, []);
 });
+
+test('código que ninguém tem: a resposta é vazia, e os sites só são incomodados uma vez no dia', async () => {
+  assert.deepEqual((await pedir(`/api/codigo?ean=${SUMIDO}`)).produtos, []);
+  assert.equal(perguntas.splice(0).length, 4);
+  assert.deepEqual((await pedir(`/api/codigo?ean=${SUMIDO}`)).produtos, []);
+  assert.deepEqual(perguntas, []);
+});
