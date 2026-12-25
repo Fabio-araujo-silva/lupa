@@ -100,9 +100,9 @@ test('o que não se lê igual depois fica onde está, e não segura os outros', 
   await inserir(9140, '2026-2-3', '2026-02-10', 5);   // data que o arquivo escreveria de outro jeito
   await inserir(9141, '1800-01-01', '2026-02-10', 5); // e período que não cabe em SMALLINT
   const antes = await lerTudo(f);
-  assert.equal(await guardarAntigos(db, f, '2026-12-24'), 1);
+  await assert.rejects(guardarAntigos(db, f, '2026-12-24'), /item 9140: .*mudaria o que se lê.*; item 9141: /);
+  assert.deepEqual(await soltos(), [9140, 9141]);
   assert.deepEqual(await lerTudo(f), antes);
-  assert.deepEqual((await db.prepare('SELECT item_id FROM precos WHERE fonte_id = ?').all(f)).map((l) => l.item_id), [9100]);
 
   await inserir(9102, '2026-2-3', '2026-02-10', 5); // data que o arquivo escreveria de outro jeito
   await assert.rejects(guardarAntigos(db, f, '2026-12-24'), /mudaria o que se lê/);
