@@ -23,3 +23,9 @@ export function lerTamanho(texto) {
   return { v: n, u: 'un' };
 }
 
+/** O tamanho de um produto do índice, ou null se o nome não diz. */
+export function tamanhoDe(l) {
+  if (!(l.unit > 0) || !l.un) return null;
+  return { v: l.preco / l.unit, u: l.un };
+}
+
