@@ -77,3 +77,25 @@ const SO_IMPORTA = [
   [/^fralda\b/, 'pants noturna geriatrica adulto incontinencia piscina pisc mar agua swimmers splasher pano recem calca'],
 ].map(([re, s]) => [re, raizes(`${s} kit refil`)]);
 
+// o que o nome diz sem usar a palavra: a "Geleia Linea" é sem açúcar, o "Iogurte Molico", magro, e o Kit Kat é um wafer.
+// [quem, o que ele é (sem isto, a própria palavra achada), a menos que o nome já diga]
+const DIZ = [
+  [/\b(?:molico|corpus|linea|lowcucar)\b/, 'magro', /^adocante|\b(?:zero|diet|light|sem|desnatad[oa])\b/],
+  [/\bsensodyne\b/, 'sensivel'], [/\b(?:parodontax|periogard)\b|(?<=\bdental\b.*)\bprevent\b/, 'gengiva'], [/\bh2oh\b/, 'agua'], [/\bfruit shoot\b/, 'infantil'],
+  // o chocolate de linha própria não é a barra: só se troca por ele mesmo
+  [new RegExp('(?<=^(?:barra de )?(?:chocolate|bombom)\\b.*)\\b(?:m m ?s|kit ?kat|snickers|twix|bis|kinder|suflair|io io|prestigio|charge|crunch|lollo|'
+    + '5 ?star|baton|alpino|talento|galak|laka|shot|oreo)\\b')],
+  [/\b(?:ruffles|lay ?s|pringles)\b/, 'batata'], [/\b(?:blue moon|hoegaarden)\b/, 'trigo'], [/\bflying fish\b/, 'limao'],
+  [/\bbebida (?:com|mista de|mista|a base de) suco\b/, 'bebida'], // diluída, não é o suco
+  [/(?<=^absorvente interno\b.*)\bsuper\b/], [/\b(?:venus|soleil)\b/, 'feminino', /\bfeminin/],
+  [/[a-z]kids\b/, 'infantil'], [/\b50\b(?= (?:mulher|homem)\b)|(?<=\b(?:mulher|homem|senior) )50\b/],
+  // a caixa de sachês é da lanchonete, não de quem levou o pote
+  [/^(?:maionese|ketchup|catchup|mostarda|molho|sal|acucar|azeite)\b.*(?:\b\d{2,4} ?x ?\d{1,2} ?(?:g|ml)\b|\b\d{1,2} ?(?:g|ml)\b.*\b\d{3} ?un)/, 'porcao'],
+  [/\b[23] ?(?:x|em) ?1\b/, 'emum'], // o shampoo 2 em 1 já é o condicionador
+  [/\bcor \d+/], // o protetor com cor, a base, a tintura
+  [/\b[a-z]{2} ?0\d\b/], // "CH-02" e "CH-03" são duas fórmulas
+  [/(?<=\bcolageno\b.*)\b(?:tipo|uc) ?(?:2|ii)\b/, 'tipo2'], // o da articulação não é o hidrolisado
+  [/(?<=\belastico\b.*)\b\d+(?:[.,]\d+)? ?mm\b/], // o de 2 mm é um fio, e o de 15, uma faixa
+  [/^(?:desodorante|antitranspirante)\b.*\b[3-6]\d ?ml\b/, 'rollon', /\b(?:aeros|spray|roll|creme|gel|stick|barra)/], // o aerossol tem 150
+];
+
