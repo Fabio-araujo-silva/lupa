@@ -93,13 +93,15 @@ export function criarCatalogo(db, cofre = null) {
    */
   async function juntar(tipo, achados) {
     const atual = await indice(tipo);
-    const conhece = new Set(atual.linhas.map((l) => `${l.fonte}-${l.item}`));
+    // o preço também: a busca ao vivo pode trazer o que já se conhecia mais barato, ou de volta ao estoque
+    const conhece = new Set(atual.linhas.map((l) => `${l.fonte}-${l.item}-${l.preco}-${l.disp}`));
     for (const [id, externos] of achados) {
-      const linhas = await ler(db, id, externos), loja = lojas.get(id);
-      if (!loja || linhas.every((l) => l.item.every((item) => conhece.has(`${id}-${item}`)))) continue;
-      // as outras instâncias também ficam sabendo, mas sem pressa: cada aviso faz todas relerem a loja
-      const versao = (await avisar(db, id, HORA))?.versao ?? loja.versao;
-      lojas.set(id, { versao, linhas: loja.linhas.then((antes) => [...antes, ...linhas]) });
+      const linhas = await ler(db, id, externos);
+      if (linhas.every((l) => l.item.every((item, k) => conhece.has(`${id}-${item}-${l.preco[k]}-${l.marcas[k] & 1}`)))) continue;
+      // sem pressa: cada aviso faz todas as instâncias relerem a loja, e esta também, que pode estar com a de antes da coleta
+      await avisar(db, id, HORA);
+      const loja = lojas.get(id); // só agora: outra busca pode ter juntado o dela enquanto esta esperava
+      if (loja) lojas.set(id, { versao: loja.versao, linhas: loja.linhas.then((antes) => [...antes, ...linhas]) });
       indices.delete(tipo);
     }
     return indice(tipo);
