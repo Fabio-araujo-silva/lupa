@@ -299,3 +299,38 @@ export function soPeloNome(indice, nome) {
   return l;
 }
 
+/**
+ * Os equivalentes em cada mercado, o melhor primeiro.
+ * @param fixa a linha do índice que a pessoa escolheu
+ * @param veto ids de itens que não servem
+ */
+export function equivalentes(indice, fixa, veto = null) {
+  const ws = palavrasDe(fixa), abre = aberturas(indice);
+  // "Nivea Men Desodorante" tem o tipo depois da marca, e vale tanto o começo do nome quanto ele
+  const dito = comecaPelaMarca(fixa) ? tiposDe(fixa, abre) : [];
+  const tipos = [tipoPedido(fixa), ...(dito.length ? [tipoPedido(fixa, dito)] : [])];
+  const comecos = [...ws.slice(0, 2), ...tipos.flat()];
+  const muda = ws.filter((w) => MUDA.test(w));
+  const alvo = tamanhoDe(fixa);
+  const porMercado = new Map();
+  for (const l of indice.linhas) {
+    if (!l.disp || l === fixa || veto?.has(l.item)) continue;
+    const mesmoCodigo = Boolean(fixa.p) && l.p === fixa.p;
+    if (!mesmoCodigo && !comecos.some((w) => nomeDe(l).includes(w))) continue;
+    const nome = new Set(palavrasDe(l));
+    const parte = ws.filter((w) => nome.has(w)).length / ws.length;
+    const d = distanciaTamanho(l, alvo);
+    // a Cachaça e a Aguardente 51 só têm em comum o tamanho; o queijo prato e a vitamina de aveia, nada: é cadastro errado
+    const gemeo = mesmoCodigo && (parte > 0 || (d != null && d <= PERTO));
+    const outro = muda.filter((w) => !nome.has(w)).length + [...nome].filter((w) => MUDA.test(w) && !ws.includes(w)).length;
+    const nota = (gemeo ? 9 : 0) + parte + (temMarca(l, fixa.m) ? 0.3 : 0) - outro * 0.5 - (d == null ? 0.3 : d <= PERTO ? 0 : d <= 0.8 ? 0.4 : 0.6)
+      - (detalhes(l).lugar.length === detalhes(fixa).lugar.length ? 0 : 0.2);
+    if (!porMercado.has(l.mercado)) porMercado.set(l.mercado, []);
+    porMercado.get(l.mercado).push({ l, nota });
+  }
+  for (const [m, lista] of porMercado) {
+    lista.sort((a, b) => b.nota - a.nota || (a.l.unit ?? Infinity) - (b.l.unit ?? Infinity) || a.l.preco - b.l.preco);
+    porMercado.set(m, lista.slice(0, OLHAR).map((c) => c.l));
+  }
+  return porMercado;
+}
