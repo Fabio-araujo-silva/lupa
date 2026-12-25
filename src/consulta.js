@@ -226,7 +226,7 @@ export function criarConsultas(db, { foto = () => null } = {}) {
         inicioPreco: v.inicioPreco, inicioOferta: v.inicioOferta, precoAnterior: r2(v.precoAnterior), inicioPrecoAnterior: v.inicioPrecoAnterior,
         precoAntesDaAlta: r2(v.precoAntesDaAlta), deNuncaCobrado: v.deNuncaCobrado, deInicial: r2(v.deInicial),
       } : null,
-      eventos: eventos(periodos, embalagens),
+      eventos: eventos(limpar(l.mercado, periodos), embalagens),
       embalagens, mercados, tamanhos,
     };
   }
