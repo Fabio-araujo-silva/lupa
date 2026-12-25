@@ -506,6 +506,10 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     }
   }
 
+  const tirado = (id) => s.montados.has(id) && !s.linhas.some((l) => l.id === id);
+  /** As perguntas da IA, menos as de item que a pessoa já tirou do carrinho. */
+  const perguntasDoPedido = () => (s.pedido?.perguntas || []).filter((p) => !tirado(p.item));
+
   function etapaPerguntas({ empilhar = true } = {}) {
     // recomeça das respostas zeradas (voltar e responder de novo não acumula)
     s.itens = s.pedido.itens.map((i) => ({ ...i }));
