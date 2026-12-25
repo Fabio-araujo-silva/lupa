@@ -144,6 +144,16 @@ test('o critério com a loja: pela frase ou pelo filtro da tela', async () => {
   assert.ok(noFiltro.grupos.every((g) => g.itens.every((c) => c.mercado === 'savegnago')));
 });
 
+test('a loja da frase e a do filtro: vale a última coisa que a pessoa fez', async () => {
+  const lojas = async (q, extra) => {
+    const r = await buscar(q, extra);
+    return [[...new Set(r.grupos.flatMap((g) => g.itens.map((c) => c.mercado)))].sort().join(), r.criterio?.mercado ?? null];
+  };
+  for (const q of ['proteína mais barata no tenda', 'arroz mais barato no tenda']) {
+    assert.deepEqual(await lojas(q, '&mercado=savegnago&nova=1'), ['tenda', 'tenda'], 'frase nova: a loja escrita vale mais que o filtro que já estava lá');
+  }
+});
+
 test('"arroz mais barato" vem pelo quilo; "café em promoção", só com oferta, e avisa quando não há', async () => {
   const arroz = await buscar('arroz mais barato');
   assert.deepEqual(nomesDe(arroz.grupos[0]), ['Arroz Tipo 1 Select 5kg', 'Arroz Tipo 1 Camil 1kg']);
