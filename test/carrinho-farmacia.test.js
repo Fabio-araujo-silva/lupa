@@ -396,3 +396,8 @@ test('a marca que vem depois do número também conta', async () => {
   const r = montar(ind, daFicha(ind, 0));
   assert.deepEqual([r.nissei, r.rosario], [null, 'Protetor Solar Facial Bioderma Photoderm com Cor 1 FPS60 40ml']);
 });
+
+test('protetor com cor: nem sem cor, nem de outro tom de pele', async () => {
+  const c = 'Pele > Protetor Solar';
+  await naoTroca(c, 'Protetor Solar Facial Ever Care FPS70 Sem Cor 40g', 'Protetor Solar Facial Ever Care FPS 70 com Cor Médio 40g');
+});
