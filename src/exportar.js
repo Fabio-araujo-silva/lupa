@@ -151,7 +151,8 @@ nomes          o que o item já foi: o nome e o código de barras que tinha até
                linha dali em diante; se não há, o que está em produtos
 tamanhos       só de quem mudou de tamanho: cada um que o item já teve, e desde quando
 pesos          quanto pesava a unidade do que se vende por peso
-leituras       em que dias cada loja foi lida, e como terminou: ok, parcial (faltou um pedaço) ou falhou
+leituras       em que dias cada loja foi lida (às vezes, mais de uma vez), e como terminou: ok, parcial (faltou um pedaço),
+               falhou ou coletando (parou no meio; o que já tinha sido lido está em precos)
 
 Dia sem período é dia em que o item não foi visto. Se o período de antes já era de falta, ele continuou em falta; se não, a
 loja deixou de vendê-lo ou não foi lida (veja leituras). Até 10 dias sem ver, com tudo igual antes e depois, contam como o
