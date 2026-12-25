@@ -98,3 +98,7 @@ test('o que ele anuncia não ter continua valendo', () => {
   naoServe('Cerveja Brahma Zero Álcool 350ml', 'Cerveja Brahma 350ml', { c: 'bebidas', marca: 'Brahma' });
 });
 
+test('restrição de saúde só vale numa direção', () => {
+  naoServe('Macarrão de Arroz Sem Glúten Urbano 500g', 'Macarrão de Arroz Urbano 500g');
+});
+
