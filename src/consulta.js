@@ -204,7 +204,7 @@ export function criarConsultas(db, { foto = () => null } = {}) {
         .all(fonteId, l.familia, itemId),
     ]);
     const periodosIrmaos = await Promise.all(irmaos.map((m) => qPeriodos.all(m.fonte, m.item)));
-    const v = avaliar(periodos.filter((p) => p.ate >= somaDias(l.dia, -400)), l.dia);
+    const v = avaliar(paraJulgar(l.mercado, periodos.filter((p) => p.ate >= somaDias(l.dia, -400))), l.dia);
     const mercados = [{ ...l, atual: true }, ...irmaos].map((m, k) => ({
       fonte: m.fonte, item: m.item, mercado: m.mercado, mercadoNome: MERCADOS[m.mercado].nome, loja: m.loja, atual: Boolean(m.atual),
       // mesmo código de barras, mas outra embalagem (caixa fechada, cadastro trocado): não entra na comparação
