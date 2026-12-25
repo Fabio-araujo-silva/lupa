@@ -220,6 +220,9 @@ function acaoDaInsulina(t) {
   return /\b(?:n|nph|isofana)\b/.test(t) ? ['nph'] : /\b(?:r|regular)\b/.test(t) ? ['regular'] : /\bfiasp\b/.test(t) ? ['ultrarrapida'] : [];
 }
 
+// Fórmula infantil não se troca nem de fase (a idade do bebê) nem de linha (a de soja, a sem lactose, a do refluxo).
+// "Premium", "Comfor", "Science Pro" e "HMO" estão em quase todas e não separam nada.
+const FORMULA = /\b(?:formula infantil|composto lacteo|nestogeno|aptamil|aptanutri|nanlac|neslac|milnutri|ninho fases|nan (?:comfor|supreme|science))/;
 /**
  * O que separa dois produtos de nome parecido: o sal do remédio, a ação da insulina, gotas ou xarope, o tamanho da
  * fralda, o FPS do protetor, a fase e a linha da fórmula infantil.
