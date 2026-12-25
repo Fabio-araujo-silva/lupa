@@ -232,6 +232,30 @@ async function comLoja(mercado, modulo, fn) {
   }
 }
 
+test('loja lida de madrugada é lida de novo depois das 6h, e o preço de ontem fica como estava', async () => {
+  let preco = 4;
+  const modulo = {
+    planejar: async () => [{ chave: 'dep:a', tipo: 'departamento', nome: 'A', dados: {} }],
+    async executar(f, t, c, { aoLote }) { await aoLote([{ ...pagina('a', 1)[0], preco }]); return { cursor: null, paginas: 1, erros: 0 }; },
+  };
+  await comLoja('americanas', modulo, async ({ id, coletar, voltar }) => {
+    const hoje = hojeSP(), ontem = somaDias(hoje, -1);
+    const historico = async () => (await db.prepare('SELECT desde, ate, preco FROM precos WHERE fonte_id = ? ORDER BY desde').all(id)).map((p) => [p.desde, p.ate, p.preco]);
+    assert.equal(await coletar(), 'ok');
+    await voltar(1);
+    asHoras(0);
+    preco = 7.99; // o site já virou: a oferta de ontem acabou
+    assert.equal(await coletar(), 'em dia', 'sozinha, ela espera as 6h');
+    assert.equal(await coletar({ forcar: true }), 'ok');
+    assert.deepEqual(await historico(), [[ontem, ontem, 4], [hoje, hoje, 7.99]]);
+    asHoras(7);
+    preco = 9.59; // ou só virou às 5h
+    assert.equal(await coletar(), 'ok');
+    assert.deepEqual(await historico(), [[ontem, ontem, 4], [hoje, hoje, 9.59]]);
+    assert.equal(await coletar(), 'em dia');
+  });
+});
+
 test('a seção há mais tempo sem leitura vem primeiro; os preços abrem o dia e as conferências fecham', () => {
   const t = (chave, tipo = 'lista', dados = {}) => ({ chave, tipo, dados });
   const lista = [t('a'), t('codigos', 'codigos'), t('b'), t('c'), t('d'), t('e'), t('precos', 'precos')];
