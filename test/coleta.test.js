@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { abrirBanco } from '../src/banco.js';
 import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
 import { criarColeta, ordenarTarefas } from '../src/coleta.js';
+import { criarConsultas } from '../src/consulta.js';
 import { criarRotina } from '../src/rotina.js';
 import { guardando } from '../src/historico.js';
 import { MERCADOS } from '../src/mercados/index.js';
@@ -344,6 +345,28 @@ test('o fim da coleta guarda o que é antigo; e se não der, a coleta vale do me
     assert.deepEqual(await db.prepare('SELECT item_id AS item, ano FROM precos_antigos WHERE fonte_id = ?').all(id), [{ item: 900_001, ano: 2025 }]);
     assert.equal(erros.length, 1);
     assert.match(erros[0], /nissei.*item 900002/);
+  });
+});
+
+test('loja que não responde há meses: a tela continua com o último dia, desenho e tudo', async () => {
+  let responde = true;
+  const modulo = {
+    planejar: async () => [{ chave: 'dep:a', tipo: 'departamento', nome: 'A', dados: {} }],
+    async executar(f, t, c, { aoLote }) {
+      if (!responde) throw Object.assign(new Error('HTTP 403'), { status: 403 });
+      await aoLote(pagina('a', 1));
+      return { cursor: null, paginas: 1, erros: 0 };
+    },
+  };
+  await comLoja('rosario', modulo, async ({ id, coletar, voltar }) => {
+    assert.equal(await coletar({ forcar: true }), 'ok');
+    await voltar(130);
+    responde = false;
+    assert.equal(await coletar(), 'falhou');
+    const [{ item }] = await db.prepare('SELECT item_id AS item FROM vereditos WHERE fonte_id = ?').all(id);
+    const [cartao] = await criarConsultas(db).cartoes([[id, item]]);
+    assert.equal(cartao.visto, somaDias(hojeSP(), -130));
+    assert.equal(cartao.serie.length, 1);
   });
 });
 
