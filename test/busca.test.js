@@ -98,6 +98,7 @@ test('mercado: mussarela e muçarela são o mesmo queijo, e o nome inteiro abre 
   ]), 'mercado');
   for (const q of ['mussarela', 'muçarela', 'queijo mussarela']) assert.equal(achar(ind, q).filter((n) => /^Queijo Mu/.test(n)).length, 3, q);
   assert.equal(achar(ind, 'Queijo Mussarela Fatiado Zero Lactose Président 130g')[0], 'Queijo Mussarela Fatiado Zero Lactose Président 130g');
+  assert.equal(achar(ind, 'pizza mussarela').length, 2);
 });
 
 test('mercado: salmão e carne seca são comida, por mais ração que haja com o nome', async () => {
