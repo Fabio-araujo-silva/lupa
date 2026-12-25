@@ -71,3 +71,10 @@ test('o Tenda, que cadastrou a unidade com o código da caixa, também aparece',
   await app.coleta.coletor.gravarLote(fontes.tenda, [produto(1, 'Extrato de Tomate Elefante 275g', 126, '17896036000806')], hojeSP());
   assert.deepEqual(lojas(await pedir(`/api/codigo?ean=${EXTRATO}`)), ['savegnago 5.49'], 'mas com o preço da caixa, não');
 });
+
+test('o que não é código de barras é recusado, e a etiqueta da balança é explicada', async () => {
+  for (const c of ['', 'leite', '123', '7891000100104']) assert.equal((await pedir(`/api/codigo?ean=${c}`)).status, 400, c);
+  const r = await pedir('/api/codigo?ean=2001234005999');
+  assert.deepEqual([r.status, r.interno, r.produtos], [200, true, []]);
+  assert.deepEqual(perguntas, []);
+});
