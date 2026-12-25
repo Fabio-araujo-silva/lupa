@@ -61,6 +61,7 @@ test('caixa de sachês, com cem ou mais', () => {
 
 test('"Ovo Caipira c/10" são dez ovos', () => {
   assert.deepEqual(precoUnitario(12.9, extrairGramatura('Ovo Caipira Coag c/10')), { valor: 1.29, un: 'un' });
+  assert.deepEqual(precoUnitario(15, extrairGramatura('Ovo Branco Mantiqueira Com 30 Médio PVC')), { valor: 0.5, un: 'un' });
 });
 
 test('sem medida no nome: confiança baixa e sem preço por quilo', () => {
