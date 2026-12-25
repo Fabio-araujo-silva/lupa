@@ -217,6 +217,7 @@ test('mercado: a fruta e a verdura vendidas por unidade ou maço não vão para 
   ]), 'mercado');
   assert.deepEqual(maisBarato(ind, 'alface'), ['Alface Lisa Unidade', 'Alface Crespa Unidade', 'Alface Americana Regina 180g']);
   assert.deepEqual(maisBarato(ind, 'abacaxi'), ['Abacaxi Fresco Unidade', 'Abacaxi em Calda Tozzi 400g', 'Refrigerante Jaboti Abacaxi 2L']);
+  assert.equal(maisBarato(ind, 'banana')[0], 'Banana Nanica 1kg', 'R$ 1,48 por uma banana não é o mais barato');
 });
 
 test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
