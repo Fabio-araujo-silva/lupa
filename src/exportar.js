@@ -85,6 +85,12 @@ async function escrever(arquivo, colunas, partes) {
   return n;
 }
 
+function lerIndice(indice, leiaMe) {
+  try { return JSON.parse(fs.readFileSync(indice, 'utf8')); } catch (e) {
+    if (e.code === 'ENOENT' && !fs.existsSync(leiaMe)) return {}; // pasta nova
+  }
+}
+
 /**
  * Copia o histórico inteiro para uma pasta. O ano que já terminou (e já tem cópia) não é pedido de novo ao banco.
  * @returns {Promise<Record<string, {linhas:number, em:string}>>} o que ficou em cada arquivo
