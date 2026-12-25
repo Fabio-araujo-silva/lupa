@@ -143,6 +143,13 @@ test('mudar de peso muitas vezes não vai comendo o preço', async () => {
   assert.equal((await precos(13)).length, 1, 'com o quilo parado em R$ 29,90, vinte pesos são um preço só');
 });
 
+test('trinta gramas a mais já são outro peso', async () => {
+  const nome = 'Bacon em Cubos Bandeja';
+  await coletor.gravarLote(fonte, [porPeso(16, nome, 44.9, 0.25)], '2026-11-29');
+  await coletor.gravarLote(fonte, [porPeso(16, nome, 44.9, 0.28)], '2026-11-30');
+  assert.deepEqual(await precos(16), [{ desde: '2026-11-29', ate: '2026-11-30', preco: 12.57, precoDe: null }]);
+});
+
 test('o tamanho é o que a loja cobra, mesmo quando o nome diz outra coisa', async () => {
   await coletor.gravarLote(fonte, [porPeso(3, 'Coxão Mole Bovino Bandeja 1kg', 50, 0.5)], '2026-12-01');
   const tamanho = () => idDe(3).then((id) => db.prepare('SELECT gram_total AS total, gram_un AS un FROM itens WHERE id = ?').get(id));
