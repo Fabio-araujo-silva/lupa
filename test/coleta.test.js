@@ -256,6 +256,34 @@ test('loja lida de madrugada é lida de novo depois das 6h, e o preço de ontem 
   });
 });
 
+test('loja que veio com falhas: horas depois, só o que faltou, pelo plano da primeira tentativa', async () => {
+  let planos = 0, fora = true, pedidas = [];
+  const secao = (c) => ({ chave: `lista:${c}`, tipo: 'lista', nome: c, dados: { c } });
+  const modulo = {
+    planejar: async () => { planos++; return ['a', 'b', 'perdeu', 'parou'].map(secao); },
+    async executar(f, { dados: { c } }, cursor, { aoLote }) {
+      const n = cursor?.n ?? 1;
+      pedidas.push(`${c} ${n}`);
+      if (fora && (c === 'b' || n === 2)) throw new Error('site fora do ar');
+      const perdida = fora && c === 'perdeu'; // a página 1 não veio, e a leitura seguiu para a 2
+      if (!perdida) await aoLote(pagina(c, n));
+      return { cursor: n === 1 && c.startsWith('p') ? { n: 2 } : null, paginas: 1, erros: Number(perdida) };
+    },
+  };
+  await comLoja('drogariasp', modulo, async ({ coletar }) => {
+    assert.equal(await coletar(), 'parcial');
+    fora = false;
+    pedidas = [];
+    assert.equal(await coletar(), 'em dia', 'quem acabou de falhar tem um descanso');
+    asHoras(16);
+    assert.equal(await coletar(), 'ok');
+    assert.deepEqual(pedidas.toSorted(), ['b 1', 'parou 2', 'perdeu 1', 'perdeu 2'], 'a que perdeu uma página recomeça; a que só parou segue dali');
+    assert.equal(planos, 1);
+    asHoras(23);
+    assert.equal(await coletar(), 'em dia');
+  });
+});
+
 test('a seção há mais tempo sem leitura vem primeiro; os preços abrem o dia e as conferências fecham', () => {
   const t = (chave, tipo = 'lista', dados = {}) => ({ chave, tipo, dados });
   const lista = [t('a'), t('codigos', 'codigos'), t('b'), t('c'), t('d'), t('e'), t('precos', 'precos')];
