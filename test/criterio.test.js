@@ -56,6 +56,7 @@ test('mais de uma loja, bom e barato, e o que a pessoa quer com pouco', () => {
     'proteína barata no savegnago ou no tenda': 'proteina: @savegnago,tenda', 'arroz mais barato no tenda e no atacadão': 'unidade: arroz @atacadao,tenda',
     'arroz bom e barato': 'unidade: arroz', 'café barato e bom': 'unidade: cafe', 'bom bril barato': 'unidade: bom bril', 'arroz em conta': 'unidade: arroz', 'café em promo': 'desconto: cafe',
     'proteína com menos gordura': 'proteina: magra', 'proteína sem gordura': 'proteina: magra', 'proteína com pouca caloria': 'proteina: magra',
+    'proteína low carb': 'proteina: com pouco carboidrato', 'proteína sem carboidrato': 'proteina: com pouco carboidrato',
     'barrinha de proteína barata': 'proteina: barra+prote',
   });
 });
