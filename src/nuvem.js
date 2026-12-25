@@ -30,9 +30,19 @@ export function lerSo(texto) {
  */
 export async function chamarColeta({ forcar = false, so = null } = {}) {
   if (!config.segredoCron) throw new Error('CRON_SECRET não configurado.');
-  const r = await fetch(enderecoColeta({ forcar, so }), {
-    headers: { authorization: `Bearer ${config.segredoCron}` },
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!r.ok && r.status !== 202) throw new Error(`a coleta respondeu ${r.status}`);
+  for (let vez = 1; ; vez++) {
+    let status;
+    try {
+      const r = await fetch(enderecoColeta({ forcar, so }), {
+        headers: { authorization: `Bearer ${config.segredoCron}` },
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (r.ok) return;
+      status = r.status;
+      throw new Error(`a coleta respondeu ${status}`);
+    } catch (e) {
+      if (vez === CHAMADAS || status === EM_CIRCULO) throw e;
+      await dormir(1000 * vez);
+    }
+  }
 }
