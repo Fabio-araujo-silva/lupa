@@ -67,6 +67,7 @@ export function extrairGramatura(nome) {
     const c = canonica(m[2]);
     if (c.un === 'un' && NUMERO_DELE.test(texto.slice(0, m.index))) continue;
     let valor = numeroBr(m[1]) * c.fator;
+    if (vasilha && (c.un === 'ml' || valor > 1000)) continue; // "Mamadeira 240ml 2451 un"
     if (c.fator === 1000 && c.un === 'g' && valor >= 100_000) valor /= 1000; // "1050KG" são 1.050 g: ninguém vende 100 kg de uma vez
     if (Number.isFinite(valor) && valor > 0) cands.push({ valor, un: c.un });
   }
