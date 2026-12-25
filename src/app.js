@@ -37,6 +37,7 @@ import {
 } from './pracas.js';
 
 const MAX_PEDIDO = 4000; // letras de um pedido (100 itens de 40)
+const QUASE_CHEIO = 0.8; // do espaço do banco: dá anos para o dono decidir o que fazer
 
 export const erro = (status, mensagem) => Object.assign(new Error(mensagem), { status });
 
