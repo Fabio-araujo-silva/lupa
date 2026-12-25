@@ -986,6 +986,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     linha.qtd -= 1;
     if (linha.qtd < 1) s.linhas = s.linhas.filter((l) => l !== linha);
     s.alterado = true;
+    if (!s.linhas.length) esvaziar();
     avisarMudanca();
   }
 
