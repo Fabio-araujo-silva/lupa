@@ -503,7 +503,8 @@ function remedioDaMarca(indice, marca) {
 
 /** Sem IA: corrige a digitação e, se for uma marca, descobre pelos próprios dados o que ela é. */
 export function interpretarSimples(indice, consulta) {
-  const toks = contam(consulta).map((t) => corrigir(indice, t));
+  const dito = indice.tipo === 'farmacia' ? consulta : comoNoCatalogo(consulta); // na farmácia, "cândida" é a doença
+  const toks = contam(dito).map((t) => corrigir(indice, t));
   const texto = toks.join(' ');
   if (!texto) return { modo: 'simples', entendi: '', grupos: [] };
   const titulo = (t) => t.replace(/^./, (c) => c.toUpperCase());
