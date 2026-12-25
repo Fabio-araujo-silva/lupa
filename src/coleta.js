@@ -87,7 +87,10 @@ export function criarColeta(db, { aoAtualizar } = {}) {
     const lista = ordenarTarefas(await MERCADOS[fonte.mercado].modulo.planejar(fonte, vezes), vezes);
     const antes = (await db.prepare('SELECT COUNT(*) AS n FROM vereditos WHERE fonte_id = ?').get(fonte.id)).n;
     await db.transacao(async () => {
-      await db.prepare('DELETE FROM tarefas WHERE fonte_id = ? AND dia = ?').run(fonte.id, dia);
+      // outra tentativa no mesmo dia: o que já foi lido hoje fica lido, e só o que faltou volta para a fila
+      await db.prepare(`DELETE FROM tarefas WHERE fonte_id = ? AND dia = ? AND (tipo = 'avaliar' OR ? = 1)`).run(fonte.id, dia, forcar ? 1 : 0);
+      await db.prepare(`UPDATE tarefas SET estado = 'pendente', tentativas = 0, detalhe = NULL
+        WHERE fonte_id = ? AND dia = ? AND estado = 'falhou'`).run(fonte.id, dia);
       const ins = db.prepare(`INSERT INTO tarefas (fonte_id, dia, chave, ordem, tipo, nome, dados) VALUES (?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT DO NOTHING`);
       for (const [i, t] of lista.entries()) await ins.run(fonte.id, dia, t.chave, i, t.tipo, t.nome, JSON.stringify(t.dados ?? null));
