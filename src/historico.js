@@ -13,7 +13,7 @@ import { numDia, somaDias } from './tempo.js';
 /** Dias que um período fica em `precos` depois de terminar. As telas e a coleta olham no máximo 60. */
 export const RECENTE = 120;
 const POR_VEZ = 4000;   // produtos guardados de cada vez, por loja: o que se acumular sai aos poucos
-const CABE = 200_000;   // preço maior que isto (em reais) não cabe no formato compacto e fica onde está
+const RUINS = 20;       // produtos que não dá para guardar: mais que isto numa vez é outro problema, e para
 
 /** O que conta a história: o que custou, onde, de que produto, com que nome, tamanho e peso. */
 const PARA_SEMPRE = ['precos', 'precos_antigos', 'itens', 'fontes', 'nomes', 'embalagens', 'pesos'];
@@ -155,21 +155,22 @@ const mudarDeLugar = (db, fonteId, produtos, corte) => db.transacao(async () => 
  */
 export async function guardarAntigos(db, fonteId, dia, { porVez = POR_VEZ } = {}) {
   const corte = somaDias(dia, -RECENTE);
-  const quais = await db.prepare(`SELECT item_id AS id, MIN(left(ate, 4))::int AS ano FROM precos WHERE fonte_id = ? AND ate < ?
-    GROUP BY item_id HAVING MAX(GREATEST(preco, preco_de, preco_atacado)) < ${CABE} ORDER BY item_id LIMIT ?`).all(fonteId, corte, porVez);
-  if (!quais.length) return 0;
-  const onde = [fonteId, quais.map((l) => l.id), corte];
-  const ano = quais.reduce((menor, l) => Math.min(menor, l.ano), Infinity); // os anos de antes ninguém toca
-  return db.transacao(async () => {
-    await guardando(db);
-    const antes = await db.prepare(LEITURA).get(...onde, ano);
-    await db.prepare(GUARDAR).run(...onde);
-    const depois = await db.prepare(LEITURA).get(...onde, ano);
-    if (antes.n !== depois.n || antes.soma !== depois.soma) {
-      throw new Error(`Guardar o histórico mudaria o que se lê (${antes.n} períodos antes, ${depois.n} depois): ficou como estava.`);
+  const ficaram = [];
+  const guardar = async (produtos) => {
+    if (!produtos.length) return 0;
+    try {
+      return await mudarDeLugar(db, fonteId, produtos, corte);
+    } catch (e) {
+      if (!/^22/.test(e.code) || ficaram.length >= RUINS) throw e; // 22 = o que está escrito neles; o resto é o banco
+      if (produtos.length === 1) { ficaram.push(`item ${produtos[0].id}: ${e.message}`); return 0; }
+      const meio = produtos.length >> 1;
+      return await guardar(produtos.slice(0, meio)) + await guardar(produtos.slice(meio));
     }
-    return quais.length;
-  });
+  };
+  const n = await guardar(await db.prepare(`SELECT item_id AS id, MIN(left(ate, 4))::int AS ano FROM precos WHERE fonte_id = ? AND ate < ?
+    GROUP BY item_id ORDER BY item_id LIMIT ?`).all(fonteId, corte, porVez));
+  if (ficaram.length) throw new Error(`histórico: não deu para guardar ${ficaram.join('; ')}`);
+  return n;
 }
 
 /** Quanto do banco está ocupado, em bytes. `limite` nulo = o banco não tem um (só o da Neon diz). */
