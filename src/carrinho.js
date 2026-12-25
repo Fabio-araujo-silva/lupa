@@ -4,7 +4,9 @@
 //   'mercado'  tudo no mercado que a pessoa escolheu
 //   'qualquer' cada item no mercado onde ele está mais barato
 // Funções puras sobre o índice da busca: quem transforma em cartões é o app.js.
-// Na farmácia quem escolhe os candidatos é src/carrinho-farmacia.js, que não deixa trocar dose nem remédio.
+// O tamanho pedido vem antes do preço: 1 kg de arroz não é o pacote de 5 kg "mais barato".
+// Na farmácia quem escolhe os candidatos é src/carrinho-farmacia.js, que não deixa trocar dose nem remédio; e o que foi
+// escolhido a dedo no mercado é procurado nos outros por src/equivalentes.js.
 
 import { casarGrupo } from './busca.js';
 import { candidatosFarmacia, conferir, disputam, outraCaixa, referencia } from './carrinho-farmacia.js';
