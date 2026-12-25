@@ -140,6 +140,23 @@ function abreCom(item) {
   return (l) => pedidas.has(abertura(l.n));
 }
 
+/**
+ * Quem disputa o menor preço entre os mercados. O macarrão com ovos do mercado que não tem ovo é mais barato que a dúzia
+ * dos outros, mas não é ovo: lido sem a IA, só concorre quem mais perto chega do que foi pedido; com ela, que já tirou o
+ * que não serve, se ao menos metade abre o nome com o que foi pedido, só esses.
+ */
+function doMesmoNome(item, primeiros, nivel) {
+  if (semIA(item)) {
+    const menor = Math.min(...primeiros.map((l) => nivel.get(l)));
+    const certos = primeiros.filter((l) => nivel.get(l) === menor), termo = normalizar(item.termos[0]);
+    // "peixe" é também a sardinha em lata, mas havendo quem se chame peixe, é ele
+    const chamados = termo.includes(' ') ? [] : certos.filter((l) => comecaPor(l, termo));
+    return chamados.length ? chamados : certos;
+  }
+  const bons = primeiros.filter(abreCom(item));
+  return bons.length * 2 >= primeiros.length && bons.length ? bons : primeiros;
+}
+
 const r2 = (v) => Math.round(v * 100) / 100;
 const qtdDe = (item) => Math.max(1, Math.min(99, Math.round(Number(item.quantidade) || 1)));
 
