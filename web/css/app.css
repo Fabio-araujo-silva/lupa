@@ -294,7 +294,7 @@ html[data-vidro="leve"] .cartao:hover {
 .cartao .onde { max-width: calc(100% - 56px); } /* o "+" fica do outro lado */
 
 /* pôr no carrinho sem abrir a ficha: fica por cima do link que cobre o cartão */
-.mais {
+.cartao .mais {
   position: absolute; right: 6px; bottom: 6px; z-index: 2;
   display: grid; place-items: center;
   min-width: 34px; height: 34px; padding: 0 8px; border-radius: 17px;
@@ -305,10 +305,10 @@ html[data-vidro="leve"] .cartao:hover {
   transition: transform 0.3s var(--mola), background-color 0.15s ease;
 }
 /* a área do dedo é maior que o desenho */
-.mais::after { content: ""; position: absolute; inset: -5px; }
-.mais:hover { background: #eaf1fd; }
-.mais:active { transform: scale(0.86); transition-duration: 0.08s; }
-.mais.tem { padding-bottom: 0; font-size: 14px; font-weight: 700; color: #fff; background: var(--acento); box-shadow: none; }
+.cartao .mais::after { content: ""; position: absolute; inset: -5px; }
+.cartao .mais:hover { background: #eaf1fd; }
+.cartao .mais:active { transform: scale(0.86); transition-duration: 0.08s; }
+.cartao .mais.tem { padding-bottom: 0; font-size: 14px; font-weight: 700; color: #fff; background: var(--acento); box-shadow: none; }
 
 /* carimbo grande da ficha */
 .carimbo {
