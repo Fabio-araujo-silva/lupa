@@ -565,3 +565,21 @@ function criarSoma() {
   };
 }
 
+/** { lido } quando há certeza; { errado: true } quando está nítido e a conta não fecha: insistir seria esperar um acaso. */
+function concluir({ lado, tabela, guardas, linhas }) {
+  const n = linhas.length;
+  if (n < 2) return {};
+  const d = lerTabela(tabela.map((x) => x / n), lado), votos = linhas.filter((l) => l.codigo === d.codigo);
+  const contra = linhas.filter((l) => l.codigo && l.codigo !== d.codigo).length;
+  const guarda = guardas.reduce((s, x) => s + x) / 4 / n;
+  if (!d.certo) return { errado: n > 2 && d.folga > NITIDO && d.custo < 0.1 };
+  // Folga menor que o custo é desenho que só lembra o dos dígitos: um Code 39 com chuvisco encaixou em doze linhas seguidas
+  // e a conta fechou (folga 0,06, custo 0,16). Nas 640 imagens lidas certo da medição, muitas borradas, ela nunca foi menor.
+  if (votos.length < VOTOS || votos.length <= 2 * contra || d.folga < Math.max(0.06, d.custo) || d.nitidez < 0.25 || d.custo > 0.2 || guarda > 0.5) return {};
+  const { perfil: p, cortes } = votos[0], [a, b] = d.avesso ? [cortes.at(-1), cortes[0]] : [cortes[0], cortes.at(-1)];
+  return { lido: {
+    codigo: lado === 6 && d.codigo[0] === '0' ? d.codigo.slice(1) : d.codigo,
+    x0: p.x + a * p.dx, y0: p.y + a * p.dy, x1: p.x + b * p.dx, y1: p.y + b * p.dy,
+  } };
+}
+
