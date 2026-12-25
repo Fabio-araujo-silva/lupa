@@ -154,7 +154,7 @@ export function criarColetor(db) {
     } else {
       id = (await q.novoItem.get(produtoId, mercado, l.externo, ...campos, dia, dia)).id;
     }
-    if (r.peso) await acertarPeso(id, r.peso, dia, gramTotal);
+    if (l.kg) await acertarPeso(id, l.kg, dia, l.total);
 
     if (gramTotal != null) {
       const e = await q.ultimaEmbalagem.get(id);
