@@ -26,3 +26,12 @@ const PRECOS = {
   de: `historico h LEFT JOIN LATERAL (SELECT kg FROM pesos WHERE item_id = h.item_id ORDER BY desde DESC LIMIT 1) k ON true`,
   chave: 'h.item_id', ordem: 'h.item_id, h.desde', so: 'h.fonte_id = ?3 AND h.ano = ?4',
 };
+const ARQUIVOS = {
+  lojas: {
+    colunas: {
+      loja: valor('f.id'), mercado: valor('f.mercado'), nome: texto('f.nome'), cidade: texto('p.nome'), uf: valor('p.uf'), ativa: valor('f.ativa'),
+      primeira_coleta: valor('f.primeira_coleta'), ultima_coleta: valor('f.ultima_coleta'),
+    },
+    de: 'fontes f LEFT JOIN pracas p ON p.slug = f.praca', chave: 'f.id', ordem: 'f.id',
+  },
+};
