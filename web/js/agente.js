@@ -178,7 +178,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
   function etapaPedido({ empilhar = true } = {}) {
     const pesquisando = () => s.fazer === 'pesquisar';
-    const lembrar = () => { s[pesquisando() ? 'procura' : 'texto'] = campo.value; };
+    let escreveu = false;
+    const lembrar = () => { escreveu = true; s[pesquisando() ? 'procura' : 'texto'] = campo.value; };
     const campo = h('textarea', { id: 'ag-texto' });
     campo.value = pesquisando() ? s.procura : s.texto;
     const aoVivo = h('div', { class: 'ag-ao-vivo', 'aria-live': 'polite' });
@@ -265,7 +266,14 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const sub = h('p', { class: 'ag-sub' });
     const entrada = h('div', { class: 'ag-entrada' }, campo, aoVivo, mic, motor);
     const seg = h('div', { class: 'ag-seg', role: 'group', 'aria-label': 'O que fazer' }, ...[['montar', 'Montar carrinho'], ['pesquisar', 'Pesquisar itens']].map(([v, rot]) => h('button', {
-      type: 'button', 'data-fazer': v, onclick: () => { s.fazer = v; lembrar(); pintar(); campo.focus(); },
+      type: 'button', 'data-fazer': v, onclick: () => {
+        s.fazer = v;
+        // cada aba tem o seu texto; vazia, herda o que a pessoa acabou de escrever na outra
+        campo.value = (pesquisando() ? s.procura : s.texto) || (escreveu ? campo.value : '');
+        continuar.disabled = !campo.value.trim();
+        pintar();
+        campo.focus();
+      },
     }, rot)));
     const pintar = () => {
       const p = pesquisando();
