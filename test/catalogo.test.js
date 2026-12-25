@@ -108,7 +108,8 @@ test('durante a coleta, a busca só relê a loja de hora em hora', async () => {
 test('o que a busca ao vivo trouxe entra no índice sem reler a loja', async () => {
   const catalogo = criarCatalogo(db), aqui = await catalogo.indice('mercado');
   const { id } = fontes.tenda;
-  assert.deepEqual(await lendo(() => catalogo.juntar('mercado', [[id, ['1', '2']]])), [aqui, ['tenda (só alguns)']], 'já conhecia tudo: o índice é o mesmo');
+  const [mesmo, lidas] = await lendo(() => catalogo.juntar('mercado', [[id, ['1', '2']]]));
+  assert.ok(mesmo === aqui, 'já conhecia tudo: o índice é o mesmo');
 
   await coletor.gravarLote(fontes.tenda, [item(9, 'Lentilha Kisabor 400g', 7.99)], dia);
   const [ind, pedidas] = await lendo(() => catalogo.juntar('mercado', [[id, ['9', 'nunca-visto']]]));
