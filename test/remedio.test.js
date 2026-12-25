@@ -64,6 +64,11 @@ test('tamanho: fralda pela quantidade (o kg é o do bebê) e objeto sem ml', () 
   assert.equal(tamanho('Balança Digital 180kg'), null);
 });
 
+test('tamanho: em "FPS30 L\'Oréal" não há 30 litros', () => {
+  const g = tamanhoFarmacia('Creme Facial Antimarcas Dia FPS30 L’Oréal Paris Glycolic-Bright 49g');
+  assert.deepEqual([g.total, g.un], [49, 'g']);
+});
+
 test('tamanho: "N unidades de X" e "X cada" multiplicam', () => {
   const casos = {
     'Sabonete Barra Protex Limpeza Profunda 3 Unidades de 85g': '255 g',
