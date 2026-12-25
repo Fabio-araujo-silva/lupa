@@ -20,3 +20,6 @@ const soma = (codigo) => [...codigo.padStart(14, '0')].reduce((s, d, i) => s + N
 
 /** O último dígito confere os outros. Pega quase todo erro de digitação, mas 1 em cada 10 ainda passa. */
 export const digitoCerto = (codigo) => soma(codigo) % 10 === 0;
+
+/** Etiqueta de balança ou número interno: em cada loja, o mesmo 2... é outra coisa. */
+export const daPropriaLoja = (codigo) => /^2\d{12}$/.test(codigo);
