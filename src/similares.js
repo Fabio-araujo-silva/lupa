@@ -45,3 +45,21 @@ const raizes = (s) => new Set(s.split(' ').map(raiz));
 const ENFEITE = raizes('tradicional original classico classic novo nova un unid ml kg gr lt litro metro leve pague mais menos gratis lv pg preco especial oferta desconto '
   + 'semgluten promo promocional promocao economico super vegano display multipack pack sabor sabores tp t1 tipo1 tpo qualidade brasil nacional uht '
   + 'tetra pak caixinha vidro stand sleek vd emb brinde tamanho familia tradicao ao na no necessario vasilhame retornavel');
+// e, em cada tipo, o que todos têm ou que ninguém escolhe
+const ENFEITE_DE = [
+  [/^arroz\b/, 'branco agulhinha grao longo fino polido premium'], [/^feijao\b/, 'premium nobre'],
+  [/^cafe\b/, 'almofada torrado moido po cafe instantaneo granulado matinal tradicao sachet'], [/^leite\b/, 'liquido instantaneo'],
+  [/^leite condensado\b/, 'integral'], [/^macarrao\b/, 'ovos semola semolado turma massa'], [/^molho (?:de )?tomate\b/, 'refogado pronto caseiro oro'],
+  [/^agua\b/, 'mineral natural semgas'], [/^cerveja\b/, 'pilsen lager'], [/^azeite\b/, 'oliva portugues italiano espanhol chileno selecao'],
+  [/^(?:margarina|manteiga)\b/, 'cremosa sal extra primeira lipidios'], [/^requeijao\b/, 'cremoso copo'], [/^iogurte\b/, 'polpa batido parcialmente'],
+  [/^biscoito\b/, 'recheio fonte calcio'], [/^biscoito\b.*\bcracker\b/, 'amanteigado'], [/^empanado\b/, 'crocante'], [/^presunto\b/, 'cozido'],
+  [/^pao\b/, 'macio'], [/^fuba\b/, 'milho'], [/^farinha\b.*\bmandioca\b/, 'crua'], [/^linguica\b/, 'suina fresca'],
+  [/^(?:racao|petisco)\b/, 'adulto meses anos'], [/^farinha\b.*\btrigo\b/, 'branca'],
+  [/^(?:carne|patinho|acem|musculo|paleta|coxao|contra|file mignon|picanha|alcatra|maminha|fraldinha|costela bovina|lagarto|cupim)\b/, 'bovina peca pedaco porcionada'],
+  [/^(?:frango|coxa|sobrecoxa|asa|peito|file de peito|file peito|coracao|moela)\b/, 'frango bandeja'],
+  [/^papel (?:higienico|toalha)\b/, 'rolo vip toque seda neutro branco macio compacto softy bianco deluxe'],
+  [/^dentifricio\b/, 'menta protecao anticarie fluor acao completa prevencao ativa dentes limpeza ativado tripla triple maxima'],
+  [/^enxaguante\b/, 'antisseptico'], [/^lenco umedecido\b/, 'infantil limpeza suavidade'], [/^desodorante\b/, 'protecao'],
+  [/^(?:shampoo|condicionador)\b/, 'cabelos'], [/^(?:milho|ervilha)\b/, 'vapor'],
+].map(([re, s]) => [re, raizes(s)]);
+
