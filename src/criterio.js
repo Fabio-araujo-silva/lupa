@@ -222,6 +222,9 @@ const PARTE = /^(?:claras?|gemas?|file|filezinho|bife|posta|peca|pedaco|fatia)$/
 const falaDaComida = ({ palavras, texto, prateleira, resto }) => !palavras.some((w) => /^\d/.test(w))
   && (ehComida(palavras[0]) || PARTE.test(palavras[0]) || palavras.every((w) => COMO_VEM.test(w)) || Boolean(prateleira && !texto.startsWith(resto.split(' ')[0]))); // "porco defumado"
 
+// Protena, na farmácia, é um suplemento da Aché; com maiúscula, nenhuma regra daqui a confunde com proteína
+const lida = (w, tipo) => (tipo === 'farmacia' && w === 'protena' ? 'Protena' : digitada(w));
+
 /** Separa do pedido as palavras de critério, de loja e de cortesia. `t` é o que sobra. */
 function separar(consulta, tipo) {
   // Protena, na farmácia, é um suplemento da Aché; com maiúscula, nenhuma regra daqui a confunde com proteína
