@@ -183,3 +183,18 @@ test('sem medida nos dois, compara o preço da mesma embalagem', () => {
   mercado.naoTroca('frios', 'Mortadela Tradicional Marba Peça', 'Mortadela Tradicional Perdigão Peça');
 });
 
+test('o papel higiênico se compara por metro, não por rolo', () => {
+  const r = achar('mercado', 'higiene', ['Papel Higiênico Neve Folha Dupla 30m 12 un', 24],
+    ['Papel Higiênico Mili Folha Dupla 20m 12 un', 18], ['Papel Higiênico Personal Folha Dupla 30m 12 un', 18]);
+  assert.deepEqual([r.aqui, r.economia], [['Papel Higiênico Personal Folha Dupla 30m 12 un'], [25]]);
+  const rolao = achar('mercado', 'higiene', ['Papel Higiênico Neve Folha Simples 30m 12 un', 24], ['Papel Higiênico Best Roll Folha Simples 300m 8 un', 73]);
+  assert.deepEqual(rolao.aqui, [], 'o rolo de 300 m não serve no banheiro de casa');
+});
+
+test('o esgotado não aparece, nem o mesmo produto em outra loja, nem o mesmo duas vezes', () => {
+  assert.deepEqual(achar('mercado', 'mercearia', ['Sal Refinado Cisne 1kg', 4], ['Sal Refinado Lebre 1kg', 3, { disp: 0 }]).aqui, []);
+  const r = achar('mercado', 'mercearia', ['Sal Refinado Cisne 1kg', 4, { p: 1 }], ['Sal Refinado Cisne 1kg', 3, { p: 1, mercado: 'savegnago' }],
+    ['Sal Refinado Lebre 1kg', 3, { p: 2 }], ['Sal Refinado Lebre 1000g', 3.2, { p: 3 }], ['Sal Refinado Lebre 1kg', 2.5, { p: 2, mercado: 'atacadao' }]);
+  assert.deepEqual(r.aqui, ['Sal Refinado Lebre 1kg']);
+});
+
