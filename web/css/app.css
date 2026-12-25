@@ -353,7 +353,7 @@ html[data-vidro="leve"] .cartao:hover {
 .por-un { font-size: 13px; line-height: 17px; font-weight: 600; color: var(--tinta-2); }
 /* o quilo da proteína: é o número que a pessoa pediu e a ordem da lista */
 .por-un.nutri { font-weight: 700; color: var(--acento); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.conta { font-size: 12px; color: var(--tinta-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cartao .conta { font-size: 12px; color: var(--tinta-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cartao.largo .porque { -webkit-line-clamp: 2; }
 
 .porque {
