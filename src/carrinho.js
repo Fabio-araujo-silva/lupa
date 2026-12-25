@@ -71,6 +71,9 @@ const semLigacao = (t) => t.replace(/ (?:d[eao]s?|para) (?=[a-z])/g, ' ');
 /** O nome abre com o termo inteiro? "Refrigerante guaraná" abre com guaraná, e "saco para lixo", com saco de lixo. */
 const comecaPor = (l, t) => [l.n, semTipo(l.n)].some((n) => `${semLigacao(n)} `.startsWith(`${semLigacao(t)} `));
 
+/** O pedido lido sem a IA: uma palavra só, e ninguém confere depois se o que se achou é mesmo aquilo. */
+const semIA = (item) => !item.marca && !item.fixo && item.termos?.length === 1 && !item.evitar?.length && !item.parecidos?.length;
+
 function candidatosMercado(indice, item, veto) {
   const porChave = chaves(indice);
   const alvo = lerTamanho(item.tamanho);
