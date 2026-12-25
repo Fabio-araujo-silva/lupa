@@ -32,3 +32,13 @@ test('etiqueta da balança é da loja, não do produto', () => {
   assert.ok(!daPropriaLoja('27891112290970'), 'com 14 dígitos é uma caixa, que pode começar com 2');
 });
 
+test('da unidade chega-se à caixa, e da caixa à unidade', () => {
+  const codigos = unidadeECaixas('7896036000809');
+  assert.equal(codigos.length, 9);
+  assert.equal(codigos[0], '7896036000809', 'o da unidade vem primeiro');
+  assert.ok(codigos.includes('17896036000806'), 'o extrato de tomate que o Tenda cadastrou pela caixa');
+  assert.ok(codigos.every(digitoCerto));
+  assert.deepEqual(unidadeECaixas('17896036000806'), codigos);
+  assert.equal(unidadeECaixas('070330728509')[0], '70330728509', 'na forma em que se guarda');
+});
+
