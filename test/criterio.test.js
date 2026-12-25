@@ -34,6 +34,7 @@ test('o que a pessoa conta sobre si não é comida: compra, dieta, treino, hora 
     'ovo barato pra bater a proteína do dia': 'proteina: ovo',
   });
   assert.equal(lerCriterio('proteína pro lanche').ocasiao, true, 'a IA, se houver, sabe o que combina com a hora');
+  assert.equal(lerCriterio('proteína mais barata').ocasiao, false);
 });
 
 test('o quilo, os 100 g e o real da proteína', () => {
