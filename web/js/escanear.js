@@ -24,3 +24,12 @@ export function codigoDe(texto) {
   return /^\d{8}$|^\d{12,14}$/.test(n) && digitoCerto(n) ? n : null;
 }
 
+/** A loja da última leitura, se foi há pouco. */
+export function lojaLembrada() {
+  const [loja, quando] = (guarda.ler(CHAVE) ?? '').split('|');
+  return loja && Date.now() - Number(quando) < AINDA_LA ? loja : null;
+}
+const lembrar = (loja) => guarda.gravar(CHAVE, `${loja}|${Date.now()}`);
+
+export const ondeEsta = (loja) => (loja === OUTRA ? 'Fora das lojas acompanhadas' : `Você está ${noMercado(loja)}`);
+
