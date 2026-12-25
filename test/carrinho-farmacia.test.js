@@ -225,6 +225,19 @@ test('fora dos remédios: fralda, protetor, soro e vitamina', async () => {
   assert.equal(montar(ind, pedir('Vitamina C')).rosario, null, 'creme com vitamina C não é vitamina C');
 });
 
+/** Um produto escolhido na ficha: `i` é a posição dele no índice. */
+const daFicha = (ind, i, extra = {}) => { const l = ind.linhas[i]; return pedir(l.nome.slice(0, 60), { termos: [l.nome.split(' ').slice(0, 2).join(' ')], fixo: { fonte: l.fonte, item: l.item, nome: l.nome }, ...extra }); };
+
+test('a mesma marca em outra forma não serve: o comprimido não vira o antisséptico em spray', async () => {
+  const ind = await indice([
+    p('drogariasp', 'Medicamentos > Cetoprofeno', 'Anti-inflamatório Profenid Cetoprofeno 100mg 20 Comprimidos', 45.9),
+    p('rosario', 'Curativos e aparelhos > Dor muscular', 'Profenid Spray 45Ml', 18.9),
+    p('nissei', DOR, 'Profenid 100mg 20 Comprimidos', 46.9),
+  ]);
+  const r = montar(ind, daFicha(ind, 0));
+  assert.deepEqual([r.rosario, r.nissei], [null, 'Profenid 100mg 20 Comprimidos']);
+});
+
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
   const PELE = 'Pele > Protetor solar';
   const ind = await indice([
