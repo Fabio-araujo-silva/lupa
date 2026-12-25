@@ -237,4 +237,5 @@ test('ração: a idade e o castrado', () => {
   naoServe('Ração para Gatos Filhotes Whiskas Carne 900g', 'Ração para Gatos Adultos Whiskas Carne 900g', { c, marca });
   naoServe('Ração para Gatos Castrados Adultos Whiskas Carne 900g', 'Ração para Gatos Adultos Whiskas Carne 900g', { c, marca });
   serve('Ração para Gatos Castrados Adultos Whiskas Carne 900g', 'Ração Whiskas Gatos Adultos Castrados Peixe 1kg', { c, marca });
+  serve('Ração para Cães Filhotes Pedigree Carne 1kg', 'Ração Pedigree Cães Júnior e Filhotes 900g', { c, marca: 'Pedigree' });
 });
