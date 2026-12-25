@@ -793,15 +793,15 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       if (!t) return;
       add.disabled = true; novo.disabled = true;
       const minha = serie;
+      const falhou = (m) => { aviso(m); novo.disabled = false; novo.focus(); }; // o texto continua lá, para corrigir
       try {
         const r = await api.entender(t, s.tipo);
         if (minha !== serie) return;
         if (r.pesquisa) { pesquisar(r.consulta); return; }
-        const ficam = s.itens.filter((it) => s.linhas.some((l) => l.id === it.id)); // o que saiu do carrinho não volta
-        const ids = new Set(ficam.map((x) => x.id));
+        const ids = idsUsados();
         const extras = (r.itens || []).map((x) => { let id = x.id; while (ids.has(id)) id += '2'; ids.add(id); return { ...x, id }; });
-        if (!extras.length) { aviso('Não achei itens nisso.'); return; }
-        s.itens = [...ficam.map((it) => ({ ...it, quantidade: s.linhas.find((l) => l.id === it.id).qtd })), ...extras];
+        if (!extras.length) { falhou('Não achei itens nisso.'); return; }
+        s.itens = [...s.itens, ...extras];
         s.anteriores = null;
         montar({ cenaCurta: true });
       } catch (e) { aviso(e.message); } finally { add.disabled = false; novo.disabled = false; }
