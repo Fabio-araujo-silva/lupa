@@ -149,6 +149,16 @@ test('duas lojas na mesma frase', () => {
   assert.deepEqual(new Set(grupos.flatMap((g) => g.itens.map((x) => x.l.mercado))), new Set(['savegnago', 'atacadao']));
 });
 
+test('em pó, magra e com pouco carboidrato', async () => {
+  const outras = [
+    p('tenda', 'Bebidas > Lácteas', 'Bebida Láctea Whey Piracanjuba Cacau 250ml', 5.99), p('tenda', S, 'Barra de Proteína Bold Leite 60g', 5.9), p('tenda', S, 'Whey Protein Concentrado Max Titanium 1kg', 94.49),
+  ];
+  for (const l of outras) nomeDe.set(l.item, l.nome);
+  const i = await indice([...LINHAS, ...outras]);
+  const [po] = pelaFrase('proteína em pó', i).grupos;
+  assert.equal(po.titulo, 'Proteína em pó mais barata da cidade');
+});
+
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
   const pela = (...grupos) => rankear(ind, { nutriente: 'proteina', comidas: comidasDaIA(grupos) }).flatMap(nomes);
   assert.deepEqual(pela({ titulo: 'Feijão', marca: null, termos: ['feijao'], evitar: ['carioca'] }), ['Feijão Preto Vasconcelos 1kg', 'Feijão Preto Camil 1kg']);
