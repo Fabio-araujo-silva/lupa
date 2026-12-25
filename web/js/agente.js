@@ -954,10 +954,10 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
             m.economia ? h('span', { class: 'economia' }, `economia de ${brl(m.economia)}`) : null, ' Troco?'],
           sim: 'Trocar', nao: 'Manter', aoSim: () => { if (l && p) { l.alternativas = [{ id: l.escolha, tipo: 'mesmo' }, ...l.alternativas.filter((a) => a.id !== p.id)]; l.escolha = p.id; } },
         });
-      } else if (m.tipo === 'sumiu') {
+      } else if (m.tipo === 'sumiu' || m.tipo === 'outro-mercado') { // 'outro-mercado': existe, mas não onde tudo vai ser comprado
         const p = produto(m.sugestao);
         msgs.push({
-          texto: [h('b', null, tit), `: ${m.antes.nome} não apareceu hoje. `, p ? ['Coloquei no lugar:', cartaoProd(p), ' Pode ser?'] : 'Não achei substituto.'],
+          texto: [h('b', null, tit), `: ${m.antes.nome} ${m.tipo === 'sumiu' ? 'não apareceu hoje' : `não tem ${noMercado(m.mercado)}`}. `, p ? ['Coloquei no lugar:', cartaoProd(p), ' Pode ser?'] : 'Não achei substituto.'],
           sim: p ? 'Pode' : null, nao: 'Tirar item', aoNao: () => { s.linhas = s.linhas.filter((x) => x.id !== m.id); },
         });
       } else if (m.tipo === 'subiu') msgs.push({ texto: [h('b', null, tit), ` subiu: de ${brl(m.antes.preco)} para `, h('b', null, brl(m.agora)), '.'] });
