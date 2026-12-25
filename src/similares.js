@@ -63,3 +63,17 @@ const ENFEITE_DE = [
   [/^(?:shampoo|condicionador)\b/, 'cabelos'], [/^(?:milho|ervilha)\b/, 'vapor'],
 ].map(([re, s]) => [re, raizes(s)]);
 
+// Nestes o resto do nome é cheiro e propaganda ("Maçã", "Brisa do Mar", "Lavagem Perfeita"), e quem não acha o mesmo cheiro
+// leva outro. Só estas palavras fazem dele outra compra.
+const SO_IMPORTA = [
+  [/^detergente\b/, 'neutro coco po tablete pastilha maquina sanitario bloco pedra adesivo gel concentrado antibac antibacteriano infantil alcalino '
+    + 'acido clorado secante spray capsula acelerador'],
+  [/^amaciante\b/, 'concentrado diluido infantil hipoalergenico sensivel carne tempero secadora lenco'],
+  [/^desinfetante\b/, 'aerossol spray alcool inpm bruto limo banheiro cozinha extrato gel espuma concentrado infantil limpador carro tira pedra'],
+  [/^limpador\b.*\bperfumado\b/, 'cozinha banheiro concentrado cremoso cloro pesada alcool spray tira limo forno aluminio inox gordura diluivel '
+    + 'infantil madeira laminado porcelanato moveis desinfetante gel'],
+  [/^sabao\b/, 'po liquido barra pedra pasta concentrado infantil coco neutro delicadas fina preta escuras branca coloridas sanitizante amaciante '
+    + 'hipoalergenico tira manchas intimo puro limpador la gel capsula alvejante'],
+  [/^fralda\b/, 'pants noturna geriatrica adulto incontinencia piscina pisc mar agua swimmers splasher pano recem calca'],
+].map(([re, s]) => [re, raizes(`${s} kit refil`)]);
+
