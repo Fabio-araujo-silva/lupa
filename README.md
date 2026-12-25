@@ -61,6 +61,10 @@ para você escolher o que vai para o carrinho:
   também para fibra, carboidrato e caloria.
 - **"arroz mais barato"**, **"cerveja em promoção"**, **"café até 20 reais"**, **"leite no Tenda"**.
 
+É regra, e não IA: funciona sem conta e não gasta nada (`src/criterio.js`). O teor de cada alimento é o da tabela
+TACO (Unicamp), da USDA ou do rótulo, só da parte que se come, sem osso, casca e óleo da lata (`src/alimentos.js`,
+`src/nutrientes.js`). É uma estimativa: de uma marca para outra muda um pouco.
+
 ## Modo farmácia
 
 - **"De" de remédio quase sempre é alto.** Ele costuma ser o preço máximo da tabela do governo, então "60% off" é
