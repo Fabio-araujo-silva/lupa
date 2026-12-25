@@ -352,3 +352,13 @@ test('mercado: cadastro com erro de digitação não esconde o produto escrito c
   assert.equal(achar(ind, 'macarao').filter((n) => n.startsWith('Macarrão')).length, 20);
 });
 
+test('mercado: a caixa fechada com o preço de uma vai para o fim; a marca barata continua em primeiro', async () => {
+  const E = 'Limpeza > Esponjas';
+  const ind = await indice(guardar([
+    kg(p('americanas', E, 'Esponja Multiuso Bettanin Caixa 40x100g', 1.2), 0.03, 'un'), kg(p('tenda', E, 'Esponja Multiuso Qualitá 1 un', 0.99), 0.99, 'un'),
+    kg(p('savegnago', E, 'Esponja Multiuso Scotch-Brite 1 un', 3.49), 3.49, 'un'), kg(p('atacadao', E, 'Esponja Multiuso Bombril 3 un', 5.97), 1.99, 'un'),
+  ]), 'mercado');
+  const r = maisBarato(ind, 'esponja');
+  assert.deepEqual([r[0], r.at(-1)], ['Esponja Multiuso Qualitá 1 un', 'Esponja Multiuso Bettanin Caixa 40x100g']);
+});
+
