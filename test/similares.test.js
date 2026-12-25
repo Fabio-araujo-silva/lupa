@@ -111,3 +111,21 @@ test('outro produto de nome parecido não entra', () => {
   mercado.naoTroca('higiene', 'Aparelho de Barbear Gillette Mach3 2 un', 'Carga Refil para Aparelho de Barbear Gillette Mach3 2 un');
 });
 
+test('na ração, o bicho e a idade são os mesmos', () => {
+  mercado.troca('pet', 'Ração para Gatos Whiskas Carne 1kg', 'Ração para Gatos Adultos Friskies Carne 1kg');
+  mercado.naoTroca('pet', 'Ração para Gatos Whiskas Carne 1kg', 'Ração para Cães Pedigree Carne 1kg');
+  mercado.naoTroca('pet', 'Ração para Cães Filhotes Pedigree Carne 1kg', 'Ração para Cães Adultos Pedigree Carne 1kg');
+});
+
+test('a pilha, a fralda, o pote e o whisky têm a medida deles', () => {
+  mercado.naoTroca('bazar', 'Pilha Alcalina Duracell AA 4 un', 'Pilha Alcalina Rayovac AAA 4 un');
+  mercado.troca('bebe', 'Fralda Descartável Pampers XG 30 un', 'Fralda Descartável Huggies XG 30 un');
+  mercado.naoTroca('bebe', 'Fralda Descartável Pampers XG 30 un', 'Fralda Descartável Huggies M 30 un');
+  mercado.naoTroca('bebe', 'Fralda Descartável Pampers XG 30 un', 'Fralda Descartável Huggies 30 un');
+  mercado.naoTroca('bebe', 'Fralda para Água Pampers Splashers XG 10 un', 'Fralda Descartável Huggies XG 10 un');
+  mercado.naoTroca('bazar', 'Guardanapo de Papel Santepel 32x30cm 50 un', 'Guardanapo de Papel Bourbon 18x20cm 50 un');
+  mercado.naoTroca('bazar', 'Balão Metalizado Junco Dourado Nº 5 un', 'Balão Metalizado Junco Dourado Nº 7 un');
+  mercado.naoTroca('limpeza', 'Saco de Lixo Brilhus Preto 110L 50 un', 'Saco de Lixo Brilhus Preto 50L 50 un');
+  mercado.naoTroca('bebidas', 'Whisky Escocês Chivas 12 Anos 1L', 'Whisky Escocês White Horse 8 Anos 1L');
+});
+
