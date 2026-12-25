@@ -1,0 +1,30 @@
+// A busca só pede uma loja ao banco quando ela mudou: o banco da nuvem tem um limite do que pode mandar no mês.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { abrirBanco } from '../src/banco.js';
+import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
+import { criarColetor } from '../src/coletor.js';
+import { avisar, criarCatalogo, HORA } from '../src/catalogo.js';
+import { interpretarSimples, resolver } from '../src/busca.js';
+import { hojeSP } from '../src/tempo.js';
+
+let db, fontes, coletor;
+const lidas = []; // cada vez que o catálogo de uma loja é pedido ao banco: [loja, a loja inteira?]
+const dia = hojeSP();
+const item = (id, nome, preco, extra = {}) => ({ idExterno: String(id), nome, categoria: 'Mercearia > Grãos', preco, link: 'l', ...extra });
+
+before(async () => {
+  db = await abrirBanco(':memory:');
+  const preparar = db.prepare.bind(db);
+  db.prepare = (sql) => {
+    const p = preparar(sql);
+    return /array_agg\(i\.nome/.test(sql) ? { ...p, all: (...a) => { lidas.push([a[0], a.length === 1]); return p.all(...a); } } : p;
+  };
+  const praca = await garantirPracaPadrao(db);
+  fontes = Object.fromEntries((await fontesAtivas(db, praca.slug)).map((f) => [f.mercado, f]));
+  coletor = criarColetor(db);
+  await gravar('tenda', [item(1, 'Arroz Camil 5kg', 27.9, { marca: 'Camil' }), item(2, 'Feijão Preto Camil 1kg', 8.49, { marca: 'Camil' })]);
+  await gravar('atacadao', [item(1, 'Arroz Tio João 5kg', 31.9, { marca: 'Tio João' })]);
+});
+after(() => db.fechar());
