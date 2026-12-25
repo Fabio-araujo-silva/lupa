@@ -229,6 +229,7 @@ test('mercado: a marca pedida tem de estar no nome, e não só ser de quem fabri
   ]), 'mercado');
   assert.deepEqual(maisBarato(ind, 'coca cola').slice(0, 2), ['Refrigerante Coca Cola Zero 2,5L', 'Refrigerante Coca-Cola 200ml']);
   assert.match(achar(ind, 'coca cola')[0], /Coca/);
+  assert.equal(achar(ind, 'coca cola').length, 4, 'as outras da mesma fábrica vêm depois');
 });
 
 test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
