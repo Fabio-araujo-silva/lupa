@@ -25,6 +25,12 @@ test('a proteína mais barata da cidade, dita de muitos jeitos', () => {
   });
 });
 
+test('o quilo, os 100 g e o real da proteína', () => {
+  confere({
+    'preço do kg da proteína': 'proteina:', 'quanto custa 100g de proteína': 'proteina:', 'quanto custa 1 kg de proteína': 'proteina:', 'R$ por grama de proteína': 'proteina:',
+  });
+});
+
 test('a proteína de uma comida', () => {
   confere({
     'proteina de frango mais barata': 'proteina: frango', 'proteína do peito de frango por kg': 'proteina: peito+frango',
