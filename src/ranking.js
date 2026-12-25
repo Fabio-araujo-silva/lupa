@@ -156,6 +156,9 @@ function tituloDe(indice, nutriente, comidas, mercado) {
   ].join('');
 }
 
+/** "Tenda, Atacadão e Savegnago". */
+export const emLista = (xs) => new Intl.ListFormat('pt-BR').format(xs);
+
 const casas = (v, n) => Math.round(v * 10 ** n) / 10 ** n;
 
 /** O que o cartão mostra. A conta usa o preço do cartão, que pode ser mais novo que o do índice. */
