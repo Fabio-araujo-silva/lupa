@@ -2,9 +2,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { criarIndice } from '../src/busca.js';
+import { montarIndice } from '../src/busca.js';
 import { candidatos, montarCarrinho, preparar, repetirCarrinho } from '../src/carrinho.js';
-import { normalizar } from '../src/texto.js';
 
 const FONTE = { drogariasp: 5, rosario: 6, nissei: 7 };
 const LOJAS = Object.keys(FONTE);
@@ -13,7 +12,7 @@ const p = (mercado, categoria, nome, preco, extra = {}) => ({
   fonte: FONTE[mercado], item: ++item, mercado, nome, marca: null, categoria, n: normalizar(nome), m: '',
   c: categoria.split(' > ').map(normalizar).join(' > '), preco, unit: null, un: null, ordem: 0, oferta: 0, disp: 1, p: item, ...extra,
 });
-const indice = (linhas) => criarIndice({ prepare: () => ({ all: async () => linhas }) }, 'sao-carlos', 'farmacia');
+const indice = (linhas) => montarIndice(linhas, 'farmacia');
 const pedir = (titulo, extra = {}) => ({ id: titulo, titulo, termos: [titulo], evitar: [], parecidos: [], qtd: 1, ...extra });
 
 const nomeDe = (ind, x) => (x ? ind.linhas.find((l) => l.item === x.item).nome : null);
