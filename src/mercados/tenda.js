@@ -4,7 +4,7 @@
 //   1. a vitrine "Descontou!" inteira (~25 páginas): são as promoções do dia;
 //   2. todos os departamentos (~630 páginas): o preço normal de cada produto;
 //   3. um a um, os produtos que estavam em promoção e não apareceram em nenhuma listagem:
-//      é aí que se vê se o preço voltou mesmo para o "de".
+//      é aí que se vê se o preço voltou mesmo para o "de". Da nuvem, o site recusa essa página (403), e fica sem.
 //
 // Manhas da API (medidas em 13/12/2026):
 //   - sem o parâmetro "order" ela ignora "page" nos departamentos e devolve sempre a página 1;
