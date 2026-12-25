@@ -5,3 +5,8 @@
 //   - só se lê de novo a loja que foi conferida depois da última leitura (é o que `avisar` anota);
 //   - ele vem em listas, uma linha por prateleira: um terço do tamanho;
 //   - na nuvem fica também num cofre fora do banco (o cache da Vercel), para a próxima instância que acordar.
+
+import { promisify } from 'node:util';
+import { gunzip, gzip } from 'node:zlib';
+import { doTipo, tipoDe } from './mercados/index.js';
+import { pracaAtual } from './pracas.js';
