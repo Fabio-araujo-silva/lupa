@@ -360,6 +360,7 @@ export function criarGrafico(dados) {
     for (const p of pontos) p.hidden = true;
   }
 
+  /** Onde a seta para: `n` dias adiante ou, no gráfico de meses, `n` meses. Logo antes de hoje vem a média do próprio mês. */
   function vizinho(n) {
     const base = diaAtivo ?? hoje;
     if (!geo.resumido) return base + n;
