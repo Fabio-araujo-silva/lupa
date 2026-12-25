@@ -346,7 +346,7 @@ export function equivalentes(indice, fixa, veto = null) {
   const dito = comecaPelaMarca(fixa) ? tiposDe(fixa, abre) : [];
   const tipos = [tipoPedido(fixa), ...(dito.length ? [tipoPedido(fixa, dito)] : [])];
   const comecos = [...ws.slice(0, 2), ...tipos.flat()];
-  const muda = ws.filter((w) => MUDA.test(w));
+  const muda = mudancas(fixa);
   const comida = alimentoDaLinha(fixa);
   const setores = setoresDe(indice, fixa), bicho = ehDeBicho(fixa);
   const outroSetor = (l) => setores[0] !== 'outros' && setoresDe(indice, l)[0] !== 'outros' && !setoresDe(indice, l).some((s) => s !== 'outros' && setores.some((x) => x === s || (DA_CASA.test(x) && DA_CASA.test(s))));
@@ -367,7 +367,7 @@ export function equivalentes(indice, fixa, veto = null) {
       if (d > TRES_VEZES || (d == null && deLitroParaQuilo(tamanhoDe(l), alvo) > SEIS_VEZES) || faltas(l) !== faltas(fixa) || perdeARestricao(fixa, l) || !variantesBatem(detalhes(fixa), detalhes(l))) continue;
       if (String(detalhes(l).linha) !== String(detalhes(fixa).linha)) continue; // o composto lácteo comum não é a fórmula do bebê
     }
-    const outro = muda.filter((w) => !nome.has(w)).length + [...nome].filter((w) => MUDA.test(w) && !ws.includes(w)).length;
+    const outro = muda.filter((w) => !mudancas(l).includes(w)).length + mudancas(l).filter((w) => !muda.includes(w)).length;
     const nota = (gemeo ? 9 : 0) + parte + (temMarca(l, fixa.m) ? 0.3 : 0) - outro * 0.5 - (d == null ? 0.3 : d <= PERTO ? 0 : d <= 0.8 ? 0.4 : 0.6)
       - (detalhes(l).lugar.length === detalhes(fixa).lugar.length ? 0 : 0.2);
     if (!porMercado.has(l.mercado)) porMercado.set(l.mercado, []);
