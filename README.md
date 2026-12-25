@@ -73,6 +73,7 @@ apagado, para que dê para comparar o preço de hoje com o de daqui a dez anos.
 - Preço igual ao de ontem só estica o período; preço diferente abre outro. Quatro meses depois de terminar, o período
   vai para um formato seis vezes menor (`precos_antigos`). A troca só vale se o que se lia antes e o que se lê depois
   forem iguais. Quem quer o passado lê a visão `historico`, que junta os dois (`src/historico.js`).
+- O próprio banco recusa apagar essas tabelas: nem um erro no código nem um `DELETE` digitado sem querer passam.
 
 ## Modo farmácia
 
