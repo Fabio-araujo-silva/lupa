@@ -55,7 +55,8 @@ export function ordenarTarefas(lista, vezes) {
   return ordem.sort((a, b) => a.lugar - b.lugar || a.posicao - b.posicao).map((x) => x.t);
 }
 
-export function criarColeta(db, { aoAtualizar } = {}) {
+/** @param {{aCada?: number}} [o] de quanto em quanto tempo (ms), durante a coleta, a busca passa a ver o que já chegou */
+export function criarColeta(db, { aCada = HORA } = {}) {
   const coletor = criarColetor(db);
 
   // ---------- travas ----------
