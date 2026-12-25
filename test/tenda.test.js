@@ -20,4 +20,5 @@ test('Tenda: na conferência de um em um, três recusas seguidas encerram o dia'
   const lista = Array.from({ length: 8 }, (_, k) => ({ token: `p${k}` }));
   const r = await comTenda(() => 403, () => tenda.executar({ ref: '9' }, { tipo: 'acompanhar', dados: {} }, null, { prazo: Infinity, aoLote: async () => {}, acompanhar: async () => lista }));
   assert.deepEqual([r.cursor, r.pedidos, r.erros], [null, 3, 3]);
+  assert.match(r.detalhe, /HTTP 403/);
 });
