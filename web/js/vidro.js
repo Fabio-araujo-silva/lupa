@@ -404,6 +404,7 @@ export function segmentado(el, aoEscolher) {
   let pos = null;
 
   function posicionar(animar) {
+    if (!atual) return;
     const novo = { x: atual.offsetLeft, w: atual.offsetWidth };
     if (!novo.w) return; // escondido (dentro de uma janelinha fechada)
     const antes = pos;
