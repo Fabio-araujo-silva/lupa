@@ -547,6 +547,8 @@ async function carregar() {
 
 // ---------- ficha ----------
 
+let fechando = false; // a ficha fechou, e o navegador está voltando à entrada da lista
+
 const ficha = criarFicha({
   estado: () => st.dados,
   aoAdicionar: (p) => agente.adicionarProduto(p),
@@ -554,8 +556,10 @@ const ficha = criarFicha({
   // sem voltar no histórico: a entrada anterior pode ser do outro modo, e trocar de modo fecha o carrinho
   aoVerCarrinho: () => { ficha.fechar({ avisar: false }); gravarEndereco(); agente.abrir(); },
   aoFechar: () => {
-    if (history.state?.p) history.back();
-    else gravarEndereco();
+    const n = history.state?.n ?? 0;
+    if (!n) { gravarEndereco(); return; }
+    fechando = true;
+    history.go(-Math.min(n, history.length - 1)); // todas as fichas empilhadas, de uma vez
   },
   aoTrocar: (fonte, item) => {
     history.replaceState(history.state?.p ? { p: `${fonte}-${item}` } : null, '', endereco({ p: `${fonte}-${item}` }));
