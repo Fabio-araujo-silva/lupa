@@ -154,3 +154,8 @@ test('balde e vassoura estão na limpeza de uma loja e na casa de outra', () => 
   assert.deepEqual(comVizinhos(['Removedor Faísca 500ml', { c: 'limpeza', marca: 'Faísca' }], outros, [['Removedor de Esmalte Farmax 500ml', 'higiene']]), [], 'na higiene já é outro produto');
 });
 
+test('para onde ele vai: lábio, corpo, vaso, sala, carro', () => {
+  const h = { c: 'higiene', marca: 'Nivea' }, c = 'limpeza';
+  naoServe('Hidratante Labial Nivea Amora 4,8g', 'Hidratante Nivea Milk 10g', h);
+});
+
