@@ -73,3 +73,32 @@ BEGIN
   END LOOP;
 END $feito$;
 `;
+
+// ---------- ler ----------
+
+/**
+ * Os períodos de preço de uma loja, por produto, com o tamanho de cada um. Vêm em listas, uma linha por produto: a
+ * mesma história em linhas soltas pesa cinco vezes mais, e a Neon grátis para quando o banco manda 5 GB no mês.
+ * @param {{desde:string, visto?:string, itens?:number[]|null}} o desde: até onde voltar; visto: só os produtos vistos
+ *        desse dia em diante; itens: só estes
+ * @returns {Promise<Map<number, {periodos:object[], gram:{gram_total:number|null, gram_un:string|null}}>>}
+ */
+export async function lerPeriodos(db, fonteId, { desde, visto = desde, itens = null }) {
+  const lista = (c) => `array_agg(${c} ORDER BY h.desde)`;
+  const ultimo = (c) => `(array_agg(h.${c} ORDER BY h.desde DESC))[1] AS ${c}`;
+  const linhas = await db.prepare(`SELECT h.item_id AS item, i.gram_total, i.gram_un, ${lista("h.desde::date - DATE '1970-01-01'")} AS desde,
+      ${lista('h.ate::date - h.desde::date')} AS dias, ${lista('h.preco')} AS preco, CASE WHEN COUNT(h.preco_de) > 0 THEN ${lista('h.preco_de')} END AS preco_de,
+      ${lista('COALESCE(h.anunciada, 0) + 2 - 2 * COALESCE(h.disponivel, 1)')} AS marcas, ${['selo', 'preco_atacado', 'qtd_atacado'].map(ultimo).join(', ')}
+    FROM historico h JOIN itens i ON i.id = h.item_id
+    WHERE h.fonte_id = ?1 AND h.ano >= ?2 AND h.ate >= ?3${itens ? ' AND h.item_id = ANY(?5::int[])' : ''}
+    GROUP BY h.item_id, i.gram_total, i.gram_un HAVING MAX(h.ate) >= ?4`)
+    .all(fonteId, Number(desde.slice(0, 4)), desde, visto, ...(itens ? [itens] : []));
+  return new Map(linhas.map((l) => {
+    const periodos = l.desde.map((d, k) => ({
+      desde: numDia(d), ate: numDia(d + l.dias[k]), preco: l.preco[k], precoDe: l.preco_de?.[k] ?? null,
+      anunciada: l.marcas[k] & 1, disponivel: l.marcas[k] >> 1 ? 0 : 1,
+    }));
+    Object.assign(periodos.at(-1), { selo: l.selo, preco_atacado: l.preco_atacado, qtd_atacado: l.qtd_atacado });
+    return [l.item, { periodos, gram: { gram_total: l.gram_total, gram_un: l.gram_un } }];
+  }));
+}
