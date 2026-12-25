@@ -37,6 +37,10 @@ test('"Total 5 L\'Oréal" não são 5 litros', () => {
   assert.deepEqual(g('Água Mineral Bonafont 5 L'), [5000, 'ml']);
 });
 
+test('o peso da bandeja ou da caixa não é multiplicado pelas unidades', () => {
+  assert.deepEqual(g('Biscoito BelVita Mel E Cacau Pack Econômico 225g com 9 Unidades de 25g'), [225, 'g']);
+});
+
 test('sem medida no nome: confiança baixa e sem preço por quilo', () => {
   const r = extrairGramatura('Abacaxi Pérola');
   assert.equal(r.confianca, 'baixa');
