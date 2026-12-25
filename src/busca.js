@@ -234,7 +234,7 @@ const ehSalgado = (a) => Boolean(a) && /\bsalgad[oa]\b/.test(a.nome);
 function comidasDitas(termo) {
   const nome = nomeDaComida(termo);
   if (!nome.trim() || VAGAS.has(nome.trim())) return null;
-  const comecam = NOMES.filter(([n]) => n.startsWith(nome));
+  const comecam = NOMES.filter(([n]) => n === nome || (n.startsWith(nome) && !MIUDO.test(n)));
   const grupos = new Set(comecam.filter(([n]) => n === nome).map(([, a]) => a.grupo));
   if (grupos.size && SO_ELA.has(nome.trim())) return new Set(ALIMENTOS.filter((a) => grupos.has(a.grupo)));
   const prateleiras = grupos.size ? [] : lerComidas(termo);
