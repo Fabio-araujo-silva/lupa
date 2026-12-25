@@ -143,6 +143,7 @@ function mesmoTipo(a, b, abre) {
   // "Coca-Cola Original 2L" não diz que é refrigerante: não dá para negar pelo tipo
   if (!x.length || !y.length || naMarca(x[0], b) || naMarca(y[0], a)) return true;
   const p = x.find((t) => PRATO.test(t)), q = y.find((t) => PRATO.test(t));
+  if (p && q && p !== q && !(/^(?:bebida|suco)$/.test(p) && /^(?:bebida|suco)$/.test(q))) return false;
   return x.some((t) => y.includes(t) && (Boolean(p) === Boolean(q) || !INGREDIENTE.test(t)));
 }
 
