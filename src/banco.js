@@ -160,6 +160,8 @@ async function motorPg(url) {
     ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: true },
   });
   pool.on('error', () => { /* conexão ociosa caiu: o pool abre outra na próxima consulta */ });
+  // a que cai em uso não passa pelo pool, e sem ninguém ouvindo derruba o processo: aqui a consulta dela falha, e só
+  pool.on('connect', (c) => c.on('error', () => {}));
   return {
     tipo: 'postgres',
     consultar: (sql, args) => pool.query(sql, args),
