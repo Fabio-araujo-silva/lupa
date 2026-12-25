@@ -116,6 +116,8 @@ function candidatosMercado(indice, item, veto) {
     porMercado.set(m, lista.filter((c) => c.faixa === melhor)
       .sort((a, b) => a.nivel - b.nivel || nome(b) - nome(a) || serve(b) - serve(a) || a.l.preco - b.l.preco || longe(a) - longe(b)).map((c) => c.l));
   }
+  porMercado.nivel = new Map(achados.map((c) => [c.l, c.nivel]));
+  porMercado.serve = (l) => serve({ l }) === 1;
   return porMercado;
 }
 
