@@ -227,6 +227,7 @@ function detalhes(l) {
     alvo: /^(?:alcool|desinfetante|cloro|sanitizante)\b/.test(t) ? [/\b(?:acendedor|churrasqueira|lareira)\b/.test(t) ? 'fogo' : /\b(?:hortifruti|verduras?|frutas|legumes)\b/.test(t) ? 'comida' : 'casa'] : [],
     capsula: [/\bcapsulas?\b/.test(t) ? 'capsula' : 'solto'],
     lugar: HIGIENE.test(t) && !/\b(?:absorvente|protetor diario)\b/.test(t) ? lugarDe(l, t) : [],
+    publico: HIGIENE.test(t) ? [/\binfantil\b/.test(t) ? 'infantil' : 'todos'] : [],
   });
 }
 
