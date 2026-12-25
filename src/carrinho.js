@@ -240,7 +240,7 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
       // escolhido a dedo: fica ele, mesmo que outro mercado tenha um parecido mais barato; se acabou, o mesmo em outro
       escolha = fixa && (primeiros.find((l) => l === fixa) ?? primeiros.filter((l) => fixa.p && l.p === fixa.p).sort((a, b) => a.preco - b.preco)[0]);
       if (!escolha) {
-        const disputa = indice.tipo === 'farmacia' ? disputam(it, primeiros) : doMesmoNome(it, primeiros, c.nivel);
+        const disputa = indice.tipo === 'farmacia' ? disputam(it, primeiros) : doMesmoNome(it, daMarcaPedida(primeiros, c.faixa), c.nivel);
         escolha = [...disputa].sort((a, b) => foraDoTamanho(a) - foraDoTamanho(b) || a.preco - b.preco)[0] ?? null;
       }
     }
