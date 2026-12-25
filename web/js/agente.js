@@ -827,6 +827,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
     // adicionar mais itens (passa pela IA e entra no mesmo carrinho)
     const novo = h('input', { type: 'text', placeholder: diz('maisItens'), 'aria-label': 'Adicionar itens' });
+    novo.value = s.somando || ''; // o carrinho foi redesenhado no meio da frase: ela continua lá
+    novo.addEventListener('input', () => { s.somando = novo.value; });
     const add = h('button', { class: 'ag-secundario', type: 'button', 'aria-label': 'Adicionar' }, '+', h('span', { class: 'ag-so-largo' }, 'Adicionar'));
     const lupa = h('button', { class: 'ag-secundario ag-so-icone', type: 'button', title: 'Pesquisar itens', 'aria-label': 'Pesquisar itens' }, icone('lupa'));
     lupa.addEventListener('click', () => {
