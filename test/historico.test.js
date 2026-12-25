@@ -25,3 +25,10 @@ function sorteio(semente) {
   const proximo = () => { s = (s * 1103515245 + 12345) % 2 ** 31; return s / 2 ** 31; };
   return { chance: (p) => proximo() < p, um: (lista) => lista[Math.floor(proximo() * lista.length)], entre: (a, b) => a + Math.floor(proximo() * (b - a + 1)) };
 }
+
+const item = (id, nome, preco, extra = {}) => ({
+  idExterno: String(id), nome, marca: null, categoria: 'Mercearia > Outros', preco, precoDe: null, anunciada: false, disponivel: true, link: 'l', imagem: null, ...extra,
+});
+const idDe = async (externo, mercado = 'tenda') => (await db.prepare('SELECT id FROM itens WHERE mercado = ? AND id_externo = ?').get(mercado, String(externo)))?.id;
+const lerTudo = (fonteId, banco = db) => banco.prepare(`SELECT item_id, desde, ate, round(preco::numeric, 4) AS preco, round(preco_de::numeric, 4) AS preco_de, anunciada, selo,
+    round(preco_atacado::numeric, 4) AS preco_atacado, qtd_atacado, disponivel, obs, origem FROM historico WHERE fonte_id = ? ORDER BY item_id, desde`).all(fonteId);
