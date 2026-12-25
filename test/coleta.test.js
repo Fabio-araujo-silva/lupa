@@ -7,6 +7,7 @@ import { abrirBanco } from '../src/banco.js';
 import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
 import { criarColeta, ordenarTarefas } from '../src/coleta.js';
 import { criarRotina } from '../src/rotina.js';
+import { guardando } from '../src/historico.js';
 import { MERCADOS } from '../src/mercados/index.js';
 import { hojeSP, horaSP, somaDias } from '../src/tempo.js';
 
