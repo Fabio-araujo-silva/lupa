@@ -318,9 +318,10 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
         }
       }));
       await Promise.race([perguntar, new Promise((ok) => setTimeout(ok, 15_000))]);
-      if (aoVivo) {
-        indices.delete(tipo);
-        ind = await pegarIndice(tipo);
+      const depois = await catalogo.juntar(tipo, achados);
+      if (depois !== ind) {
+        aoVivo = true;
+        ind = depois;
         grupos = await peneirar(resolverEm(interp));
         if (vazio(grupos)) grupos = resolverEm(simples());
       }
