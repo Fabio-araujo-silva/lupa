@@ -171,3 +171,59 @@ test('a peça que muda de peso leva junto o preço que já estava guardado', asy
     [['2026-01-10', '2026-01-10', 60, 75], ['2026-05-10', '2026-05-10', 60, null], ['2026-12-20', '2026-12-21', 60, null]]);
 });
 
+// ---------- o caminho curto ----------
+
+test('gravar só o que mudou deixa o banco como ficaria se gravasse tudo', async () => {
+  const outro = await abrirBanco(':memory:');
+  try {
+    const praca = await garantirPracaPadrao(outro);
+    const fontesLa = Object.fromEntries((await fontesAtivas(outro, praca.slug)).map((f) => [f.mercado, f]));
+    const la = criarColetor(outro), s = sorteio(2026);
+    const aqui = await abrirBanco(':memory:');
+    await garantirPracaPadrao(aqui);
+    const ca = criarColetor(aqui);
+    const mudancas = {
+      nome: (r) => `${r.nome.replace(/ \d+g$/, '')} ${s.um([100, 200, 201, 500])}g`, marca: () => s.um([null, 'NESTLÉ', 'Nestlé', 'Garoto']), link: () => s.um(['l', 'm', null]),
+      categoria: () => s.um(['', 'Mercearia', 'Mercearia > Doces', 'Bebidas > Sucos']), imagem: () => s.um([null, 'a.jpg']), ean: () => s.um([null, '7891000000011', '7891000000028']),
+      preco: () => s.entre(100, 900) / 100, precoDe: () => s.um([null, 12.5]), anunciada: () => s.chance(0.5), disponivel: () => s.chance(0.7),
+      selo: () => s.um([null, 'Leve 3']), precoAtacado: () => s.um([null, 1.5]), qtdAtacado: () => s.um([null, 6]), peso: () => s.um([null, null, 0.5, 2]),
+    };
+    let iguais = 0, todos = 0;
+    for (const mercado of ['savegnago', 'rosario']) {
+      const f = fontesLa[mercado];
+      const produtos = Array.from({ length: 24 }, (_, k) => item(k, `Produto ${k} 200g`, 5, { precoAtacado: null, qtdAtacado: null, selo: null, ean: null, peso: null }));
+      let dia = '2026-11-01';
+      for (let d = 0; d < 25; d++) {
+        const lote = [];
+        for (const p of produtos) {
+          if (s.chance(0.12)) continue; // não apareceu hoje
+          if (s.chance(0.25)) { const c = s.um(Object.keys(mudancas)); p[c] = mudancas[c](p); }
+          lote.push({ ...p });
+        }
+        todos += lote.length;
+        iguais += lote.length - (await ca.gravarLote(f, lote, dia)).length;
+        for (const r of lote) await la.salvarPreco(f.id, (await la.salvarItem(mercado, r, dia)).id, r, dia);
+        if (s.chance(0.8)) dia = somaDias(dia, s.um([1, 1, 1, 1, 2, 12])); // às vezes lê de novo no mesmo dia, ou some por dias
+      }
+      for (const [b, c] of [[aqui, ca], [outro, la]]) await c.avaliarFonte({ ...f, primeira_coleta: '2026-11-01' }, dia), b;
+    }
+    assert.ok(iguais > todos / 2, `o caminho curto cuidou de ${iguais} de ${todos}`);
+    const chave = 'mercado, id_externo';
+    for (const [tabela, sql] of Object.entries({
+      itens: `SELECT ${chave}, nome, nome_norm, marca, marca_norm, categoria, cat_norm, setor, link, imagem, gram_total, gram_un, familia, visto_primeiro, visto_ultimo,
+        (SELECT ean FROM produtos p WHERE p.id = produto_id) AS ean FROM itens ORDER BY ${chave}`,
+      precos: `SELECT ${chave}, desde, ate, preco, preco_de, anunciada, selo, preco_atacado, qtd_atacado, disponivel, obs FROM precos JOIN itens i ON i.id = item_id ORDER BY ${chave}, desde`,
+      embalagens: `SELECT ${chave}, e.dia, e.nome, e.gram_total, e.gram_un FROM embalagens e JOIN itens i ON i.id = item_id ORDER BY ${chave}, dia`,
+      pesos: `SELECT ${chave}, desde, kg FROM pesos JOIN itens i ON i.id = item_id ORDER BY ${chave}, desde`,
+      nomes: `SELECT ${chave}, n.nome, ate FROM nomes n JOIN itens i ON i.id = item_id ORDER BY ${chave}, ate, n.nome`,
+      vereditos: `SELECT ${chave}, dia, visto, codigo, grupo, em_oferta, v.preco, preco_de, ref, dias_hist, dias_preco, menor_em, unit, selo, preco_atacado, resumo, ordem, reduflacao
+        FROM vereditos v JOIN itens i ON i.id = item_id ORDER BY ${chave}`,
+    })) {
+      assert.deepEqual(await aqui.prepare(sql).all(), await outro.prepare(sql).all(), tabela);
+    }
+    await aqui.fechar();
+  } finally {
+    await outro.fechar();
+  }
+});
+
