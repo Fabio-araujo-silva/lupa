@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { abrirBanco } from '../src/banco.js';
+import { abrirBanco, gravarMeta, lerMeta } from '../src/banco.js';
 import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
 import { criarColetor } from '../src/coletor.js';
 import { guardarAntigos } from '../src/historico.js';
@@ -73,6 +73,7 @@ test('banco com menos história não troca a cópia boa', async () => {
   const antes = Object.fromEntries(fs.readdirSync(pasta('c')).map((f) => [f, fs.readFileSync(path.join(pasta('c'), f), 'latin1')]));
   const vazio = await abrirBanco(':memory:');
   await garantirPracaPadrao(vazio);
+  await gravarMeta(vazio, 'banco', await lerMeta(db, 'banco')); // o mesmo banco, de volta a um dia de antes
   await assert.rejects(exportar(vazio, pasta('c'), { hoje: '2027-01-05' }), /menos história/);
   await vazio.fechar();
   assert.deepEqual(Object.fromEntries(fs.readdirSync(pasta('c')).map((f) => [f, fs.readFileSync(path.join(pasta('c'), f), 'latin1')])), antes);
