@@ -42,6 +42,12 @@ test('"protenia" é proteína; proteção, protetor e prótese não são', () =>
   confere({ 'protena': null, 'protenia barata': 'proteina:' }, 'farmacia'); // Protena é um suplemento da Aché
 });
 
+test('o preço máximo', () => {
+  confere({
+    'proteína por menos de 10 reais': 'proteina: até 10', 'proteína até R$ 5': 'proteina: até 5', 'proteína mais barata até 9,90 reais': 'proteina: até 9.9', 'proteina com 20 reais': 'proteina: até 20',
+  });
+});
+
 test('a proteína de uma comida', () => {
   confere({
     'proteina de frango mais barata': 'proteina: frango', 'proteína do peito de frango por kg': 'proteina: peito+frango',
