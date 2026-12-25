@@ -125,6 +125,8 @@ function tipoPedido(l, ws = palavrasDe(l)) {
   // na Água de Coco da marca Kero Coco, um dos dois "coco" é o tipo
   const nome = nomeDe(l).split(' '), daMarca = (l.m || '').split(' '), vezes = (xs, w) => xs.filter((x) => x === w).length;
   const marca = new Set(daMarca.filter((w) => vezes(nome, w) <= vezes(daMarca, w))), kit = ws[0] === 'kit';
+  // "Kit Infantil Baruel Shampoo" não é qualquer kit de criança: o que vale é o que vem dentro
+  ws = ws.filter((w, k) => !(kit && k && (w === 'infantil' || marca.has(w))) && w !== 'sabor');
   ws = VAGA.test(ws[0]) ? ws.filter((w, k) => !k || !marca.has(w)).slice(0, 2) : ws.slice(0, 2).filter((w, k) => !k || !marca.has(w));
   if (SOZINHA.test(ws[0])) return ws.slice(0, 1);
   const certas = ws.filter((w) => !FAMILIA.test(singular(w)));
