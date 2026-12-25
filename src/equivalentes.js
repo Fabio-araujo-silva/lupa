@@ -155,4 +155,5 @@ const IMPORTA = {
   lactose: /\b(?:leite|iogurte|queijo|requeijao|manteiga|margarina|cream cheese|bebida lactea|whey|composto)\b/,
   alcool: /\b(?:cerveja|vinho|espumante|sidra|filtrado|coquetel|gin)\b/,
   sal: /^(?!shampoo|condicionador|kit|mascara|hidratante|tratamento|creme (?:para |de )?pentear)/,
+  gas: /^agua\b/,
 };
