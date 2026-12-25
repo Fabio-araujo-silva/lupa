@@ -49,3 +49,23 @@ test('o banco recusa apagar o que conta a história', async () => {
   await assert.rejects(db.prepare('DELETE FROM precos').run(), /não se apaga/, 'a licença acaba com a transação');
 });
 
+// ---------- o arquivo ----------
+
+/** Três anos de um produto: preço que sobe e desce, promoção, atacado, falta, dia sem coleta. */
+async function escreverAnos(fonteId, itemId, inicio, dias, semente) {
+  const s = sorteio(semente), linhas = [];
+  let preco = s.entre(200, 9000) / 100;
+  for (let d = 0; d < dias;) {
+    const dura = s.entre(0, 25), oferta = s.chance(0.3), atacado = s.chance(0.2);
+    if (s.chance(0.7)) preco = Math.max(0.5, Math.round(preco * s.entre(85, 118)) / 100);
+    if (s.chance(0.1)) preco = preco * 1.23457; // vendido por peso: tem fração de centavo
+    linhas.push([fonteId, itemId, somaDias(inicio, d), somaDias(inicio, d + dura), preco, oferta ? preco * 1.3 : null, oferta ? 1 : 0, s.chance(0.2) ? `Leve ${s.entre(2, 9)}, "à vontade"` : null,
+      atacado ? preco * 0.9 : null, atacado ? s.entre(2, 12) : null, s.chance(0.1) ? 0 : 1, Math.max(1, dura + 1 - s.entre(0, 3)), s.chance(0.1) ? 'otimizador' : null]);
+    d += dura + 1 + (s.chance(0.1) ? s.entre(1, 40) : 0);
+  }
+  for (const l of linhas) {
+    await db.prepare(`INSERT INTO precos (fonte_id, item_id, desde, ate, preco, preco_de, anunciada, selo, preco_atacado, qtd_atacado, disponivel, obs, origem)
+      VALUES (${l.map(() => '?').join(', ')})`).run(...l);
+  }
+  return linhas.length;
+}
