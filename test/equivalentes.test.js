@@ -197,5 +197,6 @@ test('produto que saiu do catálogo é procurado pelo nome guardado', () => {
   const f = soPeloNome(ix, 'Detergente Ypê Maçã 500ml');
   assert.equal(f.m, 'ype');
   assert.deepEqual([f.un, f.preco / f.unit], ['L', 0.5]);
+  assert.deepEqual(equivalentes(ix, f).get('tenda').map((l) => l.nome), ['Detergente Ypê Limão 500ml']);
 });
 
