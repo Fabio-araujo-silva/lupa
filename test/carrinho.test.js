@@ -228,6 +228,7 @@ test('repetir num mercado só: o que está à venda em outro não "sumiu"', () =
   const levou = [{ id: 'c', fonte: cafe.fonte, item: cafe.item, preco: 20, nome: cafe.nome, qtd: 1 }, { id: 'p', fonte: 1, item: 9999, preco: 8, nome: 'Pão que não existe mais', qtd: 1 }];
   const r = repetirCarrinho(ind, itens, levou, { modo: 'um', mercados: MERCADOS });
   assert.equal(r.mercado, 'tenda');
+  assert.deepEqual(r.mudancas.map((m) => [m.id, m.tipo, m.mercado]), [['p', 'sumiu', undefined], ['c', 'outro-mercado', 'tenda']]);
 });
 
 test('limpa o que chega da tela', () => {
