@@ -21,6 +21,8 @@ const NUMERO = '\\d+(?:[.,]\\d+)?|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|se
 const contar = (s) => NUMEROS[normalizar(s)] ?? Number(s.replace(',', '.'));
 // o número é do nome: café 3 Corações, bala 7 Belo, cachaça 51
 const DO_NOME = /^(?:(?:3|tr[eê]s) cora|(?:7|sete) ?(?:belo|up)|\d em 1|51)/i;
+// "1kg de arroz", "meio quilo de carne moída", "2 litros de leite"
+const NA_MEDIDA = new RegExp(`^(${NUMERO}|meio)\\s*(kgs?|kilos?|quilos?|gramas?|grs?|g|litros?|lts?|l|ml)\\s+(?:de\\s+|d[ao]\\s+)?(?=\\p{L})(.+)$`, 'iu');
 const EM_NUMERO = new RegExp(`^(${NUMERO})(?![\\d.,])\\s*(?:x\\s*)?(?=\\p{L})(.+)$`, 'iu');
 // a vasilha não é o produto; já a caixa de som, o saco de lixo e a caixa de bombom são
 const VASILHA_DE = /^(?:caix(?:inh)?as?|cxs?|pacot(?:inh)?es?|pcts?|lat(?:inh)?as?|garraf(?:inh)?as?|pot(?:inh)?es?|vidr(?:inh)?os?|sac(?:o|inho|ola)s?|saquinhos?|bandej(?:inh)?as?|cartelas?|pentes?|ma[cç]os?|cabe[cç]as?|cachos?|tubos?|frascos?|rolos?|unidades?|unids?|uns?)\.?\s+(?:de|d[ao]s?|com)\s+(?!(?:som|lixo|vidro|pl[aá]stico|papel[aã]o|ferramentas?|presente|areia|gordura|luz|descarga|correio|bombo[mn]s?|chocolates?|\d)\b)/i;
