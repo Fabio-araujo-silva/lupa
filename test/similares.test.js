@@ -198,3 +198,20 @@ test('o esgotado não aparece, nem o mesmo produto em outra loja, nem o mesmo du
   assert.deepEqual(r.aqui, ['Sal Refinado Lebre 1kg']);
 });
 
+test('o que já está em "aqui" aparece em "fora" se lá custa menos ainda', () => {
+  const r = achar('mercado', 'mercearia', ['Sal Refinado Cisne 1kg', 4], ['Sal Refinado Lebre 1kg', 3, { p: 2 }],
+    ['Sal Refinado Lebre 1kg', 2, { p: 2, mercado: 'atacadao' }], ['Sal Refinado Lebre 1kg', 3, { p: 2, mercado: 'savegnago' }]);
+  assert.deepEqual([r.aqui, r.fora], [['Sal Refinado Lebre 1kg'], ['Sal Refinado Lebre 1kg']]);
+});
+
+test('de fora, só o que ganha do melhor daqui, e no máximo três', () => {
+  const fora = (nome, preco) => [`Açúcar Cristal ${nome} 1kg`, preco, { mercado: 'atacadao' }];
+  const r = achar('mercado', 'mercearia', ['Açúcar Cristal União 1kg', 6], ['Açúcar Cristal Guarani 1kg', 5],
+    fora('Caravelas', 5.2), fora('Colombo', 4.8), fora('Alto Alegre', 4.6), fora('Delta', 4.4), fora('Doce Dia', 4.2));
+  assert.deepEqual(r.aqui, ['Açúcar Cristal Guarani 1kg']);
+  assert.deepEqual(achar('mercado', 'mercearia', ['Açúcar Cristal União 1kg', 6], ['Açúcar Cristal Guarani 1kg', 5], fora('Caravelas', 5.2)).fora, []);
+  assert.deepEqual(r.fora, ['Açúcar Cristal Doce Dia 1kg', 'Açúcar Cristal Delta 1kg', 'Açúcar Cristal Alto Alegre 1kg']);
+});
+
+// ---------- farmácia ----------
+
