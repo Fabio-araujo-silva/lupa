@@ -248,3 +248,22 @@ const DE_BICHO = /\b(?:racao|caes|cao|cachorros?(?! quente)|(?<!lingua de )gatos
 const inicios = (l) => { const [a, b] = palavrasDe(l); return b ? [`${a} ${b}`, a] : [a]; };
 const COMIDA = /^(?:hortifruti|carnes|frios|padaria|mercearia|bebidas)$/;
 const DA_CASA = /^(?:limpeza|casa)$/; // o balde está nos dois
+/** A categoria em que a maioria das lojas guarda o que começa com as mesmas palavras. */
+function prateleiras(indice) {
+  if (indice.prateleiras) return indice.prateleiras;
+  const grupos = new Map(), saida = new Map();
+  for (const l of indice.linhas) {
+    for (const k of inicios(l)) {
+      const g = grupos.get(k) ?? grupos.set(k, new Map()).get(k), s = (l.s ??= setorDe(l.c));
+      if (!g.has(s)) g.set(s, []);
+      g.get(s).push(l.c);
+    }
+  }
+  for (const [k, g] of grupos) {
+    const total = [...g.values()].reduce((s, cs) => s + cs.length, 0);
+    const [setor, cs] = [...g].sort((a, b) => b[1].length - a[1].length)[0];
+    const doLado = [...g].reduce((n, [s, xs]) => n + (COMIDA.test(s) === COMIDA.test(setor) ? xs.length : 0), 0);
+    if (total >= 3 && setor !== 'outros' && cs.length * 2 >= total) saida.set(k, { categoria: cs[0], certeza: k.includes(' ') ? 1 : doLado / total });
+  }
+  return (indice.prateleiras = saida);
+}
