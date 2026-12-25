@@ -82,5 +82,6 @@ test('cada loja chama de um jeito, e é o mesmo produto', () => {
   serve('Creme Dental Colgate Total 90g', 'Gel Dental Colgate Total 90g', { c: 'higiene', marca: 'Colgate' });
   serve('Tempero Kitano Cebola, alho e salsa 40g', 'Cebola, Alho e Salsa Kitano Pouch 40g', { marca: 'Kitano' });
   serve('Cebola, Alho e Salsa Kitano Pouch 40g', 'Tempero Kitano Cebola, alho e salsa 40g', { marca: 'Kitano' });
+  serve('Papel Toalha Mili 200 Folhas', 'Toalha Papel Mili Gran Chef 200 Folhas', { c, marca: 'Mili' });
 });
 
