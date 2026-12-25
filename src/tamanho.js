@@ -49,3 +49,9 @@ function quantasVem(l) {
   const { qtd } = extrairGramatura(l.n);
   return qtd > 1 ? { n: qtd, somada: true } : { n: Number(QUANTAS.map((re) => re.exec(l.n)?.[1]).find(Boolean) ?? 1) };
 }
+
+/** Duas embalagens do mesmo tamanho não trazem a mesma quantidade? "Goma Mentos 8,5g 15 Unidades" e a avulsa, 100 sacos e 30. */
+export function outraConta(a, b) {
+  if (a.p && a.p === b.p) return false;
+  const [x, y] = [a, b].map(quantasVem);
+}
