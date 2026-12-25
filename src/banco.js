@@ -18,6 +18,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import { ESQUEMA_HISTORICO } from './historico.js';
 
