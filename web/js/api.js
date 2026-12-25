@@ -45,7 +45,10 @@ export const api = {
   estado: () => pedir('/api/estado'),
   ofertas: (p, signal) => pedir(`/api/ofertas${consulta(p)}`, { signal }),
   busca: (p, signal) => pedir(`/api/busca${consulta(p)}`, { signal }),
-  produto: (fonte, item, signal) => pedir(`/api/produto${consulta({ fonte, item })}`, { signal }),
+  produto: (p, signal) => pedir(`/api/produto${consulta(p)}`, { signal }),
+  // na loja, com o produto na mão
+  codigo: (p, signal) => pedir(`/api/codigo${consulta(p)}`, { signal }),
+  similares: (p, signal) => pedir(`/api/similares${consulta(p)}`, { signal }),
   cidades: () => pedir('/api/cidades'),
   lojas: (cidade) => pedir(`/api/lojas${consulta({ cidade })}`),
   praca: (corpo) => enviar('/api/praca', corpo),
