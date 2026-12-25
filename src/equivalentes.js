@@ -70,3 +70,5 @@ const PARA = /^(?:com|c|sabor|sabores|recheio|sem\w*)$/; // daqui em diante é o
 const FAMILIA = /^(?:kit|molho|biscoito|doce|pao|barra|tablete|refil|mini|peixe|empanado|refrigerante|cerveja|vinho|licor|bebida|suco|alvejante|chuveiro|po|cogumelo|acendedor|cafe|capsula|bombom|desodorante|absorvente|petisco|spray|suplemento)$/;
 // já dizem tudo sozinhas: o que vem depois é a marca, a linha, o cheiro ou a promessa
 const SOZINHA = /^(?:shampoo|condicionador|sabonete|dentifricio|escovadental|enxaguante|desodorante|hidratante|amaciante|detergente|desinfetante|desodorizador|chiclete|fralda|chips|barracereal|pedemoleque)$/;
+// famílias que são comida pronta: o biscoito de polvilho não é polvilho, e o vinho espanhol não é o licor espanhol
+const PRATO = /^(?:molho|biscoito|pao|doce|bebida|licor|suco|refrigerante|cerveja|vinho|peixe|empanado)$/;
