@@ -279,6 +279,10 @@ const INCOMUM = new Map([
   ['sal', /\b(?:grosso|rosa|light|marinho|temperado|himalaia|defumado|negro|parrill\w+|amoniaco|frutas?)\b/],
   ['achocolatado', /\d ?(?:ml|l)\b|\b(?:pronto|liquido)\b/], ['racao', /\b(?:umid[oa]s?|sach[ea]s?|pates?|latas?|molho|petiscos?)\b/], ['cha', /\d ?(?:ml|l)\b|\b(?:gelado|mate|matte)\b/],
 ]);
+// na busca, todo arroz é arroz; para escolher um só, é o branco. Feijão é o de cozinhar, e farinha, a de trigo
+const INCOMUM_PARA_LEVAR = new Map([
+  ['arroz', /\b(?:integral|arboreo|japones|sushi|negro|preto|vermelho|basmati|jasmim?n?e?|graos|selvagem|doce|pronto|carreteiro|temperado|cozido)\b/],
+]);
 
 /** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
 function comparador(ordenar, xs) {
