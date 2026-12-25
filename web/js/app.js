@@ -584,11 +584,21 @@ const agente = criarAgente({
   },
 });
 
-function abrirProduto(id, { empurrar = true } = {}) {
+/**
+ * Abre a ficha de um produto. No histórico do navegador, cada uma guarda quantas fichas há entre a lista e ela (n) e
+ * se há um produto logo abaixo (volta).
+ * @param {object} [o]
+ * @param {boolean} [o.empurrar] false: o endereço já é o dela
+ * @param {boolean} [o.noLugar] troca o produto da ficha aberta, sem entrada nova
+ * @param {string} [o.em] a loja em que a pessoa está, com o produto na mão
+ */
+function abrirProduto(id, { empurrar = true, noLugar = false, em = '', previa = st.cartoes.get(id) ?? null } = {}) {
   const [fonte, item] = String(id).split('-').map(Number);
   if (!fonte || !item) return;
-  if (empurrar) history.pushState({ p: id }, '', endereco({ p: id }));
-  ficha.abrir(fonte, item, st.cartoes.get(id) || null);
+  if (em !== OUTRA && !rotulos.mercados[em]) em = '';
+  if (noLugar) history.replaceState(history.state, '', endereco({ p: id, em }));
+  else if (empurrar) history.pushState({ n: (history.state?.n ?? 0) + 1, volta: ficha.aberta }, '', endereco({ p: id, em }));
+  ficha.abrir(fonte, item, previa, { em, volta: history.state?.volta });
 }
 
 const leitor = criarLeitor({
