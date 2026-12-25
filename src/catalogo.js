@@ -76,4 +76,23 @@ export function criarCatalogo(db, cofre = null) {
     montando.catch(() => { indices.delete(tipo); fontes.forEach((f) => lojas.delete(f.id)); }); // a próxima busca tenta de novo
     return montando;
   }
+
+  /**
+   * Põe no índice o que a busca ao vivo trouxe, sem ler a loja inteira outra vez.
+   * @param {[fonteId:number, externos:string[]][]} achados
+   * @returns {Promise<object>} o mesmo índice, se ele já conhecia tudo
+   */
+  async function juntar(tipo, achados) {
+    const atual = await indice(tipo);
+    const conhece = new Set(atual.linhas.map((l) => `${l.fonte}-${l.item}`));
+    for (const [id, externos] of achados) {
+      const linhas = await ler(db, id, externos), loja = lojas.get(id);
+      if (!loja || linhas.every((l) => l.item.every((item) => conhece.has(`${id}-${item}`)))) continue;
+      // as outras instâncias também ficam sabendo, mas sem pressa: cada aviso faz todas relerem a loja
+      const versao = (await avisar(db, id, HORA))?.versao ?? loja.versao;
+      lojas.set(id, { versao, linhas: loja.linhas.then((antes) => [...antes, ...linhas]) });
+      indices.delete(tipo);
+    }
+    return indice(tipo);
+  }
 }
