@@ -310,6 +310,8 @@ export function criarGrafico(dados) {
     return null;
   }
 
+  const nomeDoDia = (d) => (geo.resumido && d < hoje ? mesComAno(numDia(d)) : `${diaDaSemana(numDia(d))} ${data(d)}${d === hoje && ehHoje ? ' (hoje)' : ''}`);
+
   function linhaDaDica(sr, p) {
     const partes = [];
     if (p) {
