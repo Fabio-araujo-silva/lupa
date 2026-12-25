@@ -17,3 +17,6 @@ const CABE = 200_000;   // preço maior que isto (em reais) não cabe no formato
 
 /** O que conta a história: o que custou, onde, de que produto, com que nome, tamanho e peso. */
 const PARA_SEMPRE = ['precos', 'precos_antigos', 'itens', 'fontes', 'nomes', 'embalagens', 'pesos'];
+
+const LISTAS = 'desde, dias, preco, preco_de, marcas, faltas, selo, preco_atacado, qtd_atacado, origem';
+const ABERTAS = `unnest(${LISTAS.split(', ').map((c) => `a.${c}`).join(', ')}) AS x (${LISTAS})`;
