@@ -55,4 +55,5 @@ export function outraConta(a, b) {
   if (a.p && a.p === b.p) return false;
   const [x, y] = [a, b].map(quantasVem);
   if (x.exata && y.exata) return Math.abs(Math.log(x.n / y.n)) > PERTO;
+  if (![a, b].every((l) => l.un === 'kg' || l.un === 'L')) return false;
 }
