@@ -245,7 +245,7 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
       }
     }
     // similares para troca: os outros candidatos do item e depois os substitutos que a IA sugeriu ("parecidos")
-    // de todos os mercados, primeiro o que é mesmo o pedido e tem o tamanho dele; e então o mais barato
+    // de todos os mercados, primeiro o que é mesmo o pedido (da marca pedida) e tem o tamanho dele; e então o mais barato
     const doMercado = (mapa) => (daVez ? (mapa.get(daVez) || []) : [...mapa.values()].flat()
       .map((l) => ({ l, faixa: mapa.faixa?.get(l) ?? 0, nivel: mapa.nivel?.get(l) ?? 0, fora: foraDoTamanho(l, mapa) }))
       .sort((a, b) => a.faixa - b.faixa || a.nivel - b.nivel || a.fora - b.fora || a.l.preco - b.l.preco).map(({ l }) => l));
