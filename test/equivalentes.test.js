@@ -157,5 +157,6 @@ test('balde e vassoura estão na limpeza de uma loja e na casa de outra', () => 
 test('para onde ele vai: lábio, corpo, vaso, sala, carro', () => {
   const h = { c: 'higiene', marca: 'Nivea' }, c = 'limpeza';
   naoServe('Hidratante Labial Nivea Amora 4,8g', 'Hidratante Nivea Milk 10g', h);
+  naoServe('Sabonete Líquido Nivea Creme 200ml', 'Sabonete Líquido Íntimo Nivea Suave 200ml', h);
 });
 
