@@ -131,3 +131,17 @@ test('o detalhe que faz dele outra compra', () => {
   naoServe('Desinfetante para Hortifruti Utilis 300ml', 'Desinfetante Lysoform Original 360ml', { c: 'limpeza' });
 });
 
+/** O melhor da Tenda no lugar de `fixa`, com os produtos das outras lojas em volta. */
+const comVizinhos = (fixa, vizinhos, daTenda) => {
+  const f = linha(fixa[0], { mercado: 'savegnago', ...fixa[1] });
+  const ls = [...vizinhos.map(([nome, c]) => linha(nome, { c, mercado: 'atacadao' })), ...daTenda.map(([nome, c]) => linha(nome, { c }))];
+  return equivalentes(indice([f, ...ls]), f).get('tenda')?.map((l) => l.nome) ?? [];
+};
+
+test('loja que arquiva no setor errado: vale o setor da maioria', () => {
+  const coco = [['Água de Coco Ducoco 200ml', 'bebidas'], ['Água de Coco Sococo 200ml', 'bebidas'], ['Água de Coco Obrigado 200ml', 'bebidas']];
+  const fixa = ['Água de Coco Kero Coco 200ml', { c: 'bebidas', marca: 'Kero Coco' }];
+  assert.deepEqual(comVizinhos(fixa, coco, [['Água de Coco Nocoko 200ml', 'higiene'], ['Água Oxigenada Beira Alta 90ml', 'higiene'], ['Água Mineral Leven 200ml', 'bebidas']]), ['Água de Coco Nocoko 200ml']);
+
+});
+
