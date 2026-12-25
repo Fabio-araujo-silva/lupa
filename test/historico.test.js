@@ -32,3 +32,13 @@ const item = (id, nome, preco, extra = {}) => ({
 const idDe = async (externo, mercado = 'tenda') => (await db.prepare('SELECT id FROM itens WHERE mercado = ? AND id_externo = ?').get(mercado, String(externo)))?.id;
 const lerTudo = (fonteId, banco = db) => banco.prepare(`SELECT item_id, desde, ate, round(preco::numeric, 4) AS preco, round(preco_de::numeric, 4) AS preco_de, anunciada, selo,
     round(preco_atacado::numeric, 4) AS preco_atacado, qtd_atacado, disponivel, obs, origem FROM historico WHERE fonte_id = ? ORDER BY item_id, desde`).all(fonteId);
+
+test('o banco recusa apagar o que conta a história', async () => {
+  await coletor.gravarLote(fontes.tenda, [item(1, 'Arroz Tipo 1 Prato Fino 5kg', 25.9)], '2026-12-24');
+  for (const t of ['precos', 'precos_antigos', 'itens', 'fontes', 'nomes', 'embalagens', 'pesos']) {
+    await assert.rejects(db.prepare(`DELETE FROM ${t}`).run(), /não se apaga/, t);
+    await assert.rejects(db.prepare(`TRUNCATE ${t}`).run(), /não se apaga/, t);
+  }
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos').get()).n, 1);
+});
+
