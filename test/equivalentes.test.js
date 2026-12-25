@@ -266,4 +266,6 @@ test('pão, feijão, carne e fermento: o tipo dito nos dois tem de ser o mesmo',
   naoServe('Feijão Preto Picinin 1kg', 'Feijão Carioca Picinin 1kg', { marca: 'Picinin' });
   naoServe('Carne Moída Bovina Friboi 500g', 'Carne Bovina Desfiada Friboi 500g', { c: 'carnes', marca: 'Friboi' });
   naoServe('Fermento Biológico Fleischmann 10g', 'Fermento em Pó Químico Fleischmann 10g', { marca: 'Fleischmann' });
+  // quem diz o mesmo vem antes de quem não diz
+  assert.deepEqual(noLugarDe('Pão de Hambúrguer Wickbold 200g', ['Pão Artesanal Panco 200g', 'Pão de Hambúrguer Panco 200g'])[0], 'Pão de Hambúrguer Panco 200g');
 });
