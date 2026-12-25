@@ -284,5 +284,5 @@ export function criarColeta(db, { aCada = HORA } = {}) {
     return new Map(linhas.map((l) => [l.fonte_id, { ...l, completa: Boolean(l.completa) }]));
   }
 
-  return { coletor, trabalhar, pendente, andamento };
+  return { coletor, trabalhar, mostrarMetades, pendente, andamento };
 }
