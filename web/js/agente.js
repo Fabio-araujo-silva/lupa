@@ -1087,7 +1087,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       s.linhas.push(linha);
       // produto de outra loja: não é mais "tudo num mercado só"
       if (s.modo !== 'qualquer' && p.mercado !== (s.mercado ?? s.resp?.mercado)) Object.assign(s, { modo: 'qualquer', mercado: null });
-      s.resp = { ...s.resp, porMercado: [] }; // quanto sairia em cada mercado era a conta do pedido sem ele
+      semComparar();
     }
     s.anteriores = null;
     avisarMudanca();
