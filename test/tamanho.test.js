@@ -20,4 +20,5 @@ test('o tamanho do produto sai do preço por quilo, que o índice já tem', () =
   const t = tamanhoDe(l(25, 5, 'kg'));
   assert.equal(t.u, 'kg');
   perto(t.v, 5);
+  assert.equal(tamanhoDe(l(25, null, null)), null);
 });
