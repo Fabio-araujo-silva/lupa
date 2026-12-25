@@ -88,6 +88,7 @@ async function escrever(arquivo, colunas, partes) {
 function lerIndice(indice, leiaMe) {
   try { return JSON.parse(fs.readFileSync(indice, 'utf8')); } catch (e) {
     if (e.code === 'ENOENT' && !fs.existsSync(leiaMe)) return {}; // pasta nova
+    throw new Error(`O índice da cópia (${indice}) sumiu ou está estragado. Os CSV dela continuam bons: guarde essa pasta e copie para outra.`);
   }
 }
 
