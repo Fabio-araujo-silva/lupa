@@ -17,6 +17,7 @@ const PESO_DE_UM = [
   [/^(?:kit |pack )?(?:refrigerantes?|cervejas?|energeticos?|lava loucas liquido)\b/, 600, 60],
   [/^(?:kit |pack )?(?:limpador|tira manchas?|difusor|odorizador|desodorizador|shampoo|condicionador|hidratante|locao|amaciante|repelente)\b/, 3000, 6],
   [/^(?:kit |pack )?(?:picole|ampola)\b/, 100, 60],
+  [/^(?:kit |pack )?(?:ketchup|catchup|maionese|isotonicos?)\b.*\bcom 0?\d/, 600, 12],
 ];
 
 function numeroBr(s) {
