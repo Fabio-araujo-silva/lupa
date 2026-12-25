@@ -840,6 +840,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         etapaCarrinho({ empilhar: false, animar: false });
         const el = palco.querySelector(`.ag-etapa:not(.saindo) .ag-linha[data-id="${CSS.escape(l.id)}"]`);
         el?.classList.add('vira');
+        $('.trocar', el)?.focus({ preventScroll: true });
         atualizarTotais();
       } },
       a.p.img ? h('img', { src: a.p.img, alt: '', loading: 'lazy' }) : h('span'),
