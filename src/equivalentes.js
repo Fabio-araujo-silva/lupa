@@ -237,3 +237,5 @@ function detalhes(l) {
 
 // não dizem o que o produto é, a não ser quando são ele ("Garrafa Plástica")
 const ENFEITE = /^(?:d[aeo]s?|com|sem|em|para|por|tipo|pacote|caixa|garrafa|lata|pet|frasco|bandeja|tampa|peca|vacuo|resfriad[ao]|congelad[ao]|unidades?|longa|vida|pouch|sache|pote|squeeze|embalagem|economic[ao])$/;
+// diferença que pesa, mas não impede: sem ninguém melhor, serve
+const MUDA = /^(?:light|integral|desnatado|semidesnatado|organic[ao]|descafeinado|infantil|pants|descartavel|kit|refil)$/;
