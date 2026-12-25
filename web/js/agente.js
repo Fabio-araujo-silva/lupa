@@ -1002,8 +1002,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       let id = `p${p.item}`;
       while (ids.has(id)) id += 'x';
       const titulo = String(p.nome || 'Produto').slice(0, 60);
-      s.itens.push({ id, titulo, emoji: '🛒', quantidade: 1, tamanho: null, marca: null, termos: termosDoNome(p.nome), evitar: [], parecidos: [], fixo: { fonte: p.fonte, item: p.item } });
-      linha = { id, titulo, emoji: '🛒', qtd: 1, escolha: chave, alternativas: [] };
+      const it = { id, titulo, emoji: '🛒', quantidade: 1, tamanho: null, marca: null, termos: termosDoNome(p.nome), evitar: [], parecidos: [], fixo: { fonte: p.fonte, item: p.item, nome: p.nome } };
+      linha = { id, titulo, emoji: '🛒', qtd: 1, escolha: chave, alternativas: [], it };
       s.linhas.push(linha);
       // produto de outra loja: não é mais "tudo num mercado só"
       if (s.modo !== 'qualquer' && p.mercado !== (s.mercado ?? s.resp?.mercado)) Object.assign(s, { modo: 'qualquer', mercado: null });
