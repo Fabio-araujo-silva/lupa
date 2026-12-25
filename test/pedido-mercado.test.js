@@ -58,3 +58,7 @@ test('o número que é da marca não é quantidade, e a vasilha que é o produto
   confere({ '3 corações': '1x 3 corações', 'café 3 corações': '1x café 3 corações', 'saco de lixo': '1x saco de lixo', 'caixa de som': '1x caixa de som', 'caixa de bombom': '1x caixa de bombom' });
 });
 
+test('o que se diz em volta do pedido não vira item', () => {
+  confere({ 'quero arroz, feijão e um café, por favor': ['1x arroz', '1x feijão', '1x café'], 'veja multiuso, detergente': ['1x veja multiuso', '1x detergente'] });
+});
+
