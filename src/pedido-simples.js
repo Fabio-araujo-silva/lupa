@@ -28,6 +28,8 @@ const NO_FIM = /^(.*\p{L}.*?)[\s:(–-]+(?:x\s*(\d{1,2})|(\d{1,2})\s*(?:x|pacote
 function doMercado(partes) {
   return partes.map((p) => {
     let nome = p, quantidade = 1, tamanho = null;
+    const noFim = NO_FIM.exec(nome);
+    if (noFim) return { ...doMercado([noFim[1]])[0], quantidade: Number(noFim[2] ?? noFim[3]) || 1 };
       const m = !DO_NOME.test(nome) && EM_NUMERO.exec(nome);
       if (m) [quantidade, nome] = [Math.max(1, Math.round(contar(m[1]))), m[2]];
       nome = nome.replace(VASILHA_DE, '').replace(/^(?:cartela|bandeja|pente)s?\s+(?:de|com)\s+(?=\d)/i, '');
