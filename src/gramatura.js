@@ -44,6 +44,13 @@ function canonica(u) {
   return { un: 'un', fator: 1 };
 }
 
+/** Quantos litros cabem no saco, no copo ou no pote; null se não é um deles ou se o nome (já normalizado) não diz. */
+export function capacidade(n) {
+  if (!VASILHA.test(n)) return null;
+  const litros = [...n.matchAll(/(\d+(?:[.,]\d+)?) ?(ml|l|lts?|litros?)\b/g)].map(([, v, u]) => numeroBr(v) / (u === 'ml' ? 1000 : 1));
+  return litros.length ? Math.max(...litros) : null;
+}
+
 /** @returns {{valor:number, un:'g'|'ml'|'un', qtd:number, total:number, confianca:'alta'|'media'|'baixa'}} */
 export function extrairGramatura(nome) {
   // em "Total 5 L'Oréal" não há 5 litros
