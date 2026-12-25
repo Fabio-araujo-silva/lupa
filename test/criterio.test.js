@@ -125,6 +125,7 @@ test('fibra, carboidrato e caloria: só com o pedido de comparar, porque também
 test('o mais barato e o que está em oferta', () => {
   confere({
     'arroz mais barato': 'unidade: arroz', 'arroz por kg': 'unidade: arroz', 'o arroz mais barato da cidade': 'unidade: arroz', 'leite por litro': 'unidade: leite',
+    'os 5 vinhos mais baratos': 'unidade: vinhos', '10 cervejas mais baratas da cidade': 'unidade: cervejas', '3 corações mais barato': 'unidade: 3 coracoes',
     'leite em pó mais barato da cidade': 'unidade: leite em po', 'menor preço de fralda xg': 'unidade: fralda xg', 'pao de queijo barato': 'unidade: pao de queijo',
     'café em promoção': 'desconto: cafe', 'ofertas de cerveja': 'desconto: cerveja', 'cerveja com desconto': 'desconto: cerveja',
   });
