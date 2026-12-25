@@ -219,6 +219,7 @@ function separar(consulta, tipo) {
 
   tirar(FALA);
   t = t.replace(DO_BICHO, 'racao para ');
+  t = t.replace(INSETO, (x) => x.replace('barata', 'Barata')); // com maiúscula, não é preço
   const lojas = [];
   let naLoja = false;
   for (const m of doTipo(tipo)) {
@@ -240,7 +241,7 @@ function separar(consulta, tipo) {
   const por = tirar(POR) || naCapsula;
   const promocao = tirar(PROMOCAO);
   tirar(/\btop \d+\b/g);
-  return { t: t.trim(), mercado: lojas.length > 1 ? lojas : lojas[0] ?? null, naLoja, ate, custo, barato, medido, por, promocao };
+  return { t: t.trim().replace('Barata', 'barata'), mercado: lojas.length > 1 ? lojas : lojas[0] ?? null, naLoja, ate, custo, barato, medido, por, promocao };
 }
 
 /**
