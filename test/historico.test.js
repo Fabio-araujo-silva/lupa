@@ -144,3 +144,10 @@ test('etiqueta e preço de atacado também são história; a tela não os mostra
   assert.deepEqual(p.mercados[0].periodos.map((x) => [x.desde, x.ate]), [['2026-12-20', '2026-12-23']]);
 });
 
+test('a segunda leitura do dia vale mais: o período de antes volta para ontem, e conta um dia a menos', async () => {
+  const f = fontes.tenda, reg = (preco) => [item(31, 'Açúcar União 1kg', preco)];
+  for (const [dia, preco] of [['2026-12-22', 5], ['2026-12-23', 5], ['2026-12-23', 4.5], ['2026-12-23', 4.4]]) await coletor.gravarLote(f, reg(preco), dia);
+  assert.deepEqual(await db.prepare('SELECT desde, ate, preco, obs FROM precos WHERE item_id = ? ORDER BY desde').all(await idDe(31)),
+    [{ desde: '2026-12-22', ate: '2026-12-22', preco: 5, obs: 1 }, { desde: '2026-12-23', ate: '2026-12-23', preco: 4.4, obs: 1 }]);
+});
+
