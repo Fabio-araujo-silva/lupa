@@ -40,5 +40,12 @@ test('o banco recusa apagar o que conta a história', async () => {
     await assert.rejects(db.prepare(`TRUNCATE ${t}`).run(), /não se apaga/, t);
   }
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos').get()).n, 1);
+  await assert.rejects(db.transacao(async () => {
+    await guardando(db);
+    assert.equal((await db.prepare('DELETE FROM precos').run()).changes, 1, 'quem põe em outro lugar pode');
+    throw new Error('desiste');
+  }), /desiste/);
+  await db.transacao(() => guardando(db));
+  await assert.rejects(db.prepare('DELETE FROM precos').run(), /não se apaga/, 'a licença acaba com a transação');
 });
 
