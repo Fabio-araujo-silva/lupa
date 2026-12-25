@@ -96,6 +96,9 @@ test('o que não se lê igual depois fica onde está, e não segura os outros', 
   const f = fontes.americanas.id;
   const inserir = (id, desde, ate, preco) => db.prepare('INSERT INTO precos (fonte_id, item_id, desde, ate, preco) VALUES (?, ?, ?, ?, ?)').run(f, id, desde, ate, preco);
   const soltos = async () => (await db.prepare('SELECT item_id FROM precos WHERE fonte_id = ? ORDER BY item_id').all(f)).map((l) => l.item_id);
+  for (let id = 9100; id < 9140; id++) await inserir(id, '2026-01-01', '2026-01-10', id === 9100 ? 25_000_000 : 5);
+  await inserir(9140, '2026-2-3', '2026-02-10', 5);   // data que o arquivo escreveria de outro jeito
+  await inserir(9141, '1800-01-01', '2026-02-10', 5); // e período que não cabe em SMALLINT
   const antes = await lerTudo(f);
   assert.equal(await guardarAntigos(db, f, '2026-12-24'), 1);
   assert.deepEqual(await lerTudo(f), antes);
