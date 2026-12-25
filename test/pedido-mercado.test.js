@@ -23,3 +23,6 @@ const p = (mercado, categoria, nome, preco, marca = null) => {
 };
 const indice = (linhas) => criarIndice({ prepare: () => ({ all: async () => linhas }) }, 'sao-carlos', 'mercado');
 
+/** Como o pedido é lido: "2x leite [1 L]". */
+const lido = (texto) => pedidoSimples(texto).itens.map((i) => `${i.quantidade}x ${i.titulo}${i.tamanho ? ` [${i.tamanho}]` : ''}`);
+const confere = (casos) => { for (const [texto, esperado] of Object.entries(casos)) assert.deepEqual(lido(texto), [esperado].flat(), texto); };
