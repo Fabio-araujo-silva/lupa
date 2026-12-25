@@ -16,6 +16,23 @@ async function comTenda(responder, fazer) {
   try { return { ...(await fazer()), pedidos: pedidos.length }; } finally { Object.assign(globalThis, { fetch: real, setTimeout: espera }); }
 }
 
+test('Tenda: uma página recusada não perde o corredor; três seguidas passam a recusa adiante', async () => {
+  const produto = (id) => ({ id, name: `Produto ${id}`, price: 5, inventory: [{ branchId: 9, totalAvailable: 3 }] });
+  const tarefa = { tipo: 'listagem', dados: { id: 1, departamento: 'Mercearia', previstas: 4 } };
+  const ler = async (recusadas) => {
+    const gravados = [], pedidas = [];
+    const fazer = () => tenda.executar({ ref: '9' }, tarefa, null, { prazo: Infinity, aoLote: async (ls) => { gravados.push(...ls.map((l) => l.nome.at(-1))); } });
+    const r = await comTenda((url) => {
+      const n = Number(new URL(url).searchParams.get('page'));
+      pedidas.push(n);
+      return recusadas(n) ? 403 : { products: n > 4 ? [] : [produto(n)] };
+    }, async () => { try { return await fazer(); } catch (e) { return { status: e.status }; } });
+    return { ...r, gravados: gravados.join(''), pedidas: pedidas.join('') };
+  };
+  const uma = await ler((n) => n === 2);
+  assert.deepEqual([uma.cursor, uma.erros, uma.gravados], [null, 1, '134']);
+});
+
 test('Tenda: na conferência de um em um, três recusas seguidas encerram o dia', async () => {
   const lista = Array.from({ length: 8 }, (_, k) => ({ token: `p${k}` }));
   const r = await comTenda(() => 403, () => tenda.executar({ ref: '9' }, { tipo: 'acompanhar', dados: {} }, null, { prazo: Infinity, aoLote: async () => {}, acompanhar: async () => lista }));
