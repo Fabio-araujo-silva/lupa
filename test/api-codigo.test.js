@@ -64,3 +64,10 @@ test('zeros na frente não separam o mesmo produto', async () => {
     assert.equal(r.codigo, AMERICANO, 'mostrado como está na embalagem');
   }
 });
+
+test('o Tenda, que cadastrou a unidade com o código da caixa, também aparece', async () => {
+  const r = await pedir(`/api/codigo?ean=${EXTRATO}`);
+  assert.deepEqual(lojas(r), ['savegnago 5.49', 'tenda 5.25']);
+  await app.coleta.coletor.gravarLote(fontes.tenda, [produto(1, 'Extrato de Tomate Elefante 275g', 126, '17896036000806')], hojeSP());
+  assert.deepEqual(lojas(await pedir(`/api/codigo?ean=${EXTRATO}`)), ['savegnago 5.49'], 'mas com o preço da caixa, não');
+});
