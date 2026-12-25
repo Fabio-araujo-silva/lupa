@@ -32,3 +32,24 @@ const PARIDADES = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', '
 // `lado`: dígitos de cada lado; `claro`: a menor margem aceita, em módulos (um pedaço de EAN-13 não pode virar EAN-8)
 const FORMATOS = [{ lado: 6, modulos: 95, bordas: 60, claro: 3 }, { lado: 4, modulos: 67, bordas: 44, claro: 5 }];
 
+const FATIAS = 14; // meio módulo cada
+const BORROES = [0.25, 0.42, 0.6, 0.8]; // desvio do borrão, em módulos
+const TINTAS = [-0.36, -0.18, 0, 0.18, 0.36]; // quanto a barra engrossou, em módulos
+const NORMAL = 2;
+
+const degrau = (x) => 1 / (1 + Math.exp(-1.7 * x));
+
+/** O perfil de 7 módulos com estas barras [de, até], borrado, com média zero e tamanho 1. */
+function desenhar(barras, borrao) {
+  const v = new Float64Array(FATIAS);
+  for (let i = 0; i < FATIAS; i++) {
+    for (let k = 0; k < 4; k++) {
+      const x = (i + (k + 0.5) / 4) / 2;
+      for (const [de, ate] of barras) v[i] -= degrau((x - de) / borrao) - degrau((x - ate) / borrao);
+    }
+  }
+  const media = v.reduce((s, x) => s + x, 0) / FATIAS;
+  const norma = Math.hypot(...v.map((x) => x - media));
+  return v.map((x) => (x - media) / norma);
+}
+
