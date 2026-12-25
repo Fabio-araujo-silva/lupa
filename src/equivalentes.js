@@ -219,6 +219,7 @@ function detalhes(l) {
     vinho: /^(?:vinho|espumante|frisante)\b/.test(t) ? todos(/\b(tinto|branco|rose)\b/g, t) : [],
     docura: /^(?:vinho|espumante|frisante)\b/.test(t) ? todos(/\b(suave|seco|demi|brut|moscatel)\b/g, t) : [],
     bicho: ehDeBicho(l) ? todos(/\b(ca[eo]|cachorro|gato)/g, t).map((x) => (x === 'gato' ? x : 'cao')) : [],
+    pronta: /^cha\b/.test(t) ? [l.un === 'L' || (l.un !== 'kg' && /\b(?:pronto|ice tea)\b/.test(t)) ? 'L' : 'kg'] : BEBIDA.test(t) && /^(?:kg|L)$/.test(l.un ?? '') ? [l.un] : [],
   });
 }
 
