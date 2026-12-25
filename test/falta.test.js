@@ -99,3 +99,17 @@ test('no Tenda, o preço do que está em falta é o dele mesmo', async () => {
   const c = await cartao('tenda', PAO);
   assert.deepEqual(c.mercados.find((m) => m.atual).periodos.map((x) => x.preco), [12, 11, 12]);
 });
+
+test('a embalagem menor é comparada com o último preço de verdade da maior', async () => {
+  const f = { ...fontes.savegnago, primeira_coleta: '2026-12-01' };
+  for (let d = 1; d <= 20; d++) {
+    const regs = [];
+    if (d <= 10) regs.push(item(4, 'Bisnaguinha Seven Boys 300g', d < 9 ? 8 : 12.5, { disponivel: d < 9 })); // acabou, e depois sumiu
+    if (d >= 9) regs.push(item(5, 'Bisnaguinha Seven Boys 250g', 8));
+    await coletor.gravarLote(f, regs, `2026-12-${String(d).padStart(2, '0')}`);
+  }
+  await coletor.avaliarFonte(f, '2026-12-20');
+  const v = await db.prepare("SELECT v.reduflacao FROM vereditos v JOIN itens i ON i.id = v.item_id WHERE i.mercado = 'savegnago' AND i.id_externo = '5'").get();
+  const r = JSON.parse(v.reduflacao);
+  assert.deepEqual([r.tipo, r.nomeAntes, r.de.preco, r.para.preco, Math.round(r.altaPorUnidade * 100)], ['substituto', 'Bisnaguinha Seven Boys 300g', 8, 8, 20]);
+});
