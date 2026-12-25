@@ -200,9 +200,10 @@ export function repetirCarrinho(indice, itens, anteriores, opcoes = {}) {
     const qtd = Math.max(1, Math.min(99, Math.round(Number(a.qtd) || linha.qtd)));
     const agora = porChave.get(`${a.fonte}-${a.item}`);
     const melhor = linha.escolha && porChave.get(`${linha.escolha.fonte}-${linha.escolha.item}`);
-    const pode = agora && agora.disp && (!base.mercado || agora.mercado === base.mercado);
-    if (!pode) {
-      mudancas.push({ id: linha.id, tipo: 'sumiu', antes: { nome: a.nome, preco: a.preco }, sugestao: linha.escolha });
+    const vende = agora?.disp, aqui = !base.mercado || agora?.mercado === base.mercado;
+    if (!vende || !aqui) {
+      // "sumiu" é não estar à venda; tudo num mercado só, o que ela levou de outro continua lá
+      mudancas.push({ id: linha.id, tipo: vende ? 'outro-mercado' : 'sumiu', antes: { nome: a.nome, preco: a.preco }, ...(vende && { mercado: base.mercado }), sugestao: linha.escolha });
       return { ...linha, qtd, subtotal: melhor ? r2(melhor.preco * qtd) : 0 };
     }
     // o mesmo produto de antes continua sendo a escolha; a troca mais barata vira pergunta
