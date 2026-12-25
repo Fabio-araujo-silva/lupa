@@ -115,6 +115,8 @@ async function gravarComida() {
     produto(203, 'Fígado de Frango Congelado Perdigão 1kg', 4.99, 'Carnes > Aves'), produto(204, 'Lentilha Kisabor 500g', 8.99, 'Mercearia > Grãos'), produto(205, 'Leite UHT Desnatado Italac 1L', 4.29, 'Bebidas > Leites'),
     produto(206, 'Café Torrado e Moído Jaraguá 500g', 14.9, 'Mercearia > Café', { precoDe: 21.9, anunciada: true }), produto(207, 'Café Torrado e Moído União 500g', 13.9, 'Mercearia > Café'),
   ], HOJE);
+  const sabao = (k, preco, peso) => produto(9000 + k, `Sabão em Pó Marca ${String.fromCharCode(65 + (k % 26))}${k} ${peso}`, preco, 'Limpeza > Roupas > Sabão em pó');
+  await gravarLote(fontes.atacadao, [...Array.from({ length: 110 }, (_, k) => sabao(k, 9 + k / 100, '500g')), sabao(200, 40, '5kg'), sabao(201, 5, '100g')], HOJE);
 }
 const buscar = (q, extra = '') => pedir('GET', `/api/busca?tipo=mercado&q=${encodeURIComponent(q)}${extra}`);
 const nomesDe = (g) => g.itens.map((c) => c.nome);
