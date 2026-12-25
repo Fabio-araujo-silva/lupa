@@ -177,8 +177,9 @@ export function criarColeta(db, { aoAtualizar } = {}) {
       FROM tarefas WHERE fonte_id = ? AND dia = ?`).get(fonte.id, dia);
     const antes = col?.antes ?? 0;
 
-    // só vale como "coleta do dia" se veio uma parte razoável do catálogo
-    const valeu = vistos > 0 && (antes === 0 || vistos >= antes * 0.6);
+    // só vale como "coleta do dia" se veio uma parte razoável do catálogo, ou se é assim há dias: a loja encolheu
+    const encolheu = fonte.ultima_coleta && diffDias(fonte.ultima_coleta, dia) > SEM_VALER;
+    const valeu = vistos > 0 && (antes === 0 || encolheu || vistos >= antes * 0.6);
     const completou = valeu && t.falhas === 0 && t.erros === 0;
     if (valeu) {
       await db.prepare(`UPDATE fontes SET primeira_coleta = COALESCE(primeira_coleta, ?1), ultima_coleta = ?1,
