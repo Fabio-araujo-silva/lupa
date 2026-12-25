@@ -156,6 +156,7 @@ test('por rolo, por lata, por comprimido; no mercado, a cápsula é o café', ()
 
 test('a letra que é o nome da vitamina não some com as de ligação', () => {
   confere({ 'vitamina e mais barata': 'unidade: vitamina e', 'vitamina c mais barata': 'unidade: vitamina c' }, 'farmacia');
+  assert.equal(soOProduto('leite tipo a'), 'leite tipo a');
 });
 
 test('a loja dita na busca', () => {
