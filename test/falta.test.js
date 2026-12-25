@@ -18,3 +18,8 @@ test('em falta no Savegnago vale o último preço de quando havia; nas outras lo
   assert.equal(semPrecoInventado('tenda', vistos), vistos);
   assert.equal(paraJulgar('tenda', vistos), vistos);
 });
+
+test('para julgar a oferta, os dias em falta não contam como dias naquele preço', () => {
+  const vistos = [p('2026-12-01', '2026-12-08', 8), p('2026-12-09', '2026-12-10', 5, 1, { anunciada: 1, precoDe: 8 }), p('2026-12-11', '2026-12-19', 9.5, 0), p('2026-12-20', '2026-12-20', 8)];
+  assert.deepEqual(paraJulgar('savegnago', vistos).map((x) => x.preco), [8, 5, 8]);
+});
