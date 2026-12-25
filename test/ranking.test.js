@@ -2,11 +2,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { criarIndice } from '../src/busca.js';
+import { montarIndice } from '../src/busca.js';
 import { lerCriterio } from '../src/criterio.js';
 import { extrairGramatura, precoUnitario } from '../src/gramatura.js';
 import { comidasDaIA, nutriDoCartao, pesquisar, rankear } from '../src/ranking.js';
-import { normalizar } from '../src/texto.js';
 
 const FONTE = { savegnago: 1, atacadao: 2, tenda: 3, americanas: 4, drogariasp: 5 };
 let item = 0;
@@ -31,7 +30,7 @@ const LINHAS = [
   p('atacadao', S, 'Whey Protein Concentrado Integralmedica 900g', 149), p('tenda', 'Frios > Empanados', 'Empanado de Frango Sabor Queijo Sadia 300g', 9.9),
   p('savegnago', G, 'Feijão Preto Barato Demais 1kg', 1.5, { disp: 0 }), p('savegnago', 'Pet > Cães', 'Ração para Cães Sabor Frango 1kg', 5), p('tenda', 'Limpeza > Cozinha', 'Esponja de Fibra Scotch-Brite', 3.5),
 ];
-const indice = (linhas = LINHAS, tipo = 'mercado') => criarIndice({ prepare: () => ({ all: async () => linhas }) }, 'sao-carlos', tipo);
+const indice = (linhas = LINHAS, tipo = 'mercado') => montarIndice(linhas, tipo);
 const ind = await indice();
 const nomeDe = new Map(LINHAS.map((l) => [l.item, l.nome]));
 const pedir = (frase, i = ind) => rankear(i, lerCriterio(frase, i.tipo));
