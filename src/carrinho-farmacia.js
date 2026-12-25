@@ -218,7 +218,7 @@ function doProduto(indice, item, base) {
   // substância, dose e forma (e, fora dos remédios, os do mesmo tipo) ficam para a pessoa trocar, se quiser.
   const nome = nomeCurto(base.nome);
   const tipo = (item.termos || []).slice(0, 1);
-  if (!ref.estrito) return { ...ref, termos: [comoTermo(nome)], parecidos: tipo };
+  if (!ref.estrito) return { ...ref, termos: [comoTermo(`${nome} ${marcaDepois(indice, base, nome)}`.trim())], parecidos: tipo };
   return { ...ref, termos: [comoTermo(ref.comercial || ref.substancia || nome)], parecidos: ref.substancia && doses?.length ? [comoTermo(ref.substancia)] : [] };
 }
 
