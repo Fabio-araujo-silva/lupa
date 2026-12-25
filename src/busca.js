@@ -162,6 +162,12 @@ function noSingular(indice, w) {
   return formas.reduce((melhor, x) => (vezes(x) > vezes(melhor) ? x : melhor), w);
 }
 const tudoNoSingular = (indice, t) => t.split(' ').map((w) => noSingular(indice, w)).join(' ');
+const semDobra = (w) => w.replace(/(.)\1/g, '$1');
+/** "macarao" está num cadastro, com o mesmo erro de quem digitou: a grafia comum é outra. */
+export function grafiaComum(indice, w) {
+  const vezes = indice.vocab.get(w), certa = w.length > 4 && vezes <= 2 && indice.vocabFon?.get(fonetica(w));
+  return certa && semDobra(certa) === semDobra(w) && indice.vocab.get(certa) >= 20 * vezes ? certa : w;
+}
 /** Quem pede "cervejas" quer tanto a "Cerveja Lata" quanto o "Kit Cervejas"; e "mussarela" também se escreve "muçarela". */
 function formas(indice, x) {
   const t = tudoNoSingular(indice, x.t), outra = t.replace(/\bmu(?:c|ss)arela\b/, (w) => (w === 'mucarela' ? 'mussarela' : 'mucarela'));
