@@ -267,3 +267,23 @@ test('o comprimido com gosto não é o de engolir, nem o solúvel, nem o xarope 
   farmacia.naoTroca(remedio('Diclofenaco'), 'Cataflam Diclofenaco Potássico 50mg 20 Drágeas', 'Cataflam Diclofenaco Potássico 50mg 20 Comprimidos Solúveis');
 });
 
+test('o pó para suspensão se compara pelo frasco: a dose é a do frasco inteiro, com mais ou menos água', () => {
+  const r = achar('farmacia', remedio('Azitromicina'), ['Azitromicina 900mg Genérico EMS 22,5ml Suspensão Oral', 100],
+    ['Azitromicina 900mg Genérico Eurofarma 12ml Suspensão Oral', 45]);
+  assert.deepEqual(r.economia, [55]);
+});
+
+test('a pílula de 21 não se troca pela de 28, mas a caixa de três cartelas serve', () => {
+  farmacia.naoTroca(remedio('Desogestrel Etinilestradiol'), 'Desogestrel 150mcg + Etinilestradiol 20mcg 21 Comprimidos',
+    'Mercilon Conti Desogestrel 150mcg + Etinilestradiol 20mcg 28 Comprimidos');
+  const r = achar('farmacia', remedio('Gestodeno Etinilestradiol'), ['Gestodeno 75mcg + Etinilestradiol 20mcg Genérico EMS 21 Comprimidos', 40],
+    ['Gestodeno 75mcg + Etinilestradiol 20mcg Genérico EMS 63 Comprimidos', 90]);
+  assert.deepEqual(r.economia, [25]);
+});
+
+test('a marca que tem o sublingual e não diz qual é este fica sem troca', () => {
+  const r = achar('farmacia', remedio('Trometamol Cetorolaco'), ['Deocil Trometamol Cetorolaco 10mg 10 Comprimidos', 40],
+    ['Trometamol Cetorolaco 10mg Genérico EMS 10 Comprimidos', 20], ['Deocil SL Trometamol Cetorolaco 10mg 10 Comprimidos Sublinguais', 25]);
+  assert.deepEqual(r.aqui, []);
+});
+
