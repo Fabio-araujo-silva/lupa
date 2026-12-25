@@ -114,6 +114,8 @@ export function criarColetor(db) {
   // O dia comum: a loja repete quase tudo o que já dizia. A comparação é feita no banco, que devolve só o número de
   // quem mudou; os iguais ganham a data de hoje ali mesmo. Trazer cada produto para comparar aqui gastava, em um mês,
   // o que a Neon grátis deixa sair do banco.
+  // Preço igual não quer dizer veredito igual: a oferta escondida por falta de notícia volta à lista, e a loja que não
+  // foi conferida ontem tem de ser julgada. Esses também vêm.
   const novidades = db.prepare(`WITH r AS (
       SELECT * FROM unnest(${Object.values(TIPOS_REGISTRO).map((t, k) => `?${k + 5}::${t}[]`).join(', ')}) WITH ORDINALITY AS x (${Object.keys(TIPOS_REGISTRO).join(', ')}, n)
     ), iguais AS (
