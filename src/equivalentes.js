@@ -311,6 +311,9 @@ export function equivalentes(indice, fixa, veto = null) {
   const tipos = [tipoPedido(fixa), ...(dito.length ? [tipoPedido(fixa, dito)] : [])];
   const comecos = [...ws.slice(0, 2), ...tipos.flat()];
   const muda = ws.filter((w) => MUDA.test(w));
+  const comida = alimentoDaLinha(fixa);
+  const setores = setoresDe(indice, fixa), bicho = ehDeBicho(fixa);
+  const outroSetor = (l) => setores[0] !== 'outros' && setoresDe(indice, l)[0] !== 'outros' && !setoresDe(indice, l).some((s) => s !== 'outros' && setores.some((x) => x === s || (DA_CASA.test(x) && DA_CASA.test(s))));
   const alvo = tamanhoDe(fixa);
   const porMercado = new Map();
   for (const l of indice.linhas) {
@@ -322,6 +325,10 @@ export function equivalentes(indice, fixa, veto = null) {
     const d = distanciaTamanho(l, alvo);
     // a Cachaça e a Aguardente 51 só têm em comum o tamanho; o queijo prato e a vitamina de aveia, nada: é cadastro errado
     const gemeo = mesmoCodigo && (parte > 0 || (d != null && d <= PERTO));
+    if (!gemeo) {
+      if (comida) { if (alimentoDaLinha(l) !== comida) continue; }
+      else if (outroSetor(l) || ehDeBicho(l) !== bicho || !(parte >= 0.6 || tipos.some((t) => t.every((w) => nome.has(w)))) || !(mesmoTipo(fixa, l, abre) || nomeQuaseIgual(fixa, l, nome))) continue;
+    }
     const outro = muda.filter((w) => !nome.has(w)).length + [...nome].filter((w) => MUDA.test(w) && !ws.includes(w)).length;
     const nota = (gemeo ? 9 : 0) + parte + (temMarca(l, fixa.m) ? 0.3 : 0) - outro * 0.5 - (d == null ? 0.3 : d <= PERTO ? 0 : d <= 0.8 ? 0.4 : 0.6)
       - (detalhes(l).lugar.length === detalhes(fixa).lugar.length ? 0 : 0.2);
