@@ -1,6 +1,7 @@
 // O que Savegnago e Atacadão têm em comum: os dois rodam na VTEX e expõem a mesma busca
 // pública (Intelligent Search), que devolve produto, preço cobrado, preço "de" e código de barras.
 
+import { comoEscrevem } from '../codigo.js';
 import { getJson } from '../http.js';
 import { normalizar } from '../texto.js';
 
@@ -106,6 +107,9 @@ export async function* paginarBusca(base, caminho, params, o = {}) {
     if (produtos.length < POR_PAGINA || pagina >= paginas) break;
   }
 }
+
+/** O que escrever na busca da VTEX para ela trazer só o produto deste código de barras. */
+export const peloCodigo = (codigo) => `sku.ean:${comoEscrevem(codigo).join(';')}`;
 
 /** Subcategorias de um departamento (para dividir quando passa de 5.000 produtos). */
 export async function subcategorias(base, slugDepartamento, params) {
