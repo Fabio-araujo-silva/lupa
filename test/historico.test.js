@@ -255,6 +255,17 @@ test('a peça que muda de peso leva junto o preço que já estava guardado', asy
 
 // ---------- o caminho curto ----------
 
+test('no mesmo preço, o veredito ganha a data de hoje; e quem tinha ficado sem volta a ter', async () => {
+  const f = fontes.tenda, lote = [item(72, 'Óleo de Soja Liza 900ml', 7)];
+  const ver = async () => db.prepare('SELECT dia, visto, preco FROM vereditos WHERE item_id = ?').get(await idDe(72));
+  await coletor.gravarLote(f, lote, '2026-12-01');
+  assert.equal((await coletor.gravarLote(f, lote, '2026-12-02')).length, 0);
+  assert.deepEqual(await ver(), { dia: '2026-12-02', visto: '2026-12-02', preco: 7 });
+  await db.prepare('DELETE FROM vereditos WHERE item_id = ?').run(await idDe(72)); // a conferência tira quem some por uns dias
+  assert.equal((await coletor.gravarLote(f, lote, '2026-12-09')).length, 1);
+  assert.deepEqual(await ver(), { dia: '2026-12-09', visto: '2026-12-09', preco: 7 });
+});
+
 test('gravar só o que mudou deixa o banco como ficaria se gravasse tudo', async () => {
   const outro = await abrirBanco(':memory:');
   try {
