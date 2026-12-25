@@ -3,6 +3,7 @@
 import { $, $$, h, por, icone, num, plural, aviso, rotulos, nomeMercado, noMercado, entendido } from './util.js';
 import { api, login } from './api.js';
 import { definirTipo, diz, lembrarTipo, tipoAtual, tipoLembrado } from './modo.js';
+import { OUTRA, codigoDe, criarLeitor } from './escanear.js';
 import { criarFundo } from './fundo.js';
 import { iniciarVidro, segmentado } from './vidro.js';
 import { criarCartao, marcarLargos, pintarMais } from './cartao.js';
