@@ -72,7 +72,7 @@
 .busca:focus-within .tecla, .busca.com-texto .tecla { display: none; }
 .busca-limpar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 14px; color: var(--tinta-2); }
 .busca-limpar:hover { background: rgba(14, 21, 38, 0.08); }
-.busca.pensando .ic:first-child { animation: pulsa 0.9s ease-in-out infinite; color: var(--acento); }
+.busca.pensando > .ic { animation: pulsa 0.9s ease-in-out infinite; color: var(--acento); }
 @keyframes pulsa { 50% { transform: scale(0.82); opacity: 0.5; } }
 
 /* anel da coleta */
