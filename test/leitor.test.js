@@ -126,3 +126,19 @@ test('lê com a tinta que engrossou ou afinou as barras', () => {
   for (const tinta of [-0.3, 0.35]) for (const c of [CAFE, '7898172728111']) assert.equal(codigoLido(c, { tinta }), c, `${c} com tinta ${tinta}`);
 });
 
+test('lê com a margem menor que a da norma e letras coladas', () => {
+  for (const angulo of [0, 90]) assert.equal(codigoLido(CAFE, { texto: 5, modulo: 2.8, angulo }), CAFE);
+});
+
+test('o suplemento da revista não atrapalha nem entra no código', () => {
+  const REVISTA = '9771234567003';
+  assert.equal(ler(`${barras(REVISTA)}${'0'.repeat(9)}1011${G[1]}01${L[2]}`)?.codigo, REVISTA);
+});
+
+test('a foto única também lê, e continua sem inventar', () => {
+  assert.equal(ler(barras(CAFE), { angulo: 30, desfoque: 0.7, ruido: 8 }, true)?.codigo, CAFE);
+  assert.equal(ler(barras('7891000100104'), {}, true), null);
+});
+
+// ---------- o que tem de dar null ----------
+
