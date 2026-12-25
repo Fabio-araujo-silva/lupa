@@ -162,7 +162,7 @@ async function motorPg(url) {
   pg.types.setTypeParser(20, (v) => Number(v));   // COUNT, SUM
   pg.types.setTypeParser(1700, (v) => Number(v)); // numeric
   const pool = new pg.Pool({
-    connectionString: url,
+    connectionString: url.replace(/\bsslmode=(?:prefer|require|verify-ca)\b/, 'sslmode=verify-full'),
     max: Number(process.env.LUPA_CONEXOES) || 3, // cada função da Vercel tem o próprio pool
     idleTimeoutMillis: 10_000,
     ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: true },
