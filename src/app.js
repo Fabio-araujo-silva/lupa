@@ -44,6 +44,7 @@ export const erro = (status, mensagem) => Object.assign(new Error(mensagem), { s
  * @param {boolean} [o.publico] site público (Vercel): IA com login e limite, comandos só para o dono
  * @param {(opcoes:{forcar?:boolean, so?:string[]|null}) => void} [o.disparar] como começar uma coleta agora
  * @param {() => boolean} [o.coletando] há coleta rodando neste processo (no PC)
+ * @param {object} [o.cofre] onde o catálogo espera pela próxima instância (src/catalogo.js)
  */
 export async function criarApp({ publico = config.nuvem, disparar = () => {}, coletando = () => false, cofre = null } = {}) {
   const db = await abrirBanco(config.banco);
