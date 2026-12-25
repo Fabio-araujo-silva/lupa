@@ -41,6 +41,8 @@ const DE_ADULTO = /\b(?:geriatric|adult|idos|incontinencia|bigfral|plenitud|tena
 /** Fralda de bebê e de adulto têm os mesmos tamanhos no nome (P, M, G, XG) e não são a mesma compra. */
 const publico = (texto, adulto = DE_ADULTO.test(texto)) => (FRALDA.test(texto) ? [adulto ? 'adulto' : 'bebe'] : []);
 const achados = (n, re) => [...new Set([...n.matchAll(re)].map((m) => (/^\d/.test(m[1]) ? String(Number(m[1].replace(',', '.'))) : m[1])))];
+// um produto mais outro: "Shampoo + Condicionador", "360ml +120ml". O "+" colado é do nome dele: "Antiqueda+", "Bambu+Ricino"
+const SOMA = /\s\+(?:\s|\d+\s?(?:ml|g)\b)|\b(?:shampoo|condicionador|sabonete|creme)\+\p{L}/iu;
 
 /** O que faz dele outra compra: a cor da tintura, o tom da base, a caixa que é um kit, a medida da seringa, a idade da chupeta. */
 const variantesDe = (l) => (l.v ??= {
