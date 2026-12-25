@@ -915,6 +915,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   const esvaziar = () => Object.assign(s, { pedido: null, itens: [], linhas: [], resp: null, feito: null, somando: '', compraId: null, anteriores: null, destino: null, montados: new Set() });
 
   function novoPedido() {
+    serie++;
     esvaziar();
     Object.assign(s, { texto: '', fazer: 'montar' });
     pilha = [];
