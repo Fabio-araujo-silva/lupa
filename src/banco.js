@@ -162,6 +162,7 @@ async function motorPg(url) {
   pg.types.setTypeParser(20, (v) => Number(v));   // COUNT, SUM
   pg.types.setTypeParser(1700, (v) => Number(v)); // numeric
   const pool = new pg.Pool({
+    // "require" já confere o certificado do banco; dito por inteiro, continua conferindo quando o driver mudar de ideia
     connectionString: url.replace(/\bsslmode=(?:prefer|require|verify-ca)\b/, 'sslmode=verify-full'),
     max: Number(process.env.LUPA_CONEXOES) || 3, // cada função da Vercel tem o próprio pool
     idleTimeoutMillis: 10_000,
