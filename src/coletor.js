@@ -156,7 +156,7 @@ export function criarColetor(db) {
     }
     if (l.kg) await acertarPeso(id, l.kg, dia, l.total);
 
-    if (gramTotal != null) {
+    if (l.total != null) {
       const e = await q.ultimaEmbalagem.get(id);
       if (!e || e.gram_un !== gramUn || Math.abs(e.gram_total - gramTotal) > gramTotal * 0.005) {
         await q.novaEmbalagem.run(id, dia, r.nome, gramTotal, gramUn);
