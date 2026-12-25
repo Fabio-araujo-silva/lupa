@@ -16,6 +16,7 @@ const GRUPOS = ['real', 'parcial', 'falsa', 'conferindo', 'reduflacao', 'absurdo
 // o mesmo produto nas outras lojas: 'menor' = ninguém vende mais barato, 'outro' = há mais barato
 const CIDADES = ['menor', 'outro'];
 const NO_ENDERECO = ['modo', 'q', 'mercado', 'grupo', 'cidade', 'setor', 'ordem', 'p'];
+const TODA = 'todos'; // no endereço e na busca: a cidade toda, mesmo que a frase diga uma loja
 
 const st = {
   dados: null,            // /api/estado
