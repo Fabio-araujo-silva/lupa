@@ -215,6 +215,7 @@ function detalhes(l) {
     jeito: jeitos(l, t), pilha: pilha(t), cor: corDaTintura(t),
     tom: /\btintura\b/.test(t) ? todos(/\b(louro|castanho|preto|ruivo|vermelho|marsala|chocolate|cinza)\b/g, t) : [],
     calcado: /^sandalia\b/.test(t) ? todos(/\b(\d{2}) \d{2}\b/g, t) : [],
+    genero: todos(/\b(masculin|men\b|feminin|women\b)/g, t).map((x) => (/^m/.test(x) ? 'm' : 'f')),
   });
 }
 
