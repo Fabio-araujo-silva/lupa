@@ -35,5 +35,6 @@ const SINONIMOS = [
   [/\b(?:limpa|multiuso|desengordurante|saponaceo)\b/g, 'limpador'],
   [/\bbebida (?:com|mista de|mista|a base de) suco\b/g, 'suco'],
   [/\bcafe em capsulas?\b|\bcapsulas? (?:de |com )?(?=cafe\b)/g, 'cafe capsula '],
+  [/\bchocolate para cobertura\b/g, 'cobertura chocolate'], [/\bchocolate (?:em )?po\b/g, 'chocopo'], [/\bcacau (?:em )?po\b/g, 'cacaupo'], [/\bdrops\b/g, 'bala'],
 ];
 
