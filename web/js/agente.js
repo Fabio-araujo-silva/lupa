@@ -598,6 +598,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       if (minha !== serie) return;
       Object.assign(s, { modo, mercado, destino: null }); // só agora: quem fecha no meio fica com o carrinho que tinha
       receber(r);
+      if (!refazendo) s.feito = { modo: s.pedido?.modo, resumo: s.pedido?.resumo, texto: s.texto };
       if (r.mudancas) etapaChat(r);
       else etapaCarrinho();
     } catch (e) {
