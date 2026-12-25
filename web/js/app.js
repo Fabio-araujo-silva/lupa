@@ -394,6 +394,7 @@ new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) maisOfe
 
 // ---------- busca ----------
 
+// a busca já vem do servidor na ordem pedida; aqui se ordena a lista da proteína, e o desconto pelo tamanho dele
 const ORDENADORES = {
   preco: (a, b) => a.preco - b.preco,
   // primeiro o que o mercado anuncia: quem só ficou barato sem avisar não tem selo no cartão
