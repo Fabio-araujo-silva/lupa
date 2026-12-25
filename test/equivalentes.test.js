@@ -91,5 +91,6 @@ test('cada loja chama de um jeito, e é o mesmo produto', () => {
 test('o que ele anuncia não ter continua valendo', () => {
   naoServe('Refrigerante Guaraná Sem Açúcar 2L', 'Refrigerante Guaraná Antarctica 2L');
   naoServe('Refrigerante Guaraná Antarctica 2L', 'Refrigerante Guaraná Zero 2L');
+  serve('Refrigerante Guaraná Sem Açúcar 2L', 'Refrigerante Guaraná Zero 2L');
 });
 
