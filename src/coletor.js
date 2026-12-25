@@ -131,8 +131,8 @@ export function criarColetor(db) {
     // o que o site não disse desta vez continua valendo o que já se sabia
     const marca = l.marca ?? existente?.marca ?? null;
     // a página geral do site ("Medicamentos") não apaga a categoria que outra página já deu ("Medicamentos > Pressão")
-    const categoria = !r.categoria || existente?.categoria?.startsWith(`${r.categoria} > `) ? existente?.categoria || '' : r.categoria;
-    const cat = normCat(categoria);
+    const categoria = !l.categoria || existente?.categoria?.startsWith(`${l.categoria} > `) ? existente?.categoria || '' : l.categoria;
+    const cat = normalizarCategoria(categoria);
 
     let produtoId = existente?.produto_id ?? null;
     if (r.ean) {
