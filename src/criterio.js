@@ -165,7 +165,8 @@ function lerPedaco(t, aparar) {
     sobra = sobra.replace(re, ' ');
     if (sobra !== antes) achadas.push(p);
   }
-  if (achadas.length && !aparar(sobra)) return achadas;
+  const resto = aparar(sobra);
+  if (achadas.length && !resto) return achadas;
   const palavras = palavrasDaComida(t);
   return palavras.length ? [{ palavras, texto: t }] : [];
 }
