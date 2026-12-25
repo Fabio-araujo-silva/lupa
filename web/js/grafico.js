@@ -340,8 +340,7 @@ export function criarGrafico(dados) {
       if (p) pontos[i].style.transform = `translate(${cx}px, ${f1(geo.Y(p.preco))}px)`;
     });
     if (mudou) {
-      const dia = numDia(d);
-      dica.replaceChildren(h('time', null, `${diaDaSemana(dia)} ${data(d)}${d === hoje && ehHoje ? ' (hoje)' : ''}`), ...ordem.map((sr, i) => linhaDaDica(sr, achados[i])));
+      dica.replaceChildren(h('time', null, nomeDoDia(d)), ...ordem.map((sr, i) => linhaDaDica(sr, achados[i])));
       dica.hidden = false;
       const larg = dica.offsetWidth;
       let tx = cx + 14;
