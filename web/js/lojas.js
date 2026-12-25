@@ -152,7 +152,7 @@ export function criarPaineis({ estado, aoMudar }) {
           sit.p != null ? h('div', { class: 'trilho' }, h('i', { style: { '--p': sit.p.toFixed(3) } })) : null);
       })),
       h('p', { class: 'pop-nota', style: { 'margin-top': '10px' } },
-        `${num(r.produtos)} produtos acompanhados · ${plural(r.diasDeHistorico, 'dia', 'dias')} de histórico${r.inicio ? ` (desde ${diaCurto(r.inicio)})` : ''}.`),
+        `${num(r.produtos)} produtos acompanhados · ${plural(r.diasDeHistorico, 'dia', 'dias')} de histórico${r.inicio ? ` (desde ${r.inicio.slice(0, 4) === est.hoje.slice(0, 4) ? diaCurto(r.inicio) : diaComAno(r.inicio)})` : ''}.`),
       est.demo || soOlhar(est) ? null : botao,
     );
   }
