@@ -113,5 +113,6 @@ test('o detalhe que faz dele outra compra', () => {
   naoServe('Chuveiro Lorenzetti Maxi 127v', 'Chuveiro Lorenzetti Maxi 220v', { c: 'casa', marca: 'Lorenzetti' });
   naoServe('Fralda Descartável Pampers Pants M 30un', 'Fralda Pampers Pants Ajuste Total XXG 30un', { c: 'bebe', marca: 'Pampers' });
   naoServe('Pilha Alcalina Duracell AA 4un', 'Pilha Alcalina Duracell AAA 4un', { c: 'casa', marca: 'Duracell' });
+  naoServe('Tintura Koleston Louro Médio 70', 'Tintura Koleston 4.0 Castanho Médio', { ...h, marca: 'Koleston' });
 });
 
