@@ -137,6 +137,9 @@ export const guarda = {
   },
 };
 
+/** Quanto o que acabou de abrir espera para aceitar cliques: o segundo de um clique duplo não é para ele. */
+export const SEGURA = 380;
+
 /** O que a busca entendeu, como frase. */
 export const entendido = (r) => maiuscula((r.entendi || '').replace(/^Busca simples:\s*/i, ''));
 
