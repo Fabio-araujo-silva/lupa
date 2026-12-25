@@ -283,6 +283,8 @@ function setoresDe(indice, l) {
   const dela = (l.s ??= setorDe(l.c)), maioria = setorDe(categoria), mal = ARQUIVA_MAL.has(l.mercado);
   if (maioria === 'outros') return (l.ss = mal && !COMIDA.test(dela) && !DE_CORPO.test(l.n) ? ['outros'] : [dela]);
   if (dela === 'outros' || COMIDA.test(dela) === COMIDA.test(maioria)) return (l.ss = [dela, maioria]);
+  // uma palavra só diz pouco: "gelatina" é de comer e de cabelo
+  if (mal && !COMIDA.test(dela)) return (l.ss = certeza >= 0.75 && !DE_CORPO.test(l.n) ? [maioria] : [dela]);
   return (l.ss = certeza === 1 ? [dela, maioria] : [dela]);
 }
 
