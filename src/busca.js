@@ -292,6 +292,10 @@ export const ehDaFeira = (termo) => FEIRA.has(termo.split(' ')[0]) && !PREPARADA
 const TIPO_ANTES = /^(?:refrigerante (?=guarana|coca|cola\b|fanta|sprite|pepsi|kuat|sukita|soda|tubaina|itubaina|dolly|schweppes)|macarrao (?=espaguete|spaghetti|penne|parafuso|fus+il+i|talharim|ninho|gravat|lamen)|linguica (?=calabresa|toscana)|limpador (?=multi)|queijo (?=parmesao|provolone|gorgonzola|minas|coalho|cheddar|brie|gouda|mucarela|mussarela|cottage)|molho (?:de soja )?(?=shoyu|ingles)|goma (?:pronta )?(?:de |para )?(?=tapioca)|embutido de )/;
 export const semTipo = (nome) => nome.replace(TIPO_ANTES, '');
 
+/** "água com gás" não é a sem gás, nem "manteiga sem sal", a com sal: o contrário do que o pedido diz. */
+const contrario = (texto) => [...normalizar(texto).matchAll(/\b(com|sem) ([a-z]{3,})/g)]
+  .flatMap(([, c, w]) => (c === 'com' ? [`sem ${w}`, `s ${w}`] : [`com ${w}`, `c ${w}`]));
+
 
 /** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
 function comparador(ordenar, xs) {
