@@ -269,10 +269,12 @@ export const ehDeBicho = (l) => /^pet\b/.test(l.c || '') || PARA_BICHO.test(l.n)
  */
 export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_POR_GRUPO, ordenar = 'relevancia' } = {}) {
   const marca = normalizar(grupo.marca || '');
-  const termos = (grupo.termos || []).map((t) => lerTermo(t, indice.tipo)).filter((x) => x.t);
+  const pedidos = (grupo.termos || []).map((t) => lerTermo(t, indice.tipo)).filter((x) => x.t);
+  const termos = pedidos.flatMap((x) => formas(indice, x));
   const evitar = (grupo.evitar || []).map(normalizar).filter(Boolean);
   const ruim = (l) => evitar.some((e) => contemFrase(l.n, e));
-  const ditas = indice.tipo !== 'farmacia' && termos.length === 1 ? comidasDitas(termos[0].t) : null;
+  const so = indice.tipo !== 'farmacia' && pedidos.length === 1 ? termos[0].t : null;
+  const ditas = so && comidasDitas(so);
   const ehDita = (l) => ditas !== null && ditas.has(alimentoDaLinha(l));
 
   // 1) quem casa direto com o tipo de produto
