@@ -208,5 +208,6 @@ test('só com o nome guardado: o setor vem dos vizinhos, e o de bicho não vira 
   const deCao = soPeloNome(ix, 'Biscoito Pedigree Cães Adultos 500g');
   assert.equal(deCao.c, 'pet');
   assert.deepEqual(equivalentes(ix, deCao).get('tenda').map((l) => l.nome), ['Biscoito Pedigree para Cães 500g']);
+  assert.notEqual(soPeloNome(ix, 'Vinho Gato Negro Cabernet 750ml').c, 'pet');
 });
 
