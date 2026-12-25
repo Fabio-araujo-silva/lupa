@@ -560,6 +560,15 @@ export function interpretarSimples(indice, consulta) {
   };
 }
 
+const TAMANHO_DITO = /\b(?:no? )?\d+(?:[.,]\d+)?(?: ?(?:kgs?|grs?|g|gramas?|mls?|l|lts?|litros?|uns?|unidades?|rolos?)\b|(?= *$))/g;
+/** Separa o tamanho do resto da busca: "nescau 400g" -> { resto: 'nescau', tamanho: '400g' }. null = não há um dito. */
+export function separarTamanhoDito(consulta) {
+  const t = normalizar(consulta);
+  const ditos = t.match(TAMANHO_DITO);
+  const resto = t.replace(TAMANHO_DITO, ' ').replace(/\s+/g, ' ').trim();
+  return ditos && /[a-z]{2}/.test(resto) ? { resto, tamanho: ditos.map((x) => x.trim()).join(' ') } : null;
+}
+
 /** Junta interpretação + índice no resultado que a tela mostra (ainda sem os cartões). */
 export function resolver(indice, interpretacao, opcoes = {}) {
   const vistos = new Set();
