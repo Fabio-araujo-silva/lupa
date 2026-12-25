@@ -40,3 +40,10 @@ test('a quantidade: na frente, no fim, por extenso, com a vasilha ou copiada das
   });
 });
 
+test('a medida: "1kg de arroz" é um pacote de 1 kg, e "meio quilo", o de 500 g', () => {
+  confere({
+    '1kg de arroz': '1x arroz [1 kg]', '5 kg de arroz': '1x arroz [5 kg]', 'meio quilo de carne moída': '1x carne moída [0,5 kg]', '500g de queijo': '1x queijo [500 g]',
+    '2 litros de leite': '1x leite [2 L]', '2 arroz 5kg': '2x arroz 5kg [5kg]',
+  });
+});
+
