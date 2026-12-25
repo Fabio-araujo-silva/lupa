@@ -304,6 +304,27 @@ test('a pergunta dos preços começa de onde a de ontem parou', async () => {
   });
 });
 
+test('loja que perdeu metade do catálogo: depois de cinco dias sem valer, o catálogo pequeno é o catálogo', async () => {
+  let quantos = 5;
+  const modulo = {
+    planejar: async () => [{ chave: 'dep:a', tipo: 'departamento', nome: 'A', dados: {} }],
+    async executar(f, t, c, { aoLote }) {
+      for (let n = 1; n <= quantos; n++) await aoLote(pagina('a', n));
+      return { cursor: null, paginas: quantos, erros: 0 };
+    },
+  };
+  await comLoja('atacadao', modulo, async ({ id, coletar, voltar }) => {
+    assert.equal(await coletar({ forcar: true }), 'ok');
+    quantos = 2;
+    for (const [dias, resultado] of [[5, 'falhou'], [6, 'ok']]) {
+      await db.prepare('DELETE FROM precos WHERE fonte_id = ? AND ate = ? AND item_id NOT IN (SELECT item_id FROM vereditos WHERE fonte_id = ?)').run(id, hojeSP(), id);
+      for (const t of ['tarefas', 'coletas']) await db.prepare(`DELETE FROM ${t} WHERE fonte_id = ? AND dia < ?`).run(id, hojeSP());
+      await voltar(dias);
+      assert.equal(await coletar(), resultado, `${dias} dias`);
+    }
+  });
+});
+
 test('a seção há mais tempo sem leitura vem primeiro; os preços abrem o dia e as conferências fecham', () => {
   const t = (chave, tipo = 'lista', dados = {}) => ({ chave, tipo, dados });
   const lista = [t('a'), t('codigos', 'codigos'), t('b'), t('c'), t('d'), t('e'), t('precos', 'precos')];
