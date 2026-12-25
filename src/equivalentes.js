@@ -152,4 +152,5 @@ function mesmoTipo(a, b, abre) {
 // em que a falta muda a compra; no resto, dizer ou não é só rótulo
 const IMPORTA = {
   acucar: /^(?!adocante|vinagre|agua(?! tonica)|coco\b|cafe|leite(?! condensado)|suco\b.*(?:integral|100%))/,
+  lactose: /\b(?:leite|iogurte|queijo|requeijao|manteiga|margarina|cream cheese|bebida lactea|whey|composto)\b/,
 };
