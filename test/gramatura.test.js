@@ -25,6 +25,10 @@ test('"leve X pague Y" vale o que vai na embalagem', () => {
   assert.deepEqual(g('Sabão em Pó Omo Leve 1,6kg Pague 1,4kg'), [1600, 'g']);
 });
 
+test('peso impossível é erro de digitação do site', () => {
+  assert.deepEqual(g('Lombo Frimesa Congelado Temperado 1 500kg'), [1500, 'g']);
+});
+
 test('"Total 5 L\'Oréal" não são 5 litros', () => {
   assert.deepEqual(g("Shampoo Elseve Reparação Total 5+ L'Oréal Paris 400ml"), [400, 'ml']);
   assert.deepEqual(g('Creme para Pentear Reparação Total 5 L’oréal Paris Elseve 500ml'), [500, 'ml']);
