@@ -67,6 +67,7 @@ test('a proteína de uma comida', () => {
     'proteína vegetal': 'proteina: vegetal', 'proteina vegana mais barata': 'proteina: vegetal', 'proteina magra mais barata': 'proteina: magra',
     'proteína animal mais barata': 'proteina: animal', 'proteína em pó mais barata': 'proteina: em pó', 'proteína em pó': 'proteina: em pó',
     'suplemento mais barato por proteína': 'proteina: suplementos',
+    'proteína do leite em pó': 'proteina: leite+po', 'proteína do pão de forma': 'proteina: pao+forma', 'proteína do ovo caipira': 'proteina: ovo+caipira',
     'proteina do arroz': 'proteina: arroz', 'proteína da soja mais barata': 'proteina: soja',
   });
 });
