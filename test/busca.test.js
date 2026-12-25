@@ -73,6 +73,15 @@ test('mercado: comida de cachorro não aparece na busca de comida, e o vinho Gat
   assert.ok(achar(ind, 'sanol').slice(0, 2).every((n) => /Sanol Dog/.test(n)), 'a marca que a pessoa pediu nunca sai, e vem primeiro');
 });
 
+test('mercado: salmão e carne seca são comida, por mais ração que haja com o nome', async () => {
+  const PET = 'Pet Shop > Gatos';
+  const ind = await indice(guardar([
+    kg(p('tenda', 'Congelados > Pescados', 'Filé de Salmão Aquachile 500g', 46.9), 93.8), ...['Whiskas', 'Friskies', 'Gatsy', 'Balance'].map((m) => kg(p('atacadao', PET, `Alimento para Gatos ${m} Salmão 85g`, 2.49, m), 29.29)),
+    kg(p('tenda', 'Açougue > Bovinos', 'Charque Traseiro Vilheto Carne Seca 500g', 23.69), 47.38), ...['Bonzo', 'Dog Chow', 'Pedigree'].map((m) => kg(p('tenda', 'Pet Shop > Cães', `Ração Seca ${m} para Cães Carne 10kg`, 89.9, m), 8.99)),
+  ]), 'mercado');
+  assert.deepEqual(maisBarato(ind, 'salmão'), ['Filé de Salmão Aquachile 500g']);
+});
+
 test('mercado: "o mais barato" ordena pelo quilo, e não pelo preço da embalagem', async () => {
   const M = 'Mercearia > Arroz';
   const com = (l, unit, un = 'kg') => ({ ...l, unit, un });
