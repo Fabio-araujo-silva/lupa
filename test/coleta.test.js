@@ -155,6 +155,40 @@ test('site que recusa um pedido atrás do outro: para por hoje e guarda o que fi
   }
 });
 
+test('outra tentativa no mesmo dia só pede o que faltou', async () => {
+  const nissei = MERCADOS.nissei.modulo;
+  let pedidas = [], aceita = Infinity;
+  MERCADOS.nissei.modulo = {
+    info: nissei.info,
+    planejar: async () => ['a', 'b', 'c', 'd', 'e', 'f'].map((c) => ({ chave: `lista:${c}`, tipo: 'lista', nome: c, dados: { c } })),
+    async executar(f, tarefa, cursor, { aoLote }) {
+      pedidas.push(tarefa.dados.c);
+      if (aceita-- <= 0) throw Object.assign(new Error('HTTP 403'), { status: 403 });
+      await aoLote(pagina(tarefa.dados.c, 1));
+      return { cursor: null, paginas: 1, erros: 0 };
+    },
+  };
+  const coletar = async () => {
+    pedidas = [];
+    return (await criarColeta(db).trabalhar({ prazo: Date.now() + 120_000, so: ['nissei'] })).lojas.nissei;
+  };
+  try {
+    assert.equal(await coletar(), 'ok');
+    const { id } = await db.prepare("SELECT id FROM fontes WHERE mercado = 'nissei'").get();
+    // a coleta completa foi ontem
+    const ontem = somaDias(hojeSP(), -1);
+    for (const t of ['tarefas', 'coletas']) await db.prepare(`UPDATE ${t} SET dia = ? WHERE fonte_id = ?`).run(ontem, id);
+    await db.prepare('UPDATE precos SET desde = ?, ate = ? WHERE fonte_id = ?').run(ontem, ontem, id);
+    await db.prepare('UPDATE fontes SET ultima_coleta = ? WHERE id = ?').run(ontem, id);
+
+    aceita = 2;
+    assert.equal(await coletar(), 'falhou', 'um terço do catálogo não vale como coleta do dia');
+    assert.equal(pedidas.join(''), 'abcccde');
+  } finally {
+    MERCADOS.nissei.modulo = nissei;
+  }
+});
+
 test('rotina do PC: espera a loja ocupada sem voltar a insistir na que deu erro', async () => {
   const chamadas = [];
   const respostas = [
