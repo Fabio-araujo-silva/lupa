@@ -14,3 +14,12 @@ import { pracaAtual } from './pracas.js';
 const FORMATO = 1; // sobe quando as colunas mudam: o que ficou no cofre do outro jeito não serve mais
 export const HORA = 60 * 60_000;
 const [apertar, abrir] = [promisify(gzip), promisify(gunzip)];
+
+/**
+ * O catálogo da loja mudou: quem for buscar lê de novo.
+ * @param {number} [aCada] não avisa se o último aviso tem menos que isto (ms): durante a coleta, cada produto é novidade
+ * @returns {Promise<{versao:string}|undefined>} a versão nova, se avisou
+ */
+export const avisar = (db, fonteId, aCada = 0) => db.prepare(`INSERT INTO meta (chave, valor) VALUES ('catalogo:' || ?1::int, ?2::text)
+  ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor WHERE meta.valor::bigint <= ?3::bigint RETURNING valor AS versao`)
+  .get(fonteId, String(Date.now()), Date.now() - aCada);
