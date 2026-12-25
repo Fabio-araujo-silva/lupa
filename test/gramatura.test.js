@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { extrairGramatura, precoUnitario, chaveFamilia } from '../src/gramatura.js';
+import { capacidade, chaveFamilia, extrairGramatura, faixaComum, miniaturaEntre, precoUnitario } from '../src/gramatura.js';
 import { normalizar, distancia, contemFrase, setorDe } from '../src/texto.js';
 
 const g = (nome) => { const r = extrairGramatura(nome); return [r.total, r.un]; };
