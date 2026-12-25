@@ -32,3 +32,36 @@ test('o que está em falta agora fica com um período só, no último preço e s
     ['2026-12-09', '2026-12-20', 5, null, 0, 0]);
   assert.deepEqual(paraJulgar('savegnago', [p('2026-12-01', '2026-12-20', 9.5, 0)]), [], 'nunca foi visto à venda');
 });
+
+// ---------- do site até a tela ----------
+
+let db, praca, fontes, coletor, consultas;
+const item = (id, nome, preco, extra = {}) => ({
+  idExterno: String(id), nome, marca: null, categoria: 'Padaria > Pães', preco, precoDe: null, anunciada: false, disponivel: true, link: 'l', imagem: null, ...extra,
+});
+const PAO = 'Pão de Forma Artesano Pullman 500g', NUNCA = 'Pão de Forma Integral Nutrella 450g', ACABOU = 'Pão de Hambúrguer Panco 200g';
+const vendo = async (mercado, dia, regs) => coletor.gravarLote(fontes[mercado], regs, dia);
+
+before(async () => {
+  db = await abrirBanco(':memory:');
+  praca = await garantirPracaPadrao(db);
+  fontes = Object.fromEntries((await fontesAtivas(db, praca.slug)).map((f) => [f.mercado, f]));
+  coletor = criarColetor(db);
+  consultas = criarConsultas(db);
+  for (let d = 1; d <= 20; d++) {
+    const dia = `2026-12-${String(d).padStart(2, '0')}`, sumiu = d >= 10 && d <= 12;
+    await vendo('savegnago', dia, [
+      item(1, PAO, sumiu ? 9.5 : 12.95, { disponivel: !sumiu }),
+      item(2, NUNCA, 9.5, { disponivel: false }),
+      item(3, ACABOU, d < 15 ? 7 : 9.5, { disponivel: d < 15 }),
+    ]);
+    await vendo('tenda', dia, [item(1, PAO, sumiu ? 11 : 12, { disponivel: !sumiu })]);
+  }
+  for (const m of ['savegnago', 'tenda']) await coletor.avaliarFonte(fontes[m], '2026-12-20');
+});
+after(() => db.fechar());
+
+const cartao = async (mercado, nome) => {
+  const v = await db.prepare('SELECT v.fonte_id AS f, v.item_id AS i FROM vereditos v JOIN itens i ON i.id = v.item_id WHERE i.mercado = ? AND i.nome = ?').get(mercado, nome);
+  return v ? consultas.produto(v.f, v.i, praca.slug) : null;
+};
