@@ -182,6 +182,14 @@ test('cada coisa que a loja muda abre um período; na segunda leitura do dia, co
   }
 });
 
+test('até dez dias sem ver o produto é o mesmo período; onze, não se sabe', async () => {
+  const f = fontes.tenda, nome = 'Farinha de Trigo Dona Benta 1kg';
+  for (const [dia, preco] of [['2026-11-01', 6], ['2026-11-11', 6], ['2026-11-22', 6], ['2026-11-26', 7]]) await coletor.gravarLote(f, [item(35, nome, preco)], dia);
+  const ps = await db.prepare('SELECT desde, ate, preco, obs FROM precos WHERE item_id = ? ORDER BY desde').all(await idDe(35));
+  assert.deepEqual(ps.map((p) => Object.values(p)), [['2026-11-01', '2026-11-11', 6, 2], ['2026-11-22', '2026-11-22', 6, 1], ['2026-11-26', '2026-11-26', 7, 1]],
+    'entre um preço e outro também não se sabe até quando valeu o de antes');
+});
+
 test('etiqueta e preço de atacado também são história; a tela não os mostra como outro preço', async () => {
   const f = fontes.tenda, reg = (extra) => [item(30, 'Leite Integral Italac 1L', 4.99, extra)];
   await coletor.gravarLote(f, reg({ precoAtacado: 4.79, qtdAtacado: 12 }), '2026-12-20');
