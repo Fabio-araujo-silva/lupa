@@ -24,3 +24,16 @@ const TRES_VEZES = Math.log(3.01);
 const FORMULA = new RegExp('\\b(?:formulas? infanti(?:l|s)|compostos? lacteos?|primeira infancia|aptamil|aptanutri|nestogeno|nestonutri|nan|nanlac|neslac|milnutri|'
   + 'enfamil|enfagrow|similac|neocate|pregomin|alfare|alfamino|profutura|ninho fases)\\b');
 
+// ---------- o que cada nome diz ----------
+
+// a mesma coisa escrita de dois jeitos
+const IGUAIS = [
+  [/\bextra ?forte\b/g, 'extraforte'], [/\bdolce ?gusto\b/g, 'dolcegusto'], [/\b(?:spaghett?i|spaguett?i)\b/g, 'espaguete'], [/\bpena\b/g, 'penne'],
+  [/\b(?:lamen|miojo|noodles?)\b/g, 'instantaneo'], [/\b(?:mussarela|mozz?arell?a)\b/g, 'mucarela'], [/\bmaisena\b/g, 'maizena'],
+  [/\bpuro? malte?\b/g, 'puromalte'], [/\blong neck\b/g, ' '], [/\bextra virgem\b/g, 'extravirgem'], [/\b(?:mint|hortela|menthol)\b/g, 'menta'],
+  [/\b(?:white|whitening|branqueador|branqueamento|clareador|clareamento|dentes brancos)\b/g, 'branco'],
+  [/\b(?:sensibilidade|sensivel|sensiveis|sensitive)\b/g, 'sensivel'], [/\b(?:men|masculino)\b/g, 'masculino'],
+  [/\b(?:women|feminino)\b/g, 'feminino'], [/\binvisivel\b/g, 'invisible'], [/\b(?:caes|cachorros?)\b/g, 'cao'], [/\bcitrus\b/g, 'citrico'],
+  [/\bcool menta\b/g, 'menta'], [/(?<=^sabao\b.*)\b(?:pedra|pedacos?)\b/g, 'barra'], [/\b(?:tablets?|tabletes?)\b/g, 'tablete'],
+  [/\b(?:shortinho|calca|roupinha)\b/g, 'pants'], [/(?<=^macarrao\b.*)\bn\d+\b/g, ' '],
+];
