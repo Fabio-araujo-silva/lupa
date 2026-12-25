@@ -384,16 +384,17 @@ const ORDENADORES = {
 };
 
 async function carregarBusca(serie) {
-  form.classList.add('pensando');
-  let r;
-  try {
-    r = await api.busca({ tipo: tipoAtual(), q: st.q, mercado: st.mercado }, cancelar.signal);
-  } finally {
-    if (serie === st.serie) form.classList.remove('pensando');
-  }
+  const r = await api.busca({ tipo: tipoAtual(), q: st.q, mercado: st.mercado || (st.toda ? TODA : ''), nova: st.nova ? 1 : '' }, cancelar.signal);
   if (serie !== st.serie) return;
-  st.busca = r;
-  st.temMais = false;
+  const antes = `${st.ordem} ${st.mercado}`;
+  // a loja dita na frase aparece marcada no filtro; duas ("no Tenda e no Savegnago") não cabem nele
+  const dita = r.criterio?.mercado;
+  if (dita) st.mercado = Array.isArray(dita) ? '' : dita;
+  Object.assign(st, { busca: r, temMais: false, nova: false });
+  if (`${st.ordem} ${st.mercado}` !== antes) {
+    gravarEndereco();
+    sincronizarControles();
+  }
   pintarOrdem();
   if (r.ia) {
     st.dados.ia = r.ia;
@@ -489,6 +490,7 @@ async function carregar() {
   cancelar?.abort();
   cancelar = new AbortController();
   st.carregando = false;
+  form.classList.toggle('pensando', Boolean(st.q));
   lista.classList.add('trocando');
   try {
     if (st.q) await carregarBusca(serie);
@@ -500,7 +502,7 @@ async function carregar() {
     lista.replaceChildren(h('div', { class: 'grade' }, vazio('Não deu para carregar', e.message, [h('button', { type: 'button', class: 'botao', onclick: carregar }, 'Tentar de novo')])));
     fim.textContent = '';
   } finally {
-    if (serie === st.serie) lista.classList.remove('trocando');
+    if (serie === st.serie) { lista.classList.remove('trocando'); form.classList.remove('pensando'); }
   }
 }
 
