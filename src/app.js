@@ -98,8 +98,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
 
   async function estado(usuario) {
     const praca = await pracaAtual(db);
-    const [fontesLista, andamento, resumos, estadoIA, usados] = await Promise.all([
-      fontesAtivas(db, praca.slug), coleta.andamento(), consultas.resumos(praca.slug), ia.estado(), usoIA(usuario),
+    const [fontesLista, andamento, resumos, estadoIA, usados, disco] = await Promise.all([
+      fontesAtivas(db, praca.slug), coleta.andamento(), consultas.resumos(praca.slug), ia.estado(), usoIA(usuario), usuario?.admin ? espaco(db) : null,
     ]);
     const fontes = fontesLista.map((f) => {
       const a = andamento.get(f.id);
