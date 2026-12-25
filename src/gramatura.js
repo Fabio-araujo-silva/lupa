@@ -74,6 +74,9 @@ export function extrairGramatura(nome) {
     const n = parseInt(x[1], 10);
     if (n >= 2 && n <= 1000) qtd = n; // a caixa de sachês do restaurante: "Ketchup 168x7g"
   }
+  // "Catchup Sachê 7g 190 un": cem unidades não cabem em 7 g, então o peso é o de cada uma
+  const cento = !x && escolha.un !== 'un' && escolha.valor <= 10 && !/\b(?:comp|comprimidos?|caps?|capsulas?)\b/.test(texto) && cands.find((c) => c.un === 'un' && c.valor >= 100 && c.valor <= 1000);
+  if (cento) return { valor: escolha.valor, un: escolha.un, qtd: cento.valor, total: escolha.valor * cento.valor, confianca: 'alta' };
   if (escolha.un === 'un') {
     return { valor: escolha.valor, un: 'un', qtd: 1, total: escolha.valor, confianca: 'media' };
   }
