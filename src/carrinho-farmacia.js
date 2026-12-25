@@ -397,7 +397,7 @@ export function candidatosFarmacia(indice, item, veto = null) {
     const comum = ref.tamanho ? null : faixaComum(linhas.map((l) => tamanhoDe(remedioDe(l))));
     const comeca = (l) => nomes.some((t) => l.n.startsWith(`${t} `) || l.n === t);
     const nota = ref.tamanho ? (l) => longe(ref, l) : (l) => (comeca(l) ? 0 : 2) + (comum(tamanhoDe(remedioDe(l))) ? 0 : 1);
-    linhas.sort((a, b) => gemeo(b) - gemeo(a) || nota(a) - nota(b) || a.preco - b.preco);
+    linhas.sort((a, b) => gemeo(b) - gemeo(a) || outroJeito(ref, a) - outroJeito(ref, b) || nota(a) - nota(b) || a.preco - b.preco);
     // sem tamanho pedido, a de bolso não passa na frente da normal que custa quase o mesmo
     const topo = linhas.filter((l) => nota(l) === nota(linhas[0]));
     const pequenas = ref.tamanho || gemeo(linhas[0]) ? new Set() : new Set(topo.filter((l) => miniatura(l, topo)));
