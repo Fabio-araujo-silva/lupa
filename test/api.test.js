@@ -205,4 +205,9 @@ test('a frase inteira de uma pessoa: o que não é comida fica de fora, e a resp
   assert.deepEqual([cafe.modo, nomesDe(cafe.grupos[0])[0]], ['criterio', 'Feijão Preto Vasconcelos 1kg']);
 });
 
+test('o preço máximo dito na busca', async () => {
+  const p = await buscar('proteína até 5 reais');
+  assert.ok(p.grupos.flatMap((g) => g.itens).every((c) => c.preco <= 5));
+});
+
 test('nenhuma destas buscas precisou perguntar às lojas ao vivo', () => assert.deepEqual(tentouRede, []));
