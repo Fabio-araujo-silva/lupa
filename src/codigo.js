@@ -11,3 +11,6 @@ export function limparCodigo(v) {
 
 /** Como está na embalagem: 8, 12 ou 13 dígitos (com 14, é o da caixa fechada). */
 export const comoImpresso = (codigo) => codigo.padStart([8, 12, 13, 14].find((n) => codigo.length <= n), '0');
+
+/** Os jeitos de uma loja o escrever: ela só acha o produto pelo dela. */
+export const comoEscrevem = (codigo) => [...new Set([codigo, comoImpresso(codigo), codigo.padStart(13, '0')])];
