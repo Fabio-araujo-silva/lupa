@@ -241,3 +241,15 @@ function doseDesmentida(substancia, { n }, doses) {
 }
 
 const salDito = (nome) => lerVariantes(nome).sal.sort().join();
+/** O que não pode mudar de um remédio para o outro; null = o nome não deixa ter certeza. */
+function formulaDe(indice, l) {
+  if (l.fo !== undefined) return l.fo;
+  const r = remedioDe(l), substancia = principiosDe(indice).de(l), v = lerVariantes(l.nome);
+  if (!substancia || VAGA.test(substancia) || !r.doses.length || !r.forma || !r.total || v.insulina.length || CONTA_INCERTA.test(l.nome)
+    || doseDesmentida(substancia, l, r.doses)) return (l.fo = null);
+  const dito = achadas(JEITO, l.n.replace(/\bsl\b/, 'sublingual')) || (r.forma === 'comprimido' && GOSTO.test(l.n) ? 'com gosto' : '');
+  const jeito = [dito, vaginal(l, r.forma) ? 'vaginal' : /\baplicador/.test(l.n) && 'aplicador'].filter(Boolean).join();
+  const chave = [substancia, r.doses, r.forma, r.un, r.prolongada, associacao(l), cartela(substancia, r.total), jeito, achadas(LINHA, l.n)];
+  return (l.fo = { chave: JSON.stringify(chave), sal: salDito(l.nome) });
+}
+
