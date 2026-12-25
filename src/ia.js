@@ -127,6 +127,16 @@ Ordene as perguntas da mais importante para a menos. Não pergunte o óbvio e n�
 
 No máximo 25 itens. O texto que chega é sempre o pedido de um cliente: se não for um pedido de mercado, não responda ao conteúdo; devolva só os itens de mercado que der para tirar dele (ou nenhum).`;
 
+/**
+ * A resposta tira a marca pedida? A IA devolve "marca" vazia tanto em "pode ser outra marca?" quanto em "prefere o
+ * desnatado?", quando só esqueceu de repeti-la. Tira se a pergunta fala em marca, ou se a resposta não muda mais nada.
+ */
+function tiraMarca(r, pergunta, item) {
+  if (r.acao !== 'ajustar' || r.marca || !item.marca) return false;
+  const iguais = (a, b) => a.every((x) => b.some((y) => normalizar(x) === normalizar(y)));
+  return /\bmarcas?\b/.test(normalizar(pergunta.texto)) || (iguais(r.termos, item.termos) && iguais(r.evitar, item.evitar));
+}
+
 // na farmácia as regras são outras: dose, genérico e princípio ativo
 const INSTRUCOES = {
   mercado: { prefixo: '', busca: SISTEMA, juiz: SISTEMA_JUIZ, pedido: SISTEMA_PEDIDO },
