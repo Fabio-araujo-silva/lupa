@@ -718,7 +718,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       const n = Math.max(0, Math.min(99, l.qtd + d));
       if (n === 0) { tirarLinha(l); return; }
       if (n === l.qtd) return;
-      l.qtd = n; s.alterado = true; s.itens = itensDoCarrinho(); qtd.textContent = String(n); sub.textContent = brl(p.preco * n);
+      l.qtd = n; s.itens = itensDoCarrinho(); qtd.textContent = String(n); sub.textContent = brl(p.preco * n);
       sub.classList.remove('pulsa'); void sub.offsetWidth; sub.classList.add('pulsa');
       atualizarTotais();
     };
