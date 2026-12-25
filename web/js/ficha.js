@@ -6,7 +6,7 @@ import { diz } from './modo.js';
 import { carimbo, mercadoEl, precoEl, unidade, fraseCidade, precoNutri, detalheNutri, contaNutri } from './cartao.js';
 import { criarGrafico } from './grafico.js';
 
-export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarrinho }) {
+export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, noCarrinho, aoVerCarrinho }) {
   const dlg = $('#ficha');
   const corpo = $('#ficha-corpo');
   let grafico = null;
@@ -48,17 +48,18 @@ export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, aoVerCarri
     const extras = [];
     if (completo) {
       if (aoAdicionar) {
-        const botao = h('button', { class: 'botao', type: 'button' }, '+ Adicionar ao carrinho');
-        let quantos = 0;
-        botao.addEventListener('click', () => {
-          if (quantos) { aoVerCarrinho?.(); return; }
-          quantos = aoAdicionar(p);
-          por(botao, `✓ No carrinho · ver`);
-          const mais = h('button', { class: 'botao claro', type: 'button', title: 'Mais um', 'aria-label': 'Adicionar mais um' }, '+1');
-          mais.addEventListener('click', () => { quantos = aoAdicionar(p); mais.textContent = `+1 (${quantos})`; });
-          botao.after(mais);
-        });
-        extras.push(botao);
+        const botao = h('button', { class: 'botao', type: 'button' });
+        const mais = h('button', { class: 'botao claro', type: 'button', title: 'Mais um' });
+        const pintar = (n) => {
+          botao.textContent = n ? '✓ No carrinho · ver' : '+ Adicionar ao carrinho';
+          botao.onclick = () => (n ? aoVerCarrinho?.() : pintar(aoAdicionar(p)));
+          mais.hidden = !n;
+          mais.textContent = n > 1 ? `+1 (${n})` : '+1';
+          mais.setAttribute('aria-label', `Adicionar mais um: ${n} no carrinho`);
+        };
+        mais.addEventListener('click', () => pintar(aoAdicionar(p)));
+        pintar(noCarrinho?.(p) ?? 0);
+        extras.push(botao, mais);
       }
       if (p.link) extras.push(h('a', { class: 'botao claro', href: p.link, target: '_blank', rel: 'noopener noreferrer' }, `Ver no site ${doMercado(p.mercado)}`, icone('seta')));
       extras.push(h('span', null, p.disponivel ? `visto ${quando(p.visto, estado().hoje)}` : `sem estoque (visto ${quando(p.visto, estado().hoje)})`));
