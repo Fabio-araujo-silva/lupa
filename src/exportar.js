@@ -139,6 +139,7 @@ nomes          o que o item já foi: o nome e o código de barras que tinha até
                linha dali em diante; se não há, o que está em produtos
 tamanhos       só de quem mudou de tamanho: cada um que o item já teve, e desde quando
 pesos          quanto pesava a unidade do que se vende por peso
+leituras       em que dias cada loja foi lida, e como terminou: ok, parcial (faltou um pedaço) ou falhou
 
 Em Python, o preço médio de cada mês, por loja:
 
