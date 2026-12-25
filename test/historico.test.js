@@ -107,3 +107,22 @@ test('o que não cabe ou não se lê igual depois fica onde está', async () => 
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos WHERE fonte_id = ? AND item_id = 9102').get(f)).n, 1);
 });
 
+test('a oferta é julgada igual, esteja o passado onde estiver; e a ficha mostra a vida toda do produto', async () => {
+  const f = fontes.tenda, hoje = '2026-12-24';
+  const dias = [['2024-05-01', 20], ['2025-03-10', 22], ['2026-01-05', 24], ['2026-06-20', 26], ['2026-11-01', 26]];
+  for (const [dia, preco] of dias) await coletor.gravarLote(f, [item(20, 'Café Torrado Pilão 500g', preco)], dia);
+  await coletor.gravarLote(f, [item(20, 'Café Torrado Pilão 500g', 26)], '2026-12-23');
+  await coletor.gravarLote(f, [item(20, 'Café Torrado Pilão 500g', 19.9, { precoDe: 26, anunciada: true })], hoje);
+  const id = await idDe(20), consultas = criarConsultas(db);
+  const ver = async () => {
+    await coletor.avaliarFonte(f, hoje);
+    const p = await consultas.produto(f.id, id, 'sao-carlos');
+    return { fatos: p.fatos, eventos: p.eventos, periodos: p.mercados[0].periodos, resumo: p.resumo, menorEm: p.menorEm };
+  };
+  const antes = await ver();
+  assert.equal(antes.periodos.length, 7);
+  assert.equal(antes.periodos[0].desde, '2024-05-01');
+  assert.ok(await guardarAntigos(db, f.id, hoje) > 0);
+  assert.deepEqual(await ver(), antes);
+});
+
