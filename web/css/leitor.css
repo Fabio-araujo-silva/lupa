@@ -45,3 +45,41 @@
 .l-loja .ic { color: var(--tinta-3); }
 .l-loja u { margin-left: 2px; color: var(--acento); text-underline-offset: 3px; }
 
+.l-quadro {
+  position: relative; flex: 1 1 auto; min-height: 200px; aspect-ratio: 4 / 3;
+  border-radius: 20px; overflow: hidden; background: #0e1526; color: #fff;
+}
+.l-video { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.25s ease; }
+.l-quadro.ligada .l-video { opacity: 1; }
+.l-mira {
+  position: absolute; inset: 0; margin: auto; width: 80%; height: min(46%, 190px);
+  border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 18px;
+  box-shadow: 0 0 0 100vmax rgba(14, 21, 38, 0.34);
+  opacity: 0; transition: opacity 0.25s ease;
+}
+.l-quadro.ligada .l-mira { opacity: 1; }
+.l-dica {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; width: fit-content; margin: 0 auto; padding: 8px 14px;
+  border-radius: 18px; background: rgba(14, 21, 38, 0.72); font-size: 14px; text-align: center; text-wrap: balance;
+}
+.l-quadro.sem-camera { display: grid; place-items: center; flex: none; aspect-ratio: auto; min-height: 170px; background: var(--neutro-fundo); color: var(--tinta-2); }
+.l-quadro.sem-camera > :not(.l-dica) { display: none; }
+.l-quadro.sem-camera .l-dica { position: static; background: none; font-size: 15px; }
+.l-luz {
+  position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: 50%; background: rgba(14, 21, 38, 0.6);
+}
+.l-luz[aria-pressed="true"] { background: #fff; color: var(--tinta); }
+
+.l-digitar { display: flex; gap: 8px; }
+.l-digitar input[type="text"] {
+  flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 0; border-radius: 22px;
+  background: #fff; box-shadow: inset 0 0 0 1px var(--fio-forte);
+  font-size: 16px; /* menor que isto, o iPhone aproxima a página quando o campo recebe o foco */
+  font-variant-numeric: tabular-nums;
+}
+.l-digitar input[type="text"]:focus { outline: 2px solid var(--acento); outline-offset: 0; }
+.l-digitar .botao { flex: none; height: 44px; border-radius: 22px; }
+.l-digitar label.botao { position: relative; width: 44px; padding: 0; justify-content: center; cursor: pointer; }
+.l-digitar label.botao:focus-within { outline: 2px solid var(--acento); outline-offset: 2px; }
+
