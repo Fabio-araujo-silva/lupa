@@ -28,3 +28,13 @@ test('a loja que responde a tempo já aparece', async () => {
   assert.deepEqual(await buscar('canjica'), ['Canjica Yoki 500g']);
 });
 
+test('a que responde depois do prazo aparece na busca seguinte', async () => {
+  responde('tenda', async (f, termo) => {
+    if (termo !== 'lentilha') return [];
+    await new Promise((ok) => setTimeout(ok, 400));
+    return [produto(2, 'Lentilha Kisabor 400g', 7.99)];
+  });
+  assert.deepEqual(await buscar('lentilha'), []);
+  await sobrou;
+  assert.deepEqual(await buscar('lentilha'), ['Lentilha Kisabor 400g']);
+});
