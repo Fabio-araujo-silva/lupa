@@ -175,7 +175,7 @@ function doProduto(indice, item, base) {
     exige: ['insulina'].filter((k) => variantes[k].length),
     // com a dose igual, dizer ou não "infantil" é só rótulo
     infantil: estrito(base) && !doses?.length ? INFANTIL.test(base.n) : null,
-    substancia: de(base), comercial: marcaDe(base), produto: base.p ?? null, confira: null,
+    substancia: de(base), comercial: marcaDe(base), produto: base.p ?? null, jeito: base.n.match(APLICA) ?? [], confira: null,
   };
   if (!item.fixo) return ref;
   // Como achar nas outras farmácias o que foi escolhido na ficha quem diz é o catálogo, não as primeiras palavras do
