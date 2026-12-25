@@ -747,6 +747,22 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     for (const [m, el] of refs.subs) el.textContent = brl(c.porMercado[m] || 0);
   }
 
+  function pintarBarras(barras, { animar = true } = {}) {
+    const porM = emCada();
+    const maior = Math.max(1, ...porM.map((m) => m.total));
+    // o melhor tem tudo e no tamanho pedido: o pacote menor custa menos, mas é outra compra
+    const melhor = porM.filter((m) => !m.faltam).sort((a, b) => a.outroTamanho - b.outroTamanho || a.total - b.total)[0];
+    porM.forEach((m, k) => {
+      const { el, barra, v } = barras[k];
+      const esticar = () => { barra.style.transform = `scaleX(${m.total / maior})`; };
+      if (animar) requestAnimationFrame(() => requestAnimationFrame(esticar));
+      else esticar();
+      el.classList.toggle('melhor', m === melhor);
+      por(v, brl(m.total), m.faltam ? h('small', { class: 'falta' }, m.faltam === 1 ? 'falta 1' : `faltam ${m.faltam}`) : null,
+        m.outroTamanho ? h('small', null, `${m.outroTamanho} em outro tamanho`) : null);
+    });
+  }
+
   function etapaCarrinho({ empilhar = true, animar = true } = {}) {
     if (!s.linhas.length) { // saiu o último item: recomeça
       esvaziar();
