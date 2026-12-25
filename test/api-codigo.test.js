@@ -114,3 +114,12 @@ test('a Nissei só mostra o código na página: abre as dos nomes parecidos até
   assert.deepEqual(lojas(await pedir(`/api/codigo?ean=${SELENE}&em=nissei`)), ['drogariasp 89.9', 'nissei 79.9']);
   assert.deepEqual(abertas, []);
 });
+
+test('sem achar em nenhuma página, para na quinta, e não abre a mesma duas vezes', async () => {
+  const r = await pedir(`/api/codigo?ean=${LEITE}&em=nissei`);
+  assert.equal(r.produtos.some((c) => c.mercado === 'nissei'), false);
+  assert.ok(abertas.length <= 5, 'no máximo cinco páginas');
+  abertas.length = 0;
+  await pedir(`/api/codigo?ean=${LEITE}&em=nissei`);
+  assert.deepEqual(abertas, []);
+});
