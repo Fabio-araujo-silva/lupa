@@ -14,3 +14,6 @@ import { numDia, somaDias } from './tempo.js';
 export const RECENTE = 120;
 const POR_VEZ = 4000;   // produtos guardados de cada vez, por loja: o que se acumular sai aos poucos
 const CABE = 200_000;   // preço maior que isto (em reais) não cabe no formato compacto e fica onde está
+
+/** O que conta a história: o que custou, onde, de que produto, com que nome, tamanho e peso. */
+const PARA_SEMPRE = ['precos', 'precos_antigos', 'itens', 'fontes', 'nomes', 'embalagens', 'pesos'];
