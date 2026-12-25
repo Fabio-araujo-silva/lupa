@@ -8,7 +8,7 @@
 // Na farmácia quem escolhe os candidatos é src/carrinho-farmacia.js, que não deixa trocar dose nem remédio; e o que foi
 // escolhido a dedo no mercado é procurado nos outros por src/equivalentes.js.
 
-import { casarGrupo } from './busca.js';
+import { casarGrupo, corrigir, ehDaFeira, grafiaComum, semTipo, soNaMarca } from './busca.js';
 import { candidatosFarmacia, conferir, disputam, outraCaixa, referencia } from './carrinho-farmacia.js';
 import { equivalentes, soPeloNome } from './equivalentes.js';
 import { faixaComum } from './gramatura.js';
