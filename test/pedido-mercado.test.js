@@ -146,3 +146,14 @@ test('o tamanho pedido que ninguém vende vira várias embalagens de um', async 
   assert.deepEqual(partes('30 ovos'), [[1, '30 un']], 'unidade não se reparte');
 });
 
+test('digitado errado: a palavra é corrigida, mesmo que um cadastro tenha o mesmo erro', async () => {
+  const M = 'Mercearia > Massas', ind = await indice([
+    ...Array.from({ length: 45 }, (_, k) => p('tenda', M, `Macarrão ${['Espaguete', 'Parafuso', 'Penne'][k % 3]} Marca${k} 500g`, 3 + k / 10)),
+    p('savegnago', M, 'Macarao Instantaneo Xyz 80g', 1.2),
+    ...['Pote', 'Sachê', 'Lata'].map((x) => p('atacadao', MERC, `Achocolatado em Pó Nescau ${x} 370g`, 9.9, 'Nescau')),
+    ...['Branco', 'Integral', 'Parboilizado'].map((x) => p('atacadao', MERC, `Arroz ${x} Camil 1kg`, 5.9, 'Camil')),
+  ]);
+  const [macarrao, nescau, arroz] = pedir(ind, 'macarao, nescal, arros');
+  assert.match(macarrao, /^Macarrão/);
+});
+
