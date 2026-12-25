@@ -118,9 +118,10 @@ function umDeCada(xs) {
  * @param o.comidas  condições de lerComidas ou comidasDaIA; vazio = qualquer comida
  * @param o.mercado  só dessa loja (ou dessas)
  * @param o.ate      só o que custa até isto
+ * @param o.promocao só o que a loja anuncia em oferta
  * @returns {Array<{ titulo: string, total: number, itens: Array<{ l: object, v: object }> }>} vazio = nada com esse nutriente
  */
-export function rankear(indice, { nutriente, comidas = [], mercado = null, ate = null }) {
+export function rankear(indice, { nutriente, comidas = [], mercado = null, ate = null, promocao = false }) {
   if (indice.tipo === 'farmacia' && nutriente !== 'proteina') return []; // lá a tabela só conhece os suplementos de proteína
   const passa = filtroDe(indice, comidas), naLoja = daLoja(mercado);
   const vistos = new Set();
