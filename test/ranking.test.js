@@ -200,3 +200,14 @@ test('"em promoção": só o que está em oferta; se nada está, a lista vem int
   assert.ok(nada.semOferta && nada.grupos.flatMap(nomes).length > 5);
 });
 
+test('o jeito que a comida vem: em lata, congelada, de segunda, defumada', async () => {
+  const outras = [
+    p('savegnago', 'Mercearia > Enlatados', 'Atum Sólido em Óleo Gomes da Costa Lata 170g', 9.9), p('savegnago', 'Mercearia > Enlatados', 'Sardinha com Óleo Coqueiro Lata 125g', 5.9), p('savegnago', 'Mercearia > Enlatados', 'Milho Verde Quero Lata 170g', 3.9),
+    p('tenda', 'Peixaria > Congelados', 'Filé de Tilápia Congelado Copacol 400g', 22.9), p('tenda', 'Carnes > Bovinas', 'Acém Bovino em Pedaços 1kg', 29.9), p('tenda', 'Carnes > Bovinas', 'Filé Mignon Bovino 1kg', 79.9),
+    p('tenda', 'Carnes > Suínas', 'Lombo Suíno Defumado Sadia 1kg', 45.9), p('tenda', 'Carnes > Suínas', 'Lombo Suíno 1kg', 19.9),
+  ];
+  for (const l of outras) nomeDe.set(l.item, l.nome);
+  const i = await indice([...LINHAS, ...outras]);
+  const de = (frase) => pelaFrase(frase, i).grupos.flatMap(nomes);
+  assert.deepEqual(de('proteína de peixe em lata').sort(), ['Atum Sólido em Óleo Gomes da Costa Lata 170g', 'Sardinha com Óleo Coqueiro Lata 125g']);
+});
