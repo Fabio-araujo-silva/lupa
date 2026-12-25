@@ -459,7 +459,8 @@ export function segmentado(el, aoEscolher) {
   if ('ResizeObserver' in window) new ResizeObserver(() => posicionar(false)).observe(el);
 
   return {
-    get valor() { return atual.dataset.valor; },
+    get valor() { return atual?.dataset.valor; },
+    /** null = nenhum dos botões diz o que está valendo. */
     escolher(v, opcoes) {
       marcar(botoes.find((b) => b.dataset.valor === v) || botoes[0], opcoes);
     },
