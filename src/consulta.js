@@ -45,7 +45,8 @@ const ORDENS = {
   melhores: `${NOTA} DESC, v.preco ASC`,
   desconto: `COALESCE(CASE WHEN v.grupo IN ('real','parcial') THEN v.desc_real END, v.desc_anunciado, 0) DESC, v.ordem DESC`,
   preco: 'v.preco ASC',
-  unidade: 'v.unit IS NULL, v.unit ASC, v.preco ASC',
+  // no mercado o quilo e o litro vêm antes ("R$ 0,02/un" da forminha de papel não disputa com eles); na farmácia, a unidade
+  unidade: `v.unit IS NULL, (v.unit_un = 'un') <> (f.mercado IN (${FARMACIAS})), v.unit ASC, v.preco ASC`,
   recentes: 'v.inicio_preco DESC NULLS LAST, v.ordem DESC',
 };
 
