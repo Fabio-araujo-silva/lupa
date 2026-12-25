@@ -377,9 +377,20 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       ? { pesquisa: true, consulta: limpo, resumo: '', itens: [], perguntas: [], modo: 'criterio' } : null;
     // já "café da manhã com muita proteína" é carrinho; sem a IA para montar, a lista ajuda mais que nada
     if (pesquisa && !pedeCarrinho(limpo)) return pesquisa;
-    const r = await ia.entenderPedido(limpo, { tipo, autorizar: autorizador(usuario) });
-    if (r && !r.recusada) return { ...r, modo: 'ia' };
-    return pesquisa ?? { ...pedidoSimples(limpo, tipo), recusada: r?.recusada || null };
+    const itemPorItem = async (t) => {
+      const r = pedidoSimples(t, tipo);
+      return { ...r, cortado: r.cortado || inteiro.length > MAX_PEDIDO }; // a tela avisa que não leu a lista toda
+    };
+    // a IA para no 25º item: da compra do mês, o resto é lido item por item
+    const [paraIA, resto] = repartir(limpo);
+    const r = await ia.entenderPedido(paraIA, { tipo, autorizar: autorizador(usuario) });
+    if (r && !r.recusada) {
+      if (!resto) return { ...r, modo: 'ia' };
+      const mais = await itemPorItem(resto);
+      return { ...r, modo: 'simples', resumo: '', cortado: mais.cortado, itens: [...r.itens, ...mais.itens.map((i, k) => ({ ...i, id: `mais-${k}` }))] };
+    }
+    if (pesquisa) return pesquisa;
+    return { ...await itemPorItem(limpo), recusada: r?.recusada || null };
   }
 
   async function montar(corpo, usuario) {
