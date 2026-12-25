@@ -102,7 +102,7 @@ test('mercado: mussarela e muçarela são o mesmo queijo, e o nome inteiro abre 
 });
 
 test('mercado: o nome que o povo usa vira o do catálogo', async () => {
-  const de = { bolachas: 'biscoito', miojo: 'macarrao instantaneo', 'Pasta de dente': 'creme dental', 'cândida': 'agua sanitaria', 'mussarela fatiada': 'queijo mucarela fatiada', 'queijo muçarela': 'queijo mucarela',
+  const de = { bolachas: 'biscoito', miojo: 'macarrao instantaneo', 'Pasta de dente': 'creme dental', 'cândida': 'agua sanitaria', 'mussarela fatiada': 'queijo mucarela fatiado', 'queijo muçarela': 'queijo mucarela',
     'pizza de mussarela': 'pizza de mussarela', aipim: 'mandioca', 'bolo de aipim': 'bolo de aipim', 'leite de caixinha': 'leite longa vida', 'asinhas de frango': 'asa de frango', leite: 'leite' };
   for (const [dito, catalogo] of Object.entries(de)) assert.equal(comoNoCatalogo(dito), catalogo, dito);
   const ind = await indice(guardar([
