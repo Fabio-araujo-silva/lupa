@@ -17,6 +17,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
+import { ESQUEMA_HISTORICO } from './historico.js';
 
 const ESQUEMA = `
 CREATE TABLE IF NOT EXISTS meta (chave TEXT PRIMARY KEY, valor TEXT);
