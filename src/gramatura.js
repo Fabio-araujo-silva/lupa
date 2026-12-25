@@ -61,6 +61,7 @@ export function extrairGramatura(nome) {
 
   // "Fígado Bovino Congelado Kg": sem número, o preço é o do quilo
   if (cands.length === 0 && /\bkg$/.test(texto)) return { valor: 1000, un: 'g', qtd: 1, total: 1000, confianca: 'media' };
+  if (cands.length === 0 && qtd > 1 && /^ovos? /.test(texto)) return { valor: qtd, un: 'un', qtd: 1, total: qtd, confianca: 'media' }; // "Ovo Caipira c/10"
   if (cands.length === 0) return { valor: 1, un: 'un', qtd, total: qtd, confianca: 'baixa' };
 
   const pesoVol = cands.filter((c) => c.un !== 'un');
