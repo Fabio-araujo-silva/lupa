@@ -184,6 +184,9 @@ test('outra tentativa no mesmo dia só pede o que faltou', async () => {
     aceita = 2;
     assert.equal(await coletar(), 'falhou', 'um terço do catálogo não vale como coleta do dia');
     assert.equal(pedidas.join(''), 'abcccde');
+    aceita = Infinity;
+    assert.equal(await coletar(), 'ok');
+    assert.equal(pedidas.toSorted().join(''), 'cdef', 'a e b já tinham sido lidas hoje');
   } finally {
     MERCADOS.nissei.modulo = nissei;
   }
