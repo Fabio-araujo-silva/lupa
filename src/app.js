@@ -195,8 +195,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
    * Não gasta IA e não precisa de juiz: quem diz o que é comida é a tabela.
    * @returns {Promise<{ lista: object, sobra: string[] } | null>} `sobra` = palavras do pedido que ficaram de fora
    */
-  async function porNutriente(ind, { nutriente, comidas, mercado, ate = null }, explica = null) {
-    const { grupos: achados, sobra, semTeto } = pesquisar(ind, { nutriente, comidas, mercado, ate });
+  async function porNutriente(ind, { nutriente, comidas, mercado, ate = null, promocao = false }, explica = null) {
+    const { grupos: achados, sobra, semTeto, semOferta } = pesquisar(ind, { nutriente, comidas, mercado, ate, promocao });
     const grupos = await Promise.all(achados.map(async (g) => {
       const conta = new Map(g.itens.map(({ l, v }) => [`${l.fonte}-${l.item}`, v]));
       const cartoes = (await consultas.cartoes(g.itens.map(({ l }) => [l.fonte, l.item]))).filter((c) => c.disponivel && c.preco > 0);
@@ -207,7 +207,9 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const { nome, artigo, comparar, nota } = NUTRIENTES[nutriente];
     const lista = {
       modo: 'criterio', nota, grupos: grupos.filter((g) => g.itens.length),
-      entendi: [sobra.length ? `Não achei “${sobra.join(' ')}”.` : '', semTeto ? nadaAte(ate) : '', explica || comparar].filter(Boolean).join(' '),
+      entendi: [
+        sobra.length ? `Não achei “${sobra.join(' ')}”.` : '', semOferta ? nadaEmOferta(semTeto ? null : ate) : '', semTeto ? nadaAte(ate) : '', explica || comparar,
+      ].filter(Boolean).join(' '),
       criterio: { ordenar: 'nutriente', nutriente, mercado, rotulo: `${nome.replace(/^./, (c) => c.toUpperCase())} mais barat${artigo}` },
     };
     return { lista, sobra };
