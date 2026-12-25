@@ -65,3 +65,10 @@ const cartao = async (mercado, nome) => {
   const v = await db.prepare('SELECT v.fonte_id AS f, v.item_id AS i FROM vereditos v JOIN itens i ON i.id = v.item_id WHERE i.mercado = ? AND i.nome = ?').get(mercado, nome);
   return v ? consultas.produto(v.f, v.i, praca.slug) : null;
 };
+
+test('o pão que voltou ao estoque pelo mesmo preço não "subiu"', async () => {
+  const c = await cartao('savegnago', PAO);
+  assert.deepEqual([c.preco, c.codigo, c.disponivel], [12.95, 'normal', true]);
+  assert.equal(c.fatos.precoAnterior, null);
+  assert.equal(c.fatos.inicioPreco, '2026-12-01');
+});
