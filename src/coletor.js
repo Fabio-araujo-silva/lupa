@@ -266,8 +266,8 @@ export function criarColetor(db) {
     const recente = somaDias(dia, -TROCA);
     const emb = await db.prepare(`SELECT e.item_id, e.dia, e.gram_total AS total, e.gram_un AS un, e.nome
       FROM embalagens e JOIN itens i ON i.id = e.item_id
-      WHERE i.mercado = ? AND e.item_id IN (SELECT item_id FROM embalagens GROUP BY item_id HAVING COUNT(*) > 1)
-      ORDER BY e.item_id, e.dia`).all(fonte.mercado);
+      WHERE i.mercado = ? AND e.item_id IN (SELECT item_id FROM embalagens GROUP BY item_id HAVING COUNT(*) > 1 AND MAX(dia) >= ?)
+      ORDER BY e.item_id, e.dia`).all(fonte.mercado, recente);
     for (let a = 0; a < emb.length;) {
       let b = a;
       while (b < emb.length && emb[b].item_id === emb[a].item_id) b++;
