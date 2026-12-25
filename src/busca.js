@@ -40,7 +40,7 @@ export async function criarIndice(db, praca, tipo = 'mercado') {
   const escrita = criarEscrita(todas);
   // o índice fica só com o que a busca usa (os textos originais já viraram a "escrita"); na farmácia o nome
   // fica inteiro, porque é dele que saem a dose e a forma
-  const linhas = todas.map(({ nome, marca, categoria, ...l }) => (tipo === 'farmacia' ? { ...l, n: l.n.replace(COLADO, '$1 '), nome } : l));
+  const linhas = todas.map(({ nome, marca, categoria, ...l }) => (tipo === 'farmacia' ? { ...l, n: separarFator(l.n).replace(COLADO, '$1 '), nome } : { ...l, n: separarFator(l.n) }));
 
   const porCategoria = new Map(); // mercado|categoria -> quantos produtos
   const marcas = new Map(); // marca -> quantos produtos
