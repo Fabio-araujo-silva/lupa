@@ -158,6 +158,8 @@ test('em pó, magra e com pouco carboidrato', async () => {
   const [po] = pelaFrase('proteína em pó', i).grupos;
   assert.equal(po.titulo, 'Proteína em pó mais barata da cidade');
   assert.deepEqual(nomes(po), ['Whey Protein Concentrado Max Titanium 1kg', 'Whey Protein Concentrado Integralmedica 900g'], 'barra e bebida pronta não são pó');
+  const de = (frase) => pelaFrase(frase, i).grupos.flatMap(nomes).join(' | ');
+  assert.doesNotMatch(de('proteína com menos gordura'), /Mussarela|Coxa/);
 });
 
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
