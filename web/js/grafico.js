@@ -67,7 +67,7 @@ export function criarGrafico(dados) {
 
   const el = h('section', { class: 'f-secao' }), titulo = h('h3', null, dados.titulo ?? 'Linha do tempo do preço');
   if (!principal) {
-    el.append(h('h3', null, 'Linha do tempo do preço'), h('p', { class: 'pop-nota' }, 'Ainda não há preço registrado para este produto.'));
+    el.append(titulo, h('p', { class: 'pop-nota' }, 'Ainda não há preço registrado para este produto.'));
     return { el, destruir() {} };
   }
 
@@ -129,7 +129,7 @@ export function criarGrafico(dados) {
   const painel = h('div', { class: 'painel grafico' }, legenda.childNodes.length ? legenda : null, area, tabela, nota);
 
   el.append(
-    h('div', { class: 'f-cab' }, h('h3', null, 'Linha do tempo do preço'), h('div', { class: 'direita' }, seg, troca)),
+    h('div', { class: 'f-cab' }, titulo, h('div', { class: 'direita' }, seg, troca)),
     painel,
   );
 
