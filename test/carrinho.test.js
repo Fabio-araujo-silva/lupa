@@ -244,6 +244,13 @@ test('limpa o que chega da tela', () => {
   assert.equal(r[0].titulo, 'Leite');
 });
 
+test('a lista vai até 100 itens, e a tela sabe quando passou disso', () => {
+  const lista = (n) => Array.from({ length: n }, (_, k) => `bala${k}`).join('\n');
+  const cabe = pedidoSimples(lista(100)), passa = pedidoSimples(lista(130));
+  assert.deepEqual([cabe.itens.length, cabe.cortado, passa.itens.length, passa.cortado], [100, false, 100, true]);
+  assert.equal(limparItens(passa.itens).length, 100);
+});
+
 test('cada mercado diz o preço e se lá é outro tamanho, para as barras seguirem a quantidade', () => {
   const ind = indice([
     doTamanho('savegnago', 'Leite Integral Italac 1L', 4.5, 1, 'L'), doTamanho('tenda', 'Leite Integral Italac 1L', 4.2, 1, 'L'), doTamanho('atacadao', 'Leite Integral Italac 5L', 20, 5, 'L'),
