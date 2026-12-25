@@ -223,4 +223,7 @@ test('o que só serve num aparelho: cápsula, carga de barbear, lâmpada', () =>
   naoServe('Café em Cápsula Starbucks Colombia by Nespresso 10 cápsulas', 'Café em Cápsulas Dolce Gusto Cappuccino 10 un', { c });
   serve('Café em Cápsula Dolce Gusto Espresso 10 Cápsulas', 'Bebida em Cápsula Café Dolce Gusto Lungo 10 un', { c, marca: 'Dolce Gusto' });
   naoServe('Café em Cápsula Dolce Gusto Espresso 10 Cápsulas', 'Café Torrado e Moído Pilão 500g', { c });
+  const h = { c: 'higiene', marca: 'Gillette' };
+  naoServe('Carga Gillette Mach3 2 un', 'Carga Barbear Gillette Venus Pele Sensível 2 un', h);
+  naoServe('Carga Gillette Mach3 2 un', 'Carga Gillette Fusion Proglide 2 un', h);
 });
