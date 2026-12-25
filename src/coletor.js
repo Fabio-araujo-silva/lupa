@@ -60,6 +60,9 @@ function nota(v, disponivel) {
   return base + Math.min(desc, 0.95) * 1000 + (v.menorEm ? 40 : 0) - (v.preliminar ? 150 : 0) - (disponivel ? 0 : 5000);
 }
 
+/** Os preços de um item (?2) em todas as lojas do mercado dele (?1), pelo índice. */
+const DO_ITEM = 'fonte_id = ANY(ARRAY(SELECT id FROM fontes WHERE mercado = ?1)) AND item_id = ?2';
+
 export function criarColetor(db) {
   const q = {
     item: db.prepare(`SELECT i.id, i.produto_id, i.nome, i.categoria, i.marca, i.visto_ultimo, p.ean
