@@ -149,3 +149,20 @@ test('o refrigerante que não diz o sabor só troca com o da mesma marca', () =>
   assert.deepEqual(r.aqui, ['Refrigerante Coca-Cola 1,5L']);
 });
 
+test('leite de bebê nunca tem similar, nem no mercado nem na farmácia', () => {
+  mercado.naoTroca('bebe', 'Fórmula Infantil Nan Comfor 1 800g', 'Fórmula Infantil Nestogeno 1 800g');
+  farmacia.naoTroca('Mãe e Bebê > Leites', 'Fórmula Infantil Aptamil Premium 1 800g', 'Fórmula Infantil Aptamil 1 800g');
+  farmacia.naoTroca('Mãe e Bebê > Leites', 'Aptamil 1 800g', 'Aptamil 1 400g');
+  mercado.naoTroca('bebe', 'Leite em Pó Aptamil 800g', 'Leite em Pó Itambé 800g');
+});
+
+test('os do mesmo tamanho têm lugar antes na lista; de três vezes para cima, nada', () => {
+  const r = achar('mercado', 'mercearia', ['Feijão Carioca Kicaldo 1kg', 10],
+    ['Feijão Carioca Camil 1kg', 9], ['Feijão Carioca Broto Legal 2kg', 14], ['Feijão Carioca Pantera 5kg', 25]);
+  assert.deepEqual(r.aqui, ['Feijão Carioca Broto Legal 2kg', 'Feijão Carioca Camil 1kg']);
+  const cheia = achar('mercado', 'mercearia', ['Feijão Carioca Kicaldo 1kg', 10], ['Feijão Carioca Broto Legal 2kg', 14],
+    ...['Camil', 'Pantera', 'Namorado', 'Solito', 'Urbano'].map((m) => [`Feijão Carioca ${m} 1kg`, 9]));
+  assert.equal(cheia.aqui.length, 5);
+  assert.ok(!cheia.aqui.includes('Feijão Carioca Broto Legal 2kg'), 'o de 2 kg só completa a lista');
+});
+
