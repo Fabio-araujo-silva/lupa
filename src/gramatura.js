@@ -177,10 +177,16 @@ export const leitorDe = (tipo) => (tipo === 'farmacia'
 const FOLGA = 2.2; // de meio quilo a um quilo ainda é a mesma compra
 
 /**
- * Sem tamanho pedido, vale o perto do mais comum: nem a miniatura nem a embalagem gigante.
+ * O tamanho mais comum, na medida mais comum: o café é por quilo, embora a cápsula seja por unidade.
  * @param tamanhos [{ v, u } | null] o de cada candidato
- * @returns (tamanho) => boolean; o que não se sabe passa
+ * @param fracao   onde ele fica, da menor para a maior: a metade ou, com o atacado no meio, o terço de baixo
  */
+function tamanhoComum(tamanhos, fracao) {
+  const [[u, certos] = []] = [...Map.groupBy(tamanhos.filter(Boolean), (t) => t.u)].sort((a, b) => b[1].length - a[1].length);
+  return certos ? { v: certos.map((t) => t.v).sort((a, b) => a - b)[Math.floor(certos.length * fracao)], u } : null;
+}
+
+/** Sem tamanho pedido, vale o perto do mais comum: nem a miniatura nem a embalagem gigante. O que não se sabe passa. */
 export function faixaComum(tamanhos) {
   const certos = tamanhos.filter(Boolean);
   const u = certos[0]?.u;
