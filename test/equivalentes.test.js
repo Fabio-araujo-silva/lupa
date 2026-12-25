@@ -53,5 +53,6 @@ test('o nome que começa pela marca diz o tipo depois dela', () => {
   const n = { c: 'higiene', marca: 'Nivea' };
   serve('Nivea Men Desodorante Aerossol 150ml', 'Desodorante Aerossol Nivea Men 150ml', n);
   naoServe('Nivea Men Desodorante Aerossol 150ml', 'Shampoo Nivea Men 200ml', n);
+  serve('Sapólio Cremoso Radium Cloro 300ml', 'Sapólio Radium Cremoso Limão 300ml', { c: 'limpeza', marca: 'Sapólio Radium' }); // aqui o tipo está na marca
 });
 
