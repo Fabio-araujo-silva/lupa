@@ -597,6 +597,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   /** @returns {Promise<boolean|undefined>} o carrinho chegou? undefined: a pessoa saiu antes, e nada na tela é dele */
   async function montar({ modo, mercado = null } = s.destino ?? s, cenaCurta = false) {
     const minha = ++serie;
+    fecharTroca?.();
     const refazendo = etapaNaTela()?.dataset.etapa === 'carrinho'; // o mesmo carrinho: não vira mais uma página no voltar
     const mercados = mercado ? [mercado] : mercadosDaPraca();
     const c = cenaCaixa(s.itens.map((i) => i.emoji || '🛒'), mercados);
