@@ -354,9 +354,8 @@ export function criarColetor(db) {
   }
 
   /** O que a loja vendia nos últimos dias, em ordem: para perguntar o preço de hoje sem reler o catálogo. */
-  const conhecidos = (fonte, dia, depois, quantos) => db.prepare(`SELECT i.id, i.id_externo AS idExterno, i.nome, i.marca, i.categoria, i.link, i.imagem,
-      p.ean, COALESCE(v.disponivel, 0) AS disponivel
-    FROM itens i JOIN produtos p ON p.id = i.produto_id LEFT JOIN vereditos v ON v.item_id = i.id AND v.fonte_id = ?1
+  const conhecidos = (fonte, dia, depois, quantos) => db.prepare(`SELECT i.id, i.id_externo AS idExterno, COALESCE(v.disponivel, 0) AS disponivel
+    FROM itens i LEFT JOIN vereditos v ON v.item_id = i.id AND v.fonte_id = ?1
     WHERE i.mercado = ?2 AND i.id > ?3 AND i.visto_ultimo >= ?4 ORDER BY i.id LIMIT ?5`)
     .all(fonte.id, fonte.mercado, depois, somaDias(dia, -LACUNA_MAX), quantos);
 
