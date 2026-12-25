@@ -11,8 +11,7 @@ const FONTE = { drogariasp: 5, rosario: 6, nissei: 7 };
 const LOJAS = Object.keys(FONTE);
 let item = 0;
 const p = (mercado, categoria, nome, preco, extra = {}) => ({
-  fonte: FONTE[mercado], item: ++item, mercado, nome, marca: null, categoria, n: normalizar(nome), m: '',
-  c: categoria.split(' > ').map(normalizar).join(' > '), preco, unit: null, un: null, ordem: 0, oferta: 0, disp: 1, p: item, ...extra,
+  fonte: FONTE[mercado], item: ++item, mercado, nome, marca: null, categoria, preco, unit: null, un: null, ordem: 0, oferta: 0, disp: 1, p: item, ...extra,
 });
 const dsp = (folha, nome, preco, extra) => p('drogariasp', `Medicamentos > ${folha}`, nome, preco, extra);
 const ros = (nome, preco, extra) => p('rosario', 'Medicamentos > Outros medicamentos', nome, preco, extra);
