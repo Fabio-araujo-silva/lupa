@@ -46,3 +46,5 @@ const SINONIMOS = [
   [/\bsnacks?\b/g, 'salgadinho'], [/^(?:salgadinhos? (?:de )?batata|batata (?:frita|chips|ondulada|lisa))\b(?!.*congelad)/g, 'chips'], [/\bcamisinhas?\b/g, 'preservativo'], [/\bfita dental\b/g, 'fio dental'], [/\bducha\b/g, 'chuveiro'],
 ];
 
+const FALTA = 'acucar|lactose|alcool|sal|gas|gluten';
+const SEM_X = new RegExp(`\\b(?:sem|zero|livre de|s)(?: adicao)?(?: de)? (${FALTA})(?:es)?\\b`, 'g');
