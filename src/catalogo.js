@@ -8,6 +8,7 @@
 
 import { promisify } from 'node:util';
 import { gunzip, gzip } from 'node:zlib';
+import { montarIndice } from './busca.js';
 import { doTipo, tipoDe } from './mercados/index.js';
 import { pracaAtual } from './pracas.js';
 
