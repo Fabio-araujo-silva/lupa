@@ -157,12 +157,15 @@ export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAd
   }
 
   function outrasLojas(p) {
+    const tipo = rotulos.tipos[p.mercado];
     // primeiro o que dá para comparar, do mais barato ao mais caro
     const outros = p.mercados.filter((m) => !m.atual)
       .sort((a, b) => (b.comparavel - a.comparavel) || (b.disponivel - a.disponivel) || a.preco - b.preco);
-    const titulo = h('h3', null, diz('mesmoProduto'));
+    // com o produto na mão, a comparação é com mercado e farmácia
+    const titulo = h('h3', null, em ? 'O mesmo produto nas outras lojas' : dizDe(tipo, 'mesmoProduto'));
     if (!outros.length) {
-      return h('div', { class: 'f-secao' }, titulo, h('p', { class: 'pop-nota' }, p.ean ? diz('semPar', p.ean) : diz('semCodigo')));
+      return h('div', { class: 'f-secao' }, titulo, h('p', { class: 'pop-nota' }, !p.ean ? dizDe(tipo, 'semCodigo')
+        : em ? `Não achei este código de barras (${p.ean}) em outra loja acompanhada.` : dizDe(tipo, 'semPar', p.ean)));
     }
     return h('div', { class: 'f-secao' }, titulo, h('div', { class: 'comparar' }, outros.map((m) => {
       const dif = m.preco - p.preco;
