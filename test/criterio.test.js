@@ -171,6 +171,7 @@ test('como a comida vem: em lata, congelada, defumada', () => {
 
 test('proteína em oferta: a promoção vai junto com o nutriente', () => {
   assert.deepEqual([lerCriterio('proteína em promoção').nutriente, lerCriterio('proteína em promoção').promocao], ['proteina', true]);
+  assert.equal(lerCriterio('proteína mais barata').promocao, false);
 });
 
 test('a loja dita na busca', () => {
