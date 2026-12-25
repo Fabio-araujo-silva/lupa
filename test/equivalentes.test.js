@@ -200,3 +200,10 @@ test('produto que saiu do catálogo é procurado pelo nome guardado', () => {
   assert.deepEqual(equivalentes(ix, f).get('tenda').map((l) => l.nome), ['Detergente Ypê Limão 500ml']);
 });
 
+test('só com o nome guardado: o setor vem dos vizinhos, e o de bicho não vira o de gente', () => {
+  const nomes = ['Biscoito Mabel 300g', 'Biscoito Bauducco 300g', 'Biscoito Marilan 300g'];
+  const ls = [...nomes.map((x) => linha(x, { mercado: 'atacadao' })), linha('Biscoito Pedigree para Cães 500g', { c: 'pet' }), linha('Biscoito Tostines 300g')];
+  const ix = indice(ls);
+  assert.equal(soPeloNome(ix, 'Biscoito Aymoré 300g').c, 'mercearia');
+});
+
