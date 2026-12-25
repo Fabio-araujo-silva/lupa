@@ -255,6 +255,7 @@ function prateleiras(indice) {
   if (indice.prateleiras) return indice.prateleiras;
   const grupos = new Map(), saida = new Map();
   for (const l of indice.linhas) {
+    if (ARQUIVA_MAL.has(l.mercado)) continue;
     for (const k of inicios(l)) {
       const g = grupos.get(k) ?? grupos.set(k, new Map()).get(k), s = (l.s ??= setorDe(l.c));
       if (!g.has(s)) g.set(s, []);
