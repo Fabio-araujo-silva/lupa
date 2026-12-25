@@ -33,6 +33,7 @@ test('o que a pessoa conta sobre si não é comida: compra, dieta, treino, hora 
     'bater a meta de proteína gastando pouco': 'proteina:', 'proteína mais barata, por favor': 'proteina:', 'onde comprar proteína barata essa semana': 'proteina:',
     'ovo barato pra bater a proteína do dia': 'proteina: ovo',
   });
+  assert.equal(lerCriterio('proteína pro lanche').ocasiao, true, 'a IA, se houver, sabe o que combina com a hora');
 });
 
 test('o quilo, os 100 g e o real da proteína', () => {
