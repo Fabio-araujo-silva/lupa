@@ -851,9 +851,14 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         const ids = idsUsados();
         const extras = (r.itens || []).map((x) => { let id = x.id; while (ids.has(id)) id += '2'; ids.add(id); return { ...x, id }; });
         if (!extras.length) { falhou('Não achei itens nisso.'); return; }
-        s.itens = [...s.itens, ...extras];
-        s.anteriores = null;
-        montar(s, true);
+        if (r.cortado || s.itens.length + extras.length > MAXIMO) { falhou(CHEIO); return; }
+        const antes = { itens: s.itens, anteriores: s.anteriores };
+        Object.assign(s, { itens: [...s.itens, ...extras], anteriores: null, somando: '' });
+        if (await montar(s, true) === false) { // o carrinho volta como estava, e o que a pessoa escreveu também
+          Object.assign(s, antes, { somando: t });
+          const campo = $('.ag-adicionar input', etapaNaTela());
+          if (campo) { campo.value = t; campo.focus(); }
+        }
       } catch (e) { falhou(e.message); } finally { add.disabled = false; novo.disabled = false; }
     };
     add.addEventListener('click', adicionar);
