@@ -399,4 +399,5 @@ test('farmácia: a substância escrita de dois jeitos; e quem busca a marca acha
   ]), 'farmacia');
   const porPreco = resolver(ind, interpretarSimples(ind, 'cefadroxila'), { ordenar: 'preco' }).flatMap((g) => g.itens.map((x) => nomes.get(x.item)));
   assert.deepEqual(porPreco, ['Cefadroxil 500mg Genérico Eurofarma 8 Cápsulas', 'Cefadroxila 500mg Genérico EMS 8 Cápsulas', 'Cefadroxila 500mg Genérico Medley 8 Cápsulas', 'Cefadroxila 500mg Genérico Teuto 8 Cápsulas'], 'pelo preço, e não pela escrita');
+  assert.equal(achar(ind, 'paracetamol').at(-1), 'Tylenol DC Paracetamol 500mg + Cafeína 65mg 20 Comprimidos', 'a associação vem depois da pura');
 });
