@@ -94,3 +94,20 @@ test('o tipo que só um dos nomes diz (sem tampa, 2 em 1, a fórmula CH-03, a co
   assert.deepEqual(achar('mercado', 'higiene', ['Desodorante Masculino Rexona Active Dry 50ml', 12], ['Desodorante Masculino Rexona Active Dry 150ml', 19]).aqui, []);
 });
 
+test('o jeito de escrever não esconde o similar: N8, marca no singular, no vapor', () => {
+  mercado.troca('mercearia', 'Macarrão Sêmola Galo 500g Espaguete N8', 'Macarrão com Ovos Adria Espaguete 500g');
+  mercado.troca('laticinios', 'Manteiga com Sal Tirolez 200g', 'Manteiga com Sal Tourinhos 200g');
+  mercado.troca('mercearia', 'Milho Verde no Vapor Predilecta 170g', 'Milho Verde Fugini 170g');
+  // a marca é "Johnsons" num site, e o outro não diz marca nenhuma
+  const r = achar('farmacia', 'Mãe e Bebê > Banho', ["Shampoo Johnson's Baby Glicerina 400ml", 37, { mercado: 'nissei' }], ['Shampoo Johnsons Baby Glicerina 750ml', 39]);
+  assert.deepEqual(r.fora, ['Shampoo Johnsons Baby Glicerina 750ml']);
+});
+
+test('outro produto de nome parecido não entra', () => {
+  mercado.naoTroca('mercearia', 'Café Torrado e Moído Pilão 200g', 'Café Solúvel Pilão 200g');
+  mercado.naoTroca('mercearia', 'Azeite de Oliva Extra Virgem Gallo 500ml', 'Óleo Composto Soja e Oliva Maria 500ml');
+  mercado.naoTroca('mercearia', 'Café em Cápsula Nespresso Intenso 10 un', 'Café em Cápsula Dolce Gusto Intenso 10 un');
+  mercado.naoTroca('limpeza', 'Sabão em Pó Omo 1kg', 'Sabão Líquido Omo 1L');
+  mercado.naoTroca('higiene', 'Aparelho de Barbear Gillette Mach3 2 un', 'Carga Refil para Aparelho de Barbear Gillette Mach3 2 un');
+});
+
