@@ -160,7 +160,7 @@ test('busca simples: "nescal" vira Nescau primeiro e depois os outros achocolata
 });
 
 test('busca simples: "bombril" entende que é lã de aço e traz as outras marcas', async () => {
-  const indice = await criarIndice(db, praca.slug);
+  const indice = await criarCatalogo(db).indice();
   const interp = interpretarSimples(indice, 'bombril');
   assert.equal(interp.grupos[0].marca, 'Bombril');
   assert.ok(interp.grupos[0].termos.some((t) => t.includes('la de aco')), `termos: ${interp.grupos[0].termos}`);
