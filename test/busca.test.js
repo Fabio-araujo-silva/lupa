@@ -208,6 +208,16 @@ test('mercado: "leite integral" ainda é leite, e não o condensado integral', a
   assert.equal(maisBarato(ind, 'leite condensado')[0], 'Leite Condensado Integral Italac 395g');
 });
 
+test('mercado: a fruta e a verdura vendidas por unidade ou maço não vão para o fim da lista', async () => {
+  const H = 'Hortifruti > Verduras';
+  const ind = await indice(guardar([
+    p('tenda', H, 'Alface Crespa Unidade', 4.99), p('tenda', H, 'Alface Lisa Unidade', 4.49), kg(p('savegnago', H, 'Alface Americana Regina 180g', 8.45), 46.94),
+    p('tenda', 'Hortifruti > Frutas', 'Abacaxi Fresco Unidade', 9.99), kg(p('tenda', 'Mercearia > Conservas', 'Abacaxi em Calda Tozzi 400g', 2.99), 7.48), kg(p('savegnago', 'Bebidas > Refrigerantes', 'Refrigerante Jaboti Abacaxi 2L', 4.79), 2.4, 'L'),
+    kg(p('savegnago', 'Hortifruti > Frutas', 'Banana Nanica 1kg', 6.99), 6.99), p('tenda', 'Hortifruti > Frutas', 'Banana Prata Unidade', 1.48),
+  ]), 'mercado');
+  assert.deepEqual(maisBarato(ind, 'alface'), ['Alface Lisa Unidade', 'Alface Crespa Unidade', 'Alface Americana Regina 180g']);
+});
+
 test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
   const sep = (q) => { const r = separarTamanhoDito(q); return r && [r.resto, r.tamanho]; };
   assert.deepEqual(sep('nescau 400g'), ['nescau', '400g']);
