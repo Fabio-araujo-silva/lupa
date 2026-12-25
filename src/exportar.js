@@ -58,3 +58,5 @@ async function* paginas(db, { colunas, de, chave, ordem, so = 'true' }, ...args)
     FROM ${de} WHERE ${chave} > ?1 AND ${chave} <= ?2 AND ${so}`);
   for (let id = 0; id < ultimo; id += PAGINA) yield ler.get(id, id + PAGINA, ...args);
 }
+
+async function* emSequencia(...fontes) { for (const f of fontes) yield* f; }
