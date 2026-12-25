@@ -221,6 +221,15 @@ test('compra guardada antes de o escolhido ter nome: vale o nome que a compra gu
   assert.equal(nome({ ...antes, nome: undefined }), 'Macarrão');
 });
 
+test('repetir num mercado só: o que está à venda em outro não "sumiu"', () => {
+  const cafe = linha('savegnago', 'Café Pilão 500g', 20), pao = linha('savegnago', 'Pão de Forma 400g', 8);
+  const ind = indice([cafe, pao, linha('tenda', 'Café Caboclo 500g', 15), linha('tenda', 'Pão de Forma Wickbold 400g', 6)]);
+  const itens = [{ id: 'c', titulo: 'Café', quantidade: 1, termos: ['cafe'], evitar: [], parecidos: [] }, { id: 'p', titulo: 'Pão de forma', quantidade: 1, termos: ['pao de forma'], evitar: [], parecidos: [] }];
+  const levou = [{ id: 'c', fonte: cafe.fonte, item: cafe.item, preco: 20, nome: cafe.nome, qtd: 1 }, { id: 'p', fonte: 1, item: 9999, preco: 8, nome: 'Pão que não existe mais', qtd: 1 }];
+  const r = repetirCarrinho(ind, itens, levou, { modo: 'um', mercados: MERCADOS });
+  assert.equal(r.mercado, 'tenda');
+});
+
 test('limpa o que chega da tela', () => {
   const r = limparItens([{ id: 'a', titulo: '  Leite ', quantidade: 500, termos: ['leite integral', ''], marca: '' }, { titulo: 'sem termos' }]);
   assert.equal(r.length, 1);
