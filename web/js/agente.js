@@ -585,6 +585,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     ], { empilhar, nome: 'perguntas' });
     etapa.tabIndex = -1;
     etapa.addEventListener('keydown', (ev) => {
+      if (ev.repeat) return;
       if (ev.key === 's' || ev.key === 'S' || ev.key === 'ArrowRight') responder(true);
       else if (ev.key === 'n' || ev.key === 'N' || ev.key === 'ArrowLeft') responder(false);
     });
