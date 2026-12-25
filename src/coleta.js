@@ -256,6 +256,11 @@ export function criarColeta(db, { aCada = HORA } = {}) {
     return { falta: res.some((r) => r === 'continua' || r === 'ocupada'), lojas };
   }
 
+  /** Ninguém vai continuar agora: a busca passa a ver o que já se leu das lojas que ficaram pela metade. */
+  async function mostrarMetades(lojas) {
+    for (const f of await fontesAtivas(db, (await pracaAtual(db)).slug)) if (/^(continua|presa|erro)/.test(lojas[f.mercado])) await avisar(db, f.id);
+  }
+
   /** Há coleta por fazer hoje (para a rotina decidir se chama de novo). */
   async function pendente() {
     const praca = await pracaAtual(db);
