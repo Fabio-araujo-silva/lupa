@@ -281,6 +281,9 @@ export function eventos(periodos, embalagens = []) {
 
 // ---------- reduflação ----------
 
+/** Dias em que a troca de tamanho ainda é notícia. Depois disso, o tamanho novo é o tamanho do produto. */
+export const TROCA = 180;
+
 const rotuloMedida = (total, un) => {
   if (un === 'g') return total >= 1000 ? `${String(+(total / 1000).toFixed(2)).replace('.', ',')} kg` : `${String(+total.toFixed(1)).replace('.', ',')} g`;
   if (un === 'ml') return total >= 1000 ? `${String(+(total / 1000).toFixed(2)).replace('.', ',')} L` : `${+total.toFixed(0)} ml`;
