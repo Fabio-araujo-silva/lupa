@@ -123,8 +123,9 @@ nada; com `DATABASE_URL`, é o Postgres dessa URL (o Neon, no site público).
 - A tela é a pasta `web/`, servida como site estático. A API inteira é uma função (`api/[...rota].js`) que
   usa as mesmas rotas do servidor do PC (`src/app.js`).
 - A coleta é a função `api/cron/coletar.js`. O agendador da Vercel a chama de manhã (`vercel.json`,
-  `crons`); cada chamada trabalha uns 4 minutos, guarda onde parou e chama a próxima até acabar. Uma
-  segunda hora no agendador cobre o dia em que a primeira falhar.
+  `crons`); cada chamada trabalha uns 4 minutos, guarda onde parou e chama a próxima até acabar.
+- São três horários porque a Vercel corta a função que chama a si mesma muitas vezes seguidas (erro 508), e
+  uma manhã inteira não cabe numa corrente só: o segundo, uma hora depois, continua de onde o primeiro parou.
 - Só os e-mails em `LUPA_ADMINS` trocam a loja e mandam coletar.
 - Variáveis: ver `.env.example`. Push na `main` publica.
 
