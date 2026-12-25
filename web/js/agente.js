@@ -508,6 +508,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     else if (r.acao === 'ajustar') {
       if (it.trocado) Object.assign(it, { fixo: null, trocado: undefined }); // agora é outro o item
       if (r.termos?.length) it.termos = r.termos;
+      if (r.tamanho) it.tamanho = r.tamanho;
       if (s.tipo === 'farmacia') { // vale como veio: "pode ser o genérico" tira a marca, "é o XR" deixa de evitar o XR
         it.marca = r.marca || null;
         it.evitar = r.evitar || [];
