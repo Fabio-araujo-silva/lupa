@@ -238,6 +238,17 @@ test('a mesma marca em outra forma não serve: o comprimido não vira o antissé
   assert.deepEqual([r.rosario, r.nissei], [null, 'Profenid 100mg 20 Comprimidos']);
 });
 
+test('a mesma marca, guardada em outro setor e com a forma escrita de outro jeito, serve', async () => {
+  const OLHOS = 'Medicamentos > Colírio';
+  const ind = await indice([
+    p('nissei', OLHOS, 'Colírio Lubrificante Systane Complete 10ml', 89.9),
+    p('drogariasp', 'Pele > Olhos', 'Systane Complete Lubrificante Ocular 10ml', 84.9),
+    p('nissei', OLHOS, 'Alphagan Z 0,10% Solução 5ml', 99.9),
+    p('rosario', 'Pele > Olhos', 'Alphagan Z Colírio 5Ml', 95.9),
+  ]);
+  assert.equal(montar(ind, daFicha(ind, 0)).drogariasp, 'Systane Complete Lubrificante Ocular 10ml');
+});
+
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
   const PELE = 'Pele > Protetor solar';
   const ind = await indice([
