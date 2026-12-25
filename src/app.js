@@ -44,6 +44,7 @@ export const erro = (status, mensagem) => Object.assign(new Error(mensagem), { s
 /**
  * @param {object} o
  * @param {number} [o.esperaAoVivo] quanto a busca espera pelos sites das lojas (ms)
+ * @param {(promessa:Promise) => void} [o.depois] o que acaba depois da resposta: na nuvem, a função dorme assim que responde
  * @param {boolean} [o.publico] site público (Vercel): IA com login e limite, comandos só para o dono
  * @param {(opcoes:{forcar?:boolean, so?:string[]|null}) => void} [o.disparar] como começar uma coleta agora
  * @param {() => boolean} [o.coletando] há coleta rodando neste processo (no PC)
