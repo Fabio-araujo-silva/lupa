@@ -40,7 +40,12 @@ const FRALDA = /\bfraldas?\b/;
 const DE_ADULTO = /\b(?:geriatric|adult|idos|incontinencia|bigfral|plenitud|tena\b)/;
 /** Fralda de bebê e de adulto têm os mesmos tamanhos no nome (P, M, G, XG) e não são a mesma compra. */
 const publico = (texto, adulto = DE_ADULTO.test(texto)) => (FRALDA.test(texto) ? [adulto ? 'adulto' : 'bebe'] : []);
-const variantesDe = (l) => (l.v ??= { ...lerVariantes(l.nome), publico: publico(`${l.n} ${l.c || ''}`, setor(l) !== 'bebe' || DE_ADULTO.test(l.n)) });
+
+/** O que faz dele outra compra: a cor da tintura, o tom da base, a caixa que é um kit, a medida da seringa, a idade da chupeta. */
+const variantesDe = (l) => (l.v ??= {
+  ...lerVariantes(l.nome), publico: publico(`${l.n} ${l.c || ''}`, setor(l) !== 'bebe' || DE_ADULTO.test(l.n)),
+});
+
 
 /** Um nome diz creme e o outro, pomada? No remédio são duas compras; no resto cada farmácia chama de um jeito, e o igual só vem antes. */
 const APLICA = /\b(?:creme|pomada|gel|locao|unguento)\b/g;
