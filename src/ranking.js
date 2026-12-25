@@ -176,8 +176,8 @@ function daPrateleira(indice, c, sobra) {
 }
 
 /**
- * A lista de um pedido como a pessoa escreveu, que pode trazer o que não é comida ("pra levar na viagem") ou um preço
- * em que nada cabe. Em vez de lista vazia, vem a que dá, e o que ficou de fora.
+ * A lista de um pedido como a pessoa escreveu, que pode trazer o que não é comida ("pra levar na viagem"), um preço em
+ * que nada cabe ou uma promoção que não há. Em vez de lista vazia, vem a que dá, e o que ficou de fora.
  * @param pedido de lerCriterio
  * @returns {{ grupos: Array, sobra: string[], semTeto: boolean }} `sobra` = palavras que ficaram de fora da conta;
  *   `semTeto` = nada custa até o que ela disse, e a lista é a de qualquer preço
