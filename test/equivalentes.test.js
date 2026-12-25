@@ -52,5 +52,6 @@ test('o nome que começa pela marca diz o tipo depois dela', () => {
   assert.deepEqual(noLugarDe(['Chocolate Arcor ao Leite 80g', { marca: 'Arcor' }], [...abrem, cafe]), [cafe[0]]);
   const n = { c: 'higiene', marca: 'Nivea' };
   serve('Nivea Men Desodorante Aerossol 150ml', 'Desodorante Aerossol Nivea Men 150ml', n);
+  naoServe('Nivea Men Desodorante Aerossol 150ml', 'Shampoo Nivea Men 200ml', n);
 });
 
