@@ -2,7 +2,7 @@
 // está disponível na região. Ele quase não usa "de/por": a oferta aparece como coleção
 // promocional ("Boa do dia" etc.), e o preço de atacado por quantidade não vem nesta API.
 
-import { planejarCatalogo, executarCatalogo, mapearProduto, paginarBusca, regiaoDoCep } from './vtex.js';
+import { planejarCatalogo, executarCatalogo, mapearProduto, paginarBusca, regiaoDoCep, peloCodigo } from './vtex.js';
 
 export const info = { slug: 'atacadao', nome: 'Atacadão', base: 'https://www.atacadao.com.br' };
 
@@ -34,3 +34,6 @@ export async function buscarAoVivo(fonte, termo) {
   }
   return out;
 }
+
+/** O produto de um código de barras, se a loja o vende. */
+export const buscarPorCodigo = (fonte, codigo) => buscarAoVivo(fonte, peloCodigo(codigo));
