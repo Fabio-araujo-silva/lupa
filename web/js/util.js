@@ -92,6 +92,7 @@ export const diaNum = (d) => Math.round(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) 
 export const numDia = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
 export const diaCurto = (d) => `${+d.slice(8, 10)}/${MESES[+d.slice(5, 7) - 1]}`;
 export const diaComAno = (d) => `${diaCurto(d)}/${d.slice(0, 4)}`;
+export const mesComAno = (d) => `${MESES[+d.slice(5, 7) - 1]}/${d.slice(0, 4)}`;
 export const diaDaSemana = (d) => SEMANA[new Date(diaNum(d) * 86400000).getUTCDay()];
 
 /** "hoje", "ontem", "há 5 dias" ou a data. */
