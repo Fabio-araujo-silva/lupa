@@ -1,0 +1,29 @@
+// O produto escolhido a dedo num mercado, procurado nos outros: o que pode e o que nunca pode ocupar o lugar dele.
+// Os nomes são de produtos de verdade; os casos "nada" já foram parar no carrinho de alguém.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { equivalentes, soPeloNome } from '../src/equivalentes.js';
+import { extrairGramatura, precoUnitario } from '../src/gramatura.js';
+import { normalizar } from '../src/texto.js';
+
+let n = 0;
+const linha = (nome, { preco = 10, marca = '', c = 'mercearia', p = null, mercado = 'tenda' } = {}) => {
+  const u = precoUnitario(preco, extrairGramatura(nome));
+  return { fonte: mercado === 'tenda' ? 3 : 1, item: ++n, mercado, nome, n: normalizar(nome), m: normalizar(marca), c: normalizar(c), k: 'x', p, disp: 1, preco, unit: u?.valor ?? null, un: u?.un ?? null, oferta: 0 };
+};
+const indice = (linhas) => ({ linhas, marcas: new Map(linhas.filter((l) => l.m).map((l) => [l.m, 1])) });
+/** Os nomes que servem no lugar de `fixa`, o melhor primeiro. Cada um é "nome" ou ["nome", { marca, c, p, preco }]. */
+const noLugarDe = (fixa, outros) => {
+  const f = linha(...[fixa].flat());
+  const ls = outros.map((o) => linha(...[o].flat()));
+  return (equivalentes(indice([f, ...ls]), f).get('tenda') ?? []).map((l) => l.nome);
+};
+const serve = (a, b, o) => assert.deepEqual(noLugarDe([a, o], [[b, o]]), [b], `${b} serve no lugar de ${a}`);
+const naoServe = (a, b, o) => assert.deepEqual(noLugarDe([a, o], [[b, o]]), [], `${b} não serve no lugar de ${a}`);
+
+test('o tipo do produto não muda', () => {
+  const c = 'limpeza';
+  naoServe('Garrafa Plástica SanRemo', 'Luva Plástica Descartável 100 un', { c });
+});
+
