@@ -2,7 +2,7 @@
 // cinco primeiras) e responde preço, código de barras, marca e categoria de até 400 produtos por pedido.
 
 import { NOME_SETOR, normalizar } from '../texto.js';
-import { abrirPagina, executarVitrine, perguntar, planejarVitrine, semHtml, setorDoCaminho } from './vitrine.js';
+import { abrirPagina, executarVitrine, lerMapa, perguntar, planejarVitrine, semHtml, setorDoCaminho } from './vitrine.js';
 
 export const info = { slug: 'rosario', nome: 'Farmácia Rosário', base: 'https://www.farmaciarosario.com.br' };
 
@@ -97,10 +97,9 @@ const site = {
 
 /** Categorias de 2º nível (elas somam o catálogo todo), remédio primeiro. */
 export async function planejar(fonte, tentadas) {
-  const mapa = await abrirPagina(BASE, '/sitemaps/categorias.xml');
-  const caminhos = [...mapa.matchAll(/\/categorias\/([a-z0-9-]+\/[a-z0-9-]+)\/?<\/loc>/g)].map((m) => m[1]);
+  const caminhos = await lerMapa(BASE, /\/categorias\/([a-z0-9-]+\/[a-z0-9-]+)\/?<\/loc>/g, tentadas);
   const ordem = Object.keys(NOME_SETOR);
-  const categorias = [...new Set(caminhos)].map((caminho) => ({ caminho, setor: setorDoCaminho(caminho, SETORES) })).filter((c) => c.setor)
+  const categorias = caminhos.map((caminho) => ({ caminho, setor: setorDoCaminho(caminho, SETORES) })).filter((c) => c.setor)
     .sort((a, b) => ordem.indexOf(a.setor) - ordem.indexOf(b.setor) || (a.caminho < b.caminho ? -1 : 1))
     .map((c) => ({ caminho: c.caminho, nome: NOME_SETOR[c.setor] }));
   if (!categorias.length) throw new Error('o mapa de categorias da Rosário veio vazio');
