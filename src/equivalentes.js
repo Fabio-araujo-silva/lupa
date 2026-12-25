@@ -158,3 +158,8 @@ const IMPORTA = {
   gas: /^agua\b/,
 };
 const faltas = (l) => (l.ft ??= Object.keys(IMPORTA).filter((x) => nomeDe(l).includes(`sem${x}`) && IMPORTA[x].test(nomeDe(l))).join());
+// quem escolheu o macarrão sem glúten ou o chocolate sem lactose não pode comer o outro; já o contrário é só preço
+const DE_TRIGO = /\b(?:macarrao|massa|pao|biscoito|bolo|torrada|farinha|cerveja|cereal|granola|aveia|mistura|empanado|pizza|lasanha|cookie|wafer)\b/;
+const RESTRICAO = { gluten: DE_TRIGO, lactose: /./, alcool: /^enxaguante\b/ };
+const perdeARestricao = (fixa, l) => Object.keys(RESTRICAO).some((x) => nomeDe(fixa).includes(`sem${x}`) && !nomeDe(l).includes(`sem${x}`) && RESTRICAO[x].test(nomeDe(fixa)));
+
