@@ -119,6 +119,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
         publico,
         usuario: usuario && !usuario.local ? { nome: usuario.nome, email: usuario.email, foto: usuario.foto } : null,
         admin: Boolean(usuario?.admin),
+        bancoCheio: disco?.limite && disco.usado > disco.limite * QUASE_CHEIO ? disco.usado / disco.limite : null,
         ia: publico ? { limite: config.iaLimiteDia, usados, ilimitada: Boolean(usuario?.admin) } : null,
       },
       rotulos: { grupos: GRUPOS, codigos: ROTULOS, setores: NOME_SETOR, mercados: Object.fromEntries(ORDEM.map((m) => [m, MERCADOS[m].nome])), tipos: Object.fromEntries(ORDEM.map((m) => [m, tipoDe(m)])) },
