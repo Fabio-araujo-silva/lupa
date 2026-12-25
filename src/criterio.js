@@ -123,6 +123,7 @@ export const naPrateleira = (c, a) => c.classes.includes(a.classe) && (!c.po || 
 // "com menos gordura" e "low carb" pedem pouco, e não que se tire uma comida da lista
 const POUCO = [
   [/\b(?:menos|baix[oa]s?|low|reduzid[oa]s? em)(?: (?:em|teor de))? (gorduras?|calorias?|carboidratos?)\b/g, 'pouco $1'],
+  [/\b(?:sem|zero|menos|baixo|pouco|low) carb(?:o|os|s)?\b|\b(?:sem|zero) carboidratos?\b/g, 'pouco carboidrato'],
 ];
 const NEGA = /\b(?:sem ser|sem|zero|exceto|menos|tirando|fora|(?:que )?nao (?:seja[m]?|tenha[m]?|e|sao)) (.+)$/;
 // o que a embalagem anuncia que não tem: aí a pessoa quer quem anuncia, e não que se tire um alimento da lista
