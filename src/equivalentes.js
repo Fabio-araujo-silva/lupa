@@ -93,3 +93,18 @@ function aberturas(indice) {
   return (indice.aberturas = n);
 }
 
+/** O que o produto é: a primeira palavra e, se ela só anuncia a família, também a seguinte. [] = o nome não diz. */
+function tiposDe(l, abre) {
+  if (l.tp) return l.tp;
+  const marca = new Set((l.m || '').split(' '));
+  let ws = nomeDe(l).split(' ');
+  const tipos = [];
+  for (const w of ws) {
+    if (w.length < 2 || /^\d/.test(w) || LIGA.test(w) || (tipos.length && marca.has(w))) continue;
+    if (PARA.test(w)) break;
+    if (QUALIDADE.test(w)) continue;
+    tipos.push(singular(w));
+    if (!FAMILIA.test(singular(w))) break;
+  }
+  return (l.tp = tipos);
+}
