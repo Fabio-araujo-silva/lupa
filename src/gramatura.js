@@ -72,7 +72,7 @@ export function extrairGramatura(nome) {
   const x = texto.match(/(?<![\d.])(\d{1,4})\s*x\s*\d+(?:\.\d+)?\s*(?:kg|kgs|g|gr|grs|mg|ml|l|lt|lts|litros?|gramas?|un|und|unid|unidades?)\b/);
   if (x && qtd === 1) {
     const n = parseInt(x[1], 10);
-    if (n >= 2 && n <= 144) qtd = n;
+    if (n >= 2 && n <= 1000) qtd = n; // a caixa de sachês do restaurante: "Ketchup 168x7g"
   }
   if (escolha.un === 'un') {
     return { valor: escolha.valor, un: 'un', qtd: 1, total: escolha.valor, confianca: 'media' };
