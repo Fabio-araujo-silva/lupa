@@ -2,8 +2,8 @@
 // simples) no formato { grupos: [{ titulo, marca, termos, evitar }] }; aqui ela vira uma lista
 // ordenada: primeiro a marca pedida, depois o mesmo tipo de produto em outras marcas.
 
-import { ALIMENTOS } from './alimentos.js';
-import { lerComidas, palavrasDaComida } from './criterio.js';
+import { ALIMENTOS, ehComida } from './alimentos.js';
+import { lerComidas, naPrateleira, palavrasDaComida } from './criterio.js';
 import { normalizar, tokens, palavras, distancia, contemFrase, contemPrefixo, setorDe } from './texto.js';
 import { MERCADOS, doTipo } from './mercados/index.js';
 import { alimentoDaLinha } from './nutrientes.js';
@@ -238,7 +238,9 @@ function comidasDitas(termo) {
   const grupos = new Set(comecam.filter(([n]) => n === nome).map(([, a]) => a.grupo));
   if (grupos.size && SO_ELA.has(nome.trim())) return new Set(ALIMENTOS.filter((a) => grupos.has(a.grupo)));
   const prateleiras = grupos.size ? [] : lerComidas(termo);
-  if (prateleiras.length && prateleiras.every((c) => c.classes)) return new Set(ALIMENTOS.filter((a) => prateleiras.some((c) => c.classes.includes(a.classe))));
+  if (prateleiras.length && prateleiras.every((c) => c.classes)) {
+    return new Set(NOMES.filter(([n, a]) => prateleiras.some((c) => naPrateleira(c, a)) && !MIUDO.test(n)).map(([, a]) => a));
+  }
   return comecam.length ? new Set(comecam.map(([, a]) => a)) : null;
 }
 
