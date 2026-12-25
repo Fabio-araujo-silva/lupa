@@ -397,3 +397,50 @@ function sobra(perfil, a, b, digitos, sinal) {
   return forca - melhor * melhor;
 }
 
+// A força de um dígito comum, e o máximo que um só pode custar: o reflexo que estoura dois ou três não condena a linha.
+const mediana = (v) => [...v].sort((a, b) => a - b)[v.length >> 1] || 1;
+const TETO = 0.6;
+
+const PASSOS = [0.93, 1, 1.07];
+const CAMINHOS = 5;
+
+/** Segue o código de ponta a ponta, dígito a dígito, deixando o módulo mudar aos poucos (lata, pacote amassado). */
+function seguir({ perfil, formato: { lado, modulos }, x0, x1 }, folego) {
+  const m = (x1 - x0) / modulos, { digitos } = MODELOS[1][NORMAL];
+  const base = mediana(Array.from({ length: 2 * lado }, (_, k) => medir(perfil, x0 + (3 + 7 * k) * m, x0 + (10 + 7 * k) * m)));
+  let caminhos = [0.75, 0.87, 1, 1.13, 1.27].map((f) => {
+    const w = m * f, x = x0 + 3 * w;
+    return { x, w, custo: caraDeGuarda(perfil, x - 6 * w, w, 0), veio: null };
+  });
+  for (let k = 0; k < 2 * lado; k++) {
+    if (folego.passos-- <= 0) return null;
+    const novos = [];
+    for (const c of caminhos) {
+      const de = c.x + (k === lado ? 5 * c.w : 0);
+      if (k === lado) c.custo += caraDeGuarda(perfil, de - 6 * c.w, c.w, 2);
+      for (const f of PASSOS) {
+        const w = c.w * f, x = de + 7 * w;
+        const custo = c.custo + Math.min(TETO, sobra(perfil, de, x, digitos, k < lado ? 1 : -1) / base) + 4 * (f - 1) ** 2;
+        novos.push({ x, w, custo, veio: c });
+      }
+    }
+    novos.sort((a, b) => a.custo - b.custo);
+    caminhos = [];
+    for (const c of novos) {
+      if (caminhos.some((o) => Math.abs(o.x - c.x) < 0.25 * m && Math.abs(o.w - c.w) < 0.06 * m)) continue;
+      if (caminhos.push(c) === CAMINHOS) break;
+    }
+    if (caminhos[0].custo > 0.4 * (k + 1) + 0.5) return null;
+  }
+  // x1 só serviu para o primeiro palpite de módulo: quem diz onde o código acaba é a guarda
+  for (const c of caminhos) c.custo += caraDeGuarda(perfil, c.x - c.w, c.w, 3);
+  const melhor = caminhos.reduce((a, b) => (b.custo < a.custo ? b : a));
+  if (melhor.custo > 0.36 * 2 * lado) return null;
+  const cortes = [melhor.x + 3 * melhor.w];
+  for (let c = melhor, k = 2 * lado; c; c = c.veio, k--) {
+    cortes.unshift(c.x);
+    if (k === lado) cortes.splice(1, 0, c.x + 5 * c.w);
+  }
+  return [x0, ...cortes];
+}
+
