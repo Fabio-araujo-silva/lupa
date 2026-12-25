@@ -122,6 +122,7 @@ function candidatosMercado(indice, item, veto) {
       .sort((a, b) => a.nivel - b.nivel || b.nome - a.nome || serve(b) - serve(a) || a.l.preco - b.l.preco || longe(a) - longe(b)).map((c) => c.l));
   }
   porMercado.nivel = new Map(achados.map((c) => [c.l, c.nivel]));
+  porMercado.faixa = item.marca ? new Map(achados.map((c) => [c.l, c.faixa])) : null;
   porMercado.serve = (l) => serve({ l }) === 1;
   return porMercado;
 }
