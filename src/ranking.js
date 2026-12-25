@@ -127,7 +127,7 @@ export function rankear(indice, { nutriente, comidas = [], mercado = null, ate =
   const vistos = new Set();
   let lista = tabela(indice, nutriente).filter((x) => {
     // o mesmo produto em três lojas aparece uma vez, na mais barata
-    if (!naLoja(x.l) || vistos.has(x.l.p) || (ate && x.l.preco > ate) || !passa(x)) return false;
+    if (!naLoja(x.l) || vistos.has(x.l.p) || (ate && x.l.preco > ate) || (promocao && !x.l.anuncia) || !passa(x)) return false;
     vistos.add(x.l.p);
     return true;
   });
