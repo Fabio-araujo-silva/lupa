@@ -40,3 +40,9 @@ async function lendo(fn) {
   const nome = (id) => Object.keys(fontes).find((m) => fontes[m].id === id);
   return [r, lidas.map(([id, tudo]) => (tudo ? nome(id) : `${nome(id)} (só alguns)`)).sort()];
 }
+const achar = (ind, q) => resolver(ind, interpretarSimples(ind, q)).flatMap((g) => g.itens.map((x) => ind.linhas.find((l) => l.item === x.item).n));
+const MERCADOS = ['americanas', 'atacadao', 'savegnago', 'tenda'];
+/** Um cofre como o cache da Vercel: guarda textos. */
+const cofre = () => { const m = new Map(); return { m, ler: async (k) => m.get(k) ?? null, guardar: async (k, v) => { m.set(k, await v); } }; };
+const guardou = async (c, n) => { while (c.m.size < n) await new Promise((r) => setTimeout(r, 5)); };
+
