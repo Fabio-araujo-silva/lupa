@@ -200,9 +200,9 @@ export function criarColetor(db) {
   async function salvarItem(mercado, r, dia) {
     const tipo = tipoDe(mercado), l = lerRegistro(tipo, r);
     const existente = await q.item.get(mercado, l.externo);
+    // a coleta de ontem que passou da meia-noite não mexe no que uma busca já leu hoje
+    if (existente?.visto_ultimo > dia) return { id: existente.id, velha: true };
     const peso = l.kg && existente ? await q.peso.get(existente.id) : null;
-    // a coleta de ontem que passou da meia-noite, com a peça já noutro peso hoje: o preço dela é da medida antiga
-    if (peso?.desde > dia && !mesmoPeso(peso.kg, l.kg)) return { id: existente.id, velha: true };
     // o que o site não disse desta vez continua valendo o que já se sabia
     const marca = l.marca ?? existente?.marca ?? null;
     // a página geral do site ("Medicamentos") não apaga a categoria que outra página já deu ("Medicamentos > Pressão")
