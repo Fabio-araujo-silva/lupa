@@ -25,6 +25,7 @@ const st = {
   // mexeu no filtro; `toda` = a pessoa clicou em "Toda a cidade", e aí é a cidade toda mesmo
   nova: false, toda: false,
   dita: null,             // a loja (ou as lojas) da frase: aparece no filtro, e a busca seguinte já não a tem
+  falhou: false,          // a última lista não carregou: o mesmo texto pode ser buscado de novo
   pagina: 0, temMais: false, total: 0, carregando: false, serie: 0,
   busca: null,            // última resposta de /api/busca
   ritmo: null,            // cartões largos da lista de ofertas: quantos passaram desde o último (vale entre páginas)
