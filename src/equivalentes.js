@@ -33,5 +33,6 @@ const SINONIMOS = [
   [/\b(?:deo |desodorante )?(?:locao|creme|leite|emulsao)(?: deo| desodorante)? (?:hidratante|corporal)\b|\bdeo hidratante\b/g, 'hidratante'],
   [/\bdesodorante sanitario\b/g, 'desodorizador sanitario'], [/\bantitranspirante\b|\bdeo\b/g, 'desodorante'],
   [/\b(?:limpa|multiuso|desengordurante|saponaceo)\b/g, 'limpador'],
+  [/\bbebida (?:com|mista de|mista|a base de) suco\b/g, 'suco'],
 ];
 
