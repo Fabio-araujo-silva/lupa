@@ -249,3 +249,9 @@ test('a ordem escolhida na tela vale para a lista inteira, e não só para os 96
   assert.deepEqual(await nomes('&ordem=preco'), ['preco', 'Sabão em Pó Marca T201 100g']);
   assert.equal((await nomes('&ordem=constructor'))[0], null, 'ordem que não existe é como não dizer nada');
 });
+
+test('a ordem dita na frase vence a da tela numa busca nova; mexeu no seletor, vale ele', async () => {
+  const nova = await buscar('arroz mais barato', '&ordem=preco&nova=1'), depois = await buscar('arroz mais barato', '&ordem=preco');
+  assert.deepEqual([nova.ordem, nomesDe(nova.grupos[0])[0]], [null, 'Arroz Tipo 1 Select 5kg'], 'o mais barato por quilo');
+  assert.deepEqual([depois.ordem, nomesDe(depois.grupos[0])[0]], ['preco', 'Arroz Tipo 1 Camil 1kg'], 'o de menor preço');
+});
