@@ -57,6 +57,8 @@ function nomeDe(l) {
   let n = l.n;
   for (const [de, para] of SINONIMOS) n = n.replace(de, para);
   n = n.replace(/\bacucares\b/g, 'acucar').replace(/\b0[.,]0 ?%?/g, 'zero ').replace(SEM_X, 'sem$1').replace(/\b(?:diet|sugar free|pepsi black)\b/g, '$& semacucar').replace(/\bzero\b/g, () => zeroDeQue(l.n));
+  // água que não diz nada é sem gás
+  if (/^agua (?!tonica|sanitaria|oxigenada|micelar|de coco|boricada|termal|perfumada|para )/.test(n) && !/\b(?:c|com) gas\b|\bgaseificada\b|semgas/.test(n)) n += ' semgas';
   return (l.nd = n.replace(/\s+/g, ' ').trim());
 }
 
