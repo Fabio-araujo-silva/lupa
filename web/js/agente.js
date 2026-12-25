@@ -684,7 +684,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
           h('button', { class: 'ag-secundario', type: 'button', 'aria-label': `Tirar: ${l.titulo}`, onclick: () => tirarLinha(l) }, 'Tirar')));
     }
     const sub = h('div', { class: 'sub' }, brl(p.preco * l.qtd));
-    const qtd = h('span', null, String(l.qtd));
+    const qtd = h('span', { 'aria-live': 'polite' }, String(l.qtd));
     const mudar = (d) => {
       const n = Math.max(0, Math.min(99, l.qtd + d));
       if (n === 0) { tirarLinha(l); return; }
