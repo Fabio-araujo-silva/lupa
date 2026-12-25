@@ -1,0 +1,8 @@
+/* Lupa: na loja, com o produto na mão. O leitor de código de barras (js/escanear.js) e a ficha dessa hora (js/ficha.js). */
+
+/* ---------- o botão, dentro da busca ---------- */
+
+.busca-codigo { display: grid; place-items: center; flex: none; width: 32px; height: 30px; border-radius: 15px; }
+.busca-codigo:hover { background: rgba(31, 95, 208, 0.12); }
+.busca .busca-codigo .ic { width: 20px; height: 20px; color: var(--acento); }
+
