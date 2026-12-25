@@ -2,7 +2,7 @@
 
 import { getPagina } from '../http.js';
 import { NOME_SETOR } from '../texto.js';
-import { abrirPagina, executarVitrine, perguntar, planejarVitrine, semHtml, setorDoCaminho } from './vitrine.js';
+import { abrirPagina, executarVitrine, lerMapa, perguntar, planejarVitrine, semHtml, setorDoCaminho } from './vitrine.js';
 
 export const info = { slug: 'nissei', nome: 'Farmácia Nissei', base: 'https://www.farmaciasnissei.com.br' };
 
@@ -112,8 +112,7 @@ export function pontas(caminhos) {
 }
 
 export async function planejar(fonte, tentadas) {
-  const mapa = await abrirPagina(BASE, '/sitemaps/categorias.xml');
-  const caminhos = [...new Set([...mapa.matchAll(/\/categorias\/([a-z0-9/-]+?)\/?<\/loc>/g)].map((m) => m[1]))];
+  const caminhos = await lerMapa(BASE, /\/categorias\/([a-z0-9/-]+?)\/?<\/loc>/g, tentadas);
   const ordem = Object.keys(NOME_SETOR);
   const categorias = pontas(caminhos).map((caminho) => ({ caminho, setor: setorDoCaminho(caminho, SETORES) })).filter((c) => c.setor)
     .sort((a, b) => ordem.indexOf(a.setor) - ordem.indexOf(b.setor) || (a.caminho < b.caminho ? -1 : 1))
