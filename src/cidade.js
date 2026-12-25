@@ -61,8 +61,8 @@ const FARMACIAS = doTipo('farmacia').map((m) => `'${m}'`).join(', ');
 
 /**
  * Refaz a comparação entre mercados nos vereditos de uma praça.
- * @param {{itens?: Iterable<number>, tipo?: 'mercado'|'farmacia'}} [o] itens: limita aos produtos destes
- *        itens (uma coleta em andamento grava em lotes); tipo: só as lojas desse tipo; sem nada, a praça inteira
+ * @param {{itens?: Iterable<number>, fonte?: number}} [o] itens: limita aos produtos destes itens (uma coleta em
+ *        andamento grava em lotes); fonte: aos que esta loja vende ou deixou de vender; sem nada, a praça inteira
  * @returns {number} quantos vereditos mudaram
  */
 export async function cruzarMercados(db, praca, o = {}) {
