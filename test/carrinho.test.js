@@ -125,7 +125,7 @@ test('produto escolhido na ficha fica no carrinho, mesmo mais caro; noutro merca
   ]);
   const maturatta = ind.linhas[0];
   const itens = limparItens([{ id: 'p1', titulo: 'Picanha Maturatta 1,5kg', termos: ['picanha'], fixo: { fonte: maturatta.fonte, item: maturatta.item } }]);
-  assert.deepEqual(itens[0].fixo, { fonte: maturatta.fonte, item: maturatta.item });
+  assert.deepEqual(itens[0].fixo, { fonte: maturatta.fonte, item: maturatta.item, nome: 'Picanha Maturatta 1,5kg' });
   const r = montarCarrinho(ind, itens, { modo: 'qualquer', mercados: MERCADOS });
   assert.equal(nomeDe(ind, r.linhas[0]), 'Picanha Maturatta 1,5kg');
   const noTenda = montarCarrinho(ind, itens, { modo: 'mercado', mercado: 'tenda', mercados: MERCADOS });
