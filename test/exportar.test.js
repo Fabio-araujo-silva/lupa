@@ -78,3 +78,15 @@ test('banco com menos história não troca a cópia boa', async () => {
   await vazio.fechar();
   assert.deepEqual(Object.fromEntries(fs.readdirSync(pasta('c')).map((f) => [f, fs.readFileSync(path.join(pasta('c'), f), 'latin1')])), antes);
 });
+
+test('cada pasta é a cópia de um banco só: outro, mesmo maior, não a troca', async () => {
+  await exportar(db, pasta('d'), { hoje: '2027-02-01' });
+  const nomes = ler('d', 'produtos.csv.gz');
+  const outro = await abrirBanco(':memory:');
+  const f = (await fontesAtivas(outro, (await garantirPracaPadrao(outro)).slug)).find((x) => x.mercado === 'tenda');
+  await criarColetor(outro).gravarLote(f, Array.from({ length: 9 }, (_, k) => item(90 + k, `Sabão ${k} 1kg`, 10 + k)), '2027-01-20');
+  await assert.rejects(exportar(outro, pasta('d'), { hoje: '2027-03-01' }), /outro banco/);
+  await outro.fechar();
+  assert.deepEqual(ler('d', 'produtos.csv.gz'), nomes);
+  await exportar(db, pasta('d'), { hoje: '2027-03-02' });
+});
