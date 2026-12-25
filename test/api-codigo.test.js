@@ -123,3 +123,12 @@ test('sem achar em nenhuma página, para na quinta, e não abre a mesma duas vez
   await pedir(`/api/codigo?ean=${LEITE}&em=nissei`);
   assert.deepEqual(abertas, []);
 });
+
+test('pedindo todas, as lojas que não o têm são perguntadas uma vez', async () => {
+  perguntas.length = 0;
+  respostas[`atacadao ${SELENE}`] = [];
+  await pedir(`/api/codigo?ean=${SELENE}&todas=1`);
+  assert.deepEqual(perguntas.splice(0).sort(), ['americanas', 'atacadao', 'savegnago'].map((m) => `${m} ${SELENE}`));
+  await pedir(`/api/codigo?ean=${SELENE}&todas=1`);
+  assert.deepEqual(perguntas, []);
+});
