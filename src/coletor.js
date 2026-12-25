@@ -138,8 +138,8 @@ export function criarColetor(db) {
     if (l.ean) {
       const p = await q.produtoPorEan.get(l.ean);
       if (p) produtoId = p.id;
-      else if (!existente || (await q.eanDoProduto.get(existente.produto_id))?.ean !== r.ean) {
-        produtoId = (await q.novoProdutoEan.get(r.ean, r.nome, marca, dia)).id;
+      else if (!existente || (await q.eanDoProduto.get(existente.produto_id))?.ean !== l.ean) {
+        produtoId = (await q.novoProdutoEan.get(l.ean, l.nome, marca, dia)).id;
       }
     } else if (!existente) {
       produtoId = (await q.novoProduto.get(r.nome, marca, dia)).id;
