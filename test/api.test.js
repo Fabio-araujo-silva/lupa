@@ -255,3 +255,9 @@ test('a ordem dita na frase vence a da tela numa busca nova; mexeu no seletor, v
   assert.deepEqual([nova.ordem, nomesDe(nova.grupos[0])[0]], [null, 'Arroz Tipo 1 Select 5kg'], 'o mais barato por quilo');
   assert.deepEqual([depois.ordem, nomesDe(depois.grupos[0])[0]], ['preco', 'Arroz Tipo 1 Camil 1kg'], 'o de menor preço');
 });
+
+test('lista de compras comprida: todos os itens chegam, e o que passa de 100 é avisado', async () => {
+  const lista = (n) => Array.from({ length: n }, (_, k) => `bala${k}`).join('\n');
+  const ler = async (n) => { const r = await pedir('POST', '/api/carrinho/entender', { texto: lista(n) }); return [r.itens.length, Boolean(r.cortado)]; };
+  assert.deepEqual([await ler(30), await ler(100), await ler(120)], [[30, false], [100, false], [100, true]]);
+});
