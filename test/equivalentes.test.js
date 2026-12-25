@@ -102,5 +102,6 @@ test('restrição de saúde só vale numa direção', () => {
   naoServe('Macarrão de Arroz Sem Glúten Urbano 500g', 'Macarrão de Arroz Urbano 500g');
   serve('Biscoito Maisena 200g', 'Biscoito Maisena Sem Glúten 200g');
   naoServe('Chocolate Linea 30g Zero Lactose', 'Chocolate Garoto Baton 30g');
+  naoServe('Leite Fermentado Zero Lactose Comevap 900g', 'Leite Fermentado líquido Activia 800g zero morango', { c: 'laticinios' }); // zero de quê?
 });
 
