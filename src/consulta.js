@@ -74,7 +74,7 @@ export function criarConsultas(db, { foto = () => null } = {}) {
   async function series(linhas) {
     const mapa = new Map();
     if (!linhas.length) return mapa;
-    const ps = await db.prepare(`SELECT p.fonte_id AS fonte, p.item_id AS item, p.desde, p.ate, p.preco, p.disponivel
+    const ps = await db.prepare(`SELECT p.fonte_id AS fonte, p.item_id AS item, p.desde, p.ate, p.preco, p.preco_de, p.anunciada, p.disponivel
       FROM unnest(?::int[], ?::int[], ?::text[]) AS x (fonte, item, ini)
       JOIN precos p ON p.fonte_id = x.fonte AND p.item_id = x.item AND p.ate >= x.ini
       ORDER BY p.desde`).all(linhas.map((l) => l.fonte), linhas.map((l) => l.item), linhas.map((l) => somaDias(l.dia, -JANELA)));
