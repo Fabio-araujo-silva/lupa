@@ -449,7 +449,7 @@ function pintarBusca() {
   }
   pintarChips(contagem, cidade);
   pintarSetores(null);
-  const ordenar = ORDENADORES[st.ordem];
+  const ordenar = r.ordem === st.ordem && st.ordem !== 'desconto' ? null : ORDENADORES[st.ordem];
 
   // cada grupo vira um título e uma ou mais listas (uma por faixa, quando a busca é por marca)
   const blocos = [];
