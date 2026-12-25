@@ -7,6 +7,7 @@ import { abrirBanco } from '../src/banco.js';
 import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
 import { criarColetor } from '../src/coletor.js';
 import { reprocessarGramaturas } from '../src/manutencao.js';
+import { guardarAntigos } from '../src/historico.js';
 import { mapearProduto } from '../src/mercados/vtex.js';
 import { extrairGramatura } from '../src/gramatura.js';
 
