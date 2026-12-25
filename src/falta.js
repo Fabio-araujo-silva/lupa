@@ -19,3 +19,13 @@ export function semPrecoInventado(mercado, periodos) {
     return havia ? [{ ...havia, desde: p.desde, ate: p.ate, disponivel: p.disponivel }] : [];
   });
 }
+
+/** Os períodos para julgar a oferta: dia em falta não é dia naquele preço. Só fica o de agora, que diz como o produto está. */
+export function paraJulgar(mercado, periodos) {
+  if (!MERCADOS[mercado]?.semPrecoNaFalta) return periodos;
+  const valem = semPrecoInventado(mercado, periodos);
+  const haviaAte = valem.findLastIndex((p) => !emFalta(p));
+  const agora = valem.slice(haviaAte + 1);
+  const havia = valem.filter((p) => !emFalta(p));
+  return agora.length ? [...havia, { ...agora.at(-1), desde: agora[0].desde, precoDe: null, anunciada: 0 }] : havia;
+}
