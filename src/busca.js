@@ -437,7 +437,8 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, escolher = fa
     // fora de categoria dominante, um acerto direto vale um pouco menos (ex.: "leite" em "doce de leite")
     const doFabricante = faixa === 1 && marca !== '' && !marcaNoNome(l, marca);
     const outra = outraCoisa(l);
-    const forca = (direto ? pureza(l) ?? direto * (dominantes.size && l.fina && !dominantes.has(l.k) ? 0.8 : 1) : 0.5) * (doFabricante ? 0.7 : 1) * (outra ? 0.9 : 1);
+    const puro = pureza(l);
+    const forca = (direto ? puro ?? direto * (dominantes.size && l.fina && !dominantes.has(l.k) ? 0.8 : 1) : 0.5) * (doFabricante ? 0.7 : 1) * (outra ? 0.9 : 1);
     // com critério ("o mais barato"), coincidência de nome não pode ir para o topo: "Biscoito de Arroz" não é arroz
     const eOQueSeBuscou = comeca(l) || (dominantes.has(l.k) && !temQuemComeca) || setorDaLinha(l) === 'medicamentos';
     const nivel = (dita ? 0 : (direto ? Number(!eOQueSeBuscou) : 2) + Number(ditas !== null) + (outra ? 0.5 : 0)) + Number(doFabricante);
