@@ -628,6 +628,11 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       it: s.itens.find((i) => i.id === l.id),
     }));
     for (const l of s.linhas) s.montados.add(l.id);
+    // repetindo uma compra, o produto que continua o mesmo é escolha da pessoa: não muda quando ela somar outro item
+    for (const a of s.anteriores ?? []) {
+      const l = s.linhas.find((x) => x.id === a.id), p = s.produtos.get(l?.escolha);
+      if (p?.fonte === a.fonte && p.item === a.item) fixar(l, p);
+    }
     s.compraId ??= `c${Date.now().toString(36)}`;
   }
 
