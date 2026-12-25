@@ -225,6 +225,17 @@ function acaoDaInsulina(t) {
 const FORMULA = /\b(?:formula infantil|composto lacteo|nestogeno|aptamil|aptanutri|nanlac|neslac|milnutri|ninho fases|nan (?:comfor|supreme|science))/;
 const LINHAS = /\b(?:nan|nanlac|nestogeno|nestonutri|neslac|ninho|nutrigold|aptamil|aptanutri|milnutri|plura|enfamil|neocate|pregomin|alfare|alfamino|nutren|profutura|gold|supreme|espessar|sensitive|pepti|soja|ar|rr|sl|ha)\b/g;
 const FASES = [[0, 6], [6, 12], [12, 36], [36, 72]]; // em meses
+function formulaInfantil(t) {
+  if (!FORMULA.test(t)) return { fase: [], linha: [] };
+  const n = t.replace(/\b(?:sem|zero) lactose\b/g, 'sl').replace(/\b([a-z])\.([a-z])\b/g, '$1$2');
+  const linha = [...new Set(n.match(LINHAS))].sort().join(' ');
+  const idade = n.match(/\b(\d{1,2})(?: a | ?- ?| )(\d{1,2}) ?(mes|m\b|ano)/);
+  const [de, ate] = idade ? [idade[1], idade[2]].map((x) => x * (idade[3] === 'ano' ? 12 : 1))
+        // "Nestogeno 1", "Aptamil Premium 2": o número é a fase
+        : FASES[n.match(/\b(?:nan|nestogeno|aptamil|enfamil)\b(?: [a-z]+)* ([123])(?= |$)(?! ?(?:kg|g|un|latas?)\b)/)?.[1] - 1] ?? [0, 0];
+  return { fase: FASES.filter(([a, b]) => de < b && ate > a).map(([a]) => String(a)), linha: linha ? [linha] : [] };
+}
+
 /**
  * O que separa dois produtos de nome parecido: o sal do remédio, a ação da insulina, gotas ou xarope, o tamanho da
  * fralda, o FPS do protetor, a fase e a linha da fórmula infantil.
