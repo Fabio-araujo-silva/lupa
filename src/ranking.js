@@ -129,7 +129,7 @@ export function rankear(indice, { nutriente, comidas = [], mercado = null, ate =
   if (nutriente !== 'proteina') lista = lista.filter((x) => ehFonte(x.v.a, nutriente));
   if (!lista.length) return [];
 
-  const titulo = tituloDe(indice, nutriente, comidas, mercado);
+  const titulo = tituloDe(indice, { nutriente, comidas, mercado, ate });
   const grupo = (t, xs, max = MAX_POR_GRUPO) => ({ titulo: t, total: xs.length, itens: xs.slice(0, max) });
 
   const [melhores, outros] = umDeCada(lista.filter((x) => ehFonte(x.v.a, nutriente)));
@@ -145,15 +145,16 @@ export function rankear(indice, { nutriente, comidas = [], mercado = null, ate =
 /** O índice não tem acento; para mostrar, cada palavra volta a ser escrita como nos produtos. */
 const escrever = (indice, t) => t.split(' ').map((w) => certa(indice, w) ?? w).map((w) => indice.escrita?.palavras.get(w) || w).join(' ');
 
-/** "Proteína vegetal mais barata da cidade", "Proteína mais barata: peito de frango · Tenda". */
-function tituloDe(indice, nutriente, comidas, mercado) {
+/** "Proteína vegetal mais barata da cidade", "Proteína mais barata: peito de frango, até R$ 10 · Tenda". */
+function tituloDe(indice, { nutriente, comidas, mercado, ate }) {
   const { nome, artigo } = NUTRIENTES[nutriente];
   const rotulos = (adjetivo) => [...new Set(comidas.filter((c) => Boolean(c.adjetivo) === adjetivo).map((c) => c.rotulo ?? escrever(indice, c.texto)))];
   const quais = rotulos(false).join(', ');
   return [
     [nome.replace(/^./, (c) => c.toUpperCase()), ...rotulos(true), `mais barat${artigo}`].join(' '),
     quais ? `: ${quais}` : mercado ? '' : ' da cidade',
-    mercado ? ` · ${MERCADOS[mercado].nome}` : '',
+    ate ? `, até ${redondo(ate)}` : '',
+    mercado ? ` · ${emLista([mercado].flat().map((m) => MERCADOS[m].nome))}` : '',
   ].join('');
 }
 
