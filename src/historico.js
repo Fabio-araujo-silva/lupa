@@ -113,3 +113,24 @@ const LEITURA = `SELECT COUNT(*) AS n, COALESCE(SUM(hashtextextended(ROW(h.item_
     round(h.preco_de::numeric, 4), COALESCE(h.anunciada, 0), h.selo, round(h.preco_atacado::numeric, 4), h.qtd_atacado,
     COALESCE(h.disponivel, 1), COALESCE(h.obs, 1), h.origem)::text, 0)::numeric), 0)::text AS soma
   FROM historico h WHERE h.fonte_id = ?1 AND h.item_id = ANY(?2::int[]) AND h.ate < ?3 AND h.ano >= ?4`;
+
+const emLista = (c, nada = 'IS NULL') => `CASE WHEN bool_and(${c} ${nada}) THEN NULL ELSE array_agg(${c} ORDER BY desde) END`;
+const GUARDAR = `WITH saem AS (
+    DELETE FROM precos WHERE fonte_id = ?1 AND item_id = ANY(?2::int[]) AND ate < ?3 RETURNING *
+  ), novos AS (
+    SELECT item_id, left(ate, 4)::int AS ano, desde::date - make_date(left(ate, 4)::int, 1, 1) AS desde, ate::date - desde::date AS dias, round(preco::numeric * 10000)::int AS preco,
+      round(preco_de::numeric * 10000)::int AS preco_de, COALESCE(anunciada, 0) + 2 - 2 * COALESCE(disponivel, 1) AS marcas,
+      ate::date - desde::date + 1 - COALESCE(obs, 1) AS faltas, selo, round(preco_atacado::numeric * 10000)::int AS preco_atacado, qtd_atacado, origem
+    FROM saem
+  ), todos AS (
+    SELECT * FROM novos
+    UNION ALL
+    SELECT a.item_id, a.ano, x.desde, x.dias, x.preco, x.preco_de, COALESCE(x.marcas, 0), COALESCE(x.faltas, 0), x.selo, x.preco_atacado, x.qtd_atacado, x.origem
+    FROM precos_antigos a CROSS JOIN LATERAL ${ABERTAS}
+    WHERE a.fonte_id = ?1 AND EXISTS (SELECT 1 FROM novos n WHERE n.item_id = a.item_id AND n.ano = a.ano)
+  )
+  INSERT INTO precos_antigos (fonte_id, item_id, ano, ${LISTAS})
+  SELECT ?1::int, item_id, ano, array_agg(desde ORDER BY desde), array_agg(dias ORDER BY desde), array_agg(preco ORDER BY desde), ${emLista('preco_de')},
+    ${emLista('marcas', '= 0')}, ${emLista('faltas', '= 0')}, ${emLista('selo')}, ${emLista('preco_atacado')}, ${emLista('qtd_atacado')}, ${emLista('origem')}
+  FROM todos GROUP BY item_id, ano
+  ON CONFLICT (fonte_id, item_id, ano) DO UPDATE SET ${LISTAS.split(', ').map((c) => `${c} = excluded.${c}`).join(', ')}`;
