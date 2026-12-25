@@ -101,6 +101,8 @@ test('saco, copo e pote se comparam por unidade: o volume é quanto cabe neles',
   assert.deepEqual(g('Copo Descartável Kerocopo Transparente ABNT 200ml 100 un'), [100, 'un']);
   assert.deepEqual(g('Kit Pote Plasvale Mais 530ml Cjo 4 un'), [4, 'un']);
   assert.equal(extrairGramatura('Copo Nadir Bristol Rocks - 410ml un').confianca, 'baixa', 'um só: sem preço por litro');
+  const cabe = (nome) => capacidade(normalizar(nome));
+  assert.deepEqual(['Saco de Lixo Embalixo 50L 100 un', 'Copo Descartável 200ml 100 un', 'Jarra de Vidro 1,5 litros'].map(cabe), [50, 0.2, 1.5]);
 });
 
 test('"Ovo Caipira c/10" são dez ovos', () => {
