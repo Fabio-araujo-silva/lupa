@@ -114,6 +114,7 @@ const PRATELEIRAS = [
   [/\bvegetarian[oa]s?\b/g, { fora: CARNES, rotulo: 'sem carne', adjetivo: true }],
   [/\b(?:(?:de )?origem )?anima(?:l|is)\b/g, { classes: DE_ANIMAL, rotulo: 'animal', adjetivo: true }],
   [/\b(?:magr[oa]s?|(?:com )?pouc[oa]s? (?:gorduras?|calorias?))\b/g, { magra: true, rotulo: 'magra', adjetivo: true }],
+  [/\b(?:com )?pouc[oa]s? carboidratos?\b/g, { carbo: true, rotulo: 'com pouco carboidrato', adjetivo: true }],
 ];
 
 /** A comida é dessa prateleira? "Proteína em pó" é o suplemento que não é barra nem bebida pronta. */
@@ -168,7 +169,7 @@ function lerNegado(t, aparar) {
  * De quais comidas a pessoa quer a lista: "frango ou ovo", "vegetal", "feijão", "sem carne".
  * @returns {Array<object>} as condições. As de `classes` e `palavras` se somam (basta uma); as outras valem todas:
  *   `fora` (prateleiras que não), `tira` (comidas que não), `exige` (o que o rótulo diz não ter), `lactose` (sem),
- *   `limpa` (sem osso nem pele), `vegano`, `magra`.
+ *   `limpa` (sem osso nem pele), `vegano`, `magra`, `carbo` (pouco carboidrato).
  *   `rotulo` ou `texto` é como a tela chama a condição; `adjetivo`, se ela vem logo depois de "Proteína"
  */
 export function lerComidas(texto, aparar = semMoldura) {
