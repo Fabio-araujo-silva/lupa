@@ -89,3 +89,11 @@ export function pedidoSimples(texto, tipo = 'mercado') {
   const itens = (tipo === 'farmacia' ? daFarmacia : doMercado)(partes.slice(0, MAXIMO)).map((it, k) => ({ id: `i${k}`, ...it }));
   return { resumo: itens.length ? `${itens.length} ${itens.length === 1 ? 'item' : 'itens'} da sua lista.` : '', itens, perguntas: [], modo: 'simples', cortado: partes.length > MAXIMO };
 }
+
+/** A lista comprida em duas: o começo, que a IA lê, e o resto. A que cabe nela vai inteira. */
+export function repartir(texto, itens = 25, letras = 1500) {
+  const partes = String(texto || '').split(SEPARA).map((s) => s.trim()).filter((s) => normalizar(s).length >= 2);
+  let n = 0, soma = 0;
+  while (n < Math.min(partes.length, itens) && (soma += partes[n].length + 2) <= letras) n++;
+  return n && n < partes.length ? [partes.slice(0, n).join(', '), partes.slice(n).join(', ')] : [texto, ''];
+}
