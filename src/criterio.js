@@ -61,6 +61,7 @@ const MOLDURA = new Set(`a o as os um uma uns umas de da do das dos em no na nos
   quero queria gostaria preciso busco procuro procura procurar pesquisa pesquise pesquisar busca busque buscar acha ache achar
   encontra encontre encontrar mostra mostre mostrar lista liste listar ver veja saber diga
   qual quais quanto quantos quanta quantas onde como tem tenha ter ser seja sejam eh sao sai saem esta estao ta custa custam hoje agora aqui
+  comprar compro comprando compra compras existe existem possivel houver tiver consigo mim gente ai
   item itens produto produtos coisa coisas alimento alimentos comida comidas opcao opcoes marca marcas tipo tipos cada todo todos
   toda todas mais maior maiores melhor melhores preco precos valor valores ranking top so sozinho sozinhos ordem`.split(/\s+/));
 
