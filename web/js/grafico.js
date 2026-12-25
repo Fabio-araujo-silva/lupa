@@ -171,7 +171,7 @@ export function criarGrafico(dados) {
     lo = Math.floor(lo / passo + 1e-9) * passo;
     hi = Math.ceil(hi / passo - 1e-9) * passo;
     const Y = (v) => y1 - ((v - lo) / (hi - lo)) * (y1 - y0);
-    geo = { L, A, x0, x1, y0, y1, ini, X, Y };
+    geo = { L, A, x0, x1, y0, y1, ini, X, Y, resumido, degraus };
 
     const nos = [];
     if (dados.demo) nos.push(s('text', { class: 'g-simulado', x: f1((x0 + x1) / 2), y: f1((y0 + y1) / 2 + 16), 'text-anchor': 'middle' }, 'SIMULADO'));
