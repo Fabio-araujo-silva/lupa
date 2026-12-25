@@ -125,8 +125,8 @@ export async function exportar(db, pasta, { hoje = hojeSP() } = {}) {
     throw new Error(`Este banco tem menos história que a cópia de ${pasta} (${soma(depois, parte)} linhas de ${parte.replace('-', '')}, eram ${soma(antes, parte)}). Não troquei nada.`);
   }
   for (const nome of Object.keys(novos)) fs.renameSync(`${onde(nome)}.parte`, onde(nome));
-  fs.writeFileSync(onde('LEIA-ME.txt'), LEIA_ME);
-  fs.writeFileSync(indice, `${JSON.stringify(depois, null, 2)}\n`);
+  fs.writeFileSync(`${indice}.parte`, `${JSON.stringify({ banco, ...depois }, null, 2)}\n`, { flush: true });
+  fs.renameSync(`${indice}.parte`, indice);
   return depois;
 }
 
