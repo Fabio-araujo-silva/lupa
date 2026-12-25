@@ -29,7 +29,8 @@ function canonica(u) {
 /** @returns {{valor:number, un:'g'|'ml'|'un', qtd:number, total:number, confianca:'alta'|'media'|'baixa'}} */
 export function extrairGramatura(nome) {
   // em "Total 5 L'Oréal" não há 5 litros
-  const texto = normalizar(nome).replace(/(\d),(\d)/g, '$1.$2').replace(/\bl[^a-z0-9]*oreal\b/g, 'loreal');
+  const texto = normalizar(nome).replace(/(\d),(\d)/g, '$1.$2').replace(/\bl[^a-z0-9]*oreal\b/g, 'loreal')
+    .replace(/\b(\d) (\d{3}) ?kg\b/g, '$1.$2kg'); // "1 500kg": faltou a vírgula
   // "leve 770g pague 620g": o que vai na embalagem é o "leve"
   const leve = texto.match(/leve\s+(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\b/);
 
