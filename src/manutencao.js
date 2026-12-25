@@ -45,9 +45,10 @@ export async function reprocessarGramaturas(db) {
     const pesos = new Map((await db.prepare('SELECT item_id AS item, kg FROM pesos ORDER BY desde').all()).map((p) => [p.item, p.kg]));
     const embs = await db.prepare(`SELECT e.item_id AS item, e.dia, e.nome, e.gram_total AS total, e.gram_un AS un, i.mercado
       FROM embalagens e JOIN itens i ON i.id = e.item_id ORDER BY e.item_id, e.dia`).all();
-    // some só a linha que não conta mudança nenhuma, e o nome que estava nela fica em `nomes`
+    // some só a linha que não conta mudança nenhuma, e o nome que estava nela fica em `nomes`, até a véspera da linha seguinte
     await guardando(db);
-    await db.prepare(`INSERT INTO nomes (item_id, nome, ate) SELECT e.item_id, e.nome, MAX(e.dia) FROM embalagens e JOIN itens i ON i.id = e.item_id
+    await db.prepare(`INSERT INTO nomes (item_id, nome, ate) SELECT e.item_id, e.nome, MAX(e.ate) FROM (SELECT item_id, nome,
+        COALESCE((LEAD(dia) OVER (PARTITION BY item_id ORDER BY dia)::date - 1)::text, dia) AS ate FROM embalagens) e JOIN itens i ON i.id = e.item_id
       WHERE e.nome <> i.nome AND NOT EXISTS (SELECT 1 FROM nomes n WHERE n.item_id = e.item_id AND n.nome = e.nome) GROUP BY e.item_id, e.nome
       ON CONFLICT DO NOTHING`).run();
     const saem = [], relidas = [];
