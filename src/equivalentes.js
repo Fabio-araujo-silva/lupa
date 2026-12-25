@@ -208,6 +208,9 @@ function lugarDe(l, t) {
 }
 const PAR = /\bshampoo\b.*\bcondicionador\b|\bcondicionador\b.*\bshampoo\b/;
 
+/** O primeiro nome da tabela que o texto diz; sem nenhum, `senao`. */
+const qual = (tabela, t, senao = null) => [tabela.find(([, re]) => re.test(t))?.[0] ?? senao].filter(Boolean);
+
 /** Só há conflito quando os dois nomes dizem e dizem coisas diferentes. */
 function detalhes(l) {
   if (l.dt) return l.dt;
