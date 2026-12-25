@@ -74,6 +74,11 @@ const PLANO = new Set([...MOLDURA, ...`comer consumir tomar bater meta dieta dia
   bom boa bons boas otimo otima saudavel saudaveis facil rapido rapida pratico pratica fazer preparar`.split(/\s+/)]);
 // "pra ganhar massa" é para quê, e não macarrão
 const OBJETIVO = /\b(?:(?:ganh(?:ar|o|ando)|aument(?:ar|o|ando)|constru(?:ir|indo)) (?:de |a |mais )?(?:massa|musculos?|peso)(?: (?:muscular|magra))?|massa (?:muscular|magra)|hipertrofia|emagrec(?:er|imento)|perd(?:er|a de) peso|(?:cafe )?da manha|(?:pre|pos) treino)\b/g;
+// "1 kg", "100g" e o 10 de "10 alimentos"; já "20 g" é quanta proteína a barra tem, e escolhe produto
+const PESO = 'kgs?|kilos?|quilos?|gramas?|g|r|reais|real';
+const MEDIDA_SOLTA = `(?:(?:(?:1|100|1000|mil|um) ?)?(?:${PESO})|\\d+(?! ?(?:${PESO})\\b))`;
+const SO_MEDIDA = new RegExp(`^${MEDIDA_SOLTA}(?: ${MEDIDA_SOLTA})*$`);
+
 /** Tira das pontas as palavras de moldura: "do peito de frango" -> "peito de frango". */
 function semMoldura(t) {
   const ws = t.split(' ').filter(Boolean);
