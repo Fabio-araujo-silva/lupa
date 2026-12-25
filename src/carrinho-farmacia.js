@@ -407,8 +407,8 @@ export function candidatosFarmacia(indice, item, veto = null) {
 }
 
 /**
- * Entre a melhor opção de cada farmácia, quais disputam o preço: as da marca pedida, se alguma tiver, e as da caixa
- * mais próxima. Uma caixa com 10 não é "mais barata" que a de 30, nem o protetor de bolso que o de 110 ml.
+ * Entre a melhor opção de cada farmácia, quais disputam o preço: as da marca pedida, se alguma tiver, as do mesmo jeito
+ * (creme, pomada ou gel) e as da caixa mais próxima. Uma caixa com 10 não é "mais barata" que a de 30, nem o protetor de bolso que o de 110 ml.
  */
 export function disputam(item, linhas) {
   const marca = normalizar(item.marca || '');
