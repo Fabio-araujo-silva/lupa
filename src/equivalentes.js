@@ -246,3 +246,5 @@ const deLitroParaQuilo = (a, b) => (a && b && /^(?:L,kg|kg,L)$/.test(`${a.u},${b
 // o vinho Gato Negro, a língua de gato e o cachorro-quente são de gente
 const DE_BICHO = /\b(?:racao|caes|cao|cachorros?(?! quente)|(?<!lingua de )gatos?(?! negro))\b/;
 const inicios = (l) => { const [a, b] = palavrasDe(l); return b ? [`${a} ${b}`, a] : [a]; };
+const COMIDA = /^(?:hortifruti|carnes|frios|padaria|mercearia|bebidas)$/;
+const DA_CASA = /^(?:limpeza|casa)$/; // o balde está nos dois
