@@ -221,6 +221,15 @@ test('mercado: a fruta e a verdura vendidas por unidade ou maço não vão para 
   assert.equal(maisBarato(ind, 'abacaxi em calda')[0], 'Abacaxi em Calda Tozzi 400g');
 });
 
+test('mercado: a marca pedida tem de estar no nome, e não só ser de quem fabrica', async () => {
+  const R = 'Bebidas > Refrigerantes';
+  const ind = await indice(guardar([
+    kg(p('tenda', R, 'Refrigerante Guaraná Kuat 2L', 7.49, 'Coca-Cola'), 3.75, 'L'), kg(p('tenda', R, 'Refrigerante Fanta Uva 200ml', 1.59, 'Coca-Cola'), 7.95, 'L'),
+    kg(p('savegnago', R, 'Refrigerante Coca Cola Zero 2,5L', 10.49, 'Coca-Cola'), 4.2, 'L'), kg(p('atacadao', R, 'Refrigerante Coca-Cola 200ml', 2.29, 'Coca-Cola'), 11.45, 'L'),
+  ]), 'mercado');
+  assert.deepEqual(maisBarato(ind, 'coca cola').slice(0, 2), ['Refrigerante Coca Cola Zero 2,5L', 'Refrigerante Coca-Cola 200ml']);
+});
+
 test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
   const sep = (q) => { const r = separarTamanhoDito(q); return r && [r.resto, r.tamanho]; };
   assert.deepEqual(sep('nescau 400g'), ['nescau', '400g']);
