@@ -148,3 +148,7 @@ test('loja que arquiva no setor errado: vale o setor da maioria', () => {
   assert.deepEqual(comVizinhos(['Gelatina DaBelle Cachos 270g', { c: 'higiene', marca: 'DaBelle' }], gelatinas, [['Gelatina Skala Super Cachos 300g', 'higiene']]), ['Gelatina Skala Super Cachos 300g']);
 });
 
+test('balde e vassoura estão na limpeza de uma loja e na casa de outra', () => {
+  assert.deepEqual(noLugarDe(['Balde Plasutil 9l', { c: 'limpeza', marca: 'Plasutil' }], [['Balde Sanremo 8L', { c: 'bazar' }]]), ['Balde Sanremo 8L']);
+});
+
