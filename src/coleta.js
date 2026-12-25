@@ -82,8 +82,9 @@ export function criarColeta(db, { aoAtualizar } = {}) {
     FROM tarefas WHERE fonte_id = ? AND (estado = 'feita' OR tentativas > 0) GROUP BY chave`).all(fonte.id))
     .map((t) => [t.chave, t.vez.endsWith('feita') ? t.vez : `${t.vez} ${Math.random().toFixed(9)}`]));
 
-  async function planejar(fonte, dia) {
-    const lista = await MERCADOS[fonte.mercado].modulo.planejar(fonte, await tentadas(fonte));
+  async function planejar(fonte, dia, forcar) {
+    const vezes = await tentadas(fonte);
+    const lista = ordenarTarefas(await MERCADOS[fonte.mercado].modulo.planejar(fonte, vezes), vezes);
     const antes = (await db.prepare('SELECT COUNT(*) AS n FROM vereditos WHERE fonte_id = ?').get(fonte.id)).n;
     await db.transacao(async () => {
       await db.prepare('DELETE FROM tarefas WHERE fonte_id = ? AND dia = ?').run(fonte.id, dia);
@@ -169,7 +170,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
     try {
       const s = await situacao(fonte, dia, forcar);
       if (!s) return 'em dia';
-      if (s === 'planejar') await planejar(fonte, dia);
+      if (s === 'planejar') await planejar(fonte, dia, forcar);
       for (let recusas = 0; ;) {
         if (Date.now() >= prazo) return 'continua';
         const t = await db.prepare(`SELECT * FROM tarefas WHERE fonte_id = ? AND dia = ? AND estado = 'pendente'
