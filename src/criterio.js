@@ -305,6 +305,9 @@ export function soOProduto(texto, tipo = 'mercado') {
   const fica = new Set(semMoldura(separar(texto, tipo).t).split(' '));
   const limpa = (w) => lida(normalizar(w).replace(/[.,%]+(?!\d)/g, ' ').trim(), tipo);
   const ditas = String(texto).split(/\s+/).filter((w) => limpa(w).split(' ').some((x) => x && fica.has(x)));
+  // "arroz de 5 kg de São Carlos": sem a cidade, o segundo "de" ficou solto na ponta
+  while (ditas.length && !semMoldura(limpa(ditas[0]))) ditas.shift();
+  while (ditas.length > 1 && !semMoldura(ditas.map(limpa).join(' ')).endsWith(limpa(ditas.at(-1)))) ditas.pop();
   return ditas.join(' ');
 }
 
