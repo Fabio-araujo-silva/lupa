@@ -128,9 +128,41 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     };
   }
 
-  // ---------- o juiz da IA: o que o nome achou serve mesmo? ----------
+  // ---------- o que o catálogo do dia não tem: pergunta aos sites na hora ----------
 
   const tentouAoVivo = new Set(); // "dia|tipo|busca|mercado" que já perguntou aos sites hoje
+  /** Cada pergunta é feita uma vez por dia. */
+  const jaTentou = (chave) => tentouAoVivo.has(chave) || !tentouAoVivo.add(chave);
+
+  /**
+   * Pergunta às lojas e guarda o que voltar, sem esperar mais que `espera` (ms) por elas.
+   * @param {string[]} termos o que perguntar a cada uma, um depois do outro
+   * @param {'buscarAoVivo'|'buscarPorCodigo'} como a pergunta, no módulo da loja (nem toda loja responde a todas)
+   * @returns {Promise<Object<string, [fonteId:number, externos:string[]][]>>} por tipo de loja, o que pôr no índice (catalogo.juntar)
+   */
+  async function perguntarAsLojas(fontes, termos, como, espera = esperaAoVivo) {
+    const dia = hojeSP(), achados = Object.fromEntries(TIPOS.map((t) => [t, []]));
+    let tarde = false;
+    const perguntar = Promise.all(fontes.map(async (f) => {
+      for (const termo of termos) {
+        try {
+          const regs = await MERCADOS[f.mercado].modulo[como]?.(f, termo) ?? [];
+          await coleta.coletor.gravarLote(f, regs, dia);
+          if (!regs.length) continue;
+          const tipo = tipoDe(f.mercado), achado = [f.id, regs.map((r) => String(r.idExterno))];
+          if (tarde) await catalogo.juntar(tipo, [achado]); // quem perguntou já respondeu: fica para a próxima
+          else achados[tipo].push(achado);
+        } catch { /* um site fora do ar não derruba a busca */ }
+      }
+    }));
+    await Promise.race([perguntar, new Promise((ok) => setTimeout(ok, espera))]);
+    tarde = true;
+    depois(perguntar);
+    return achados;
+  }
+
+  // ---------- o juiz da IA: o que o nome achou serve mesmo? ----------
+
   const prefixo = (tipo) => (tipo === 'mercado' ? '' : `${tipo}:`); // a mesma pergunta vale coisas diferentes no mercado e na farmácia
   const marcas = (n) => Array.from({ length: n }, () => '?').join(', ');
 
@@ -304,32 +336,13 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     // grupo vazio depois do juiz: pergunta direto aos sites, com a grafia que a IA corrigiu, e guarda o que
     // voltar (uma vez por dia para cada busca; no máximo 15 s de espera)
     let aoVivo = false; // trouxe o que a busca ainda não conhecia
-    let tarde = false; // passaram os 15 s
     const vazios = grupos.filter((g) => !g.itens.length);
     const chaveVivo = `${hojeSP()}|${tipo}|${normalizar(consulta)}|${mercado || ''}`;
-    if (vazios.length && ordenar !== 'desconto' && !config.demo && !tentouAoVivo.has(chaveVivo)) {
-      tentouAoVivo.add(chaveVivo);
+    if (vazios.length && ordenar !== 'desconto' && !config.demo && !jaTentou(chaveVivo)) {
       const daIA = (interp.grupos || []).filter((g) => vazios.some((v) => v.titulo === g.titulo)).map((g) => g.termos?.[0] || g.marca);
       const termos = [...new Set([...daIA, crit?.texto || texto].filter(Boolean).map((t) => normalizar(t)))].slice(0, 2);
-      const dia = hojeSP();
       const fontes = (await fontesAtivas(db, praca.slug)).filter((f) => (mercado ? daLoja(mercado)(f) : tipoDe(f.mercado) === tipo));
-      const achados = [];
-      const perguntar = Promise.all(fontes.map(async (f) => {
-        for (const termo of termos) {
-          try {
-            const regs = await MERCADOS[f.mercado].modulo.buscarAoVivo(f, termo);
-            await coleta.coletor.gravarLote(f, regs, dia);
-            if (!regs.length) continue;
-            const achado = [f.id, regs.map((r) => String(r.idExterno))];
-            if (tarde) await catalogo.juntar(tipo, [achado]); // esta busca já respondeu: fica para a próxima
-            else achados.push(achado);
-          } catch { /* um site fora do ar não derruba a busca */ }
-        }
-      }));
-      await Promise.race([perguntar, new Promise((ok) => setTimeout(ok, esperaAoVivo))]);
-      tarde = true;
-      depois(perguntar);
-      const novo = await catalogo.juntar(tipo, achados);
+      const novo = await catalogo.juntar(tipo, (await perguntarAsLojas(fontes, termos, 'buscarAoVivo'))[tipo]);
       if (novo !== ind) {
         aoVivo = true;
         ind = novo;
