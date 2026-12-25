@@ -34,3 +34,8 @@ test('o tipo do produto não muda', () => {
   naoServe('Chocolate em Pó Dona Jura 70% Cacau 200g', 'Barra de Chocolate Nestlé Classic ao Leite 150g');
 });
 
+test('o ingrediente não é o produto, nem o sabor é o tipo', () => {
+  naoServe('Leite de Coco Ducoco 200ml', 'Biscoito Leite Maltado e Coco Piraquê 132g');
+  naoServe('Pão de Mel Bolamel 75g', 'Mel Silvestre Nosso Mel 220g');
+});
+
