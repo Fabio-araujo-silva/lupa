@@ -46,4 +46,6 @@ test('do mesmo tamanho, mas com outra quantidade dentro: é outra compra', () =>
   assert.equal(outra(['Goma de Mascar Mentos Pure Fresh 8,5g 15 Unidades', 29.9], ['Goma de Mascar Mentos Pure Fresh 8,5g', 2.49]), true);
   assert.equal(outra(['Saco de Lixo Embalixo 50L 100 un', 19.98], ['Saco Lixo Preto 50L com 30', 9.98]), true);
   assert.equal(outra(['Saco de Lixo Embalixo 50L 50 un', 7.98], ['Saco Lixo Preto 50L com 50', 9.98]), false);
+  // o peso já é o de todos, ou o número não é de quantos vêm: o preço parecido desmente
+  assert.equal(outra(['Biscoito Pit Stop 137g 6 Unidades', 5.49], ['Biscoito Pit Stop 137g', 5.29]), false);
 });
