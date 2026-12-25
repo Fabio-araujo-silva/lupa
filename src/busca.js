@@ -303,6 +303,12 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_
   const so = indice.tipo !== 'farmacia' && pedidos.length === 1 ? termos[0].t : null;
   const ditas = so && comidasDitas(so);
   const ehDita = (l) => ditas !== null && ditas.has(alimentoDaLinha(l));
+  // "leite integral" não está na tabela, mas é leite: o condensado integral vem depois. E "abacaxi" é a fruta
+  const base = so && !ditas ? comidasDitas(AINDA_E.exec(so)?.slice(1).find(Boolean) ?? '') : null;
+  const ehBase = (l) => base !== null && base.has(alimentoDaLinha(l));
+  const daFeira = so !== null && FEIRA.has(so.split(' ')[0]) && !PREPARADA.test(so);
+  const semSal = so !== null && !/salgad/.test(so); // e o "pernil suíno" é o fresco
+  const outraCoisa = (l) => (base !== null && !ehBase(l)) || (daFeira && PREPARADA.test(l.n)) || (semSal && /salgad/.test(l.n) && ehSalgado(alimentoDaLinha(l)));
 
   // 1) quem casa direto com o tipo de produto
   const diretos = new Map();
