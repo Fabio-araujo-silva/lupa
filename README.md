@@ -90,6 +90,24 @@ coisa onde estiver mais barata.
   açúcar, sem lactose, sem gás), o detalhe que faz dele outra compra (tamanho da fralda, FPS, voltagem) nem o tamanho em mais
   de três vezes. Sem ninguém assim, a loja não tem, e a tela diz (`src/equivalentes.js`).
 
+## Na loja, com o produto na mão
+
+O botão ao lado da busca abre a câmera e lê o código de barras. Também dá para digitar os números ou escolher uma foto.
+Depois a Lupa pergunta em que loja você está (e lembra por 30 minutos) e mostra, nesta ordem:
+
+1. o histórico de preços;
+2. os similares mais baratos, nesta loja e nas outras. De remédio, só os de mesma substância, dose e forma;
+3. o mesmo produto nas outras lojas, de mercado e de farmácia.
+
+- **O preço é o do site da loja.** O da prateleira pode ser outro.
+- **A leitura é feita no próprio aparelho** (`web/js/leitor.js`): a imagem da câmera não sai dele. O Safari do iPhone não
+  tem leitor de código embutido, então a Lupa tem o dela. A câmera só abre em `https://` ou no próprio PC.
+- **Se a loja não tem o produto no catálogo do dia**, a Lupa pergunta ao site dela na hora (`src/na-loja.js`). O Tenda e a
+  Rosário não respondem por código de barras. A Nissei só o mostra na página do produto: a Lupa abre até cinco, das de
+  nome mais parecido.
+- **Etiqueta da balança** (começa com 2) é um número interno da loja. Para esses produtos, busque pelo nome.
+- Os códigos são guardados sem os zeros da frente, porque cada loja os escreve de um jeito (`src/codigo.js`).
+
 ## O histórico é para sempre
 
 Cada preço que a Lupa vê fica guardado, com o "de", o selo, o preço de atacado e se havia estoque. Nada disso é
