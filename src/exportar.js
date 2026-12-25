@@ -131,4 +131,15 @@ lojas          o que é cada "loja"
 nomes          como o item já se chamou, e até quando
 tamanhos       só de quem mudou de tamanho: cada um que o item já teve, e desde quando
 pesos          quanto pesava a unidade do que se vende por peso
+
+Em Python, o preço médio de cada mês, por loja:
+
+  import glob, pandas as pd
+  precos = pd.concat([pd.read_csv(f, parse_dates=['desde', 'ate']) for f in glob.glob('precos-*.csv.gz')], ignore_index=True)
+  produtos = pd.read_csv('produtos.csv.gz', dtype={'codigo_de_barras': str})
+  quais = produtos[produtos.nome.str.contains('arroz.*camil.*5 ?kg', case=False, na=False)]
+  p = precos[precos.item.isin(quais.item) & (precos.disponivel == 1)]
+  dias = p.loc[p.index.repeat((p.ate - p.desde).dt.days + 1)]
+  dia = dias.desde + pd.to_timedelta(dias.groupby(level=0).cumcount(), unit='D')
+  print(dias.groupby([dia.dt.to_period('M'), 'loja']).preco.mean().unstack())
 `;
