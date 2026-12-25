@@ -6,6 +6,7 @@ import { waitUntil } from '@vercel/functions';
 import { abrirBanco } from '../../src/banco.js';
 import { config } from '../../src/config.js';
 import { criarColeta } from '../../src/coleta.js';
+import { manterBanco } from '../../src/manutencao.js';
 import { garantirPracaPadrao } from '../../src/pracas.js';
 import { chamarColeta, lerSo } from '../../src/nuvem.js';
 
@@ -15,7 +16,8 @@ let pronto = null;
 const motor = () => (pronto ??= (async () => {
   const db = await abrirBanco(config.banco);
   await garantirPracaPadrao(db);
-  return criarColeta(db);
+  await manterBanco(db); // a primeira a rodar depois de publicar pode ser esta, e não o site
+  return { db, coleta: criarColeta(db) };
 })().catch((e) => { pronto = null; throw e; }));
 
 export default async function handler(req, res) {
@@ -30,7 +32,7 @@ export default async function handler(req, res) {
   const so = lerSo(pedido.get('so'));
 
   waitUntil((async () => {
-    const coleta = await motor();
+    const { db, coleta } = await motor();
     const r = await coleta.trabalhar({ prazo: inicio + PRAZO, forcar, so });
     console.log(`coleta: ${JSON.stringify(r.lojas)} em ${Math.round((Date.now() - inicio) / 1000)} s`);
     // só quem ficou sem tempo chama a próxima (quem achou a loja ocupada deixa para quem está com ela)
