@@ -297,5 +297,5 @@ test('cada mercado diz o preço e se lá é outro tamanho, para as barras seguir
   ]);
   const itens = preparar(ind, limparItens([{ id: 'l', titulo: 'leite 1L', termos: ['leite'], tamanho: '1 L', quantidade: 2 }]));
   const r = montarCarrinho(ind, itens, { modo: 'um', mercados: MERCADOS });
-  assert.deepEqual(Object.fromEntries(r.porMercado.map((m) => [m.mercado, m.precos.l])), { tenda: [4.2, 0], savegnago: [4.5, 0], atacadao: [20, 1] });
+  assert.deepEqual(Object.fromEntries(r.porMercado.map((m) => [m.mercado, m.precos.l])), { tenda: [4.2, 0, 0], savegnago: [4.5, 0, 0], atacadao: [20, 1, 0] });
 });
