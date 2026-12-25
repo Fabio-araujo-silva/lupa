@@ -146,3 +146,12 @@ test('a ficha compara com as lojas do mesmo tipo; na loja, com todas', async () 
   assert.deepEqual(await comparadas(''), ['savegnago', 'atacadao', 'tenda', 'americanas']);
   assert.deepEqual(await comparadas('&todas=1'), ['savegnago', 'atacadao', 'tenda', 'americanas', 'drogariasp']);
 });
+
+test('na loja, a unidade e quem a cadastrou pela caixa se comparam, dos dois lados', async () => {
+  await app.coleta.coletor.gravarLote(fontes.tenda, [produto(1, 'Extrato de Tomate Elefante 275g', 5.25, '17896036000806')], hojeSP());
+  for (const c of (await pedir(`/api/codigo?ean=${EXTRATO}`)).produtos) {
+    const de = async (extra) => (await pedir(`/api/produto?fonte=${c.fonte}&item=${c.item}${extra}`)).mercados.map((m) => m.mercado);
+    assert.deepEqual(await de('&todas=1'), ['savegnago', 'tenda'], c.mercado);
+    assert.deepEqual(await de(''), [c.mercado]);
+  }
+});
