@@ -482,7 +482,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const mais = !aDedo ? '' : aDedo === 1 ? ' Mais o que você já escolheu.' : ` Mais os ${aDedo} que você já escolheu.`;
     mostrar([
       h('h2', { class: 'ag-h' }, 'Onde você quer comprar?'),
-      h('p', { class: 'ag-sub' }, (s.pedido?.resumo || `${s.itens.length} itens.`) + mais),
+      h('p', { class: 'ag-sub' }, resumoDoPedido(s.itens.length - aDedo) + mais),
       chips, lista, nota,
     ], { empilhar, nome: 'onde' });
   }
@@ -639,7 +639,9 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       modo: s.modo, mercado: s.mercado, itens: s.itens, linhas, total: c.total,
     });
   }
-  const tituloDaCompra = () => (s.pedido?.resumo || s.texto || 'Compra').split(':')[0].slice(0, 60);
+  /** O pedido numa frase. Sem a IA ela é só a contagem, que muda quando a pessoa tira ou põe um item. */
+  const resumoDoPedido = (n) => (s.pedido?.modo === 'simples' ? `${n} ${n === 1 ? 'item' : 'itens'} da sua lista.` : s.pedido?.resumo || '');
+  const tituloDaCompra = () => (resumoDoPedido(s.linhas.length) || s.texto || 'Compra').split(':')[0].replace(/\.$/, '').slice(0, 60);
 
   function linhaEl(l, i) {
     const p = s.produtos.get(l.escolha);
