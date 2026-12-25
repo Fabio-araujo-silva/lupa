@@ -95,6 +95,12 @@ const SO_MEDIDA = new RegExp(`^${MEDIDA_SOLTA}(?: ${MEDIDA_SOLTA})*$`);
 // "vitamina e", "leite tipo a": aqui a letra é o nome, e não uma palavra de ligação
 const TEM_LETRA = /^(?:vitaminas?|vit|tipo|hepatite)$/;
 
+/** Marca com cara de pedido: "Veja multiuso" (já "veja o arroz" é pedido), "milho Quero", "dipirona Aché". */
+function ehMarca(ws, k) {
+  if (ws[k] === 'veja') return !/^(?:[oa]s?|uma?|qua(?:l|is)|quant[oa]s?|onde|se)$/.test(ws[k + 1] ?? '');
+  return k > 0 && /^(?:quero|ache)$/.test(ws[k]) && !/^(?:eu|que)$/.test(ws[k - 1]);
+}
+
 /** Tira das pontas as palavras de moldura: "do peito de frango" -> "peito de frango". */
 export function semMoldura(t, moldura = MOLDURA) {
   const ws = t.split(' ').filter(Boolean);
