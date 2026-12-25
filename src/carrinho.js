@@ -157,6 +157,20 @@ function doMesmoNome(item, primeiros, nivel) {
   return bons.length * 2 >= primeiros.length && bons.length ? bons : primeiros;
 }
 
+/**
+ * "3 kg de batata", "2 litros de leite": se ninguém vende uma embalagem assim, e sim a de 1 kg ou 1 litro, são três dela.
+ * Vale para o pedido lido sem IA, antes de ir para a tela.
+ */
+export function emPartes(indice, itens) {
+  return itens.map((it) => {
+    const alvo = it.quantidade === 1 && lerTamanho(it.tamanho);
+    if (!alvo || alvo.u === 'un' || alvo.v < 2 || alvo.v > 99 || !Number.isInteger(alvo.v)) return it;
+    const ls = [...candidatos(indice, bemEscrito(indice, it)).values()].flat().filter(abreCom(it));
+    const um = { v: 1, u: alvo.u };
+    return ls.some((l) => !outroTamanho(l, alvo)) || !ls.some((l) => !outroTamanho(l, um)) ? it : { ...it, quantidade: alvo.v, tamanho: `1 ${alvo.u}` };
+  });
+}
+
 const r2 = (v) => Math.round(v * 100) / 100;
 const qtdDe = (item) => Math.max(1, Math.min(99, Math.round(Number(item.quantidade) || 1)));
 
