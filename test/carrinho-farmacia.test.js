@@ -375,3 +375,7 @@ const naOutra = async (categoria, meu, ...delas) => {
 const troca = async (categoria, meu, dela) => assert.equal(await naOutra(categoria, meu, dela), dela, `${dela} serve no lugar de ${meu}`);
 const naoTroca = async (categoria, meu, dela) => assert.equal(await naOutra(categoria, meu, dela), null, `${dela} não serve no lugar de ${meu}`);
 
+test('tintura: o número e a cor são a compra', async () => {
+  const c = 'Cabelos > Tinturas';
+  await naoTroca(c, 'Tintura Biocolor Mini Kit Creme 5.0 Castanho Claro', 'Tintura Biocolor Mini Kit Creme 7.3 Louro Leve');
+});
