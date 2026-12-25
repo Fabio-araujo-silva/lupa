@@ -501,6 +501,7 @@ async function carregar() {
     if (e.name === 'AbortError' || serie !== st.serie) return;
     console.error('Lupa, ao carregar a lista:', e);
     soltarJanelas();
+    if (st.q) por(cabeca, ordemEl); // a frase que estava ali é da busca anterior
     lista.replaceChildren(h('div', { class: 'grade' }, vazio('Não deu para carregar', e.message, [h('button', { type: 'button', class: 'botao', onclick: carregar }, 'Tentar de novo')])));
     fim.textContent = '';
   } finally {
