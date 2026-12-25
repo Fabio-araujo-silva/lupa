@@ -11,4 +11,5 @@ test('o tamanho escrito, de qualquer jeito', () => {
   assert.deepEqual(lerTamanho('2 dúzias'), { v: 24, u: 'un' });
   assert.deepEqual(lerTamanho('1,5 litros'), { v: 1.5, u: 'L' });
   assert.deepEqual(lerTamanho('350ml'), { v: 0.35, u: 'L' });
+  assert.deepEqual(lerTamanho('8 rolos'), { v: 8, u: 'un' });
 });
