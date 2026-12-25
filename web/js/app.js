@@ -208,7 +208,7 @@ document.addEventListener('keydown', (ev) => {
 
 $('.marca').addEventListener('click', (ev) => {
   ev.preventDefault();
-  Object.assign(st, { q: '', mercado: '', grupo: '', setor: '', cidade: '', ordem: 'melhores', busca: null });
+  Object.assign(st, { q: '', mercado: '', grupo: '', setor: '', cidade: '', ordem: 'melhores', busca: null, toda: false });
   campo.value = '';
   aplicarFiltros();
 });
