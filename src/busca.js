@@ -394,10 +394,11 @@ export function corrigir(indice, tok) {
 }
 
 /**
- * O que já está nos nomes dos produtos não é marca escrita errado: "leite" não é Elite, "vinho" não é Ninho, nem "creme",
- * Cremer. No mercado, uma ou duas vezes ainda pode ser erro de quem cadastrou.
+ * O que já está nos nomes dos produtos não é marca escrita errado: "leite" não é Elite, "vinho" não é Ninho, nem "velas",
+ * Vegas. No mercado, uma ou duas vezes ainda pode ser erro de quem cadastrou.
  */
-function jaTemNome(indice, texto) {
+function jaTemNome(indice, dito) {
+  const texto = tudoNoSingular(indice, dito);
   if (indice.tipo === 'farmacia') return texto.split(' ').every((w) => indice.vocab.has(w));
   if (!texto.includes(' ')) return indice.vocab.get(texto) >= 3;
   let vezes = 0;
