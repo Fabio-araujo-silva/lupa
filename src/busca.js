@@ -268,8 +268,9 @@ function comparador(ordenar, xs) {
     const [un, iguais = []] = [...votos].sort((a, b) => b[1].length - a[1].length)[0] ?? [];
     // um décimo do preço dos outros é erro de cadastro: "Caixa 40x100g" vendida por pacote
     const suspeito = (iguais.map((x) => x.l.unit).sort((a, b) => a - b)[iguais.length >> 1] ?? 0) / 10;
-    const grau = ({ l }) => (l.unit > suspeito ? Number(l.un !== un) : 2);
-    return (a, b) => a.nivel - b.nivel || grau(a) - grau(b) || a.l.unit - b.l.unit || preco(a, b);
+    const conta = ({ l }) => (l.unit > suspeito ? [Number(l.un !== un), l.unit] : !l.unit && peca(l) ? [0, (l.preco / peca(l)) * 1000] : [2, 0]);
+    const contas = new Map(xs.map((x) => [x, conta(x)]));
+    return (a, b) => { const [ga, va] = contas.get(a), [gb, vb] = contas.get(b); return a.nivel - b.nivel || ga - gb || va - vb || preco(a, b); };
   }
   return (a, b) => Math.round(b.forca * 10) - Math.round(a.forca * 10) || preco(a, b);
 }
