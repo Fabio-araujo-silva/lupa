@@ -218,6 +218,7 @@ function detalhes(l) {
     genero: todos(/\b(masculin|men\b|feminin|women\b)/g, t).map((x) => (/^m/.test(x) ? 'm' : 'f')),
     vinho: /^(?:vinho|espumante|frisante)\b/.test(t) ? todos(/\b(tinto|branco|rose)\b/g, t) : [],
     docura: /^(?:vinho|espumante|frisante)\b/.test(t) ? todos(/\b(suave|seco|demi|brut|moscatel)\b/g, t) : [],
+    bicho: ehDeBicho(l) ? todos(/\b(ca[eo]|cachorro|gato)/g, t).map((x) => (x === 'gato' ? x : 'cao')) : [],
   });
 }
 
