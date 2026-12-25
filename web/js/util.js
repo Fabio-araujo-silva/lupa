@@ -116,6 +116,15 @@ export function debounce(fn, ms) {
 
 // ---------- avisos rápidos ----------
 
+/** Um diálogo aberto cobre a página toda: os avisos vão para dentro do que está por cima e, quando ele fecha, para o de baixo. */
+function subirAvisos(caixa) {
+  // a ficha abre por cima do assistente, embora venha antes dele no HTML
+  const alvo = $('#ficha[open]') ?? $('#agente[open]') ?? $('dialog[open]') ?? document.body;
+  if (caixa.parentElement === alvo) return;
+  alvo.append(caixa);
+  if (alvo !== document.body) alvo.addEventListener('close', () => subirAvisos(caixa), { once: true });
+}
+
 export function aviso(texto, ms = 4200) {
   const caixa = $('#avisos');
   const el = h('div', { class: 'aviso' }, texto);
