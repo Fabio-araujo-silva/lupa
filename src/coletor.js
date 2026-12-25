@@ -282,8 +282,8 @@ export function criarColetor(db) {
       if (mudaram.size) await gravarVereditos(julgar(fonte, await lerPeriodos(db, fonte.id, { desde: somaDias(dia, -HISTORICO), itens: [...mudaram] }), dia));
     });
     // o preço destes produtos mudou: quem é o mais barato da cidade pode ter mudado também
-    if (fonte.praca && itens.length) await cruzarMercados(db, fonte.praca, { itens });
-    return itens;
+    if (fonte.praca && mudaram.size) await cruzarMercados(db, fonte.praca, { itens: mudaram });
+    return [...mudaram];
   }
 
   // ---------- avaliação da loja inteira (fim da coleta) ----------
