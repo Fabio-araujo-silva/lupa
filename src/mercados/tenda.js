@@ -16,7 +16,7 @@
 // O preço que vem sem carrinho é a tabela padrão do site; o estoque vem por filial, então só
 // entra o que a filial da cidade trabalha. A "oferta" do Tenda é o preço especial do app.
 
-import { getJson } from '../http.js';
+import { getJson, recusou } from '../http.js';
 
 export const info = { slug: 'tenda', nome: 'Tenda', base: 'https://www.tendaatacado.com.br' };
 
@@ -28,6 +28,7 @@ const MAX_PAGINAS = 500; // por listagem
 // "departamentos" que são só vitrines de produtos que já estão nos corredores de verdade
 const SEM_CORREDOR = new Set(['produtos-select', 'linha-food-service']);
 const MAX_ACOMPANHAR = 120;
+const RECUSAS = 3; // produtos seguidos que o site não quis mostrar: por hoje, chega
 
 export async function listarLojas() {
   const d = await getJson(`${API}/public/branch/all`, { intervalo: INTERVALO });
@@ -129,14 +130,16 @@ export async function executar(fonte, tarefa, cursor, { prazo, aoLote, acompanha
   if (tarefa.tipo === 'acompanhar') {
     const lista = cursor?.lista ?? ((await acompanhar?.()) || []).slice(0, MAX_ACOMPANHAR).map((x) => x.token);
     let i = cursor?.i ?? 0;
-    let erros = 0, detalhe;
-    while (i < lista.length) {
+    let erros = 0, recusas = 0, detalhe;
+    while (i < lista.length && recusas < RECUSAS) {
       try {
         const p = await getJson(`${API}/public/store/product/${encodeURIComponent(lista[i])}`, { intervalo: INTERVALO, tentativas: 2 });
         const reg = mapear(p, fonte.ref, '');
         if (reg) await aoLote([reg]);
+        recusas = 0;
       } catch (e) {
         if (e.status !== 404 && e.status !== 400) { erros++; detalhe = e.message; }
+        recusas = recusou(e) ? recusas + 1 : 0;
       }
       i++;
       if (Date.now() >= prazo && i < lista.length) return { cursor: { lista, i }, paginas: i - (cursor?.i ?? 0), erros, detalhe };
