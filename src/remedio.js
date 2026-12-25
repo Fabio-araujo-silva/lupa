@@ -224,6 +224,7 @@ function acaoDaInsulina(t) {
 // "Premium", "Comfor", "Science Pro" e "HMO" estão em quase todas e não separam nada.
 const FORMULA = /\b(?:formula infantil|composto lacteo|nestogeno|aptamil|aptanutri|nanlac|neslac|milnutri|ninho fases|nan (?:comfor|supreme|science))/;
 const LINHAS = /\b(?:nan|nanlac|nestogeno|nestonutri|neslac|ninho|nutrigold|aptamil|aptanutri|milnutri|plura|enfamil|neocate|pregomin|alfare|alfamino|nutren|profutura|gold|supreme|espessar|sensitive|pepti|soja|ar|rr|sl|ha)\b/g;
+const FASES = [[0, 6], [6, 12], [12, 36], [36, 72]]; // em meses
 /**
  * O que separa dois produtos de nome parecido: o sal do remédio, a ação da insulina, gotas ou xarope, o tamanho da
  * fralda, o FPS do protetor, a fase e a linha da fórmula infantil.
