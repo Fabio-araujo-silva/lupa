@@ -116,6 +116,7 @@ test('palavra que não é comida nem marca não esvazia a lista, e a resposta di
   assert.deepEqual([unicornio.sobra, nomes(unicornio.grupos[0])[0]], [['unicornio'], 'Feijão Preto Vasconcelos 1kg']);
   const misto = pelaFrase('proteina de feijão cremoso de panela mais barata');
   assert.ok(misto.grupos.flatMap(nomes).every((n) => n.startsWith('Feijão')), 'o que é comida continua valendo');
+  assert.deepEqual(pelaFrase('proteina mais barata'), { ...pelaFrase('proteina mais barata'), sobra: [], semTeto: false });
 });
 
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
