@@ -29,3 +29,9 @@ export function tamanhoDe(l) {
   return { v: l.preco / l.unit, u: l.un };
 }
 
+/** Quão longe uma embalagem está de um tamanho (0 = igual; 0,69 = metade ou o dobro); null = não dá para comparar. */
+export function distanciaTamanho(l, alvo) {
+  const t = tamanhoDe(l);
+  if (!alvo || !t || t.u !== alvo.u) return null;
+  return Math.abs(Math.log(t.v / alvo.v));
+}
