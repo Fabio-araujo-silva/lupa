@@ -24,11 +24,17 @@ function digitada(w) {
 }
 
 // a resposta é uma lista em ordem de preço
-const BARATO = /\b(?:mais (?:barat[oa]s?|em conta|economic[oa]s?)|barat(?:o|a|os|as|inh[oa]s?|issim[oa]s?)|(?:menor|melhor)(?:es)? (?:precos?|valor(?:es)?)|custo beneficio|que (?:mais )?vale[m]? (?:mais )?a pena|gastando (?:pouco|menos)|que custam? (?:menos|pouco))\b/g;
-const POR = /\b(?:por|pelo|a cada) (?:cada )?(?:1 ?|100 ?|1000 ?|mil )?(?:kgs?|kilos?|quilos?|gramas?|g|litros?|l|unidades?|real|reais)\b/g;
-// "por grama de proteína", "pela proteína": o que se quer medir está dito com todas as letras
-const MEDIDO = '(?:(?:preco |valor |custo )?(?:por|pelo|a cada) (?:cada )?(?:1 ?|100 ?|1000 ?|mil )?(?:kgs?|kilos?|quilos?|gramas?|g) d[ea]|pel[oa]|por) ';
-const PROMOCAO = /\b(?:(?:em|na|com|de|maior(?:es)?|melhor(?:es)?) )?(?:promoc(?:ao|oes)|ofertas?|descontos?)\b/g;
+const BARATO = new RegExp(`\\b(?:${[
+  '(?:o |a |os |as )?mai?s (?:barr?at+[oa]s?|economic[oa]s?)', '(?:mai?s )?em conta', 'menos car[oa]s?', '(?:precos? )?(?:mai?s )?acessive(?:l|is)',
+  '(?:(?:bem|muito|super|bo(?:m|a|ns|as) e) )?barr?at+(?:[oa]s?|inh[oa]s?|issim[oa]s?)(?: e bo(?:m|a|ns|as))?',
+  '(?:menor|melhor)(?:es)? (?:precos?|valor(?:es)?)', 'precos? (?:mai?s |bem )?baix[oa]s?', 'custo beneficio', 'que (?:mais )?vale[m]? (?:mais )?a pena',
+].join('|')})\\b`, 'g');
+const POR = /\b(?:(?:por|pelo|a cada) (?:cada )?|(?:quanto (?:custa|sai|esta|ta)|precos?|valor|custo) (?:d?[oa] )?)(?:1 ?|100 ?|1000 ?|mil |um )?(?:kgs?|kilos?|quilos?|gramas?|g|litros?|l|unidades?|real|reais)\b/g;
+// "por grama de proteína", "1 kg de proteína", "R$/kg de proteína": o que se quer medir está dito com todas as letras.
+// Já "20 g de proteína" é o que a barra tem
+const MEDIDA = '(?<!\\d )(?:(?:1|100|1000) ?|mil |um |cada )?(?:kgs?|kilos?|quilos?|gramas?|g)(?: d[aeo])?';
+const MEDIDO = `(?:(?:(?:preco|valor|custo|r|reais) )*(?:d?[oa] )?(?:(?:por|pelo|pela|a cada) )?${MEDIDA}|pel[oa]|por) `;
+const PROMOCAO = /\b(?:(?:em|na|com|de|maior(?:es)?|melhor(?:es)?) )?(?:promo(?:c|ss)(?:ao|oes)|promos?|ofertas?|descontos?)\b/g;
 // com o nutriente no texto, basta uma destas para saber que se quer comparar
 const COMPARA = /\b(?:quanto custam?|precos?|valor(?:es)?|ranking|top|melhor(?:es)?|rende[mr]?|compensam?|compar\w+|economi\w+)\b/;
 
