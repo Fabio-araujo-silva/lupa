@@ -210,3 +210,24 @@ function mesmoTipo(indice, linha) {
   return [...equivalentes(indice, linha, null, porNome(indice).get(importa) ?? []).values()].flat().filter(serve);
 }
 
+// ---------- remédio ----------
+
+// o XL dura 24 horas e o SR, 12: os dois são de liberação prolongada, e um não faz o serviço do outro. O AAS Protect só se
+// desfaz no intestino, o Lamitor CD se dissolve na água, e o Alenia Refil vem sem o inalador
+const JEITO = new RegExp('\\b(?:xl|sr|la|dr|hbs|oros|retard|flash|odt|cd|desintegracao|enteric[oa]|protect|prevent|cardio|tamponad[oa]|refil|inalador|turb[ou]haler|diskus|'
+  + 'gotas?|xarope|suspensao|solucao|spray|aeross?ol|elixir|creme|pomada|gel|locao|unguento|'
+  + 'mastigave(?:l|is)|sublingua(?:l|is)|orodispersive(?:l|is)|dispersive(?:l|is)|gastrorresistentes?|soluve(?:l|is))\\b', 'g');
+const LINHA = /\b(?:infantil|pediatric[oa]|bebe|baby|kids|criancas?|composto|plus|max|duo|dc|sinus|dia|noite|\d+ ?(?:h|hrs|horas)|(?:sem|zero) acucar|diet)\b/g;
+const achadas = (re, n) => [...new Set(n.match(re) ?? [])].map(singular).sort().join();
+
+// "Kit Glifage XR 30 comprimidos 10 Unidades" e "24 + 4 comprimidos": quantos vêm, ou quantos têm remédio, ninguém garante. E em
+// "70 Cápsulas + 14 Comprimidos" cada parte é um remédio: não há preço por unidade
+const CONTA_INCERTA = /\bkit\b|\d+ ?\+ ?\d+ (?:comprimidos?|dr[aá]geas?|c[aá]psulas?)\b|\d+ c[aá]psulas? ?\+ ?\d+ comprimidos?\b/i;
+// o comprimido com gosto se mastiga ou se desfaz na boca: não é o de engolir
+const GOSTO = /\b(?:sabor|morango|menta|hortela|limao|laranja|cereja|framboesa|abacaxi|tutti)\b/;
+/** O creme ginecológico: às vezes só a prateleira diz que é. */
+const vaginal = (l, forma) => /\b(?:intra)?vagina(?:l|is)\b|\bginecologic|\bovulos?\b/.test(l.n) || (forma === 'creme' && /ginecolog/.test(l.c));
+
+/** A cartela da pílula: a de 28 traz comprimidos de pausa, e quem toma a de 21 não troca por ela. As caixas de 63 são três de 21. */
+const cartela = (substancia, total) => (/estradiol|gestrel|drospirenona|gestodeno|noretisterona/.test(substancia) ? [28, 24, 21].find((n) => total % n === 0) ?? total : 0);
+
