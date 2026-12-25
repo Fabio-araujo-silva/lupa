@@ -270,7 +270,7 @@ function separar(consulta, tipo) {
  */
 export function lerCriterio(consulta, tipo = 'mercado') {
   let { t, mercado, naLoja, ate, custo, barato, medido, por, promocao } = separar(consulta, tipo);
-  const pedido = { nutriente: null, texto: semMoldura(t), comidas: [], mercado, ate, ocasiao: OCASIAO.test(t) };
+  const pedido = { nutriente: null, texto: semMoldura(t), comidas: [], mercado, ate, promocao, ocasiao: OCASIAO.test(t) };
   if (medido) return { ...pedido, ordenar: 'nutriente', nutriente: medido, comidas: lerComidas(semPlano(t), semPlano) };
 
   const produto = PRODUTO.test(t);
