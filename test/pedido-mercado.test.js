@@ -84,5 +84,6 @@ test('o mercado que não tem ovo não ganha com o macarrão com ovos, nem com a 
   const ind = await indice(OVOS);
   assert.deepEqual(pedir(ind, 'ovos'), ['Ovo Branco Galinha Pintadinha Mantiqueira Com 12']);
   assert.deepEqual(pedir(ind, '30 ovos'), ['Ovo Vermelho Mantiqueira Com 30 Gde Pvc']);
+  assert.deepEqual(pedir(ind, 'ovos', { modo: 'um' }), ['Ovo Branco Galinha Pintadinha Mantiqueira Com 12'], 'tudo num lugar só: naquele que tem ovo');
 });
 
