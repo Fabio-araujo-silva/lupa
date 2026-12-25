@@ -163,6 +163,7 @@ test('duas doses se negam, a não ser que uma seja a soma, uma parte ou a mesma 
 test('gotas ou xarope, e a fase e a linha da fórmula infantil, separam dois nomes parecidos', () => {
   const batem = (a, b) => variantesBatem(lerVariantes(a), lerVariantes(b));
   assert.ok(!batem('Ambroxol Gotas 50ml', 'Ambroxol Xarope 120ml'));
+  assert.ok(batem('Ambroxol 120ml', 'Ambroxol Xarope 120ml'), 'quem não diz não desmente');
 });
 
 test('kit de caixas: conta os comprimidos de todas', () => {
