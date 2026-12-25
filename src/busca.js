@@ -151,6 +151,13 @@ function lerTermo(termo, tipo) {
 
 // "limoes" -> "limao", "papeis" -> "papel", "infantis" -> "infantil", "amendoins" -> "amendoim", "licores" -> "licor"
 const PLURAIS = [[/[oa]es$/, 'ao'], [/([aeou])is$/, '$1l'], [/(\w{4})is$/, '$1il'], [/ns$/, 'm'], [/([rsz])es$/, '$1'], [/ies$/, 'y'], [/s$/, '']];
+/** A palavra no singular, se é assim que o catálogo mais a escreve: "cervejas" -> "cerveja". Doss e Aires são remédios. */
+function noSingular(indice, w) {
+  if (w.length < 4 || !/[^s]s$/.test(w) || ehNomeDeRemedio(indice, w)) return w;
+  const vezes = (x) => indice.vocab.get(x) ?? 0;
+  const formas = PLURAIS.filter(([fim]) => fim.test(w)).map(([fim, por]) => w.replace(fim, por));
+  return formas.reduce((melhor, x) => (vezes(x) > vezes(melhor) ? x : melhor), w);
+}
 
 // ---------- como um produto casa com um termo ----------
 
