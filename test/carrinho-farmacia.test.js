@@ -429,3 +429,12 @@ test('o kit não é o produto sozinho; o "+" colado no nome não faz dele um kit
   await naoTroca(c, 'Kit Seda Bambu Shampoo 325ml + Condicionador 325ml', 'Shampoo Seda Bambu+Ricino 325ml');
   await troca(c, 'Shampoo Antiqueda+ Darrow 200ml', 'Shampoo Darrow Antiqueda 200ml');
 });
+
+test('sem o tamanho no nome, vale quantos vêm: o sabonete avulso não faz o preço do pacote', async () => {
+  const c = 'Higiene Pessoal > Sabonetes';
+  const ind = await indice([
+    p('drogariasp', c, 'Sabonete em Barra Dove Original Leve 6', 24), p('nissei', c, 'Sabonete em Barra Dove Original', 4.5), p('rosario', c, 'Sabonete em Barra Dove Original 6 Unidades', 26),
+  ]);
+  const r = montar(ind, daFicha(ind, 0));
+  assert.equal(r.escolha, 'Sabonete em Barra Dove Original Leve 6');
+});
