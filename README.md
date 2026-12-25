@@ -78,6 +78,10 @@ apagado, para que dê para comparar o preço de hoje com o de daqui a dez anos.
   der para saber de que produto era.
 - Na ficha do produto, "Tudo" vai até o primeiro dia; com mais de três anos, mostra o preço médio de cada mês.
 
+`npm run historico` copia tudo para `dados/historico` (ou para a pasta que você disser): CSV comprimido, um arquivo de
+preços por ano, para abrir em Python, R ou Excel. O `LEIA-ME.txt` que vai junto explica cada coluna e traz um exemplo
+de análise. Com o `DATABASE_URL` do site em `.env.local`, a cópia é a do site. Vale rodar de vez em quando para uma pasta
+
 ## Modo farmácia
 
 - **"De" de remédio quase sempre é alto.** Ele costuma ser o preço máximo da tabela do governo, então "60% off" é
