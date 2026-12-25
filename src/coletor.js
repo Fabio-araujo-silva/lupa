@@ -248,26 +248,8 @@ export function criarColetor(db) {
   // ---------- avaliação da loja inteira (fim da coleta) ----------
 
   async function avaliarFonte(fonte, dia) {
-    const validade = MERCADOS[fonte.mercado].validade;
-    const limite = somaDias(dia, -validade);
-    const grams = new Map((await db.prepare('SELECT id, gram_total, gram_un FROM itens WHERE mercado = ?').all(fonte.mercado)).map((r) => [r.id, r]));
-    const linhas = await db.prepare(`SELECT item_id, desde, ate, preco, preco_de AS precoDe, anunciada, disponivel, selo, preco_atacado, qtd_atacado
-      FROM precos WHERE fonte_id = ? AND ate >= ? ORDER BY item_id, desde`).all(fonte.id, somaDias(dia, -HISTORICO));
-    const ultimoPreco = new Map();
-    const vereditos = [];
-    let i = 0;
-    while (i < linhas.length) {
-      let j = i;
-      while (j < linhas.length && linhas[j].item_id === linhas[i].item_id) j++;
-      const periodos = paraJulgar(fonte.mercado, linhas.slice(i, j)), item = linhas[i].item_id;
-      i = j;
-      const ult = periodos.at(-1);
-      if (!ult) continue; // só foi visto em falta, numa loja que aí não diz o preço: não há o que mostrar
-      ultimoPreco.set(item, ult.preco);
-      if (ult.ate < limite) continue;
-      const linha = linhaVeredito(fonte, item, periodos, dia, grams.get(item));
-      if (linha) vereditos.push(linha);
-    }
+    const { validade } = MERCADOS[fonte.mercado];
+    const vereditos = julgar(fonte, await lerPeriodos(db, fonte.id, { desde: somaDias(dia, -HISTORICO), visto: somaDias(dia, -validade) }), dia);
 
     // reduflação (a): o mesmo produto mudou de tamanho
     const marcas = []; // [json, item]
