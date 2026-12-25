@@ -77,6 +77,20 @@ test('com marca pedida, a troca ainda mostra quanto se economiza com outra', () 
   assert.deepEqual(so.alternativas.map((escolha) => nomeDe(ind, { escolha })).filter((n) => !n.includes('Moça')), ['Leite Condensado Marca4 395g'], 'só o que custa menos, e no mercado escolhido');
 });
 
+test('modo "um": o mercado sem a marca pedida não ganha só por vender outra mais barata', () => {
+  const ind = indice([
+    linha('savegnago', 'Leite Condensado Moça 395g', 8, { marca: 'Moça' }), linha('savegnago', 'Arroz Camil 1kg', 6, { marca: 'Camil' }),
+    linha('atacadao', 'Leite Condensado Moça 395g', 8.5, { marca: 'Moça' }), linha('atacadao', 'Arroz Camil 1kg', 5, { marca: 'Camil' }),
+    linha('tenda', 'Leite Condensado Marajoara 395g', 4, { marca: 'Marajoara' }), linha('tenda', 'Arroz Camil 1kg', 5.5, { marca: 'Camil' }),
+  ]);
+  const itens = [{ id: 'm', titulo: 'Leite Moça', quantidade: 1, termos: ['leite condensado'], marca: 'Moça' }, { id: 'a', titulo: 'Arroz', quantidade: 1, termos: ['arroz'], evitar: ['integral'] }];
+  const r = montarCarrinho(ind, itens, { modo: 'um', mercados: MERCADOS });
+  assert.equal(r.mercado, 'atacadao');
+  assert.deepEqual(r.porMercado.map((m) => [m.mercado, m.total, m.outraMarca]), [['savegnago', 14, 0], ['atacadao', 13.5, 0], ['tenda', 9.5, 1]]);
+  itens[0].marca = 'Itambé'; // a cidade não tem: nenhum mercado perde por isso
+  assert.deepEqual(montarCarrinho(ind, itens, { modo: 'um', mercados: MERCADOS }).porMercado.map((m) => m.outraMarca), [0, 0, 0]);
+});
+
 test('modo "um": o mercado que tem tudo e sai mais barato', () => {
   const ind = indice([
     linha('savegnago', 'Ovos Brancos 12 unidades', 13),
