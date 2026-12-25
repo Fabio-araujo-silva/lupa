@@ -504,3 +504,32 @@ function avaliar(perfil, cortes, lado) {
   return { ...melhor, tabela: melhor.tabela.map((_, i) => Math.min(...perto.map((x) => x[i]))) };
 }
 
+/** O código que a tabela diz, num sentido, com a folga do dígito mais apertado (só ela, e perto do que ele deixou sem explicar) e o custo médio. */
+function decidir(tabela, lado, avesso) {
+  let digitos = '', paridade = '', folga = Infinity, nitidez = Infinity, custo = 0;
+  for (let i = 0; i < 2 * lado; i++) {
+    // de cabeça para baixo a direita vem primeiro, e o que era L parece G
+    const k = avesso ? 2 * lado - 1 - i : i, dosDois = lado === 6 && i < lado;
+    const de = dosDois || !avesso ? 0 : 10, ate = dosDois || avesso ? 20 : 10;
+    let um = -1, c1 = Infinity, c2 = Infinity;
+    for (let d = de; d < ate; d++) {
+      const c = tabela[k * 20 + d];
+      if (c < c1) [um, c2, c1] = [d, c1, c];
+      else if (c < c2) c2 = c;
+    }
+    digitos += um % 10;
+    if (dosDois) paridade += um < 10 !== avesso ? 'L' : 'G';
+    folga = Math.min(folga, c2 - c1);
+    nitidez = Math.min(nitidez, (c2 - c1) / (c1 + 0.05));
+    custo += c1 / (2 * lado);
+  }
+  const primeiro = PARIDADES.indexOf(paridade);
+  return { codigo: lado === 4 ? digitos : primeiro + digitos, folga, nitidez, custo, avesso };
+}
+
+/** O sentido que explica melhor; `certo` diz se a paridade e o verificador fecham. */
+function lerTabela(tabela, lado) {
+  const [a, b] = [false, true].map((avesso) => decidir(tabela, lado, avesso)), melhor = a.custo < b.custo ? a : b;
+  return { ...melhor, certo: digitoCerto(melhor.codigo) };
+}
+
