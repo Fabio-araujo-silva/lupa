@@ -134,3 +134,26 @@ const GUARDAR = `WITH saem AS (
     ${emLista('marcas', '= 0')}, ${emLista('faltas', '= 0')}, ${emLista('selo')}, ${emLista('preco_atacado')}, ${emLista('qtd_atacado')}, ${emLista('origem')}
   FROM todos GROUP BY item_id, ano
   ON CONFLICT (fonte_id, item_id, ano) DO UPDATE SET ${LISTAS.split(', ').map((c) => `${c} = excluded.${c}`).join(', ')}`;
+
+/**
+ * Leva para `precos_antigos` os períodos de uma loja que terminaram há mais de RECENTE dias.
+ * @returns {Promise<number>} de quantos produtos
+ */
+export async function guardarAntigos(db, fonteId, dia, { porVez = POR_VEZ } = {}) {
+  const corte = somaDias(dia, -RECENTE);
+  const quais = await db.prepare(`SELECT item_id AS id, MIN(left(ate, 4))::int AS ano FROM precos WHERE fonte_id = ? AND ate < ?
+    GROUP BY item_id HAVING MAX(GREATEST(preco, preco_de, preco_atacado)) < ${CABE} ORDER BY item_id LIMIT ?`).all(fonteId, corte, porVez);
+  if (!quais.length) return 0;
+  const onde = [fonteId, quais.map((l) => l.id), corte];
+  const ano = quais.reduce((menor, l) => Math.min(menor, l.ano), Infinity); // os anos de antes ninguém toca
+  return db.transacao(async () => {
+    await guardando(db);
+    const antes = await db.prepare(LEITURA).get(...onde, ano);
+    await db.prepare(GUARDAR).run(...onde);
+    const depois = await db.prepare(LEITURA).get(...onde, ano);
+    if (antes.n !== depois.n || antes.soma !== depois.soma) {
+      throw new Error(`Guardar o histórico mudaria o que se lê (${antes.n} períodos antes, ${depois.n} depois): ficou como estava.`);
+    }
+    return quais.length;
+  });
+}
