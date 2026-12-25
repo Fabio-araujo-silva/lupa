@@ -156,6 +156,7 @@ test('duas doses se negam, a não ser que uma seja a soma, uma parte ou a mesma 
   assert.ok(!negam('Clexane 40mg 6 Seringas', 'Clexane Enoxaparina 40mg/0,4ml 6 Seringas'), 'a mesma, sem o volume');
   assert.ok(!negam('Neosaldina Dipirona 300mg 20 Drágeas', 'Neosaldina 30mg + 300mg + 30mg 20 Drágeas'), 'parte da fórmula');
   assert.ok(!negam('Dorflex 36 Comprimidos', 'Dorflex 300mg + 35mg + 50mg 36 Comprimidos'), 'um deles não diz');
+  assert.ok(!negam('Dexclorfeniramina+Betametasona 2+0,25Mg Xarope 120Ml', 'Dexclorfeniramina 0,4mg/ml + Betametasona 0,05mg/ml Xarope 120ml'), 'uma por colher de 5 ml, a outra por ml');
 });
 
 test('kit de caixas: conta os comprimidos de todas', () => {
