@@ -19,6 +19,8 @@ const itemDe = (nome, quantidade, tamanho = null) => ({ titulo: nome, emoji: '�
 const NUMEROS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, doze: 12, meio: 0.5, meia: 0.5 };
 const NUMERO = '\\d+(?:[.,]\\d+)?|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|doze';
 const contar = (s) => NUMEROS[normalizar(s)] ?? Number(s.replace(',', '.'));
+// o número é do nome: café 3 Corações, bala 7 Belo, cachaça 51
+const DO_NOME = /^(?:(?:3|tr[eê]s) cora|(?:7|sete) ?(?:belo|up)|\d em 1|51)/i;
 function doMercado(partes) {
   return partes.map((p) => {
     const m = p.match(QUANTIDADE);
