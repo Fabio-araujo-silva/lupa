@@ -171,5 +171,6 @@ test('para onde ele vai: lábio, corpo, vaso, sala, carro', () => {
 test('fórmula infantil: nem outra fase, nem outra linha, nem o composto lácteo comum', () => {
   const o = { c: 'bebe', marca: 'Nestlé' };
   naoServe('Fórmula Infantil NAN Comfor 1 0 a 6 meses 800g', 'Fórmula Infantil NAN Comfor 2 6 a 12 meses 800g', o);
+  serve('Fórmula Infantil NAN Comfor 1 0 a 6 meses 800g', 'Fórmula Infantil Nestlé NAN Comfor 1 800g', o);
 });
 
