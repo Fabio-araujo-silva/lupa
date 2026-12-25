@@ -141,5 +141,7 @@ test('o tamanho pedido que ninguém vende vira várias embalagens de um', async 
   ]);
   const partes = (texto) => emPartes(ind, pedidoSimples(texto).itens).map((i) => [i.quantidade, i.tamanho]);
   assert.deepEqual(partes('2 litros de leite'), [[2, '1 L']]);
+  assert.deepEqual(partes('5kg de arroz'), [[1, '5 kg']], 'o pacote de 5 kg existe');
+  assert.deepEqual(partes('3kg de arroz'), [[3, '1 kg']]);
 });
 
