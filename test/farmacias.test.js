@@ -201,6 +201,9 @@ test('vitrine: sem o mapa de categorias, valem as que já foram lidas', async ()
   const tentadas = new Map([['precos', '2026-12-24 feita'], ['lista:medicamentos/gripe', '2026-12-24 feita']]);
   try {
     assert.deepEqual(await mapa(tentadas), ['medicamentos/dor']);
+    recusa = true;
+    assert.deepEqual(await mapa(tentadas), ['medicamentos/gripe']);
+    await assert.rejects(mapa(), /403/, 'na primeira coleta não há o que pôr no lugar');
   } finally {
     servidor.close();
   }
