@@ -171,6 +171,7 @@ const todos = (re, t) => [...new Set([...t.matchAll(re)].map((m) => m[1]))];
 function jeitos(l, t) {
   const xs = todos(/\b(em po|po\b|em barra|em gel|gel|liquid|aeross?ol|spray|roll on|bastao|pastilha|soluvel|moido|em graos?)/g, t).map((x) => x.replace('em ', '').replace(/^aeross?ol$/, 'spray').replace(/^graos$/, 'grao'));
   if (/\bcafe\b/.test(t)) return xs.includes('soluvel') ? ['soluvel'] : xs.length ? xs.map((x) => (x === 'po' ? 'moido' : x)) : /\b(?:vacuo|almofada|torrado)\b/.test(t) ? ['moido'] : [];
+  if (/^chocolate\b.*\bgranulado\b/.test(t)) return ['granulado'];
   return xs;
 }
 
