@@ -134,10 +134,10 @@ export function criarColetor(db) {
         AND (r.ean IS NULL OR p.ean = r.ean) AND (r.kg IS NULL OR abs(k.kg - r.kg) < ${MESMO_PESO})
         AND NOT (v.em_oferta = 0 AND v.disponivel = 1 AND v.grupo <> 'nenhum')
         AND COALESCE((SELECT ultima_coleta FROM fontes WHERE id = ?2), ?3) >= (?3::date - 1)::text
-    ), esticados AS (
-      UPDATE precos p SET ate = ?3, obs = p.obs + 1 FROM iguais x WHERE p.fonte_id = ?2 AND p.item_id = x.id AND p.desde = x.desde AND p.ate < ?3
     ), vistos AS (
       UPDATE itens i SET visto_ultimo = ?3 FROM iguais x WHERE i.id = x.id
+    ), esticados AS (
+      UPDATE precos p SET ate = ?3, obs = p.obs + 1 FROM iguais x WHERE p.fonte_id = ?2 AND p.item_id = x.id AND p.desde = x.desde AND p.ate < ?3
     ), conferidos AS (
       UPDATE vereditos v SET visto = ?3, dia = ?3 FROM iguais x WHERE v.fonte_id = ?2 AND v.item_id = x.id
     )
