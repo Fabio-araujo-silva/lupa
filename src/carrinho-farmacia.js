@@ -79,6 +79,7 @@ const gemeoDe = (ref, l) => ref.produto != null && l.p === ref.produto && !doses
 /** O produto pode ocupar o lugar da referência? */
 function combina(indice, ref, l) {
   if (gemeoDe(ref, l)) return true;
+  if (ref.estrito && estrito(l) && outroJeito(ref, l)) return false;
   const v = variantesDe(l);
   if (!variantesBatem(ref.variantes, v) || ref.exige?.some((k) => !v[k].length)) return false;
   const r = remedioDe(l);
