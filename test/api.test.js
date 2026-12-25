@@ -196,4 +196,11 @@ test('no carrinho, "proteína mais barata" vira pesquisa; lista de compras conti
   }
 });
 
+test('a frase inteira de uma pessoa: o que não é comida fica de fora, e a resposta diz', async () => {
+  const viagem = await buscar('proteína barata pra levar na viagem');
+  assert.deepEqual([viagem.modo, viagem.criterio.nutriente], ['criterio', 'proteina']);
+  assert.match(viagem.entendi, /^Não achei “levar viagem”\. Preço de 1 kg da proteína|^Não achei “levar viagem”\./);
+  assert.equal(nomesDe(viagem.grupos[0])[0], 'Feijão Preto Vasconcelos 1kg');
+});
+
 test('nenhuma destas buscas precisou perguntar às lojas ao vivo', () => assert.deepEqual(tentouRede, []));
