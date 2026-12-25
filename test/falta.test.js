@@ -23,3 +23,12 @@ test('para julgar a oferta, os dias em falta não contam como dias naquele preç
   const vistos = [p('2026-12-01', '2026-12-08', 8), p('2026-12-09', '2026-12-10', 5, 1, { anunciada: 1, precoDe: 8 }), p('2026-12-11', '2026-12-19', 9.5, 0), p('2026-12-20', '2026-12-20', 8)];
   assert.deepEqual(paraJulgar('savegnago', vistos).map((x) => x.preco), [8, 5, 8]);
 });
+
+test('o que está em falta agora fica com um período só, no último preço e sem oferta', () => {
+  const vistos = [p('2026-12-01', '2026-12-08', 5, 1, { anunciada: 1, precoDe: 8, selo: 'Leve 2' }), p('2026-12-09', '2026-12-10', 9.5, 0), p('2026-12-11', '2026-12-20', 4.13, 0)];
+  const julgados = paraJulgar('savegnago', vistos);
+  assert.equal(julgados.length, 2);
+  assert.deepEqual([julgados[1].desde, julgados[1].ate, julgados[1].preco, julgados[1].precoDe, julgados[1].anunciada, julgados[1].disponivel],
+    ['2026-12-09', '2026-12-20', 5, null, 0, 0]);
+  assert.deepEqual(paraJulgar('savegnago', [p('2026-12-01', '2026-12-20', 9.5, 0)]), [], 'nunca foi visto à venda');
+});
