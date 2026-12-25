@@ -437,4 +437,6 @@ test('sem o tamanho no nome, vale quantos vêm: o sabonete avulso não faz o pre
   ]);
   const r = montar(ind, daFicha(ind, 0));
   assert.equal(r.escolha, 'Sabonete em Barra Dove Original Leve 6');
+  const linha = montarCarrinho(ind, preparar(ind, [daFicha(ind, 0)]), { modo: 'um', mercados: LOJAS });
+  assert.deepEqual(linha.porMercado.map((m) => [m.mercado, m.outroTamanho]), [['drogariasp', 0], ['rosario', 0], ['nissei', 1]], 'a tela avisa que lá é outra quantidade');
 });
