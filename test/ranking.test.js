@@ -121,6 +121,17 @@ test('palavra que não é comida nem marca não esvazia a lista, e a resposta di
   assert.deepEqual(pelaFrase('proteina do tofu mais barata').grupos, []);
 });
 
+test('palavra parecida não vira outra: "comprar" não é Copra, e "queijo minas" não é mini', async () => {
+  const outras = [
+    p('savegnago', 'Mercearia > Açúcar', 'Açúcar Coco Copra 350g', 53.5, { marca: 'Copra' }), p('tenda', 'Mercearia > Doces', 'Amendoim Coberto Dori 500g', 9.99, { marca: 'Dori' }),
+    p('tenda', 'Frios > Queijos', 'Queijo Minas Frescal Ipanema 500g', 19.99), p('tenda', 'Frios > Queijos', 'Queijo Mini Vaquinha 100g', 12.9),
+    p('atacadao', 'Mercearia > Enlatados', 'Atum Sólido Gomes da Costa Natural 120g', 12.89, { marca: 'Gomes da Costa' }),
+  ];
+  for (const l of outras) nomeDe.set(l.item, l.nome);
+  const i = await indice([...LINHAS, ...outras]);
+  for (const frase of ['comprar proteína barata', 'o que comer com mais proteína']) assert.equal(nomes(pelaFrase(frase, i).grupos[0])[0], 'Feijão Preto Vasconcelos 1kg', frase);
+});
+
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
   const pela = (...grupos) => rankear(ind, { nutriente: 'proteina', comidas: comidasDaIA(grupos) }).flatMap(nomes);
   assert.deepEqual(pela({ titulo: 'Feijão', marca: null, termos: ['feijao'], evitar: ['carioca'] }), ['Feijão Preto Vasconcelos 1kg', 'Feijão Preto Camil 1kg']);
