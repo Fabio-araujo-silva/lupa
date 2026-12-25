@@ -200,4 +200,5 @@ test('diclofenaco de sódio é o sódico; xampu e pomada oftálmica são formas 
 test('os volumes da água oxigenada se leem escritos ou abreviados, e 10 não é 40', () => {
   const v = (nome) => lerVariantes(nome);
   assert.deepEqual([v('Água Oxigenada 10 Volumes Farmax 100ml').volumes, v('Água Oxigenada Cremosa 40 Vol Farmax 90ml').volumes], [['10'], ['40']]);
+  assert.equal(variantesBatem(v('Água Oxigenada 10 Volumes Farmax 100ml'), v('Água Oxigenada Cremosa 40 Vol Farmax 90ml')), false);
 });
