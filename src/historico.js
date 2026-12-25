@@ -118,9 +118,7 @@ const emLista = (c, nada = 'IS NULL') => `CASE WHEN bool_and(${c} ${nada}) THEN 
 const GUARDAR = `WITH saem AS (
     DELETE FROM precos WHERE fonte_id = ?1 AND item_id = ANY(?2::int[]) AND ate < ?3 RETURNING *
   ), novos AS (
-    SELECT item_id, left(ate, 4)::int AS ano, desde::date - make_date(left(ate, 4)::int, 1, 1) AS desde, ate::date - desde::date AS dias, round(preco::numeric * 10000)::int AS preco,
-      round(preco_de::numeric * 10000)::int AS preco_de, COALESCE(anunciada, 0) + 2 - 2 * COALESCE(disponivel, 1) AS marcas,
-      ate::date - desde::date + 1 - COALESCE(obs, 1) AS faltas, selo, round(preco_atacado::numeric * 10000)::int AS preco_atacado, qtd_atacado, origem
+    SELECT item_id, left(ate, 4)::int AS ano, desde::date - make_date(left(ate, 4)::int, 1, 1) AS desde, ate::date - desde::date AS dias, round(preco::numeric * 10000)::bigint AS preco,
     FROM saem
   ), todos AS (
     SELECT * FROM novos
