@@ -6,6 +6,7 @@ import { NOME_SETOR } from './texto.js';
 import { fontesAtivas } from './pracas.js';
 import { somaDias, diaNum } from './tempo.js';
 import { comparavel, resumoDaCidade } from './cidade.js';
+import { paraJulgar, semPrecoInventado } from './falta.js';
 
 const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
 const r3 = (v) => (v == null ? null : Math.round(v * 1000) / 1000);
