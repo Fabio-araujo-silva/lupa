@@ -205,3 +205,12 @@ function lugarDe(l, t) {
 }
 const PAR = /\bshampoo\b.*\bcondicionador\b|\bcondicionador\b.*\bshampoo\b/;
 
+/** Só há conflito quando os dois nomes dizem e dizem coisas diferentes. */
+function detalhes(l) {
+  if (l.dt) return l.dt;
+  const t = nomeDe(l);
+  return (l.dt = {
+    ...lerVariantes(l.n), // o tamanho da fralda, o FPS e a fase da fórmula infantil
+  });
+}
+
