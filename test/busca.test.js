@@ -183,6 +183,11 @@ test('mercado: preço de um décimo dos outros é caixa anunciada com o preço d
   assert.deepEqual(maisBarato(ind, 'chocolate'), ['Chocolate Meio Amargo 1kg', 'Chocolate ao Leite Garoto 80g', 'Chocolate Branco Nestlé 80g', 'Chocolate ao Leite Lacta Caixa 40x100g']);
 });
 
+test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
+  const sep = (q) => { const r = separarTamanhoDito(q); return r && [r.resto, r.tamanho]; };
+  assert.deepEqual(sep('nescau 400g'), ['nescau', '400g']);
+});
+
 test('duas lojas de uma vez', async () => {
   const ind = await indice(guardar(['savegnago', 'atacadao', 'tenda'].map((m) => p(m, 'Mercearia > Arroz', `Arroz Tipo 1 Camil 5kg ${m}`, 20))), 'mercado');
   const em = (mercado) => resolver(ind, interpretarSimples(ind, 'arroz'), { mercado }).flatMap((g) => g.itens).length;
