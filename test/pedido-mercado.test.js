@@ -87,3 +87,17 @@ test('o mercado que não tem ovo não ganha com o macarrão com ovos, nem com a 
   assert.deepEqual(pedir(ind, 'ovos', { modo: 'um' }), ['Ovo Branco Galinha Pintadinha Mantiqueira Com 12'], 'tudo num lugar só: naquele que tem ovo');
 });
 
+test('sem dizer mais nada, é o comum: café de coar, sal refinado, ração seca, achocolatado em pó', async () => {
+  const PET = 'Pet Shop > Rações';
+  const ind = await indice([
+    p('tenda', MERC, 'Café Torrado e Moído Extra Forte Jaraguá 250g', 11.59, 'Jaraguá'), p('savegnago', MERC, 'Café Tradicional Canecão 500g', 23.99, 'Canecão'),
+    p('tenda', MERC, 'Café Solúvel em Pó Pilão Sachê 40g', 4.99, 'Pilão'), p('atacadao', MERC, 'Café em Cápsula Pilão Brasil 10x5,2g', 9.9, 'Pilão'),
+    p('tenda', MERC, 'Sal Grosso Select 1Kg', 2.69, 'Select'), p('savegnago', MERC, 'Sal Refinado Cisne 1kg', 5.75, 'Cisne'),
+    p('savegnago', PET, 'Ração Úmida Gatos Adultos Friskies Frango 85g', 3.69, 'Friskies'), p('tenda', PET, 'Ração para Gatos Adultos Sabor Mix de Carnes Whiskas 2,7kg', 45.99, 'Whiskas'),
+    p('tenda', BEB, 'Achocolatado Italakinho Italac 200ml', 1.49, 'Italac'), p('tenda', MERC, 'Achocolatado em Pó Nescau 350g', 12.39, 'Nescau'),
+  ]);
+  assert.deepEqual(pedir(ind, 'café, sal, ração para gato, achocolatado'), [
+    'Café Torrado e Moído Extra Forte Jaraguá 250g', 'Sal Refinado Cisne 1kg', 'Ração para Gatos Adultos Sabor Mix de Carnes Whiskas 2,7kg', 'Achocolatado em Pó Nescau 350g',
+  ]);
+});
+
