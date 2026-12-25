@@ -833,7 +833,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const lupa = h('button', { class: 'ag-secundario ag-so-icone', type: 'button', title: 'Pesquisar itens', 'aria-label': 'Pesquisar itens' }, icone('lupa'));
     lupa.addEventListener('click', () => {
       const t = novo.value.trim();
-      if (t) { pesquisar(t); return; }
+      if (t) { s.somando = ''; pesquisar(t); return; }
+      serie++; // se um item ainda estava sendo somado, a pessoa já foi para outro lugar
       Object.assign(s, { fazer: 'pesquisar', procura: '' });
       etapaPedido();
     });
