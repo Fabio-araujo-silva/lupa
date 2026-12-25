@@ -1009,6 +1009,9 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     aoMudar?.();
   }
 
+  /** Um id novo não pode repetir o de um item do pedido, nem o de um que já saiu do carrinho. */
+  const idsUsados = () => new Set([...s.linhas, ...s.itens, ...(s.pedido?.itens ?? [])].map((x) => x.id));
+
   function tirarProduto(id) {
     const linha = s.linhas.find((l) => l.escolha === id);
     if (!linha) return;
@@ -1038,7 +1041,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     if (linha) {
       linha.qtd = Math.min(99, linha.qtd + 1);
     } else {
-      const ids = new Set(s.itens.map((x) => x.id));
+      const ids = idsUsados();
       let id = `p${p.item}`;
       while (ids.has(id)) id += 'x';
       const titulo = String(p.nome || 'Produto').slice(0, 60);
