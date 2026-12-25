@@ -115,3 +115,31 @@ function marcasDe(indice) {
   return (indice.palavrasDeMarca = new Set([...vistas].filter(([, v]) => v.dela >= v.n * 0.6).map(([w]) => w)));
 }
 
+/**
+ * O que o nome diz: { marca, tudo, importa }, as palavras em ordem alfabética. `importa` é o que tem de ser igual; quase
+ * sempre é `tudo`, menos onde o resto é só cheiro.
+ */
+function lerNome(indice, l) {
+  if (l.lido) return l.lido;
+  const marcas = marcasDe(indice), nome = nomeDe(l).split(' '), daMarca = (l.m || '').split(' ');
+  // no "Café Pilão" da marca Café Pilão, "café" é o tipo; no Leite de Coco Mais Coco, um dos dois "coco" também
+  const vezes = (xs, w) => xs.filter((x) => singular(x) === singular(w)).length; // a marca é "Tourinho", e o nome diz "Tourinhos"
+  const ehMarca = (w) => marcas.has(singular(w)) || (w !== nome[0] && vezes(nome, w) <= vezes(daMarca, w));
+  // a ameixa sem caroço não é a com, nem a caixa sem tampa; em "Hellmann's Squeeze" não falta nada
+  const possessivo = (w) => indice.marcas.has(`${w} s`) || indice.marcas.has(`${w}s`);
+  const faltam = new Set(nome.filter((w, k) => /^[a-z]{3}/.test(w) && (nome[k - 1] === 'sem' || (nome[k - 1] === 's' && !possessivo(nome[k - 2])))));
+  const ditas = [...palavrasDe(l).filter((w) => !ehMarca(w) && !faltam.has(w)), ...[...faltam].map((w) => `sem${w}`)];
+  const texto = IGUAIS.reduce((t, [de, para]) => t.replace(de, para), ditas.join(' '));
+  const enfeites = [ENFEITE, ...ENFEITE_DE.filter(([re]) => re.test(texto)).map(([, xs]) => xs)];
+  const ws = [...new Set(texto.split(' ').map(raiz))].filter((w) => w.length > 1 && !enfeites.some((xs) => xs.has(w)));
+  const teores = [...l.n.matchAll(/(\d+(?:[.,]\d+)?) ?%/g)].map((m) => `${Number(m[1].replace(',', '.'))}%`); // "70% cacau"
+  // o whisky de 12 anos não é o de 8, nem o repelente de bebê, o das crianças
+  const idade = /^(?:whisky|whiskey|rum|cachaca|brinquedo|repelente)\b/.test(texto) ? l.n.match(/\d+ anos|\b(?:bebe|baby|infantil|kids)\b/g) ?? [] : [];
+  const calado = DIZ.filter(([, , dito]) => !dito?.test(l.n)).flatMap(([re, palavra]) => { const m = re.exec(l.n); return m ? [raiz(palavra ?? m[0])] : []; });
+  const fator = lerVariantes(l.n).fps.map((n) => `fps${n}`);
+  const tudo = [...new Set([...ws, ...teores, ...idade, ...calado, ...fator])].sort().join(' ');
+  const solto = SO_IMPORTA.find(([re]) => re.test(texto));
+  const importa = solto ? `${texto.split(' ')[0]}: ${ws.filter((w) => solto[1].has(w)).sort().join(' ')}` : tudo;
+  return (l.lido = { marca: palavrasDe(l).filter(ehMarca).map(singular).sort().join(' '), tudo, importa });
+}
+
