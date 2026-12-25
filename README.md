@@ -72,6 +72,11 @@ para você escolher o que vai para o carrinho:
 TACO (Unicamp), da USDA ou do rótulo, só da parte que se come, sem osso, casca e óleo da lata (`src/alimentos.js`,
 `src/nutrientes.js`). É uma estimativa: de uma marca para outra muda um pouco.
 
+## O carrinho
+
+Escreva a lista do jeito que você fala ("1kg de arroz, leite x2, 30 ovos, nescau") e escolha: tudo em uma loja só, ou cada
+coisa onde estiver mais barata.
+
 ## O histórico é para sempre
 
 Cada preço que a Lupa vê fica guardado, com o "de", o selo, o preço de atacado e se havia estoque. Nada disso é
