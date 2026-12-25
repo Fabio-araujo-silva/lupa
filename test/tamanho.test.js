@@ -35,3 +35,8 @@ test('900 g serve para quem quer 1 kg; meio quilo não; litro e quilo não se co
   assert.equal(distanciaTamanho(l(10, 10, 'L'), alvo), null);
   assert.equal(distanciaTamanho(l(10, 10, 'kg'), null), null);
 });
+
+test('o tamanho do saco de lixo e do copo é quanto cabe neles', () => {
+  assert.deepEqual(tamanhoDe(produto('Saco para Lixo Embalixo 50L 50un', 7.98)), { v: 50, u: 'L' });
+});
+
