@@ -98,6 +98,16 @@ function tiposDe(l, abre) {
   if (l.tp) return l.tp;
   const marca = new Set((l.m || '').split(' '));
   let ws = nomeDe(l).split(' ');
+  if (comecaPelaMarca(l)) {
+    const corte = ws.findIndex((w) => PARA.test(w) || w === 'para'); // o "Finish Secante para Lava-Louças" não lava louça
+    const logo = ws.findIndex((w) => !marca.has(w)); // em "Nestlé Chocolate Prestígio" é o tipo; em "Bis ao Leite", o sabor
+    const antes = ws.slice(0, corte < 0 ? ws.length : corte)
+      .map((w, i) => (marca.has(w) || /^(?:doce|refil|kit|mini|po)$/.test(w) || (INGREDIENTE.test(singular(w)) && !(w === 'chocolate' && i === logo)) ? '' : singular(w)));
+    let k = antes.findIndex((w) => SOZINHA.test(w));
+    if (k < 0) k = antes.findIndex((w) => abre.get(w) >= COMUM);
+    if (k < 0) return (l.tp = []);
+    ws = ws.slice(k);
+  }
   const tipos = [];
   for (const w of ws) {
     if (w.length < 2 || /^\d/.test(w) || LIGA.test(w) || (tipos.length && marca.has(w))) continue;
