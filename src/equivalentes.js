@@ -129,6 +129,7 @@ function tipoPedido(l, ws = palavrasDe(l)) {
   ws = ws.filter((w, k) => !(kit && k && (w === 'infantil' || marca.has(w))) && w !== 'sabor');
   ws = VAGA.test(ws[0]) ? ws.filter((w, k) => !k || !marca.has(w)).slice(0, 2) : ws.slice(0, 2).filter((w, k) => !k || !marca.has(w));
   if (SOZINHA.test(ws[0])) return ws.slice(0, 1);
+  if (/^(?:biscoito|pao|doce|molho)$/.test(ws[0]) && INGREDIENTE.test(singular(ws[1] ?? ''))) return ws; // o "Bis ao Leite" não é doce de leite
   const certas = ws.filter((w) => !FAMILIA.test(singular(w)));
   return certas.length ? certas : ws;
 }
