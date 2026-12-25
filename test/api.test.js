@@ -224,4 +224,9 @@ test('duas lojas na frase', async () => {
   assert.match(r.entendi, /Só no Savegnago e no Tenda\.$/);
 });
 
+test('no carrinho: a cortesia não faz lista, e quem quer o carrinho pronto não recebe só a lista se houver IA', async () => {
+  const entender = (texto) => pedir('POST', '/api/carrinho/entender', { texto });
+  for (const t of ['proteína por kg mais barata, por favor', 'proteína mais barata, sem carne']) assert.equal((await entender(t)).pesquisa, true, t);
+});
+
 test('nenhuma destas buscas precisou perguntar às lojas ao vivo', () => assert.deepEqual(tentouRede, []));
