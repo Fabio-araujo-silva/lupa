@@ -109,7 +109,8 @@ apagado, para que dê para comparar o preço de hoje com o de daqui a dez anos.
 preços por ano, para abrir em Python, R ou Excel. O `LEIA-ME.txt` que vai junto explica cada coluna e traz um exemplo
 de análise. Com o `DATABASE_URL` do site em `.env.local`, a cópia é a do site. Vale rodar de vez em quando para uma pasta
 fora do PC (`npm run historico -- "G:/Meu Drive/Lupa"`): se um dia o banco sumir, a história não some junto. Ano que já
-terminou não é copiado de novo, e um banco com menos história nunca substitui uma cópia boa.
+terminou não é copiado de novo. Cada pasta é a cópia de um banco só: nem outro banco, nem o mesmo com menos história,
+substituem uma cópia boa.
 
 ## Modo farmácia
 
