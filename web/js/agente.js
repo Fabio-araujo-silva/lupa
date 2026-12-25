@@ -814,10 +814,17 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const corpo = $('.ag-caixa', dialogo);
     const fundo = h('div', { class: 'ag-folha-fundo' });
     const atual = s.produtos.get(l.escolha);
+    const veioDe = document.activeElement;
+    const atras = [$('.ag-topo', dialogo), palco]; // com a folha aberta, o teclado não passeia pelo que está atrás dela
     const fechar = () => {
+      if (fecharTroca !== fechar) return;
+      fecharTroca = null;
+      for (const el of atras) el.inert = false;
+      if (veioDe?.isConnected) veioDe.focus({ preventScroll: true });
       folha.classList.remove('aberta'); fundo.classList.remove('aberta');
       setTimeout(() => { folha.remove(); fundo.remove(); }, 450);
     };
+    fecharTroca = fechar;
     fundo.addEventListener('click', fechar);
     const opcoes = l.alternativas.map((a) => ({ ...a, p: s.produtos.get(a.id) })).filter((a) => a.p)
       .sort((a, b) => (a.tipo === 'parecido') - (b.tipo === 'parecido') || a.p.preco - b.p.preco);
@@ -848,6 +855,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       h('p', { class: 'aba' }, atual ? `Agora: ${atual.nome} · ${brl(atual.preco)}. ${quais}` : l.remedio ? quais : 'Substitutos que a IA sugeriu.'),
       lista);
     corpo.append(fundo, folha);
+    for (const el of atras) el.inert = true;
+    $('.cab button', folha).focus({ preventScroll: true });
     requestAnimationFrame(() => requestAnimationFrame(() => { fundo.classList.add('aberta'); folha.classList.add('aberta'); }));
   }
 
