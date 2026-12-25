@@ -143,6 +143,11 @@ test('preço máximo: só o que cabe; se nada cabe, a lista vem inteira e a resp
   assert.deepEqual([nada.semTeto, nada.grupos[0].titulo], [true, 'Proteína mais barata da cidade']);
 });
 
+test('duas lojas na mesma frase', () => {
+  const { grupos } = pelaFrase('proteína barata no savegnago ou no atacadão');
+  assert.equal(grupos[0].titulo, 'Proteína mais barata · Savegnago e Atacadão');
+});
+
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
   const pela = (...grupos) => rankear(ind, { nutriente: 'proteina', comidas: comidasDaIA(grupos) }).flatMap(nomes);
   assert.deepEqual(pela({ titulo: 'Feijão', marca: null, termos: ['feijao'], evitar: ['carioca'] }), ['Feijão Preto Vasconcelos 1kg', 'Feijão Preto Camil 1kg']);
