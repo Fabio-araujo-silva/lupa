@@ -79,3 +79,5 @@ const QUALIDADE = /^(?:super|natal|rechead[ao]|tradicional|original|torrado|inte
 const VAGA = /^(?:creme|oleo|gel|pasta|po|papel|saco|pano|toalha|agua|massa|mix|mistura|caixa|conjunto|escova|mousse|cera|palito|fio|filme|fita|suporte|porta|cabo|jogo|suplemento)$/;
 const singular = (w) => (w.length > 4 ? w.replace(/s$/, '') : w);
 
+/** "Nivea Men Desodorante" começa pela marca, e o tipo vem depois. */
+const comecaPelaMarca = (l) => Boolean(l.m) && `${l.n} `.startsWith(`${l.m} `);
