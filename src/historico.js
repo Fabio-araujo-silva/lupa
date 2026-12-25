@@ -36,4 +36,7 @@ CREATE TABLE IF NOT EXISTS precos_antigos (
   selo TEXT[], preco_atacado INTEGER[], qtd_atacado INTEGER[], origem TEXT[],
   PRIMARY KEY (fonte_id, item_id, ano)
 );
+
+-- como cada produto já se chamou, e até quando (o nome de hoje está em itens)
+CREATE TABLE IF NOT EXISTS nomes (item_id INTEGER NOT NULL, nome TEXT NOT NULL, ate TEXT NOT NULL, PRIMARY KEY (item_id, nome));
 `;
