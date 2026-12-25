@@ -20,3 +20,15 @@ function pontos(tela, fonte, [x, y, l, a], lado = Infinity) {
   return [paraCinza(data, tela.width, tela.height), tela.width, tela.height];
 }
 
+async function leitorDoNavegador() {
+  try {
+    const formatos = await window.BarcodeDetector?.getSupportedFormats();
+    return formatos?.includes('ean_13') ? new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'].filter((f) => formatos.includes(f)) }) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Por que a câmera não abriu: 'negada', 'ocupada' ou 'sem' (não há, ou o navegador não deixa usar). */
+const motivo = (e) => (/NotAllowed|Security/.test(e?.name) ? 'negada' : /NotReadable|Abort/.test(e?.name) ? 'ocupada' : 'sem');
+
