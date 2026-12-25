@@ -178,60 +178,77 @@ export function lerComidas(texto, aparar = semMoldura) {
 
 // ---------- o critério ----------
 
-/**
- * @param {string} consulta o que a pessoa digitou
- * @param {'mercado'|'farmacia'} [tipo]
- * @returns {null | { ordenar: 'nutriente'|'unidade'|'desconto'|'relevancia', nutriente: string|null, texto: string, comidas: Array, mercado: string|null }}
- *   null = busca comum. `texto` é a busca sem as palavras do critério ("arroz"); `comidas`, as condições de lerComidas
- */
-export function lerCriterio(consulta, tipo = 'mercado') {
-  let t = ` ${normalizar(consulta).replace(/,(?!\d)/g, ' , ').replace(/[.%]+(?!\d)/g, ' ')} `.replace(/\s+/g, ' ');
+// "sabonete proteína do leite" e "ração com proteína de frango" são produtos: quem pergunta da comida começa por ela
+const PARTE = /^(?:claras?|gemas?|file|filezinho|bife|posta|peca|pedaco|fatia)$/;
+const falaDaComida = (palavras) => (ehComida(palavras[0]) || PARTE.test(palavras[0])) && !palavras.some((w) => /^\d/.test(w));
+
+/** Separa do pedido as palavras de critério, de loja e de cortesia. `t` é o que sobra. */
+function separar(consulta, tipo) {
+  // Protena, na farmácia, é um suplemento da Aché; com maiúscula, nenhuma regra daqui a confunde com proteína
+  const palavra = (w) => (tipo === 'farmacia' && w === 'protena' ? 'Protena' : digitada(w));
+  let t = ` ${normalizar(consulta).replace(/,(?!\d)/g, ' , ').replace(/[.%]+(?!\d)/g, ' ').split(' ').map(palavra).join(' ')} `.replace(/\s+/g, ' ');
   const tirar = (re) => {
     const antes = t;
     t = t.replace(re, ' ').replace(/\s+/g, ' ');
     return t !== antes;
   };
 
-  let mercado = null, naLoja = false;
+  const lojas = [];
+  let naLoja = false;
   for (const m of doTipo(tipo)) {
     if (!LOJA[m]) continue;
-    const dita = new RegExp(`\\b(?:so )?(?:n[ao]s?|d[ao]s?|em|pel[ao]) (?:${LOJA[m]})\\b`, 'g');
-    if (tirar(dita)) { mercado ??= m; naLoja = true; }
-    if (tirar(new RegExp(`\\b(?:${LOJA[m]})\\b`, 'g'))) mercado ??= m;
+    const dita = tirar(new RegExp(`\\b(?:so )?(?:n[ao]s?|d[ao]s?|em|pel[ao]) (?:${LOJA[m]})\\b`, 'g'));
+    if (dita) naLoja = true;
+    if (tirar(new RegExp(`\\b(?:${LOJA[m]})\\b`, 'g')) || dita) lojas.push(m);
   }
   tirar(LUGAR);
+  const [, a, b] = TETO.exec(t) ?? [];
+  const ate = Number((a ?? b)?.replace(',', '.')) || null;
+  if (ate) tirar(TETO);
   const custo = /\bcusto beneficio\b/.test(t);
   const barato = tirar(BARATO);
   const medido = NUTRIENTE.find(([, re]) => tirar(new RegExp(`\\b${MEDIDO}(?:${re.source})`, 'g')))?.[0] ?? null;
   const por = tirar(POR);
   const promocao = tirar(PROMOCAO);
   tirar(/\btop \d+\b/g);
+  return { t: t.trim(), mercado: lojas.length > 1 ? lojas : lojas[0] ?? null, naLoja, ate, custo, barato, medido, por, promocao };
+}
 
-  if (medido) {
-    const texto = semMoldura(t.trim());
-    return { ordenar: 'nutriente', nutriente: medido, texto, comidas: lerComidas(texto), mercado };
-  }
+/**
+ * @param {string} consulta o que a pessoa digitou
+ * @param {'mercado'|'farmacia'} [tipo]
+ * @returns {null | { ordenar: 'nutriente'|'unidade'|'desconto'|'relevancia', nutriente: string|null, texto: string, comidas: Array,
+ *   mercado: string|string[]|null, ate: number|null, ocasiao: boolean }}
+ *   null = busca comum. `texto` é a busca sem as palavras do critério ("arroz"); `comidas`, as condições de lerComidas;
+ *   `mercado`, a loja dita (ou as lojas); `ate`, o preço máximo; `ocasiao`, se é para uma refeição ("pro café da manhã")
+ */
+export function lerCriterio(consulta, tipo = 'mercado') {
+  let { t, mercado, naLoja, ate, custo, barato, medido, por, promocao } = separar(consulta, tipo);
+  const pedido = { nutriente: null, texto: semMoldura(t), comidas: [], mercado, ate, ocasiao: OCASIAO.test(t) };
+  if (medido) return { ...pedido, ordenar: 'nutriente', nutriente: medido, comidas: lerComidas(semPlano(t), semPlano) };
+
   const produto = PRODUTO.test(t);
   for (const [nutriente, re] of NUTRIENTE) {
     if (!t.match(re)) continue;
     if (new RegExp(`\\b${SEM}(?:de |em )?(?:${re.source})`).test(t)) break;
-    const comum = semMoldura(t.trim());
-    const rico = tirar(new RegExp(`\\b${RICO}(?:${re.source})`, 'g'));
-    if (!rico && !(nutriente === 'proteina' && produto)) tirar(re);
-    const comidas = lerComidas(semMoldura(t.trim()));
-    const pede = barato || por || promocao || rico || COMPARA.test(t);
-    // só "proteína", ou "proteína do ovo": sem mais nada, é a lista que se quer. "Fibra" sozinha pode ser a de limpeza
-    const sozinha = nutriente === 'proteina' && !produto && comidas.every((c) => !c.palavras || c.palavras.every(ehComida));
+    const semRico = t.replace(new RegExp(`\\b${RICO}(?:${re.source})`, 'g'), ' ');
+    const rico = semRico !== t;
+    t = rico || (nutriente === 'proteina' && produto) ? semRico : t.replace(re, ' ');
+    const comidas = lerComidas(semPlano(t.replace(/\s+/g, ' ')), semPlano);
+    const pede = barato || por || promocao || rico || ate || COMPARA.test(t);
+    // só "proteína", ou "proteína do leite em pó": sem mais nada, é a lista que se quer. "Fibra" sozinha pode ser a de
+    // limpeza, e "barra com 20 g de proteína" é um produto
+    const sozinha = nutriente === 'proteina' && (!produto || comidas.some((c) => c.po))
+      && comidas.every((c) => !c.palavras || falaDaComida(c.palavras));
     if (!pede && !sozinha) break;
-    return { ordenar: 'nutriente', nutriente, texto: comum, comidas, mercado };
+    return { ...pedido, ordenar: 'nutriente', nutriente, comidas };
   }
 
-  const texto = semMoldura(t.trim());
-  if (!texto) return null;
+  if (!pedido.texto) return null;
   // no whey, custo-benefício é o preço da proteína
-  if (custo && /\bwhey\b|\bprote/.test(texto)) return { ordenar: 'nutriente', nutriente: 'proteina', texto, comidas: lerComidas(texto), mercado };
-  if (barato || por) return { ordenar: 'unidade', nutriente: null, texto, comidas: [], mercado };
-  if (promocao) return { ordenar: 'desconto', nutriente: null, texto, comidas: [], mercado };
-  // "café no atacadão": sem critério, mas só naquela loja
-  return naLoja ? { ordenar: 'relevancia', nutriente: null, texto, comidas: [], mercado } : null;
+  if (custo && /\bwhey\b|\bprote/.test(pedido.texto)) return { ...pedido, ordenar: 'nutriente', nutriente: 'proteina', comidas: lerComidas(pedido.texto) };
+  if (barato || por) return { ...pedido, ordenar: 'unidade' };
+  if (promocao) return { ...pedido, ordenar: 'desconto' };
+  // "café no atacadão", "vinho até 30 reais": sem critério, mas só naquela loja ou até aquele preço
+  return naLoja || ate ? { ...pedido, ordenar: 'relevancia' } : null;
 }
