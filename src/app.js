@@ -383,7 +383,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     if (normalizar(limpo).length < 2) throw erro(400, 'Diga o que você quer comprar.');
     // "proteína por kg mais barata" não é uma lista de compras: a tela mostra os itens, para a pessoa escolher
     const crit = limpo.length <= 120 && umaPergunta(limpo, tipo) ? lerCriterio(limpo, tipo) : null;
-    const pesquisa = crit?.nutriente && pesquisar(await pegarIndice(tipo), crit).grupos.length
+    const pesquisa = crit?.nutriente && pesquisar(await catalogo.indice(tipo), crit).grupos.length
       ? { pesquisa: true, consulta: limpo, resumo: '', itens: [], perguntas: [], modo: 'criterio' } : null;
     // já "café da manhã com muita proteína" é carrinho; sem a IA para montar, a lista ajuda mais que nada
     if (pesquisa && !pedeCarrinho(limpo)) return pesquisa;
