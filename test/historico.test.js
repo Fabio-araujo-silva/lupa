@@ -84,5 +84,11 @@ test('guardar o que é antigo não muda o que se lê, e ocupa uma linha por ano'
   const ficou = await db.prepare('SELECT COUNT(*) AS n, MIN(ate) AS ate FROM precos WHERE fonte_id = ?').get(f);
   assert.ok(ficou.ate >= somaDias(hoje, -RECENTE) && ficou.n < quantos / 5, `ficaram ${ficou.n} de ${quantos}`);
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos_antigos WHERE fonte_id = ?').get(f)).n, 24, '8 produtos em 3 anos');
+
+  // passam dois meses: o que envelheceu entra na linha do mesmo ano, junto do que já estava lá
+  const depois = somaDias(hoje, 60);
+  assert.equal(await guardarAntigos(db, f, depois), 8);
+  assert.deepEqual(await lerTudo(f), antes);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos_antigos WHERE fonte_id = ?').get(f)).n, 24);
 });
 
