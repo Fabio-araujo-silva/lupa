@@ -6,6 +6,7 @@ import { guardando } from './historico.js';
 import { leitorDe, tamanhoPorPeso } from './gramatura.js';
 import { avisar } from './catalogo.js';
 import { cruzarMercados } from './cidade.js';
+import { limparCodigo } from './codigo.js';
 import { tipoDe } from './mercados/index.js';
 
 // Sobe quando o leitor de gramatura (src/gramatura.js) passa a dar outro resultado para o mesmo nome.
@@ -87,6 +88,29 @@ export async function reprocessarGramaturas(db) {
     }));
   });
   return mudados.length;
+}
+
+// Sobe quando muda a forma de guardar o código de barras (src/codigo.js).
+//   1: sem os zeros da frente. "070330728509" e "0070330728509" eram dois produtos, e as lojas deles não se comparavam.
+export const VERSAO_CODIGOS = '1';
+
+/**
+ * Põe os códigos guardados na forma de agora. Quem ficou com o código de outro passa a ser o mesmo produto.
+ * @returns {Promise<number[]>} os itens que mudaram de produto
+ */
+export async function juntarCodigos(db) {
+  const mudados = [];
+  await transacao(db, async () => {
+    const guardados = await db.prepare("SELECT id, ean FROM produtos WHERE ean LIKE '0%' ORDER BY id").all();
+    for (const p of guardados) {
+      const ean = limparCodigo(p.ean);
+      if (!ean) continue;
+      const mesmo = await db.prepare('SELECT id FROM produtos WHERE ean = ?').get(ean);
+      if (!mesmo) await db.prepare('UPDATE produtos SET ean = ? WHERE id = ?').run(ean, p.id);
+      else mudados.push(...(await db.prepare('UPDATE itens SET produto_id = ? WHERE produto_id = ? RETURNING id').all(mesmo.id, p.id)).map((i) => i.id));
+    }
+  });
+  return mudados;
 }
 
 // Sobe quando a regra da comparação entre mercados (src/cidade.js) muda.
