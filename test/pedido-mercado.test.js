@@ -109,5 +109,7 @@ test('feijão é o de cozinhar, farinha é a de trigo e arroz é o branco, a nã
     p('tenda', MERC, 'Arroz Integral Urbano 1Kg', 3.99, 'Urbano'), p('tenda', MERC, 'Arroz Tipo 1 Select 1Kg', 4.09, 'Select'),
   ]);
   assert.deepEqual(pedir(ind, 'feijão, farinha, arroz'), ['Feijão Preto Vasconcelos 1kg', 'Farinha de Trigo Três Coroas Tipo 1 1kg', 'Arroz Tipo 1 Select 1Kg']);
+  assert.deepEqual(pedir(ind, 'feijão fradinho, farinha de milho, arroz integral, feijão cozido'),
+    ['Feijão Fradinho Broto Legal 500g', 'Farinha de Milho Flocada Maratá 500g', 'Arroz Integral Urbano 1Kg', 'Feijão Fradinho Temperado e Cozido Camil 380g']);
 });
 
