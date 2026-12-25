@@ -56,6 +56,7 @@ test('cada tabela vira um CSV que se abre sozinho', async () => {
   assert.match(queijo, /"Queijo ""Minas"", Fresco Kg"/);
   assert.deepEqual(ler('a', 'nomes.csv.gz'), ['item,ate,nome,codigo_de_barras', '1,2026-03-02,"Arroz Camil 5kg",']);
   assert.equal(ler('a', 'lojas.csv.gz').length, 8);
+  assert.deepEqual(ler('a', 'leituras.csv.gz'), ['loja,dia,resultado,produtos', `${t},2026-03-01,parcial,2`]);
 });
 
 test('o ano que terminou não é pedido de novo ao banco; o de dezembro ainda pode mudar em janeiro', async () => {
