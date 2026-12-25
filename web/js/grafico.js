@@ -347,7 +347,7 @@ export function criarGrafico(dados) {
       if (tx + larg > geo.L - 4) tx = cx - 14 - larg;
       dica.style.transform = `translate(${Math.max(4, tx)}px, ${geo.y0 + 6}px)`;
       if (falar) {
-        vivo.textContent = `${data(d)}: ` + ordem.map((sr, i) => `${sr.nome} ${achados[i] ? brl(achados[i].preco) : 'sem coleta'}`).join('; ');
+        vivo.textContent = `${nomeDoDia(d)}: ` + ordem.map((sr, i) => `${sr.nome} ${achados[i] ? brl(achados[i].preco) : 'sem coleta'}`).join('; ');
       }
     }
   }
