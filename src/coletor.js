@@ -11,7 +11,7 @@ import { normalizar, normalizarCategoria, setorDe } from './texto.js';
 import { leitorDe, tamanhoPorPeso } from './gramatura.js';
 import { avaliar, mudancaDeEmbalagem, substituicoes, TROCA } from './veredito.js';
 import { paraJulgar } from './falta.js';
-import { lerPeriodos } from './historico.js';
+import { guardando, lerPeriodos } from './historico.js';
 import { cruzarMercados } from './cidade.js';
 import { avisar } from './catalogo.js';
 import { diaNum, somaDias } from './tempo.js';
@@ -396,6 +396,7 @@ export function criarColetor(db) {
       const { id } = await q.novoProdutoEan.get(ean, i.nome, i.marca, dia);
       await db.prepare('UPDATE itens SET produto_id = ? WHERE id = ?').run(id, itemId);
       // o cadastro sem código que ficou vazio não serve mais para nada
+      await guardando(db);
       await db.prepare('DELETE FROM produtos WHERE id = ?1 AND ean IS NULL AND NOT EXISTS (SELECT 1 FROM itens WHERE produto_id = ?1)').run(i.antes);
     });
     if (fonte.praca) await cruzarMercados(db, fonte.praca, { itens: [itemId] });
