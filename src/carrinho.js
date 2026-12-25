@@ -146,6 +146,12 @@ function abreCom(item) {
   return (l) => pedidas.has(abertura(l.n));
 }
 
+/** Com marca pedida, só disputa quem a tem: o Toddy barato da loja sem Nescau não vence o Nescau das outras. */
+function daMarcaPedida(primeiros, faixa) {
+  const melhor = Math.min(...primeiros.map((l) => faixa?.get(l) ?? 0));
+  return primeiros.filter((l) => (faixa?.get(l) ?? 0) === melhor);
+}
+
 /**
  * Quem disputa o menor preço entre os mercados. O macarrão com ovos do mercado que não tem ovo é mais barato que a dúzia
  * dos outros, mas não é ovo: lido sem a IA, só concorre quem mais perto chega do que foi pedido; com ela, que já tirou o
