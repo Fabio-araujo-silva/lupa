@@ -382,3 +382,18 @@ function semelhanca(modelo, de, sinal) {
   return Math.max(0, s * sinal);
 }
 
+/** O que sobra do trecho [a, b] depois do dígito que melhor o explica. É onde o tempo vai: a conta aberta leva metade do que levaria um laço. */
+function sobra(perfil, a, b, digitos, sinal) {
+  const forca = medir(perfil, a, b);
+  const m0 = medida[0], m1 = medida[1], m2 = medida[2], m3 = medida[3], m4 = medida[4], m5 = medida[5], m6 = medida[6];
+  const m7 = medida[7], m8 = medida[8], m9 = medida[9], m10 = medida[10], m11 = medida[11], m12 = medida[12], m13 = medida[13];
+  let melhor = 0;
+  for (let k = 0; k < digitos.length; k += FATIAS) {
+    const s = m0 * digitos[k] + m1 * digitos[k + 1] + m2 * digitos[k + 2] + m3 * digitos[k + 3] + m4 * digitos[k + 4]
+      + m5 * digitos[k + 5] + m6 * digitos[k + 6] + m7 * digitos[k + 7] + m8 * digitos[k + 8] + m9 * digitos[k + 9]
+      + m10 * digitos[k + 10] + m11 * digitos[k + 11] + m12 * digitos[k + 12] + m13 * digitos[k + 13];
+    if (s * sinal > melhor) melhor = s * sinal;
+  }
+  return forca - melhor * melhor;
+}
+
