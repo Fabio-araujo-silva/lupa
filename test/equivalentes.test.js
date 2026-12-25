@@ -57,3 +57,8 @@ test('o nome que começa pela marca diz o tipo depois dela', () => {
   naoServe('Finish Secante para Lava-Louças 250ml', 'Lava-Louças Líquido Maçã Ypê 500ml', { c: 'limpeza', marca: 'Finish' });
 });
 
+test('palavra que não diz nada sozinha pede a seguinte', () => {
+  const c = 'casa';
+  naoServe('Papel Chamex A4 Laser 75g 500 folhas', 'Papel Higiênico Personal Folha Dupla 12 rolos', { c, marca: 'Chamex' });
+});
+
