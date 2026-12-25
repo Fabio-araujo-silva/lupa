@@ -158,6 +158,7 @@ function noSingular(indice, w) {
   const formas = PLURAIS.filter(([fim]) => fim.test(w)).map(([fim, por]) => w.replace(fim, por));
   return formas.reduce((melhor, x) => (vezes(x) > vezes(melhor) ? x : melhor), w);
 }
+const tudoNoSingular = (indice, t) => t.split(' ').map((w) => noSingular(indice, w)).join(' ');
 
 // ---------- como um produto casa com um termo ----------
 
