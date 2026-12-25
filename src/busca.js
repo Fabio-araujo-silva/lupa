@@ -328,10 +328,11 @@ export const ehDeBicho = (l) => /^pet\b/.test(l.c || '') || PARA_BICHO.test(l.n)
  * @param grupo { marca, termos, evitar, substancia? }: com a substância, as outras marcas são só do mesmo remédio
  * @param o.mercado só os produtos dessa loja (ou dessas)
  * @param o.serve   (linha, { direto, ehMarca }) => boolean: quem monta o carrinho recusa o que não pode entrar
+ * @param o.escolher é para levar um deles (carrinho): o mais comum vem antes
  * @param o.limite  quantos produtos, no máximo
  * @param o.ordenar 'preco' | 'unidade' | 'desconto' | 'relevancia' (o padrão)
  */
-export function casarGrupo(indice, grupo, { mercado, serve = null, limite = MAX_POR_GRUPO, ordenar = 'relevancia' } = {}) {
+export function casarGrupo(indice, grupo, { mercado, serve = null, escolher = false, limite = MAX_POR_GRUPO, ordenar = 'relevancia' } = {}) {
   const marca = normalizar(grupo.marca || '');
   const pedidos = (grupo.termos || []).map((t) => lerTermo(t, indice.tipo)).filter((x) => x.t);
   const termos = pedidos.flatMap((x) => formas(indice, x));
