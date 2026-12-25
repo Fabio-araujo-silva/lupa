@@ -229,6 +229,7 @@ function detalhes(l) {
     lugar: HIGIENE.test(t) && !/\b(?:absorvente|protetor diario)\b/.test(t) ? lugarDe(l, t) : [],
     publico: HIGIENE.test(t) ? [/\binfantil\b/.test(t) ? 'infantil' : 'todos'] : [],
     par: /\b(?:shampoo|condicionador)\b/.test(t) ? [PAR.test(t) && !/\b2 em 1\b/.test(t) ? 'os dois' : 'um'] : [],
+    fralda: /\bfralda/.test(t) ? [/geriatric|adult|incontinencia|bigfral|plenitud|\btena\b/.test(t) ? 'adulto' : 'bebe'] : [],
   });
 }
 
