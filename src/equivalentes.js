@@ -27,5 +27,6 @@ const SINONIMOS = [
   [/\b(?:antisseptico|enxaguante|enxaguatorio) bucal\b/g, 'enxaguante'], [/\bescovas? (?:dental|dentais|de dentes?)\b/g, 'escovadental'],
   [/\blava roupas?\b/g, 'sabao'],
   [/\balimento (?:umido |seco |completo )*(?:para|p) (?=caes|cao|cachorros?|gatos?)/g, 'racao '],
+  [/\bgomas?(?: de)? mascar\b/g, 'chiclete'],
 ];
 
