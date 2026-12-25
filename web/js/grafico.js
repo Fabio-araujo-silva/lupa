@@ -229,7 +229,7 @@ export function criarGrafico(dados) {
       if (linhaDe) refs.push({ v: dados.precoDe, txt: `“de” anunciado ${brl(dados.precoDe)}` });
     }
     refs.sort((a, b) => b.v - a.v);
-    const temLinha = (xa, xb, ya, yb) => series.some((sr) => sr.periodos.some((p) => {
+    const temLinha = (xa, xb, ya, yb) => series.some((sr) => degraus(sr).some((p) => {
       if (p.b <= ini) return false;
       const y = Y(p.preco);
       return y > ya && y < yb && X(Math.max(p.a, ini)) < xb && X(p.b) > xa;
