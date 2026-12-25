@@ -74,7 +74,7 @@ export const comidasDaIA = (grupos) => grupos.map((g) => ({
 
 function filtroDe(indice, comidas) {
   const dentro = comidas.filter((c) => c.classes || c.palavras || c.termos)
-    .map((c) => (c.classes ? c : { marca: c.marca, evitar: c.evitar ?? [], termos: (c.termos ?? [c.palavras]).map((t) => t.map((w) => certa(indice, w) ?? w)) }));
+    .map((c) => (c.classes ? c : { marca: c.marca, evitar: c.evitar ?? [], termos: (c.termos ?? [c.palavras]).map((t) => t.map((w) => nosDoisGeneros(certa(indice, w) ?? w))) }));
   const fora = new Set(comidas.flatMap((c) => c.fora ?? []));
   const tira = comidas.flatMap((c) => c.tira ?? []).map((t) => t.map((w) => certa(indice, w))).filter((t) => t.every(Boolean));
   const exige = comidas.flatMap((c) => c.exige ?? []);
