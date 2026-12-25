@@ -89,3 +89,14 @@ test('se nenhuma loja o conhece, pergunta a todas que sabem responder, guarda e 
   assert.deepEqual(achou.grupos.flatMap((g) => g.itens.map((c) => c.nome)), ['Farinha de Rosca Yoki 500g'], 'e a busca já o conhece');
   assert.deepEqual(perguntas, []);
 });
+
+test('dizendo a loja, só ela é perguntada, e só se ainda não tem o produto', async () => {
+  await pedir(`/api/codigo?ean=${LEITE}&em=savegnago`);
+  assert.deepEqual(perguntas, []);
+  respostas[`americanas ${LEITE}`] = [produto(5, 'Leite Condensado Moça 395g', 8.79, LEITE)];
+  const r = await pedir(`/api/codigo?ean=${LEITE}&em=americanas`);
+  assert.deepEqual(perguntas.splice(0), [`americanas ${LEITE}`]);
+  assert.ok(lojas(r).includes('americanas 8.79'));
+  await pedir(`/api/codigo?ean=${LEITE}&em=rosario`);
+  assert.deepEqual(perguntas, [], 'o site da Rosário não tem como perguntar pelo código');
+});
