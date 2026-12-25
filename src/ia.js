@@ -190,13 +190,16 @@ export function criarIA(db, { modelo, desligada = false }) {
         termos: lista(it.termos, 6), evitar: lista(it.evitar, 8), parecidos: lista(it.parecidos, 5),
       };
     }).filter((it) => it.titulo && (it.termos.length || it.marca));
-    const ids = new Set(itens.map((i) => i.id));
-    const resp = (r) => ({
-      acao: ['manter', 'remover', 'ajustar'].includes(r?.acao) ? r.acao : 'manter',
-      marca: r?.marca ? corta(r.marca, 40) : null, termos: lista(r?.termos, 6), evitar: lista(r?.evitar, 8),
-    });
-    let perguntas = (e.perguntas || []).filter((p) => ids.has(p.item) && p.texto).slice(0, 5)
-      .map((p, k) => ({ id: corta(p.id, 30) || `p${k}`, item: p.item, texto: corta(p.texto, 140), sim: resp(p.sim), nao: resp(p.nao) }));
+    const porId = new Map(itens.map((i) => [i.id, i]));
+    const resp = (r, p) => {
+      const x = {
+        acao: ['manter', 'remover', 'ajustar'].includes(r?.acao) ? r.acao : 'manter',
+        marca: r?.marca ? corta(r.marca, 40) : null, termos: lista(r?.termos, 6), evitar: lista(r?.evitar, 8),
+      };
+      return tiraMarca(x, p, porId.get(p.item)) ? { ...x, semMarca: true } : x;
+    };
+    let perguntas = (e.perguntas || []).filter((p) => porId.has(p.item) && p.texto).slice(0, 5)
+      .map((p, k) => ({ id: corta(p.id, 30) || `p${k}`, item: p.item, texto: corta(p.texto, 140), sim: resp(p.sim, p), nao: resp(p.nao, p) }));
     if (tipo === 'farmacia') {
       // duas perguntas que mudam o mesmo remédio podem se anular ("é o XR?" e depois "pode ser o genérico?"): fica a primeira
       const mudados = new Set();
