@@ -122,15 +122,16 @@ const qtdDe = (item) => Math.max(1, Math.min(99, Math.round(Number(item.quantida
 export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = null, mercados = [], veto = null, vetoParecidos = veto } = {}) {
   if (!itens.every((it) => it.ref)) itens = preparar(indice, itens, [], veto);
   const cands = itens.map((it) => candidatos(indice, it, vetoDe(veto, it)));
+  const deOutroTamanho = itens.map((it) => conferirTamanho(indice, it));
 
   // quanto sairia cada mercado sozinho
   const porMercado = mercados.map((m) => {
-    let total = 0, cobertos = 0;
+    let total = 0, cobertos = 0, trocados = 0;
     itens.forEach((it, k) => {
       const l = cands[k].get(m)?.[0];
-      if (l) { total += l.preco * qtdDe(it); cobertos++; }
+      if (l) { total += l.preco * qtdDe(it); cobertos++; trocados += deOutroTamanho[k](l); }
     });
-    return { mercado: m, total: r2(total), cobertos, faltam: itens.length - cobertos };
+    return { mercado: m, total: r2(total), cobertos, faltam: itens.length - cobertos, outroTamanho: trocados };
   });
 
   let escolhido = null;
