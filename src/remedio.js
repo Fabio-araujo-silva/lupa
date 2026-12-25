@@ -153,8 +153,8 @@ const FORMAS = [
   ['injetavel', /\binjeta|\bampolas?\b|\binj\b/], ['supositorio', /\bsupositorio/], ['ovulo', /\bovulo/], ['adesivo', /\badesivo|\bemplastro/],
   ['pomada oftalmica', /\bpomada oftalm/], ['colirio', /\bcolirio|\boftalm/], ['inalatorio', /\binala|\baerolizer|\bturbuhaler|\bdiskus|\brespimat/], ['nasal', /\bnasal/],
   ['efervescente', /\beferv/], ['xampu', /\b(?:shampoo|xampu)\b/], ['creme', /\bcreme\b|\bpomada|(?<!\bcapsulas? )\bgel\b(?! mole)|\bbisnaga|\bunguento/],
-  ['liquido', /\bgotas?\b|\bxarope|\bsolucao|\bsuspensao|\bspray|\belixir/], ['injetavel', /\b(?:seringas?|canetas?)\b(?! dosad)/],
-  ['pastilha', /\bpastilha/], ['sache', /\bsache|\benvelope|\benvs?\b|\bgranulad/], ['capsula', /\bcaps(?:ulas?)?\b/], ['comprimido', /\bcomp|\bcprs?\b|\bcps?\b|\bdragea|\bdrg/],
+  ['liquido', /\bgotas?\b|\bxarope|\bsolucao|\bsuspensao|\bspray|\baeross?ol|\belixir/], ['injetavel', /\b(?:seringas?|canetas?)\b(?! dosad)/],
+  ['pastilha', /\bpastilha/], ['sache', /\bsache|\benvelope|\benvs?\b|\bgranulad/], ['capsula', /\bcaps(?:ulas?)?\b/], ['comprimido', /\bcomp(?:s?\b|rs?\b|rim(?!ento))|\bcprs?\b|\bcps?\b|\bdragea|\bdrg/],
 ];
 const PROLONGADA = /\blibera[a-z]* (?:prolongada|controlada|modificada|lenta|retardada)|\b(?:xr|sr|mr|retard|cr|od|er|lp|xl|hbs)\b|\b(?:la|ap) (?=\d)/;
 
