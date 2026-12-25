@@ -372,7 +372,7 @@ export function equivalentes(indice, fixa, veto = null) {
     }
     const outro = muda.filter((w) => !mudancas(l).includes(w)).length + mudancas(l).filter((w) => !muda.includes(w)).length;
     const nota = (gemeo ? 9 : 0) + parte + (temMarca(l, fixa.m) ? 0.3 : 0) - outro * 0.5 - (d == null ? 0.3 : d <= PERTO ? 0 : d <= 0.8 ? 0.4 : 0.6)
-      - (detalhes(l).lugar.length === detalhes(fixa).lugar.length ? 0 : 0.2);
+      - (detalhes(l).lugar.length === detalhes(fixa).lugar.length ? 0 : 0.2) - MELHOR_DIZER.filter((k) => detalhes(fixa)[k].length && !detalhes(l)[k].length).length * 0.2;
     if (!porMercado.has(l.mercado)) porMercado.set(l.mercado, []);
     porMercado.get(l.mercado).push({ l, nota });
   }
