@@ -15,3 +15,10 @@ export function digitoCerto(codigo) {
   return soma % 10 === 0;
 }
 
+/** Quase só o vermelho: é a luz para a qual o código é feito. Azul em cima de vermelho some na luminância comum. */
+export function paraCinza(rgba, largura, altura) {
+  const cinza = new Uint8Array(largura * altura);
+  for (let i = 0, j = 0; i < cinza.length; i++, j += 4) cinza[i] = (rgba[j] * 3 + rgba[j + 1]) >> 2;
+  return cinza;
+}
+
