@@ -71,3 +71,49 @@ const MODELOS = BORROES.map((borrao) => TINTAS.map((tinta) => {
   };
 }));
 
+// ---------- onde pode haver um código ----------
+
+const LADRILHO = 16;
+
+/** Em cada ladrilho, para que lado o cinza muda (ux, uy) e com que força; força 0 onde as bordas não concordam. */
+function acharDirecoes({ cinza, largura }, cols, lins) {
+  // de cada ladrilho, quanto o cinza muda em x, em y e nos dois juntos: dá a direção das bordas e se elas concordam
+  const xx = new Float32Array(cols * lins), yy = new Float32Array(cols * lins), xy = new Float32Array(cols * lins);
+  for (let y = 1; y <= lins * LADRILHO; y += 4) {
+    const linha = ((y - 1) >> 4) * cols;
+    for (let c = 0; c < cols; c++) {
+      let a = 0, b = 0, d = 0;
+      for (let i = y * largura + c * LADRILHO + 1, fim = i + LADRILHO; i < fim; i += 2) {
+        const gx = cinza[i + 1] - cinza[i - 1], gy = cinza[i + largura] - cinza[i - largura];
+        a += gx * gx;
+        b += gy * gy;
+        d += gx * gy;
+      }
+      xx[linha + c] += a;
+      yy[linha + c] += b;
+      xy[linha + c] += d;
+    }
+  }
+  // com os vizinhos: um ladrilho só pode cair inteiro dentro de uma barra larga
+  const forca = new Float32Array(cols * lins), ux = new Float32Array(cols * lins), uy = new Float32Array(cols * lins);
+  for (let l = 0; l < lins; l++) {
+    for (let c = 0; c < cols; c++) {
+      let a = 0, b = 0, d = 0;
+      for (let v = Math.max(0, l - 1); v <= Math.min(lins - 1, l + 1); v++) {
+        for (let u = Math.max(0, c - 1); u <= Math.min(cols - 1, c + 1); u++) {
+          a += xx[v * cols + u];
+          b += yy[v * cols + u];
+          d += xy[v * cols + u];
+        }
+      }
+      const lado = Math.hypot(a - b, 2 * d), i = l * cols + c;
+      if (lado < 0.4 * (a + b) || lado < 9 * 32 * 30) continue;
+      forca[i] = lado;
+      // o dobro do ângulo: para a borda, 0 e 180 graus são a mesma direção
+      ux[i] = (a - b) / lado;
+      uy[i] = (2 * d) / lado;
+    }
+  }
+  return { forca, ux, uy };
+}
+
