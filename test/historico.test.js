@@ -35,7 +35,7 @@ const lerTudo = (fonteId, banco = db) => banco.prepare(`SELECT item_id, desde, a
 
 test('o banco recusa apagar o que conta a história', async () => {
   await coletor.gravarLote(fontes.tenda, [item(1, 'Arroz Tipo 1 Prato Fino 5kg', 25.9)], '2026-12-24');
-  for (const t of ['precos', 'precos_antigos', 'itens', 'fontes', 'nomes', 'embalagens', 'pesos']) {
+  for (const t of ['precos', 'precos_antigos', 'itens', 'produtos', 'fontes', 'nomes', 'embalagens', 'pesos', 'coletas']) {
     await assert.rejects(db.prepare(`DELETE FROM ${t}`).run(), /não se apaga/, t);
     await assert.rejects(db.prepare(`TRUNCATE ${t}`).run(), /não se apaga/, t);
   }
