@@ -62,6 +62,18 @@ test('modo "qualquer": a marca pedida vem de quem a tem, mesmo com outra mais ba
   assert.equal(nomeDe(ind, so.linhas[0]), 'Achocolatado em Pó Toddy 400g', 'num mercado só, vale o que há nele');
 });
 
+test('com marca pedida, a troca ainda mostra quanto se economiza com outra', () => {
+  const ind = indice([
+    ...Array.from({ length: 12 }, (_, k) => linha('savegnago', `Leite Condensado Moça Edição ${k} 395g`, 8 + k / 10, { marca: 'Moça' })),
+    ...[6.5, 5.9, 6.2].map((preco, k) => linha('tenda', `Leite Condensado Marca${k} 395g`, preco, { marca: `Marca${k}` })),
+  ]);
+  const [l] = montarCarrinho(ind, [{ id: 'a', titulo: 'Leite Moça', quantidade: 1, termos: ['leite condensado'], marca: 'Moça' }], { modo: 'qualquer', mercados: MERCADOS }).linhas;
+  const nomes = l.alternativas.map((escolha) => nomeDe(ind, { escolha }));
+  assert.equal(nomeDe(ind, l), 'Leite Condensado Moça Edição 0 395g');
+  assert.equal(nomes.length, 8);
+  assert.deepEqual(nomes.filter((n) => !n.includes('Moça')), ['Leite Condensado Marca1 395g', 'Leite Condensado Marca2 395g']);
+});
+
 test('modo "um": o mercado que tem tudo e sai mais barato', () => {
   const ind = indice([
     linha('savegnago', 'Ovos Brancos 12 unidades', 13),
