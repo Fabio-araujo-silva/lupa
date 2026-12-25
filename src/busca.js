@@ -211,6 +211,12 @@ export function temMarca(l, marca) {
   return l.m === marca || contemFrase(l.n, marca) || (l.m && (l.m.startsWith(marca + ' ') || l.m.endsWith(' ' + marca)));
 }
 
+/** A Coca-Cola fabrica a Fanta, mas quem busca Coca-Cola não quer Fanta: a marca pedida tem de estar no nome. */
+function marcaNoNome(l, marca) {
+  const ws = palavras(marca), longas = ws.filter((w) => w.length > 3);
+  return (longas.length ? longas : ws).some((w) => l.n.includes(w));
+}
+
 /** Só os produtos dessa loja, ou dessas; null = de todas. */
 export const daLoja = (mercado) => { const lojas = mercado && new Set([mercado].flat()); return (l) => !lojas || lojas.has(l.mercado); };
 
