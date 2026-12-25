@@ -1,6 +1,6 @@
 // Vercel: toda a API da Lupa numa função (as rotas moram em src/app.js) e as miniaturas (/mini/<id>.jpg).
 
-import { waitUntil } from '@vercel/functions';
+import { getCache, waitUntil } from '@vercel/functions';
 import { config } from '../src/config.js';
 import { criarApp, lerCorpo, responderJson } from '../src/app.js';
 import { chamarColeta } from '../src/nuvem.js';
