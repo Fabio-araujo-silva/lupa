@@ -642,6 +642,21 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   /** O pedido que o carrinho na tela é agora: a quantidade mudada continua, e o que saiu não volta. */
   const itensDoCarrinho = () => s.linhas.map((l) => ({ ...l.it, quantidade: l.qtd }));
 
+  /** Tira uma linha do carrinho na tela. O foco fica por perto: na linha de baixo ou, se era a última, na de cima. */
+  function tirarLinha(l) {
+    const pedeFoco = palco.contains(document.activeElement);
+    const ids = [...etapaNaTela().querySelectorAll('.ag-linha')].map((el) => el.dataset.id);
+    const k = ids.indexOf(l.id);
+    s.linhas = s.linhas.filter((x) => x !== l);
+    s.alterado = true;
+    etapaCarrinho({ empilhar: false, animar: false });
+    const perto = ids[k + 1] ?? ids[k - 1];
+    if (!pedeFoco || !perto) return;
+    // na linha, e não no "−" dela: com o Enter segurado, o carrinho se esvaziaria sozinho
+    const linha = etapaNaTela().querySelector(`.ag-linha[data-id="${CSS.escape(perto)}"]`);
+    if (linha) { linha.tabIndex = -1; linha.focus({ preventScroll: true }); }
+  }
+
   /** O pedido numa frase. Sem a IA ela é só a contagem, que muda quando a pessoa tira ou põe um item. */
   const resumoDoPedido = (n) => (s.pedido?.modo === 'simples' ? `${n} ${n === 1 ? 'item' : 'itens'} da sua lista.` : s.pedido?.resumo || '');
   const tituloDaCompra = () => (resumoDoPedido(s.linhas.length) || s.texto || 'Compra').split(':')[0].replace(/\.$/, '').slice(0, 60);
@@ -653,7 +668,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         h('div', { class: 'foto' }, l.emoji || '🛒'),
         h('div', { class: 'meio' }, h('div', { class: 'titulo' }, l.titulo), h('div', { class: 'nome', role: 'text' }, diz(s.modo === 'qualquer' ? 'emNenhum' : 'neste'))),
         h('div', null, l.alternativas.length ? h('button', { class: 'ag-secundario', type: 'button', onclick: () => abrirTroca(l) }, 'Ver parecidos') : null,
-          h('button', { class: 'ag-secundario', type: 'button', onclick: () => { s.linhas = s.linhas.filter((x) => x !== l); etapaCarrinho({ empilhar: false, animar: false }); } }, 'Tirar')));
+          h('button', { class: 'ag-secundario', type: 'button', 'aria-label': `Tirar: ${l.titulo}`, onclick: () => tirarLinha(l) }, 'Tirar')));
     }
     const sub = h('div', { class: 'sub' }, brl(p.preco * l.qtd));
     const qtd = h('span', null, String(l.qtd));
