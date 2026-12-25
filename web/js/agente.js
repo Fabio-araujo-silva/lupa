@@ -675,8 +675,9 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   }
 
   /** O pedido numa frase. Sem a IA ela é só a contagem, que muda quando a pessoa tira ou põe um item. */
-  const resumoDoPedido = (n) => (s.pedido?.modo === 'simples' ? `${n} ${n === 1 ? 'item' : 'itens'} da sua lista.` : s.pedido?.resumo || '');
-  const tituloDaCompra = () => (resumoDoPedido(s.linhas.length) || s.texto || 'Compra').split(':')[0].replace(/\.$/, '').slice(0, 60);
+  const resumoDoPedido = (n, pedido = s.pedido) => (pedido?.modo === 'simples' ? `${n} ${n === 1 ? 'item' : 'itens'} da sua lista.` : pedido?.resumo || '');
+  const SO_A_CONTAGEM = /^\d+ (?:item|itens) da sua lista$/;
+  const tituloDaCompra = () => (resumoDoPedido(s.linhas.length, s.feito) || s.feito?.texto || 'Compra').split(':')[0].replace(/\.$/, '').slice(0, 60);
 
   function linhaEl(l, i) {
     const p = s.produtos.get(l.escolha);
