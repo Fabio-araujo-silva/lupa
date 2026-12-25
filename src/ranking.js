@@ -42,6 +42,7 @@ const temPalavra = (texto, w) => (w.length > 3 ? contemPrefixo(texto, w) : conte
 const CORTE = /^(?:file|filezinho|posta|peca|pedaco|bife)$/;
 // em "leite de vaca" e "macarrão com ovos" pede-se leite e macarrão, e não o que há nas prateleiras de carne e de ovo
 const NOMES = new Set(ALIMENTOS.map((a) => palavrasDaComida(a.nome)[0]).filter((w) => !CORTE.test(w)));
+const soPrateleira = (c) => Boolean(c.prateleira?.some((p) => p.classes)) && !palavrasDaComida(c.resto).some((w) => NOMES.has(w));
 
 /**
  * O produto é o que o termo diz? As palavras podem estar no nome dele ou no da comida (a "Mussarela Fatiada" é queijo),
