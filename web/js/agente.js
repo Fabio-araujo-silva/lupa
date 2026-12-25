@@ -750,7 +750,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     // comparação dos mercados (quanto sairia o pedido inteiro em cada um)
     const porM = s.resp?.porMercado || [];
     const maior = Math.max(1, ...porM.map((m) => m.total));
-    const menorCheio = porM.filter((m) => m.faltam === 0).sort((a, b) => a.total - b.total)[0];
+    // o melhor tem tudo e no tamanho pedido: o pacote menor custa menos, mas é outra compra
+    const menorCheio = porM.filter((m) => m.faltam === 0).sort((a, b) => a.outroTamanho - b.outroTamanho || a.total - b.total)[0];
     const comparar = porM.length ? h('div', { class: 'ag-comparar', 'aria-label': diz('emCada') }, h('div', { class: 'ag-comparar-t' }, diz('emCada')), ...porM.map((m) => {
       const barra = h('i');
       requestAnimationFrame(() => requestAnimationFrame(() => { barra.style.transform = `scaleX(${m.total / maior})`; }));
