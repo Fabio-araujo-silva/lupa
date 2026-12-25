@@ -146,6 +146,7 @@ test('preço máximo: só o que cabe; se nada cabe, a lista vem inteira e a resp
 test('duas lojas na mesma frase', () => {
   const { grupos } = pelaFrase('proteína barata no savegnago ou no atacadão');
   assert.equal(grupos[0].titulo, 'Proteína mais barata · Savegnago e Atacadão');
+  assert.deepEqual(new Set(grupos.flatMap((g) => g.itens.map((x) => x.l.mercado))), new Set(['savegnago', 'atacadao']));
 });
 
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
