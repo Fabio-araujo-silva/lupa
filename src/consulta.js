@@ -6,6 +6,7 @@ import { NOME_SETOR } from './texto.js';
 import { fontesAtivas } from './pracas.js';
 import { somaDias, diaNum } from './tempo.js';
 import { comparavel, resumoDaCidade } from './cidade.js';
+import { comoImpresso, unidadeECaixas } from './codigo.js';
 import { paraJulgar, semPrecoInventado } from './falta.js';
 
 const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
@@ -187,7 +188,26 @@ export function criarConsultas(db, { foto = () => null } = {}) {
     return cartoesDe(linhas);
   }
 
-  async function produto(fonteId, itemId, praca) {
+  /**
+   * Quem vende este código de barras na praça, mercado ou farmácia: um cartão por loja, de preferência com estoque.
+   * A loja que só o conhece pelo código da caixa fechada também vale, se o preço e o tamanho são os da unidade.
+   */
+  async function peloCodigo(codigo, praca) {
+    const linhas = await db.prepare(`SELECT ${CAMPOS}, i.gram_total AS gramTotal, i.gram_un AS gramUn, pr.ean ${DE} JOIN produtos pr ON pr.id = i.produto_id
+      WHERE pr.ean = ANY(?::text[]) AND f.praca = ? AND f.ativa = 1 ORDER BY pr.ean <> ?, v.disponivel DESC, v.preco`).all([codigo, ...unidadeECaixas(codigo)], praca, codigo);
+    const certos = linhas.filter((l) => l.ean === codigo);
+    const porLoja = new Map();
+    for (const l of linhas) {
+      if (!porLoja.has(l.mercado) && (l.ean === codigo || !certos.length || certos.some((c) => comparavel(c, l)))) porLoja.set(l.mercado, l);
+    }
+    return cartoesDe([...porLoja.values()].sort((a, b) => ORDEM.indexOf(a.mercado) - ORDEM.indexOf(b.mercado)));
+  }
+
+  /**
+   * @param {{todas?: boolean}} [o] todas: compara com as lojas dos dois tipos, e com quem só tem o código da caixa.
+   *        É para quem está com o produto na mão. As listas de ofertas só comparam mercado com mercado.
+   */
+  async function produto(fonteId, itemId, praca, { todas = false } = {}) {
     const l = await db.prepare(`SELECT ${CAMPOS}, i.categoria, i.familia, i.gram_total AS gramTotal, i.gram_un AS gramUn, i.visto_primeiro AS vistoPrimeiro,
         pr.ean, f.nome AS loja, f.primeira_coleta AS primeiraColeta, f.ultima_coleta AS ultimaColeta
       ${DE} JOIN produtos pr ON pr.id = i.produto_id WHERE v.fonte_id = ? AND v.item_id = ?`).get(fonteId, itemId);
@@ -267,5 +287,5 @@ export function criarConsultas(db, { foto = () => null } = {}) {
     }));
   }
 
-  return { ofertas, cartoes, cartoesDe, produto, resumos };
+  return { ofertas, cartoes, cartoesDe, peloCodigo, produto, resumos };
 }
