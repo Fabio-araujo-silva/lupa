@@ -73,6 +73,8 @@ test('com marca pedida, a troca ainda mostra quanto se economiza com outra', () 
   assert.equal(nomeDe(ind, l), 'Leite Condensado Moça Edição 0 395g');
   assert.equal(nomes.length, 8);
   assert.deepEqual(nomes.filter((n) => !n.includes('Moça')), ['Leite Condensado Marca1 395g', 'Leite Condensado Marca2 395g']);
+  const [so] = montarCarrinho(ind, [{ id: 'a', titulo: 'Leite Moça', quantidade: 1, termos: ['leite condensado'], marca: 'Moça' }], { modo: 'mercado', mercado: 'savegnago', mercados: MERCADOS }).linhas;
+  assert.deepEqual(so.alternativas.map((escolha) => nomeDe(ind, { escolha })).filter((n) => !n.includes('Moça')), ['Leite Condensado Marca4 395g'], 'só o que custa menos, e no mercado escolhido');
 });
 
 test('modo "um": o mercado que tem tudo e sai mais barato', () => {
