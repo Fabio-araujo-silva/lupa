@@ -61,3 +61,19 @@ test('a palavra que muda o que ele é desfaz a troca', () => {
   mercado.naoTroca('mercearia', 'Azeitona Verde Com Caroço La Violetera 500g', 'Azeitona Verde Sem Caroço Campo Belo 500g');
 });
 
+test('a marca que diz o que ele é (sem açúcar, desnatado, confeito) vale mesmo com o nome calado', () => {
+  mercado.naoTroca('mercearia', 'Geleia Linea Morango 230g', 'Geleia Queensberry Morango 230g');
+  mercado.naoTroca('laticinios', 'Iogurte Molico Morango 850g', 'Iogurte Batavo Morango 850g');
+  mercado.naoTroca('mercearia', 'Chocolate ao Leite Garoto 80g', 'Chocolate M&M\'s ao Leite 80g');
+  mercado.troca('mercearia', 'Leite Longa Vida Desnatado Molico 1L', 'Leite Longa Vida Desnatado Italac 1L');
+});
+
+test('a linha que é um produto só dela (Kit Kat, Ruffles, Blue Moon) não vira a barra, o palito nem a pilsen', () => {
+  mercado.naoTroca('mercearia', 'Chocolate Kit Kat Nestlé ao Leite 41,5g', 'Chocolate Garoto ao Leite 40g');
+  mercado.troca('mercearia', 'Chocolate Hershey ao Leite 82g', 'Chocolate Garoto ao Leite 80g');
+  mercado.naoTroca('mercearia', 'Salgadinho Elma Chips Ruffles Churrasco 115g', 'Salgadinho Elma Chips Fandangos Churrasco 115g');
+  mercado.naoTroca('mercearia', "Salgadinho Elma Chips Lay's Clássica 115g", 'Salgadinho Elma Chips Stiksy 115g');
+  mercado.naoTroca('mercearia', 'Cereal Matinal Nescau Nestlé 270g', 'Cereal Matinal Snow Flakes Nestlé 270g');
+  mercado.naoTroca('bebidas', 'Cerveja Blue Moon Lata 350ml', 'Cerveja Skol Pilsen Lata 350ml');
+});
+
