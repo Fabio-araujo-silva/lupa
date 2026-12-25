@@ -294,7 +294,7 @@ const rotuloMedida = (total, un) => {
  * O MESMO produto mudou de tamanho? (última mudança, dentro da janela)
  * @param {Array<{dia:string,total:number,un:string}>} embalagens histórico de tamanhos, do antigo ao novo
  */
-export function mudancaDeEmbalagem(embalagens, hoje, janela = 180) {
+export function mudancaDeEmbalagem(embalagens, hoje, janela = TROCA) {
   if (!embalagens || embalagens.length < 2) return null;
   const para = embalagens[embalagens.length - 1];
   const de = embalagens[embalagens.length - 2];
