@@ -80,3 +80,8 @@ test('a fruta é a fruta, e não o que tem o gosto dela', async () => {
   assert.deepEqual(pedir(ind, 'limão, abacaxi', { modo: 'mercado', mercado: 'atacadao' }), [null, 'Abacaxi em Calda Tozzi 400g'], 'sem limão, "não achei": o detergente e a bebida não servem');
 });
 
+test('o mercado que não tem ovo não ganha com o macarrão com ovos, nem com a codorna', async () => {
+  const ind = await indice(OVOS);
+  assert.deepEqual(pedir(ind, 'ovos'), ['Ovo Branco Galinha Pintadinha Mantiqueira Com 12']);
+});
+
