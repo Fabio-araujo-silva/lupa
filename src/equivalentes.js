@@ -153,4 +153,5 @@ function mesmoTipo(a, b, abre) {
 const IMPORTA = {
   acucar: /^(?!adocante|vinagre|agua(?! tonica)|coco\b|cafe|leite(?! condensado)|suco\b.*(?:integral|100%))/,
   lactose: /\b(?:leite|iogurte|queijo|requeijao|manteiga|margarina|cream cheese|bebida lactea|whey|composto)\b/,
+  alcool: /\b(?:cerveja|vinho|espumante|sidra|filtrado|coquetel|gin)\b/,
 };
