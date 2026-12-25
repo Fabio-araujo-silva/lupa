@@ -186,6 +186,7 @@ test('mercado: preço de um décimo dos outros é caixa anunciada com o preço d
 test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
   const sep = (q) => { const r = separarTamanhoDito(q); return r && [r.resto, r.tamanho]; };
   assert.deepEqual(sep('nescau 400g'), ['nescau', '400g']);
+  assert.deepEqual(sep('macarrão nº 8'), ['macarrao', 'n 8']);
 });
 
 test('duas lojas de uma vez', async () => {
