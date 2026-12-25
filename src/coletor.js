@@ -89,6 +89,7 @@ export function criarColetor(db) {
     ultimoPeriodo: db.prepare(`SELECT desde, ate, preco, preco_de, anunciada, disponivel, selo, preco_atacado, qtd_atacado
       FROM precos WHERE fonte_id = ? AND item_id = ? ORDER BY desde DESC LIMIT 1`),
     estica: db.prepare('UPDATE precos SET ate = ?, obs = obs + 1 WHERE fonte_id = ? AND item_id = ? AND desde = ?'),
+    ateVespera: db.prepare('UPDATE precos SET ate = ? WHERE fonte_id = ? AND item_id = ? AND desde = ?'),
     // hoje já tinha sido contado neste período, e não é mais dele
     encolhe: db.prepare('UPDATE precos SET ate = ?, obs = GREATEST(obs - 1, 1) WHERE fonte_id = ? AND item_id = ? AND desde = ?'),
     regrava: db.prepare(`UPDATE precos SET preco = ?, preco_de = ?, anunciada = ?, selo = ?, preco_atacado = ?, qtd_atacado = ?, disponivel = ?
