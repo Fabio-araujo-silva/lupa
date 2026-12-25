@@ -408,7 +408,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const limpos = limparItens(corpo.itens);
     if (!limpos.length) throw erro(400, 'O carrinho está vazio.');
     const tipo = lerTipo(corpo.tipo);
-    const ind = await pegarIndice(tipo);
+    const ind = await catalogo.indice(tipo);
     const anteriores = limparAnteriores(corpo.anteriores);
     let itens = preparar(ind, limpos, anteriores); // na farmácia: a dose, a forma e a caixa de que nada pode sair
     const mercados = [...new Set(ind.linhas.map((l) => l.mercado))].sort((a, b) => ORDEM.indexOf(a) - ORDEM.indexOf(b));
