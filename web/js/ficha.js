@@ -58,6 +58,28 @@ export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAd
       h('button', { type: 'button', onclick: () => aoTrocar(p.outro.fonte, p.outro.item) }, `Ver ${noMercado(p.outro.mercado)}`));
   }
 
+  /** Os botões do carrinho: põe um e, depois, mostra quantos há. */
+  function comprar(p, { curto = false } = {}) {
+    let livre = 0; // o segundo clique de um clique duplo não abre o carrinho
+    const botao = h('button', { class: `botao${curto ? ' claro' : ''}`, type: 'button' });
+    const mais = h('button', { class: 'botao claro pouco', type: 'button', title: 'Mais um' });
+    const pintar = (n) => {
+      botao.textContent = curto ? (n ? '✓ Ver carrinho' : '+ Carrinho') : n ? '✓ No carrinho · ver' : '+ Adicionar ao carrinho';
+      botao.onclick = () => {
+        if (performance.now() < livre) return;
+        if (n) { aoVerCarrinho?.(); return; }
+        livre = performance.now() + SEGURA;
+        pintar(aoAdicionar(p));
+      };
+      mais.hidden = !n;
+      mais.textContent = n > 1 ? `+1 (${n})` : '+1';
+      mais.setAttribute('aria-label', `Adicionar mais um: ${n} no carrinho`);
+    };
+    mais.addEventListener('click', () => pintar(aoAdicionar(p)));
+    pintar(noCarrinho?.(p) ?? 0);
+    return [botao, mais];
+  }
+
   function topo(p, completo) {
     const de = p.precoDe && p.precoDe > p.preco + 0.004 ? h('s', { class: 'de num' }, brl(p.precoDe)) : null;
     const extras = [];
