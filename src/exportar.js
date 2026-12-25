@@ -146,6 +146,7 @@ precos-AAAA    quanto cada produto custou em cada loja. Uma linha é um período
                                muda, os anos já copiados ficam na medida antiga: o exemplo abaixo põe tudo na de hoje
 produtos       o que é cada "item", como estava na última vez em que foi visto. O mesmo produto em lojas diferentes
                tem o mesmo número em "produto". "tamanho" vem em g, ml ou un.
+               "codigo_de_barras" vem sem os zeros da frente, que cada loja escreve de um jeito.
 lojas          o que é cada "loja"
 nomes          o que o item já foi: o nome e o código de barras que tinha até o dia "ate". Num dia qualquer vale a primeira
                linha dali em diante; se não há, o que está em produtos
