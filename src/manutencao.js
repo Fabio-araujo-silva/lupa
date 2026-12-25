@@ -4,6 +4,7 @@
 import { lerMeta, gravarMeta, transacao } from './banco.js';
 import { guardando } from './historico.js';
 import { leitorDe, tamanhoPorPeso } from './gramatura.js';
+import { avisar } from './catalogo.js';
 import { cruzarMercados } from './cidade.js';
 import { tipoDe } from './mercados/index.js';
 
