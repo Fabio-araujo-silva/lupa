@@ -17,8 +17,8 @@ export const RECENTE = 120;
 const POR_VEZ = 4000;   // produtos guardados de cada vez, por loja: o que se acumular sai aos poucos
 const RUINS = 20;       // produtos que não dá para guardar: mais que isto numa vez é outro problema, e para
 
-/** O que conta a história: o que custou, onde, de que produto, com que nome, tamanho e peso. */
-const PARA_SEMPRE = ['precos', 'precos_antigos', 'itens', 'fontes', 'nomes', 'embalagens', 'pesos'];
+/** O que conta a história: o que custou, onde, de que produto, com que código, nome, tamanho e peso, e que dias foram lidos. */
+const PARA_SEMPRE = ['precos', 'precos_antigos', 'itens', 'produtos', 'fontes', 'nomes', 'embalagens', 'pesos', 'coletas'];
 
 const LISTAS = 'desde, dias, preco, preco_de, marcas, faltas, selo, preco_atacado, qtd_atacado, origem';
 const ABERTAS = `unnest(${LISTAS.split(', ').map((c) => `a.${c}`).join(', ')}) AS x (${LISTAS})`;
