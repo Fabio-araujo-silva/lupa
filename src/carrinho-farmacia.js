@@ -413,7 +413,9 @@ export function candidatosFarmacia(indice, item, veto = null) {
 export function disputam(item, linhas) {
   const marca = normalizar(item.marca || '');
   const daMarca = marca ? linhas.filter((l) => temMarca(l, marca)) : [];
-  const x = daMarca.length ? daMarca : linhas;
+  let x = daMarca.length ? daMarca : linhas;
+  const doJeito = item.ref ? x.filter((l) => !outroJeito(item.ref, l)) : x; // a pomada pedida antes do creme mais barato
+  if (doJeito.length) x = doJeito;
   if (!item.ref?.tamanho) return x.filter((l) => !miniatura(l, x));
   const melhor = Math.min(...x.map((l) => longe(item.ref, l)));
   return x.filter((l) => longe(item.ref, l) === melhor);
