@@ -270,3 +270,8 @@ function prateleiras(indice) {
   }
   return (indice.prateleiras = saida);
 }
+/** "Maçã Pink Lady" fica com as maçãs. Sem categoria, não dá para saber. */
+function prateleiraDe(indice, l) {
+  const p = prateleiras(indice);
+  return p.get(inicios(l).find((x) => p.has(x))) ?? { categoria: '', certeza: 0 };
+}
