@@ -397,7 +397,7 @@ html[data-vidro="leve"] .cartao:hover {
 .vazio h2 { font-size: 18px; color: var(--tinta); margin-bottom: 6px; }
 .vazio .acoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
 
-.sobe { position: fixed; right: 18px; bottom: 18px; z-index: 30; }
+.sobe { position: fixed; right: 18px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px); z-index: 30; } /* em cima do botão do carrinho */
 
 /* ---------- janelinhas: conteúdo ---------- */
 
