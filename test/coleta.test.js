@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { abrirBanco } from '../src/banco.js';
 import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
-import { criarColeta } from '../src/coleta.js';
+import { criarColeta, ordenarTarefas } from '../src/coleta.js';
 import { MERCADOS } from '../src/mercados/index.js';
 import { hojeSP } from '../src/tempo.js';
 
