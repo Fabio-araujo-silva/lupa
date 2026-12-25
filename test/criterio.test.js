@@ -65,7 +65,7 @@ test('a proteína de uma comida', () => {
     'preço da proteína do feijão e da lentilha': 'proteina: feijao | lentilha', 'carne bovina proteina mais barata': 'proteina: carne bovina',
     'iogurte com mais proteina': 'proteina: iogurte', 'proteina do pão': 'proteina: pao', 'queijo com mais proteína': 'proteina: queijo',
     'proteína vegetal': 'proteina: vegetal', 'proteina vegana mais barata': 'proteina: vegetal', 'proteina magra mais barata': 'proteina: magra',
-    'proteína animal mais barata': 'proteina: animal', 'proteína em pó mais barata': 'proteina: suplementos',
+    'proteína animal mais barata': 'proteina: animal', 'proteína em pó mais barata': 'proteina: em pó', 'proteína em pó': 'proteina: em pó',
     'proteina do arroz': 'proteina: arroz', 'proteína da soja mais barata': 'proteina: soja',
   });
 });
