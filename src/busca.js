@@ -248,6 +248,7 @@ function comidasDitas(termo) {
 // que a loja vende por unidade; o preço que a tela mostra é sempre o dela.
 const FEIRA = new Map(Object.entries({
   abacate: 500, abacaxi: 1500, abobora: 2000, abobrinha: 250, acelga: 1000, agriao: 200, alecrim: 30, alface: 250, alho: 50, ameixa: 60,
+  banana: 120, batata: 150, berinjela: 300, beterraba: 150, brocolis: 350, caqui: 150, cebola: 150, cebolinha: 100, cenoura: 120, chuchu: 300,
 }));
 const peca = (l) => FEIRA.get(l.n.split(' ')[0]);
 
