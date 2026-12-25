@@ -243,3 +243,12 @@ test('limpa o que chega da tela', () => {
   assert.equal(r[0].quantidade, 99);
   assert.equal(r[0].titulo, 'Leite');
 });
+
+test('cada mercado diz o preço e se lá é outro tamanho, para as barras seguirem a quantidade', () => {
+  const ind = indice([
+    doTamanho('savegnago', 'Leite Integral Italac 1L', 4.5, 1, 'L'), doTamanho('tenda', 'Leite Integral Italac 1L', 4.2, 1, 'L'), doTamanho('atacadao', 'Leite Integral Italac 5L', 20, 5, 'L'),
+  ]);
+  const itens = preparar(ind, limparItens([{ id: 'l', titulo: 'leite 1L', termos: ['leite'], tamanho: '1 L', quantidade: 2 }]));
+  const r = montarCarrinho(ind, itens, { modo: 'um', mercados: MERCADOS });
+  assert.deepEqual(Object.fromEntries(r.porMercado.map((m) => [m.mercado, m.precos.l])), { tenda: [4.2, 0], savegnago: [4.5, 0], atacadao: [20, 1] });
+});
