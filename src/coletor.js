@@ -165,8 +165,10 @@ export function criarColetor(db) {
    * Anota quantos quilos leva uma unidade do que é vendido por peso e põe o histórico dela nessa medida.
    *
    * A loja cobra o quilo: se a peça muda de peso, o preço da unidade muda junto sem ninguém ter mexido no preço. E,
-   * até 24/12/2026, a Lupa guardava o preço do quilo como se fosse o da unidade. Para nada disso parecer oferta ou
-   * aumento, o histórico fica todo no peso de hoje. Nada se perde: dividido pelo peso, volta a ser o preço do quilo.
+   * até SEM_PESO, a Lupa guardava o preço do quilo como se fosse o da unidade. Para nada disso parecer oferta ou
+   * aumento, o histórico fica todo no peso de hoje. Nada se perde: `pesos` diz o de cada época.
+   * @param antes o último peso anotado
+   * @param visto o último dia em que o produto foi visto
    */
   async function acertarPeso(mercado, itemId, antes, l, dia, visto) {
     if (antes && mesmoPeso(antes, l.kg)) return;
