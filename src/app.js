@@ -26,6 +26,7 @@ import { candidatos, emPartes, limparAnteriores, limparItens, montarCarrinho, pr
 import { pedidoSimples, repartir } from './pedido-simples.js';
 import { criarMiniaturas } from './miniaturas.js';
 import { cruzarMercados } from './cidade.js';
+import { criarNaLoja } from './na-loja.js';
 import { espaco } from './historico.js';
 import { doTipo, lerTipo, MERCADOS, ORDEM, TIPOS, tipoDe } from './mercados/index.js';
 import { GRUPOS, ROTULOS } from './veredito.js';
@@ -378,6 +379,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     });
   }
 
+  const naLoja = criarNaLoja({ db, consultas, coletor: coleta.coletor, catalogo, perguntarAsLojas, jaTentou, depois });
+
   // ---------- o agente do carrinho ----------
 
   /** Cartão enxuto para o carrinho (sem a série do gráfico). */
@@ -474,6 +477,9 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     if (!u?.admin) throw erro(403, 'Só o dono da Lupa pode mudar isso.');
   };
 
+  /** A loja em que a pessoa diz estar, se é uma das acompanhadas. */
+  const lojaDe = (p) => (ORDEM.includes(p.get('em')) ? p.get('em') : null);
+
   const rotas = {
     // para o monitor da vitrine: o banco responde, diz quando foi a última coleta de cada mercado e quanto já ocupa (em bytes)
     'GET /api/saude': async () => {
@@ -492,8 +498,9 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       const daFrase = p.has('nova') || !p.get('mercado');
       return buscar(p.get('q'), { tipo, mercado: mercado && tipoDe(mercado) === tipo ? mercado : null, daFrase, ordem: p.get('ordem'), nova: p.has('nova') }, u);
     },
+    'GET /api/codigo': (p) => naLoja.peloCodigo(p.get('ean'), { em: lojaDe(p), todas: p.has('todas') }),
     'GET /api/produto': async (p) => {
-      const r = await consultas.produto(Number(p.get('fonte')), Number(p.get('item')), (await pracaAtual(db)).slug);
+      const r = await consultas.produto(Number(p.get('fonte')), Number(p.get('item')), (await pracaAtual(db)).slug, { todas: p.has('todas') });
       if (!r) throw erro(404, 'Produto não encontrado.');
       return r;
     },
