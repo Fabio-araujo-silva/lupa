@@ -368,5 +368,8 @@ test('mercado: o que o povo fala e o catálogo escreve de outro jeito', async ()
     p('tenda', 'Mercearia > Molhos', 'Molho Shoyu Sakura 150ml', 5.9, 'Sakura'), p('tenda', 'Hortifruti > Frutas', 'Mexerica Poncã 1kg', 6.9), p('tenda', 'Utilidades > Descartáveis', 'Filme PVC Wyda 28cm x 15m', 6.5, 'Wyda'),
     p('savegnago', 'Bebidas > Leites', 'Leite Longa Vida Integral Italac 1L', 4.9, 'Italac'), p('savegnago', 'Higiene > Bucal', 'Creme Dental Colgate Total 90g', 7.9, 'Colgate'),
   ]), 'mercado');
+  for (const [dito, nome] of [['bolacha recheada', 'Biscoito Recheado'], ['calabresa', 'Linguiça Calabresa'], ['shoyu', 'Molho Shoyu'], ['tangerina', 'Mexerica'], ['papel filme', 'Filme PVC'], ['leite de caixinha', 'Leite Longa Vida'], ['pasta de dente', 'Creme Dental']]) {
+    assert.ok(achar(ind, dito)[0]?.startsWith(nome), `${dito}: ${achar(ind, dito).join(' | ')}`);
+  }
 });
 
