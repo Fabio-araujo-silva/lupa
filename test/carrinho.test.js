@@ -47,6 +47,17 @@ test('modo "qualquer": cada item onde está mais barato, sem cair no macarrão c
   assert.equal(r.total, 10 + 4 * 2);
 });
 
+test('modo "qualquer": a marca pedida vem de quem a tem, mesmo com outra mais barata onde ela falta', () => {
+  const ind = indice([
+    linha('savegnago', 'Achocolatado em Pó Nescau 400g', 9.9, { marca: 'Nescau', unit: 24.75, un: 'kg' }),
+    linha('atacadao', 'Achocolatado em Pó Nescau 800g', 17, { marca: 'Nescau', unit: 21.25, un: 'kg' }),
+    linha('tenda', 'Achocolatado em Pó Toddy 400g', 7.5, { marca: 'Toddy', unit: 18.75, un: 'kg' }),
+  ]);
+  const pedir = (extra) => montarCarrinho(ind, [{ id: 'a', titulo: 'Nescau', quantidade: 1, termos: ['achocolatado em pó'], marca: 'Nescau', ...extra }],
+    { modo: 'qualquer', mercados: MERCADOS }).linhas[0];
+  assert.equal(nomeDe(ind, pedir()), 'Achocolatado em Pó Nescau 400g');
+});
+
 test('modo "um": o mercado que tem tudo e sai mais barato', () => {
   const ind = indice([
     linha('savegnago', 'Ovos Brancos 12 unidades', 13),
