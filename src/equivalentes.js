@@ -342,8 +342,9 @@ export function soPeloNome(indice, nome) {
  * Os equivalentes em cada mercado, o melhor primeiro.
  * @param fixa a linha do índice que a pessoa escolheu
  * @param veto ids de itens que não servem
+ * @param entre só destas linhas, e todas as que servirem: quem vai olhar o preço (src/similares.js) já separou as dele
  */
-export function equivalentes(indice, fixa, veto = null) {
+export function equivalentes(indice, fixa, veto = null, entre = null) {
   const ws = palavrasDe(fixa), abre = aberturas(indice);
   // "Nivea Men Desodorante" tem o tipo depois da marca, e vale tanto o começo do nome quanto ele
   const dito = comecaPelaMarca(fixa) ? tiposDe(fixa, abre) : [];
@@ -355,7 +356,7 @@ export function equivalentes(indice, fixa, veto = null) {
   const outroSetor = (l) => setores[0] !== 'outros' && setoresDe(indice, l)[0] !== 'outros' && !setoresDe(indice, l).some((s) => s !== 'outros' && setores.some((x) => x === s || (DA_CASA.test(x) && DA_CASA.test(s))));
   const alvo = tamanhoDe(fixa);
   const porMercado = new Map();
-  for (const l of indice.linhas) {
+  for (const l of entre ?? indice.linhas) {
     if (!l.disp || l === fixa || veto?.has(l.item)) continue;
     const mesmoCodigo = Boolean(fixa.p) && l.p === fixa.p;
     if (!mesmoCodigo && !comecos.some((w) => nomeDe(l).includes(w))) continue;
@@ -378,7 +379,7 @@ export function equivalentes(indice, fixa, veto = null) {
   }
   for (const [m, lista] of porMercado) {
     lista.sort((a, b) => b.nota - a.nota || (a.l.unit ?? Infinity) - (b.l.unit ?? Infinity) || a.l.preco - b.l.preco || a.l.item - b.l.item);
-    porMercado.set(m, lista.slice(0, OLHAR).map((c) => c.l));
+    porMercado.set(m, (entre ? lista : lista.slice(0, OLHAR)).map((c) => c.l));
   }
   return porMercado;
 }
