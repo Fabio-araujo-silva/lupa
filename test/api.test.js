@@ -212,6 +212,8 @@ test('o preço máximo dito na busca', async () => {
   const arroz = await buscar('arroz até 10 reais');
   assert.deepEqual(nomesDe(arroz.grupos[0]), ['Arroz Tipo 1 Camil 1kg']);
   assert.match(arroz.entendi, /Só até R\$ 10\.$/);
+  const nenhum = await buscar('arroz até 2 reais');
+  assert.equal(nenhum.grupos[0].itens.length, 2);
 });
 
 test('nenhuma destas buscas precisou perguntar às lojas ao vivo', () => assert.deepEqual(tentouRede, []));
