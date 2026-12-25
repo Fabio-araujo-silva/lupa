@@ -251,6 +251,7 @@ export function lerVariantes(nome) {
     insulina: acaoDaInsulina(t),
     tam: VESTE.test(t) ? todos(TAMANHOS) : [],
     fps: todos(FPS),
+    ...formulaInfantil(t),
   };
 }
 
