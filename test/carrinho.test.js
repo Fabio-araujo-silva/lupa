@@ -231,6 +231,11 @@ test('repetir num mercado só: o que está à venda em outro não "sumiu"', () =
   assert.deepEqual(r.mudancas.map((m) => [m.id, m.tipo, m.mercado]), [['p', 'sumiu', undefined], ['c', 'outro-mercado', 'tenda']]);
 });
 
+test('pedido sem IA: a quantidade sai da frase e o nome do povo vira o do catálogo', () => {
+  const [bolacha, leite] = pedidoSimples('2 bolachas, leite').itens;
+  assert.deepEqual([bolacha.titulo, bolacha.quantidade, bolacha.termos], ['bolachas', 2, ['biscoito']]);
+});
+
 test('limpa o que chega da tela', () => {
   const r = limparItens([{ id: 'a', titulo: '  Leite ', quantidade: 500, termos: ['leite integral', ''], marca: '' }, { titulo: 'sem termos' }]);
   assert.equal(r.length, 1);
