@@ -8,7 +8,8 @@ const linha = (mercado, nome, preco, extra = {}) => {
   n++;
   return { fonte: { savegnago: 1, atacadao: 2, tenda: 3 }[mercado], item: n, mercado, n: normalizar(nome), m: normalizar(extra.marca || ''), c: normalizar(extra.c || ''), k: 'x', fina: false, disp: 1, preco, unit: extra.unit ?? null, un: extra.un ?? null, oferta: extra.oferta ? 1 : 0, nome };
 };
-const indice = (linhas) => ({ linhas, porCategoria: new Map([['x', linhas.length]]) });
+const contar = (xs) => xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map());
+const indice = (linhas) => ({ linhas, porCategoria: new Map([['x', linhas.length]]), vocab: contar(linhas.flatMap((l) => l.n.split(' '))) });
 const nomeDe = (ind, l) => (l.escolha ? ind.linhas.find((x) => x.fonte === l.escolha.fonte && x.item === l.escolha.item).nome : null);
 const MERCADOS = ['savegnago', 'atacadao', 'tenda'];
 
