@@ -123,5 +123,6 @@ test('só a marca: o produto dela, e não o que leva o nome', async () => {
   ]);
   const [coca, heineken] = pedir(ind, 'coca cola, heineken');
   assert.match(coca, /^Refrigerante Coca/);
+  assert.equal(heineken, 'Cerveja Heineken 350ml');
 });
 
