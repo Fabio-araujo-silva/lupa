@@ -196,3 +196,8 @@ test('diclofenaco de sódio é o sódico; xampu e pomada oftálmica são formas 
   assert.equal(lerRemedio('Epitezan Pomada Oftálmica 3,5g').forma, 'pomada oftalmica');
   assert.equal(lerRemedio('Prolopa Hbs 100/25mg Com 30 Cápsulas').prolongada, true);
 });
+
+test('os volumes da água oxigenada se leem escritos ou abreviados, e 10 não é 40', () => {
+  const v = (nome) => lerVariantes(nome);
+  assert.deepEqual([v('Água Oxigenada 10 Volumes Farmax 100ml').volumes, v('Água Oxigenada Cremosa 40 Vol Farmax 90ml').volumes], [['10'], ['40']]);
+});
