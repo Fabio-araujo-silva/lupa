@@ -321,8 +321,8 @@ test('loja que perdeu metade do catálogo: depois de cinco dias sem valer, o cat
       await db.transacao(async () => {
         await guardando(db);
         await db.prepare('DELETE FROM precos WHERE fonte_id = ? AND ate = ? AND item_id NOT IN (SELECT item_id FROM vereditos WHERE fonte_id = ?)').run(id, hojeSP(), id);
+        for (const t of ['tarefas', 'coletas']) await db.prepare(`DELETE FROM ${t} WHERE fonte_id = ? AND dia < ?`).run(id, hojeSP());
       });
-      for (const t of ['tarefas', 'coletas']) await db.prepare(`DELETE FROM ${t} WHERE fonte_id = ? AND dia < ?`).run(id, hojeSP());
       await voltar(dias);
       assert.equal(await coletar(), resultado, `${dias} dias`);
     }
