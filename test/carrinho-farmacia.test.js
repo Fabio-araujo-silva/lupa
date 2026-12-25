@@ -290,6 +290,7 @@ test('a pomada que outra farmácia guarda em "bebê": o nome igual vem antes, e 
   const it = daFicha(ind, 0);
   const r = montar(ind, it);
   assert.deepEqual([r.nissei, r.drogariasp, r.confira], ['Pomada Hipoglós 45g', 'Creme Hipoglós 45g', null]);
+  assert.equal(montar(ind, it, { modo: 'mercado', mercado: 'drogariasp' }).confira, 'forma');
 });
 
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
