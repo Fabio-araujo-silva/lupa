@@ -77,3 +77,20 @@ test('a linha que é um produto só dela (Kit Kat, Ruffles, Blue Moon) não vira
   mercado.naoTroca('bebidas', 'Cerveja Blue Moon Lata 350ml', 'Cerveja Skol Pilsen Lata 350ml');
 });
 
+test('o suco não é a bebida com suco, nem o pote de maionese, a caixa de sachês', () => {
+  mercado.naoTroca('bebidas', 'Suco Natural One Uva 1L', 'Bebida com Suco Maguary Uva 1L');
+  mercado.troca('bebidas', 'Bebida com Suco Del Valle Uva 1L', 'Bebida com Suco Maguary Uva 1L');
+  mercado.naoTroca('mercearia', 'Maionese Heinz Tradicional 1kg', 'Maionese Tradicional Predilecta Sachê 7g 144 Unidades');
+});
+
+test('o tipo que só um dos nomes diz (sem tampa, 2 em 1, a fórmula CH-03, a cor, o roll-on) desfaz a troca', () => {
+  mercado.naoTroca('bazar', 'Caixa Organizadora Pleion Com Tampa 5L', 'Caixa Organizadora Pleion Sem Tampa 5L');
+  mercado.naoTroca('higiene', 'Shampoo Skala Anticaspa 2 em 1 325ml', 'Shampoo Palmolive Anticaspa 325ml');
+  mercado.naoTroca('higiene', 'Absorvente Interno Intimus Super 8 un', 'Absorvente Interno o.b. 8 un');
+  farmacia.naoTroca('Pele > Hidratante', 'Creme Hidratante Principia CH-03 250g', 'Creme Hidratante Principia CH-02 250g');
+  farmacia.naoTroca('Pele > Protetor solar', 'Protetor Solar Facial Nivea FPS 50 Cor 20 50g', 'Protetor Solar Facial Nivea FPS 50 Cor 7 50g');
+  farmacia.naoTroca('Cabelos > Acessórios Cabelos', 'Elástico Ricca Sem Metal 15mm 10 unidades', 'Elástico Ricca Sem Metal 2mm 12 unidades');
+  // de 50 ml é o roll-on, mesmo quando o nome não diz
+  assert.deepEqual(achar('mercado', 'higiene', ['Desodorante Masculino Rexona Active Dry 50ml', 12], ['Desodorante Masculino Rexona Active Dry 150ml', 19]).aqui, []);
+});
+
