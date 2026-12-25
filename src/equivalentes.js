@@ -212,6 +212,7 @@ function detalhes(l) {
   return (l.dt = {
     ...lerVariantes(l.n), // o tamanho da fralda, o FPS e a fase da fórmula infantil
     volts: /\bbivolt\b/.test(t) ? [] : todos(/\b(110|127|220) ?v(?:olts)?\b/g, t).map((v) => (v === '127' ? '110' : v)),
+    jeito: jeitos(l, t), pilha: pilha(t), cor: corDaTintura(t),
   });
 }
 
