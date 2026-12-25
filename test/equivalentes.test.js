@@ -73,5 +73,6 @@ test('de um kit, vale o que vem dentro', () => {
   naoServe('Kit Desodorante Rexona 2 Unidades', 'Kit Pentes Marco Boni 2 Unidades', h);
   naoServe('Kit Infantil Baruel Baby Shampoo + Condicionador', 'Kit Manicure Infantil Marco Boni', h);
   naoServe('Kit Escova e Pente Marco Boni', 'Escova de Dente Condor Kit 3 Unidades', h);
+  serve('Shampoo 300ml + Condicionador 200ml Neutrox', 'Kit Neutrox Shampoo + Condicionador Purifica', { ...h, marca: 'Neutrox' });
 });
 
