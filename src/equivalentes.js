@@ -173,6 +173,7 @@ function jeitos(l, t) {
   if (/\bcafe\b/.test(t)) return xs.includes('soluvel') ? ['soluvel'] : xs.length ? xs.map((x) => (x === 'po' ? 'moido' : x)) : /\b(?:vacuo|almofada|torrado)\b/.test(t) ? ['moido'] : [];
   if (/^chocolate\b.*\bgranulado\b/.test(t)) return ['granulado'];
   if (/^(?:\S+ ){0,2}(?:barra|tablete) (?:de )?chocolate\b|^(?:chocolate|bombom)\b/.test(t) && !xs.length) return ['barra'];
+  if (/^sabonete\b/.test(t) && !xs.length) return [l.un === 'L' ? 'liquid' : 'barra'];
   return xs;
 }
 
