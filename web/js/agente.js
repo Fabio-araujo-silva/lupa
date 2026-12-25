@@ -121,6 +121,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         .onfinish = () => velha.remove();
     }
     palco.append(nova);
+    segurarCliques();
     nova.scrollTop = rolagem;
     nova.animate([{ opacity: 0, transform: 'translateX(32px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.3,1.36,0.5,1)', delay: velha ? 90 : 0, fill: 'backwards' });
     voltar.hidden = !pilha.length || /lendo|caixa/.test(nome);
