@@ -512,7 +512,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         it.marca = r.marca || null;
         it.evitar = r.evitar || [];
       } else {
-        if (r.marca) it.marca = r.marca;
+        if (r.marca || r.semMarca) it.marca = r.marca;
         if (r.evitar?.length) it.evitar = [...new Set([...(it.evitar || []), ...r.evitar])];
       }
     }
