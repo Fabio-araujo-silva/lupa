@@ -43,8 +43,8 @@ export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAd
   // Esc no teclado e o gesto de voltar do Android: um produto por vez
   dlg.addEventListener('cancel', (ev) => { if (ev.target === dlg && aoVoltar()) ev.preventDefault(); });
 
-  function foto(img, lado) {
-    return h('div', { class: 'f-foto' }, img
+  function foto(img, lado, classe = 'f-foto') {
+    return h('div', { class: classe }, img
       ? h('img', { src: img, alt: '', width: lado, height: lado, decoding: 'async', referrerpolicy: 'no-referrer' })
       : icone('etiqueta', 'sem-foto'));
   }
