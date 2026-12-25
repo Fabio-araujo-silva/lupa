@@ -247,6 +247,7 @@ test('a mesma marca, guardada em outro setor e com a forma escrita de outro jeit
     p('rosario', 'Pele > Olhos', 'Alphagan Z Colírio 5Ml', 95.9),
   ]);
   assert.equal(montar(ind, daFicha(ind, 0)).drogariasp, 'Systane Complete Lubrificante Ocular 10ml');
+  assert.equal(montar(ind, daFicha(ind, 2)).rosario, 'Alphagan Z Colírio 5Ml');
 });
 
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
