@@ -241,7 +241,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     const responder = async (r) => {
       const [estadoIA, usados] = await Promise.all([ia.estado(), usoIA(usuario)]);
       return {
-        consulta, aoVivo: false, recusada: null, criterio: null, nota: null, ...r,
+        consulta, aoVivo: false, recusada: null, criterio: null, ordem: null, nota: null, ...r,
         total: r.grupos.reduce((s, g) => s + g.total, 0), ia: estadoIA,
         usoIA: publico ? { limite: config.iaLimiteDia, usados, ilimitada: Boolean(usuario?.admin) } : null,
       };
