@@ -62,3 +62,10 @@ test('o que se diz em volta do pedido não vira item', () => {
   confere({ 'quero arroz, feijão e um café, por favor': ['1x arroz', '1x feijão', '1x café'], 'veja multiuso, detergente': ['1x veja multiuso', '1x detergente'] });
 });
 
+const MERC = 'Mercearia > Diversos', FEIRA = 'Hortifruti > Frutas', BEB = 'Bebidas > Diversos';
+const OVOS = [
+  p('savegnago', 'Hortifruti > Ovos', 'Ovo Branco Galinha Pintadinha Mantiqueira Com 12', 7.95), p('savegnago', 'Hortifruti > Ovos', 'Ovo Vermelho Mantiqueira Com 30 Gde Pvc', 19.9),
+  p('savegnago', 'Hortifruti > Ovos', 'Ovo Vermelho Coag Grande Com 12', 8.69), p('atacadao', 'Mercearia > Massas', 'Macarrão com Ovos Espaguete 8 Dona Benta 500g', 3.39),
+  p('atacadao', 'Mercearia > Massas', 'Macarrão Parafuso com Ovos Flor de Lis 500g', 2.29), p('tenda', 'Hortifruti > Ovos', 'Ovo de Codorna com 30', 5.9),
+];
+
