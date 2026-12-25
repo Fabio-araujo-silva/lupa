@@ -126,3 +126,21 @@ test('a oferta é julgada igual, esteja o passado onde estiver; e a ficha mostra
   assert.deepEqual(await ver(), antes);
 });
 
+// ---------- o que conta como mudança ----------
+
+test('etiqueta e preço de atacado também são história; a tela não os mostra como outro preço', async () => {
+  const f = fontes.tenda, reg = (extra) => [item(30, 'Leite Integral Italac 1L', 4.99, extra)];
+  await coletor.gravarLote(f, reg({ precoAtacado: 4.79, qtdAtacado: 12 }), '2026-12-20');
+  await coletor.gravarLote(f, reg({ precoAtacado: 4.79, qtdAtacado: 12 }), '2026-12-21');
+  await coletor.gravarLote(f, reg({ precoAtacado: 4.59, qtdAtacado: 12 }), '2026-12-22');
+  await coletor.gravarLote(f, reg({ precoAtacado: 4.59, qtdAtacado: 12, selo: 'R$ 4,49 no Cartão Tenda' }), '2026-12-23');
+  const id = await idDe(30);
+  assert.deepEqual(await db.prepare('SELECT desde, ate, preco_atacado, selo, obs FROM precos WHERE item_id = ? ORDER BY desde').all(id), [
+    { desde: '2026-12-20', ate: '2026-12-21', preco_atacado: 4.79, selo: null, obs: 2 },
+    { desde: '2026-12-22', ate: '2026-12-22', preco_atacado: 4.59, selo: null, obs: 1 },
+    { desde: '2026-12-23', ate: '2026-12-23', preco_atacado: 4.59, selo: 'R$ 4,49 no Cartão Tenda', obs: 1 },
+  ]);
+  const p = await criarConsultas(db).produto(f.id, id, 'sao-carlos');
+  assert.deepEqual(p.mercados[0].periodos.map((x) => [x.desde, x.ate]), [['2026-12-20', '2026-12-23']]);
+});
+
