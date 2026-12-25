@@ -191,3 +191,10 @@ test('o mesmo código de barras vale com outro nome; sem nada em comum no nome, 
   assert.deepEqual(noLugarDe(['Queijo Prato Scala 3,2kg', { p }], [['NESTON Vitamina Maçã 210g', { p }]]), [], 'cadastro errado da loja');
 });
 
+test('produto que saiu do catálogo é procurado pelo nome guardado', () => {
+  const ls = [linha('Detergente Ypê Limão 500ml', { marca: 'Ypê', c: 'limpeza', preco: 2.29 }), linha('Desinfetante Ypê Lavanda 500ml', { marca: 'Ypê', c: 'limpeza', preco: 1 })];
+  const ix = indice(ls);
+  const f = soPeloNome(ix, 'Detergente Ypê Maçã 500ml');
+  assert.equal(f.m, 'ype');
+});
+
