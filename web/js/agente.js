@@ -619,7 +619,6 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
 
   function receber(r) {
     s.resp = r;
-    s.alterado = false;
     for (const [id, p] of Object.entries(r.produtos)) s.produtos.set(id, p);
     const chave = (x) => (x ? `${x.fonte}-${x.item}` : null);
     s.linhas = r.linhas.map((l) => ({
@@ -689,7 +688,6 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const ids = [...etapaNaTela().querySelectorAll('.ag-linha')].map((el) => el.dataset.id);
     const k = ids.indexOf(l.id);
     s.linhas = s.linhas.filter((x) => x !== l);
-    s.alterado = true;
     etapaCarrinho({ empilhar: false, animar: false });
     const perto = ids[k + 1] ?? ids[k - 1];
     if (!pedeFoco || !perto) return;
@@ -1055,7 +1053,6 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     if (!linha) return;
     linha.qtd -= 1;
     if (linha.qtd < 1) s.linhas = s.linhas.filter((l) => l !== linha);
-    s.alterado = true;
     if (!s.linhas.length) esvaziar();
     avisarMudanca();
   }
@@ -1090,7 +1087,6 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       if (s.modo !== 'qualquer' && p.mercado !== (s.mercado ?? s.resp?.mercado)) Object.assign(s, { modo: 'qualquer', mercado: null });
       s.resp = { ...s.resp, porMercado: [] }; // quanto sairia em cada mercado era a conta do pedido sem ele
     }
-    s.alterado = true;
     s.anteriores = null;
     avisarMudanca();
     if (!dialogo.open) botao.animate([{ transform: 'none' }, { transform: 'scale(1.1)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
