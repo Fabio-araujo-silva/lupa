@@ -7,6 +7,8 @@ import { config } from './config.js';
 import { dormir } from './http.js';
 import { MERCADOS } from './mercados/index.js';
 
+const CHAMADAS = 3; // a coleta anda de uma chamada para a outra: uma que se perca não pode parar o dia
+
 const enderecoColeta = ({ forcar, so }) => {
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || new URL(config.origem).host;
   const url = new URL(`https://${host}/api/cron/coletar`);
