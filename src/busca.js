@@ -414,7 +414,7 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, escolher = fa
   const soEla = pedida !== null && termos.some(({ t }) => principiosDe(indice).conhece(t));
 
   const comecos = termos.map(({ t }) => t.split(' ')[0]);
-  const comeca = (l) => comecos.some((w) => l.n.startsWith(w));
+  const comeca = (l) => comecos.some((w) => l.n.startsWith(w) || semTipo(l.n).startsWith(w));
   // "Molho de Tomate" está na categoria dos tomates, mas havendo quem se chame tomate, tomate são eles
   const temQuemComeca = [...diretos.keys()].filter((l) => l.disp && comeca(l)).length >= 3;
   const saida = [], naLoja = daLoja(mercado);
