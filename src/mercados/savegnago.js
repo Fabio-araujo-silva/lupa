@@ -2,7 +2,7 @@
 // loja pelo regionId, então dá para ler o preço de qualquer loja sem login.
 
 import { getJson } from '../http.js';
-import { planejarCatalogo, executarCatalogo, mapearProduto, paginarBusca, regiaoDoCep, regiaoDoVendedor } from './vtex.js';
+import { planejarCatalogo, executarCatalogo, mapearProduto, paginarBusca, regiaoDoCep, regiaoDoVendedor, peloCodigo } from './vtex.js';
 
 export const info = { slug: 'savegnago', nome: 'Savegnago', base: 'https://www.savegnago.com.br' };
 
@@ -67,3 +67,6 @@ export async function buscarAoVivo(fonte, termo) {
   }
   return out;
 }
+
+/** O produto de um código de barras, se a loja o vende. */
+export const buscarPorCodigo = (fonte, codigo) => buscarAoVivo(fonte, peloCodigo(codigo));
