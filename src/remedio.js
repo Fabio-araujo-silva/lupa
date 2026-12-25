@@ -50,7 +50,7 @@ const DOSE = re(String.raw`(?<![\d.,])(${N})(?:\s*[/+]\s*(${N}))?(?:\s*[/+]\s*($
 
 // nestes o ml ou o kg do nome é medida do objeto ou de quem usa, não o que vem dentro
 const OBJETO = /^(?:kit |conjunto )?(?:seringa|mamadeira|copo|garrafa|squeeze|caneca|bolsa|coletor|inalador|nebulizador|umidificador|balanca|cadeira|andador|bengala|muleta|tipoia|agulha|bico|bomba|extrator)/;
-const VESTE = /\b(?:fraldas?|roupas? intimas?|roupa descartavel|absorventes?|calca|pants)\b/;
+const VESTE = /\b(?:meias?|fraldas?|roupas? intimas?|roupa descartavel|absorventes?|calca|pants)\b/;
 
 const baixa = { valor: 1, un: 'un', qtd: 1, total: 1, confianca: 'baixa' };
 const alta = (total, un, resto) => ({ valor: total, un, qtd: 1, total: Math.round(total * 1000) / 1000, confianca: 'alta', resto });
