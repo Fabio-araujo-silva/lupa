@@ -86,3 +86,18 @@ test('paraCinza: azul em cima de vermelho, que quase some na luminância, fica b
 
 // ---------- o que tem de ler ----------
 
+test('lê EAN-13, EAN-8 e UPC-A', () => {
+  for (const c of [CAFE, BALA, IMPORTADO]) assert.equal(codigoLido(c), c);
+});
+
+test('lê qualquer primeiro dígito, que não tem barras: sai da paridade dos outros', () => {
+  for (const c of ['1234567890128', '2000000000015', '4006381333931', '5449000000996', '9780201379624']) assert.equal(codigoLido(c), c);
+});
+
+test('lê em pé, de cabeça para baixo e inclinado', () => {
+  for (const angulo of [20, 45, 90, 180, 200, 270]) {
+    // em pé, 95 módulos têm de caber nos 360 pontos de altura
+    for (const c of [CAFE, BALA]) assert.equal(codigoLido(c, { angulo, modulo: 2.8 }), c, `${c} a ${angulo} graus`);
+  }
+});
+
