@@ -72,3 +72,10 @@ test('o pão que voltou ao estoque pelo mesmo preço não "subiu"', async () => 
   assert.equal(c.fatos.precoAnterior, null);
   assert.equal(c.fatos.inicioPreco, '2026-12-01');
 });
+
+test('na ficha, os dias em falta aparecem no último preço, e a linha do tempo conta que acabou e que voltou', async () => {
+  const c = await cartao('savegnago', PAO);
+  assert.deepEqual(c.mercados[0].periodos.map((x) => [x.desde, x.preco, x.disponivel]), [['2026-12-01', 12.95, true], ['2026-12-10', 12.95, false], ['2026-12-13', 12.95, true]]);
+  assert.deepEqual(c.eventos.map((e) => [e.dia, e.tipo]), [['2026-12-13', 'estoque'], ['2026-12-10', 'falta'], ['2026-12-01', 'inicio']]);
+  assert.deepEqual([...new Set(c.serie.map((s) => s[2]))], [12.95], 'nem a miniatura do cartão mostra o preço inventado');
+});
