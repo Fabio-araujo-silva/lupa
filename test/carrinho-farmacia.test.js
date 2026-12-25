@@ -426,4 +426,6 @@ test('o kit não é o produto sozinho; o "+" colado no nome não faz dele um kit
   const c = 'Cabelos > Shampoo e Condicionador';
   await naoTroca(c, 'Kit Seda Ceramidas Shampoo 325ml + Condicionador 325ml', 'Shampoo Seda Ceramidas 325ml');
   await troca(c, 'Kit Seda Ceramidas Shampoo 325ml + Condicionador 325ml', 'Seda Ceramidas Shampoo 325ml + Condicionador 325ml');
+  await naoTroca(c, 'Kit Seda Bambu Shampoo 325ml + Condicionador 325ml', 'Shampoo Seda Bambu+Ricino 325ml');
+  await troca(c, 'Shampoo Antiqueda+ Darrow 200ml', 'Shampoo Darrow Antiqueda 200ml');
 });
