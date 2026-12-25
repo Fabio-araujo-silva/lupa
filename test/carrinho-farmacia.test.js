@@ -168,9 +168,9 @@ test('mesma marca não é o mesmo remédio: nome sem dose e com palavra a mais n
 test('nome sem dose vale quando a marca só tem uma', async () => {
   const D = 'Medicamentos > Cafeína + Citrato de Orfenadrina + Dipirona';
   const ind = await indice([
-    p('drogariasp', D, 'Analgésico e Relaxante Muscular Dorflex 300mg + 35mg + 50mg 36 Comprimidos', 19.9, { m: 'dorflex' }),
-    p('drogariasp', D, 'Analgésico, Relaxante Muscular e Antitérmico Dorflex Max 600mg + 70mg + 100mg 8 Comprimidos', 15.99, { m: 'dorflex' }),
-    p('drogariasp', DIPIRONA, 'Analgésico Dorflex Uno Enxaqueca 1g 20 Comprimidos', 29.19, { m: 'dorflex' }),
+    p('drogariasp', D, 'Analgésico e Relaxante Muscular Dorflex 300mg + 35mg + 50mg 36 Comprimidos', 19.9, { marca: 'dorflex' }),
+    p('drogariasp', D, 'Analgésico, Relaxante Muscular e Antitérmico Dorflex Max 600mg + 70mg + 100mg 8 Comprimidos', 15.99, { marca: 'dorflex' }),
+    p('drogariasp', DIPIRONA, 'Analgésico Dorflex Uno Enxaqueca 1g 20 Comprimidos', 29.19, { marca: 'dorflex' }),
     p('rosario', DOR, 'Dorflex Analgésico e Relaxante Muscular 36 comprimidos', 21.81),
     p('nissei', DOR, 'Dorflex 36 Comprimidos', 19.95),
     p('nissei', DOR, 'Dorflex Max 8 Comprimidos', 14.39),
