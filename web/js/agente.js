@@ -408,7 +408,12 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         mais.hidden = ate >= g.itens.length;
         mais.textContent = `Ver mais ${num(Math.min(MAIS, g.itens.length - ate))}`;
       };
-      mais.addEventListener('click', () => { const de = s.abertos[k]; s.abertos[k] += MAIS; por_(de, s.abertos[k]); });
+      mais.addEventListener('click', () => {
+        const de = s.abertos[k];
+        s.abertos[k] += MAIS;
+        por_(de, s.abertos[k]);
+        if (mais.hidden) $('.nome', lista.children[de])?.focus({ preventScroll: true }); // o botão saiu: o teclado segue do primeiro que chegou
+      });
       por_(0, s.abertos[k]);
       return h('div', { class: 'ag-grupo-m' }, umSo && k === 0 ? null : h('h3', null, g.titulo), lista, mais);
     });
