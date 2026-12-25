@@ -533,3 +533,35 @@ function lerTabela(tabela, lado) {
   return { ...melhor, certo: digitoCerto(melhor.codigo) };
 }
 
+// ---------- a leitura ----------
+
+const NITIDO = 0.12; // folga com que um dígito não é mais dúvida
+const VOTOS = 3; // linhas que leram, cada uma sozinha, o mesmo código
+
+/** Junta as linhas que viram um código no mesmo lugar: um dígito que o reflexo apagou numa aparece na outra. */
+function criarSoma() {
+  const grupos = [];
+  return (perfil, formato, cortes) => {
+    const { lado } = formato;
+    let l = avaliar(perfil, cortes, lado), d = lerTabela(l.tabela, lado);
+    // no desfoque a borda sai do lugar, e quem seguiu o desenho foi de meio em meio módulo
+    if ((!d.certo || d.folga < NITIDO) && l.total < 0.5 * (2 * lado + 4)) {
+      l = avaliar(perfil, ajustar(perfil, cortes, lado, l.modelo), lado);
+      d = lerTabela(l.tabela, lado);
+    }
+    const media = l.total / (2 * lado + 4), de = perfil.de + cortes[0], ate = perfil.de + cortes.at(-1);
+    if (media > 0.3 || !temMargem(perfil, cortes, formato)) return { serve: false };
+    const perto = 0.04 * (ate - de);
+    let g = grupos.find((o) => o.lado === lado && Math.abs(o.de - de) < perto && Math.abs(o.ate - ate) < perto);
+    if (!g) grupos.push(g = { lado, tabela: new Float64Array(l.tabela.length), guardas: [0, 0, 0, 0], linhas: [] });
+    const lida = { serve: true, boa: media < 0.15, de, ate };
+    // a mesma linha, a que se chegou por outro palpite, não é mais um voto
+    if (g.linhas.some((o) => o.perfil === perfil)) return lida;
+    Object.assign(g, { de, ate });
+    g.linhas.push({ perfil, cortes, codigo: d.certo && d.codigo });
+    l.tabela.forEach((c, i) => { g.tabela[i] += c; });
+    l.guardas.forEach((c, i) => { g.guardas[i] += c; });
+    return { ...lida, ...concluir(g) };
+  };
+}
+
