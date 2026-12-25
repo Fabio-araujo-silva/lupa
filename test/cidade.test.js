@@ -214,3 +214,11 @@ test('releitura: linhas do histórico de embalagens que ficaram iguais se juntam
   const linhas = await db.prepare('SELECT dia, gram_total AS t FROM embalagens WHERE item_id = ? ORDER BY dia').all(id);
   assert.deepEqual(linhas.map((l) => [l.dia, l.t]), [[DIA, 360]], 'sobrou uma linha só, a mais antiga');
 });
+
+test('releitura: o nome que só estava nas embalagens vale até a véspera do tamanho seguinte', async () => {
+  await coletor.gravarLote(fontes.savegnago, [item(41, 'Chocolate Lacta 90g', 9.9)], '2026-12-13');
+  const { id } = await db.prepare("SELECT id FROM itens WHERE mercado = 'savegnago' AND id_externo = '41'").get();
+  await db.prepare("INSERT INTO embalagens (item_id, dia, nome, gram_total, gram_un) VALUES (?, '2026-11-02', 'Chocolate Lacta 100g', 100, 'g')").run(id);
+  await reprocessarGramaturas(db);
+  assert.deepEqual(await db.prepare('SELECT nome, ate FROM nomes WHERE item_id = ?').all(id), [{ nome: 'Chocolate Lacta 100g', ate: '2026-12-12' }]);
+});
