@@ -36,11 +36,11 @@ export default async function handler(req, res) {
     const r = await coleta.trabalhar({ prazo: inicio + PRAZO, forcar, so });
     console.log(`coleta: ${JSON.stringify(r.lojas)} em ${Math.round((Date.now() - inicio) / 1000)} s`);
     // só quem ficou sem tempo chama a próxima (quem achou a loja ocupada deixa para quem está com ela)
-    if (!Object.values(r.lojas).includes('continua')) return;
-    try { await chamarColeta({ so }); } catch (e) {
+    try { if (Object.values(r.lojas).includes('continua')) return await chamarColeta({ so }); } catch (e) {
       console.error('a coleta parou no meio:', e.message);
       await gravarMeta(db, 'coleta_parou', `${new Date().toISOString()} ${e.message}`); // o registro da Vercel some em uma hora
     }
+    await coleta.mostrarMetades(r.lojas);
   })().catch((e) => console.error('coleta falhou:', e)));
 
   res.statusCode = 202;
