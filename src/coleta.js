@@ -70,7 +70,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
   const contar = (fonte, dia) => db.prepare(`SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE estado = 'pendente') AS pendentes
     FROM tarefas WHERE fonte_id = ? AND dia = ?`).get(fonte.id, dia);
 
-  /** O que fazer com a loja agora: 'trabalhar' (há tarefas), 'planejar' (começar o dia) ou null. */
+  /** O que fazer com a loja agora: 'trabalhar' (há tarefas), 'planejar' (o dia, ou o que faltou dele), 'recomecar' (ler tudo) ou null. */
   async function situacao(fonte, dia, forcar) {
     const t = await contar(fonte, dia);
     if (t.pendentes) return 'trabalhar';
