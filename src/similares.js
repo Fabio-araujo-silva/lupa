@@ -143,3 +143,6 @@ function lerNome(indice, l) {
   return (l.lido = { marca: palavrasDe(l).filter(ehMarca).map(singular).sort().join(' '), tudo, importa });
 }
 
+/** Os produtos de um índice pelo que importa no nome deles: quem diz outra coisa nem é olhado. */
+const porNome = (indice) => (indice.porNome ??= Map.groupBy(indice.linhas, (l) => lerNome(indice, l).importa));
+
