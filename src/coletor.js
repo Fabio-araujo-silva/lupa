@@ -267,10 +267,15 @@ export function criarColetor(db) {
     if (!lidos.length) return [];
     const mudaram = new Set();
     await transacao(db, async () => {
-      const vereditos = [];
-      for (const r of regs) {
-        if (!r?.idExterno || !(r.preco > 0) || !r.nome) continue;
-        const { id, gram } = await salvarItem(fonte.mercado, r, dia);
+      mudaram.clear(); // o banco pode ter pedido para refazer
+      const linhas = lidos.map((r) => lerRegistro(tipoDe(fonte.mercado), r));
+      const novos = (await novidades.all(fonte.mercado, fonte.id, dia, somaDias(dia, -LACUNA_MAX), ...Object.keys(TIPOS_REGISTRO).map((c) => linhas.map((l) => l[c]))))
+        .map((l) => lidos[l.n - 1]);
+      const semNome = novos.filter((r) => !r.nome).map((r) => r.idExterno);
+      const cadastro = new Map(semNome.length ? (await q.cadastro.all(fonte.mercado, semNome)).map((i) => [i.idExterno, i]) : []);
+      for (const r of novos.map((r) => ({ ...r, ...cadastro.get(r.idExterno) }))) {
+        if (!r.nome) continue;
+        const { id } = await salvarItem(fonte.mercado, r, dia);
         await salvarPreco(fonte.id, id, r, dia);
         const linha = linhaVeredito(fonte, id, paraJulgar(fonte.mercado, await q.periodos.all(fonte.id, id, desde)), dia, gram);
         if (linha) vereditos.push(linha);
