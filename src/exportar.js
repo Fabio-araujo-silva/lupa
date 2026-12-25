@@ -108,6 +108,27 @@ export async function exportar(db, pasta, { hoje = hojeSP() } = {}) {
     throw new Error(`Este banco tem menos história que a cópia de ${pasta} (${soma(depois, parte)} linhas de ${parte.replace('-', '')}, eram ${soma(antes, parte)}). Não troquei nada.`);
   }
   for (const nome of Object.keys(novos)) fs.renameSync(`${onde(nome)}.parte`, onde(nome));
+  fs.writeFileSync(onde('LEIA-ME.txt'), LEIA_ME);
   fs.writeFileSync(indice, `${JSON.stringify(depois, null, 2)}\n`);
   return depois;
 }
+
+const LEIA_ME = `O histórico de preços da Lupa.
+
+São tabelas em CSV (vírgula, ponto decimal, datas AAAA-MM-DD, UTF-8), comprimidas com gzip.
+
+precos-AAAA    quanto cada produto custou em cada loja. Uma linha é um período em que nada mudou, do dia "desde" ao dia
+               "ate"; ela fica no arquivo do ano em que o período terminou.
+                 preco         o que se paga por unidade
+                 preco_de      o "de" do anúncio "de/por"
+                 anunciada     1 = a loja anunciava como oferta
+                 disponivel    0 = em falta. Aí o preço pode ser inventado pelo site: não use
+                 dias_vistos   em quantos dias do período o produto foi mesmo visto na loja
+                 kg            só no que se vende por peso: a unidade tem este peso (preco / kg = preço do quilo)
+produtos       o que é cada "item", como estava na última vez em que foi visto. O mesmo produto em lojas diferentes
+               tem o mesmo número em "produto". "tamanho" vem em g, ml ou un.
+lojas          o que é cada "loja"
+nomes          como o item já se chamou, e até quando
+tamanhos       só de quem mudou de tamanho: cada um que o item já teve, e desde quando
+pesos          quanto pesava a unidade do que se vende por peso
+`;
