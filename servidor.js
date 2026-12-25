@@ -2,7 +2,7 @@
 // Lupa: servidor local. Serve a tela (web/), a API e roda a coleta diária em segundo plano.
 //   node servidor.js               uso normal
 //   node servidor.js --demo        banco de demonstração (histórico simulado, sem coleta)
-//   node servidor.js --sem-coleta  não dispara coleta (útil quando o coletar.js já está rodando)
+//   node servidor.js --sem-coleta  só mostra: não dispara coleta
 
 import http from 'node:http';
 import fs from 'node:fs';
