@@ -212,7 +212,7 @@ export function criarGrafico(dados) {
       if (aberta) nos.push(s('rect', { class: 'g-oferta', x: f1(X(aberta[0])), y: y0, width: f1(Math.max(1, X(aberta[1]) - X(aberta[0]))), height: y1 - y0 }));
       aberta = null;
     };
-    for (const p of principal.periodos) {
+    for (const p of resumido ? [] : principal.periodos) {
       if (p.b <= ini || !p.anunciada) { fechar(); continue; }
       const a = Math.max(p.a, ini);
       if (aberta && a <= aberta[1]) aberta[1] = p.b;
