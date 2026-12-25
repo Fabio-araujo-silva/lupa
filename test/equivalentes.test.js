@@ -231,3 +231,8 @@ test('o que só serve num aparelho: cápsula, carga de barbear, lâmpada', () =>
   naoServe('Lâmpada Ledvance 9W Bivolt un', 'Lâmpada Ledvance 15W Bivolt un', { c: 'casa', marca: 'Ledvance' });
   serve('Lâmpada Ledvance 9W Bivolt un', 'Lâmpada Led Ourolux 9w Bivolt un', { c: 'casa' });
 });
+
+test('ração: a idade e o castrado', () => {
+  const c = 'pet', marca = 'Whiskas';
+  naoServe('Ração para Gatos Filhotes Whiskas Carne 900g', 'Ração para Gatos Adultos Whiskas Carne 900g', { c, marca });
+});
