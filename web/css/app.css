@@ -632,7 +632,6 @@ button.comparar-linha:hover, a.comparar-linha:hover { box-shadow: inset 0 0 0 1p
   .cartao:not(.largo):has(.nutri) .foto { height: 123px; padding-bottom: 17px; }
   .cartao:not(.largo):has(.nutri) .foto img { width: 94px; height: 94px; } /* o nome da loja fica embaixo dela */
   .por-un.nutri { white-space: normal; }
-  .entendi[data-modo="criterio"] p { -webkit-line-clamp: 3; }
 }
 
 @media (max-width: 1100px) {
@@ -659,8 +658,10 @@ button.comparar-linha:hover, a.comparar-linha:hover { box-shadow: inset 0 0 0 1p
 }
 @media (max-width: 520px) {
   .cabeca { padding: 4px; }
-  .cabeca:has(> .entendi[data-modo="criterio"]) { flex-wrap: wrap; } /* a frase que explica a conta fica com a linha toda */
-  .entendi[data-modo="criterio"] { flex-basis: 100%; padding-top: 4px; }
+  /* a frase pode mudar o sentido da lista ("Nada até R$ 3 hoje"): fica com a linha toda e aparece inteira */
+  .cabeca:has(> .entendi) { flex-wrap: wrap; }
+  .entendi { flex-basis: 100%; padding-top: 4px; }
+  .entendi p, .entendi[data-modo="criterio"] p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: normal; line-height: 1.25; }
   .cartao.largo { gap: 10px; }
   .cartao.largo .foto { width: 40%; }
   .cartao.largo .foto img { width: 112px; height: 112px; }
