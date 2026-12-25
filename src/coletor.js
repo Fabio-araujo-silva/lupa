@@ -230,14 +230,14 @@ export function criarColetor(db) {
     while (i < linhas.length) {
       let j = i;
       while (j < linhas.length && linhas[j].item_id === linhas[i].item_id) j++;
-      const periodos = linhas.slice(i, j);
-      const ult = periodos[periodos.length - 1];
-      ultimoPreco.set(ult.item_id, ult.preco);
-      if (ult.ate >= limite) {
-        const linha = linhaVeredito(fonte, ult.item_id, periodos, dia, grams.get(ult.item_id));
-        if (linha) vereditos.push(linha);
-      }
+      const periodos = paraJulgar(fonte.mercado, linhas.slice(i, j)), item = linhas[i].item_id;
       i = j;
+      const ult = periodos.at(-1);
+      if (!ult) continue; // só foi visto em falta, numa loja que aí não diz o preço: não há o que mostrar
+      ultimoPreco.set(item, ult.preco);
+      if (ult.ate < limite) continue;
+      const linha = linhaVeredito(fonte, item, periodos, dia, grams.get(item));
+      if (linha) vereditos.push(linha);
     }
 
     // reduflação (a): o mesmo produto mudou de tamanho
