@@ -29,5 +29,6 @@ const SINONIMOS = [
   [/\balimento (?:umido |seco |completo )*(?:para|p) (?=caes|cao|cachorros?|gatos?)/g, 'racao '],
   [/\bgomas?(?: de)? mascar\b/g, 'chiclete'],
   [/\b(?:coloracao|tonalizante)\b/g, 'tintura'],
+  [/\b(?:odorizante|odorizador|aromatizante|aromatizador|purificador de ar|difusor)\b/g, 'desodorizador'],
 ];
 
