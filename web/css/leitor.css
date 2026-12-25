@@ -156,3 +156,14 @@
 .ficha-barra .botao.pouco { flex: none; }
 .ficha:has(.ficha-barra:not([hidden])) .avisos { bottom: 84px; }
 
+/* ---------- telas estreitas ---------- */
+
+@media (max-width: 760px) {
+  .leitor { width: 100vw; height: 100vh; height: 100dvh; margin: 0; border-radius: 0; }
+  .leitor-caixa { max-height: none; }
+  .leitor[data-passo="camera"] .leitor-corpo { overflow: hidden; }
+  .l-quadro { aspect-ratio: auto; }
+}
+@media (max-width: 340px) {
+  .l-lojas { grid-template-columns: 1fr; }
+}
