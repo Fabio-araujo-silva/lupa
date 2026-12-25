@@ -200,6 +200,7 @@ test('tamanho pedido à parte do nome (é assim que a IA devolve) vem antes do p
   const r = montarCarrinho(ind, arroz, { modo: 'qualquer', mercados: MERCADOS });
   assert.equal(nomeDe(ind, r.linhas[0]), 'Arroz Solito 5kg');
   assert.deepEqual(r.porMercado.map((m) => [m.mercado, m.total, m.outroTamanho]), [['savegnago', 27, 0], ['atacadao', 25, 0], ['tenda', 3, 1]]);
+  assert.equal(montarCarrinho(ind, arroz, { modo: 'um', mercados: MERCADOS }).mercado, 'atacadao', 'o Tenda é mais barato porque o pacote é menor');
 });
 
 test('limpa o que chega da tela', () => {
