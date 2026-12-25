@@ -23,6 +23,8 @@ const PESO_DE_UM = [
 const DE_CADA = /\b\d{1,3} ?un(?:id\w*)? de \d+(?:\.\d+)? ?(?:kg|g|ml|l)\b|\d ?(?:kg|g|ml|l) cada\b|\bkit (?:com )?\d{1,2} ?un|^kit (?!.*\b(?:gratis|com [a-z]{4})).*\d ?un(?:id\w*)?\b/;
 // "Leve 12 Pague 11", "L3P2un": o que se leva é o primeiro número
 const LEVE_PAGUE = /\b(?:leve|lv|l) ?(\d{1,3}) ?(?:un\w* )?(?:e )?(?:pague|pg|p) ?(\d{1,3})(?![\d.]| ?(?:kg|g|ml|l)\b)/;
+// "Ref. 2151 un", "Vela Nº 9 un", "Pneu R14 un": é o número do produto, e não quantos vêm
+const NUMERO_DELE = /(?:\b(?:ref|n|nr|cod|mod)[ .]*|[a-wyz])$/;
 
 function numeroBr(s) {
   s = s.trim();
