@@ -65,7 +65,7 @@ servidor.listen(config.porta, '127.0.0.1', () => {
   console.log(`Lupa no ar: http://127.0.0.1:${config.porta}${config.demo ? '  (DEMONSTRAÇÃO: histórico simulado)' : ''}`);
   if (!config.demo && !config.args.includes('--sem-coleta')) rotina.iniciar();
   // monta o índice da busca já agora (leva ~1 s no banco real): a primeira busca não paga essa espera
-  setTimeout(() => { app.pegarIndice().catch(() => { /* fica para a primeira busca */ }); }, 400);
+  setTimeout(() => { app.catalogo.indice().catch(() => { /* fica para a primeira busca */ }); }, 400);
   // miniaturas das fotos pesadas do que está em oferta: prepara agora e confere de novo a cada meia hora
   // (uma coleta nova traz ofertas novas); o que faltar é feito na hora em que a tela pedir
   if (app.miniaturas.ativa) {
