@@ -174,7 +174,7 @@ export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAd
       if (!m.comparavel) nota = `outra embalagem com o mesmo código de barras: ${m.nome}`;
       else if (!m.disponivel) nota = 'sem estoque';
       else nota = Math.abs(dif) < 0.005 ? 'mesmo preço' : `${brl(Math.abs(dif))} ${dif < 0 ? 'mais barato' : 'mais caro'}`;
-      return h('button', { type: 'button', class: `comparar-linha${m.comparavel ? '' : ' outra-embalagem'}`, onclick: () => aoTrocar(m.fonte, m.item) },
+      return h('button', { type: 'button', class: `comparar-linha${m.comparavel ? '' : ' outra-embalagem'}`, onclick: () => (em ? aoAbrir({ fonte: m.fonte, item: m.item }) : aoTrocar(m.fonte, m.item)) },
         h('span', { class: 'quem' }, mercadoEl(m.mercado), h('small', null, [m.comparavel ? m.loja : null, nota].filter(Boolean).join(' · '))),
         carimbo(m),
         h('span', { class: 'valor' }, brl(m.preco)));
