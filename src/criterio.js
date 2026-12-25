@@ -104,8 +104,8 @@ function ehMarca(ws, k) {
 /** Tira das pontas as palavras de moldura: "do peito de frango" -> "peito de frango". */
 export function semMoldura(t, moldura = MOLDURA) {
   const ws = t.split(' ').filter(Boolean);
-  while (ws.length && moldura.has(ws[0])) ws.shift();
-  while (ws.length && moldura.has(ws.at(-1))) ws.pop();
+  while (ws.length && moldura.has(ws[0]) && !ehMarca(ws, 0)) ws.shift();
+  while (ws.length && moldura.has(ws.at(-1)) && !ehMarca(ws, ws.length - 1) && !(ws.at(-1).length === 1 && TEM_LETRA.test(ws.at(-2)))) ws.pop();
   return ws.join(' ');
 }
 
