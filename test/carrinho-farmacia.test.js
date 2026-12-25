@@ -261,6 +261,20 @@ test('gotas e xarope não se trocam, porque a dose de cada colher é outra', asy
   assert.equal(await com(gotas), null);
 });
 
+test('creme, pomada e gel do mesmo remédio são compras diferentes', async () => {
+  const PELE = 'Medicamentos > Antifúngicos';
+  const ind = await indice([
+    p('drogariasp', PELE, 'Candicort Creme Dermatológico 30g', 44.59),
+    p('nissei', PELE, 'Candicort Pomada 30g', 30.9),
+    p('nissei', PELE, 'Candicort Creme 30g', 39.9),
+    p('rosario', PELE, 'Candicort Pomada 30G', 32.9),
+  ]);
+  for (const it of [daFicha(ind, 0), pedir('Candicort creme')]) {
+    const r = montar(ind, it);
+    assert.deepEqual([r.nissei, r.rosario, r.confira], ['Candicort Creme 30g', null, null], it.titulo);
+  }
+});
+
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
   const PELE = 'Pele > Protetor solar';
   const ind = await indice([
