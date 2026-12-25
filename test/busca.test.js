@@ -73,6 +73,17 @@ test('mercado: comida de cachorro não aparece na busca de comida, e o vinho Gat
   assert.ok(achar(ind, 'sanol').slice(0, 2).every((n) => /Sanol Dog/.test(n)), 'a marca que a pessoa pediu nunca sai, e vem primeiro');
 });
 
+test('mercado: o plural acha o mesmo que o singular', async () => {
+  const C = 'Bebidas > Cervejas';
+  const ind = await indice(guardar([
+    ...['Crystal', 'Skol', 'Brahma', 'Itaipava'].map((m) => p('atacadao', C, `Cerveja ${m} Lata 350ml`, 2.99, m)), p('tenda', 'Bebidas', 'Kit Cervejas Especiais 3 Garrafas', 39.9),
+    ...['Tahiti', 'Siciliano'].map((x) => p('tenda', 'Hortifruti', `Limão ${x} 1kg`, 5.9)), ...['Neutro', 'Coco'].map((x) => p('tenda', 'Limpeza', `Detergente ${x} Ypê 500ml`, 2.19)),
+    ...['Rosa', 'Azul', 'Branca'].map((x) => p('atacadao', 'Festa > Velas', `Vela Aniversário Junco ${x} un`, 4.9)), ...['20W50', '5W30', '15W40'].map((x) => p('atacadao', 'Automotivo > Óleos', `Óleo Lubrificante Vegas ${x} 1L`, 27.9, 'Vegas')),
+    ...['Neve', 'Personal'].map((m) => p('tenda', 'Higiene', `Papel Higiênico ${m} 12 Rolos`, 19.9, m)), ...['Umedecido Pampers 48un', 'Umedecidos Huggies 48un', 'Umedecidos Turma da Mônica 100un'].map((x) => p('tenda', 'Bebê', `Lenços ${x}`, 9.9)),
+  ]), 'mercado');
+  assert.equal(achar(ind, 'cervejas').length, 5);
+});
+
 test('mercado: salmão e carne seca são comida, por mais ração que haja com o nome', async () => {
   const PET = 'Pet Shop > Gatos';
   const ind = await indice(guardar([
