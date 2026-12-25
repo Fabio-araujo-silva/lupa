@@ -158,4 +158,7 @@ test('os produtos já conhecidos, para perguntar só o preço de hoje', async ()
 test('menor preço por unidade: no mercado o quilo vem antes, e na farmácia, o comprimido', async () => {
   const nomes = async (tipo) => (await consultas.ofertas({ praca: praca.slug, tipo, ordem: 'unidade' })).itens.map((c) => c.nome);
   assert.deepEqual(await nomes('mercado'), ['Creme de Leite Nestlé 200g', 'Fralda Pampers XG 58 Unidades'], 'R$ 1,38 por fralda não disputa com R$ 20 por quilo');
+  await coletor.gravarLote(fontes.drogariasp, [item(9, 'Xarope de Guaco Herbarium 120ml', 1, { categoria: 'Medicamentos > Tosse' })], DIA);
+  const f = await nomes('farmacia');
+  assert.deepEqual(f.slice(0, 2), ['Dipirona Monoidratada 1g Genérico EMS 20 Comprimidos', 'Dipirona Monoidratada 1g Genérico EMS 10 Comprimidos'], 'R$ 0,80 e R$ 0,90 o comprimido');
 });
