@@ -213,8 +213,10 @@ test('a peça que muda de peso leva junto o preço que já estava guardado', asy
   await coletor.gravarLote(f, reg(2), '2026-12-20');
   assert.equal(await guardarAntigos(db, f.id, '2026-12-20'), 2);
   await coletor.gravarLote(f, reg(1.5), '2026-12-21');
-  assert.deepEqual((await lerTudo(f.id)).map((p) => [p.desde, p.ate, p.preco, p.preco_de]),
-    [['2026-01-10', '2026-01-10', 60, 75], ['2026-05-10', '2026-05-10', 60, null], ['2026-12-20', '2026-12-21', 60, null]]);
+  assert.deepEqual((await lerTudo(f.id)).map((p) => [p.desde, p.ate, p.preco, p.preco_de]), [
+    ['2026-01-10', '2026-01-10', 60, 75], ['2026-05-10', '2026-05-10', 60, null], ['2026-12-20', '2026-12-21', 60, null],
+    ['2026-01-10', '2026-01-10', 5, 6], ['2026-05-10', '2026-05-10', 5, 6], ['2026-12-20', '2026-12-21', 5, 6], // o vizinho não muda
+  ]);
 });
 
 // ---------- o caminho curto ----------
