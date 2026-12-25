@@ -218,4 +218,10 @@ test('o preço máximo dito na busca', async () => {
   assert.match((await buscar('proteína até 1 real')).entendi, /^Nada até R\$ 1 hoje/);
 });
 
+test('duas lojas na frase', async () => {
+  const r = await buscar('arroz mais barato no savegnago e no tenda');
+  assert.deepEqual(new Set(r.grupos.flatMap((g) => g.itens.map((c) => c.mercado))), new Set(['savegnago', 'tenda']));
+  assert.match(r.entendi, /Só no Savegnago e no Tenda\.$/);
+});
+
 test('nenhuma destas buscas precisou perguntar às lojas ao vivo', () => assert.deepEqual(tentouRede, []));
