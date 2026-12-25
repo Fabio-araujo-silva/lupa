@@ -417,4 +417,6 @@ test('a medida: seringa em ml, meia de compressão pelo tamanho, chupeta pelos m
   await naoTroca(c, 'Seringa Medix 3mL Estéril', 'Seringa Medix 5mL');
   await naoTroca(c, 'Seringa Medix 1mL Insulina', 'Seringa Medix 1mL Luer Slip');
   await troca(c, 'Seringa Medix 5mL', 'Seringa SR Medix Luer Slip 5ml');
+  const m = 'Curativos e Aparelhos > Meias Compressão';
+  await naoTroca(m, 'Meia Calça Média Compressão 18-21 Natural M Ativa', 'Meia Calça Média Compressão 18-21 Natural G Ativa');
 });
