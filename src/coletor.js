@@ -98,12 +98,15 @@ export function criarColetor(db) {
     peso: db.prepare('SELECT desde, kg FROM pesos WHERE item_id = ? ORDER BY desde DESC LIMIT 1'),
     guardaPeso: db.prepare(`INSERT INTO pesos (item_id, desde, kg) VALUES (?, ?, ?)
       ON CONFLICT (item_id, desde) DO UPDATE SET kg = excluded.kg`),
-    // a mesma conta de src/mercados/vtex.js: corta a fração de centavo que sobra
-    precosPeloPeso: db.prepare(`UPDATE precos SET preco = floor(preco * ?1::float8 * 100 + 1e-6::float8) / 100,
-      preco_de = floor(preco_de * ?1::float8 * 100 + 1e-6::float8) / 100 WHERE item_id = ?2`),
+    ultimoPreco: db.prepare(`SELECT preco FROM historico WHERE ${DO_ITEM} ORDER BY COALESCE(disponivel, 1) DESC, desde DESC LIMIT 1`),
+    // O último período fica com o preço exato de hoje, se a diferença é só a fração de centavo que a loja corta. Os
+    // outros guardam quatro casas: cortar a cada troca de peso iria comendo o preço
+    precosPeloPeso: db.prepare(`UPDATE precos p SET ${[['preco', '?4'], ['preco_de', '?5']].map(([c, hoje]) => `${c} = CASE
+        WHEN abs(p.${c} * ?3::float8 - ${hoje}::float8) < 0.01 * GREATEST(?3::float8, 1) + 1e-6
+          AND p.desde = (SELECT MAX(desde) FROM precos WHERE fonte_id = p.fonte_id AND item_id = p.item_id) THEN ${hoje}::float8
+        ELSE round((p.${c} * ?3::float8)::numeric, 4)::float8 END`).join(', ')} WHERE ${DO_ITEM}`),
     antigosPeloPeso: db.prepare(`UPDATE precos_antigos SET ${['preco', 'preco_de'].map((c) => `${c} = (
-      SELECT array_agg((floor(x.p / 100::float8 * ?1::float8 + 1e-6::float8) * 100)::int ORDER BY x.n) FROM unnest(${c}) WITH ORDINALITY AS x (p, n))`).join(', ')}
-      WHERE item_id = ?2`),
+      SELECT array_agg(round(x.p * ?3::float8)::bigint ORDER BY x.n) FROM unnest(${c}) WITH ORDINALITY AS x (p, n))`).join(', ')} WHERE ${DO_ITEM}`),
     embalagensPeloPeso: db.prepare("UPDATE embalagens SET gram_total = ?, gram_un = 'g' WHERE item_id = ?"),
   };
 
@@ -165,19 +168,33 @@ export function criarColetor(db) {
    * até 24/12/2026, a Lupa guardava o preço do quilo como se fosse o da unidade. Para nada disso parecer oferta ou
    * aumento, o histórico fica todo no peso de hoje. Nada se perde: dividido pelo peso, volta a ser o preço do quilo.
    */
-  async function acertarPeso(itemId, kg, dia, gramas) {
-    const antes = (await q.peso.get(itemId))?.kg;
-    if (antes && Math.abs(antes - kg) < MESMO_PESO) return;
-    await q.guardaPeso.run(itemId, dia, kg);
-    await q.precosPeloPeso.run(kg / (antes ?? 1), itemId);
-    await q.antigosPeloPeso.run(kg / (antes ?? 1), itemId);
-    await q.embalagensPeloPeso.run(gramas, itemId);
+  async function acertarPeso(mercado, itemId, antes, l, dia, visto) {
+    if (antes && mesmoPeso(antes, l.kg)) return;
+    const vezes = l.kg / (antes ?? 1);
+    let doQuilo = true;
+    if (antes && (antes === 1 || l.kg === 1)) {
+      // 1 é o que a loja deixa quando não preenche o peso: o "quilo" de R$ 11,95 do panetone de 400 g é o preço do
+      // panetone. Vale o que fizer o de hoje dar o menor salto; se o de hoje é inventado, espera o produto voltar.
+      if (!l.disponivel && MERCADOS[mercado].semPrecoNaFalta) return;
+      const { preco } = await q.ultimoPreco.get(mercado, itemId) ?? {}, salto = (p) => Math.abs(Math.log(p / l.preco));
+      doQuilo = preco > 0 && salto(preco * vezes) <= salto(preco);
+    }
+    await q.guardaPeso.run(itemId, dia, l.kg);
+    if (!antes && visto > SEM_PESO) return; // era vendido por unidade: o preço e o tamanho guardados já são os dela
+    if (doQuilo) {
+      await q.precosPeloPeso.run(mercado, itemId, vezes, l.preco, l.preco_de);
+      await q.antigosPeloPeso.run(mercado, itemId, vezes);
+    }
+    await q.embalagensPeloPeso.run(l.total, itemId);
   }
 
-  /** Grava (ou atualiza) o item. Devolve o id. */
+  /** Grava (ou atualiza) o item. Devolve o id; `velha` = a leitura é de antes do que já se sabe, e nada foi gravado. */
   async function salvarItem(mercado, r, dia) {
     const tipo = tipoDe(mercado), l = lerRegistro(tipo, r);
     const existente = await q.item.get(mercado, l.externo);
+    const peso = l.kg && existente ? await q.peso.get(existente.id) : null;
+    // a coleta de ontem que passou da meia-noite, com a peça já noutro peso hoje: o preço dela é da medida antiga
+    if (peso?.desde > dia && !mesmoPeso(peso.kg, l.kg)) return { id: existente.id, velha: true };
     // o que o site não disse desta vez continua valendo o que já se sabia
     const marca = l.marca ?? existente?.marca ?? null;
     // a página geral do site ("Medicamentos") não apaga a categoria que outra página já deu ("Medicamentos > Pressão")
@@ -199,7 +216,7 @@ export function criarColetor(db) {
     } else {
       id = (await q.novoItem.get(produtoId, mercado, l.externo, ...campos, dia, dia)).id;
     }
-    if (l.kg) await acertarPeso(id, l.kg, dia, l.total);
+    if (l.kg) await acertarPeso(mercado, id, peso?.kg, l, dia, existente?.visto_ultimo);
 
     if (l.total != null) {
       const e = await q.ultimaEmbalagem.get(id);
@@ -273,7 +290,8 @@ export function criarColetor(db) {
       const cadastro = new Map(semNome.length ? (await q.cadastro.all(fonte.mercado, semNome)).map((i) => [i.idExterno, i]) : []);
       for (const r of novos.map((r) => ({ ...r, ...cadastro.get(r.idExterno) }))) {
         if (!r.nome) continue;
-        const { id } = await salvarItem(fonte.mercado, r, dia);
+        const { id, velha } = await salvarItem(fonte.mercado, r, dia);
+        if (velha) continue;
         await salvarPreco(fonte.id, id, r, dia);
         mudaram.add(id);
       }
