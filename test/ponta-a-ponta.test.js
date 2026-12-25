@@ -135,7 +135,7 @@ test('fotos pesadas saem pela miniatura local; as outras, no tamanho pedido ao s
 });
 
 test('busca simples: "nescal" vira Nescau primeiro e depois os outros achocolatados', async () => {
-  const indice = await criarIndice(db, praca.slug);
+  const indice = await criarCatalogo(db).indice();
   const interp = interpretarSimples(indice, 'nescal');
   assert.equal(interp.grupos.length, 1);
   assert.equal(interp.grupos[0].marca, 'Nescau');
