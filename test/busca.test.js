@@ -342,3 +342,13 @@ test('farmácia: o número é a dose, e o genérico puro vem antes da associaç�
   assert.deepEqual(achar(ind, 'concor 5'), ['Concor 5Mg 30Comprimidos'], 'e não a gaze com 5');
   assert.equal(achar(ind, 'vitamina d 2000')[0], 'DPrev Vitamina D 2.000UI 30 Comprimidos', '"2000" é o "2.000" do nome');
 });
+
+test('mercado: cadastro com erro de digitação não esconde o produto escrito certo', async () => {
+  const M = 'Mercearia > Massas';
+  const ind = await indice(guardar([
+    p('tenda', M, 'Macarao Espaguete Renata 500g', 4.9, 'Renata'),
+    ...Array.from({ length: 20 }, (_, k) => p('savegnago', M, `Macarrão Penne Adria ${400 + k}g`, 5.9, 'Adria')),
+  ]), 'mercado');
+  assert.equal(achar(ind, 'macarao').filter((n) => n.startsWith('Macarrão')).length, 20);
+});
+
