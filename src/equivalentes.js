@@ -19,3 +19,10 @@ const OLHAR = 14;                  // quantos de cada mercado seguem para a esco
 const TRES_VEZES = Math.log(3.01); // o sachê de 85 g não é o saco de 15 kg
 const SEIS_VEZES = Math.log(6);    // de litro para quilo a conta é grossa, mas o pote de 1,3 L não é o picolé de 106 g
 
+// ---------- o nome, escrito igual em todas as lojas ----------
+
+// cada loja chama de um jeito
+const SINONIMOS = [
+  [/\b(?:creme|gel|pasta) (?:dental|de dentes?)\b/g, 'dentifricio'],
+];
+
