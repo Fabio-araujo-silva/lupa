@@ -468,3 +468,39 @@ function ajustar(perfil, cortes, lado, modelo) {
   return cortes;
 }
 
+// ---------- que dígito é cada um ----------
+
+/** Quanto cada desenho deixa sem explicar em cada posição, com o borrão e a tinta que melhor servem à linha toda. */
+function avaliar(perfil, cortes, lado) {
+  const n = 2 * lado, medidas = [], forcas = [];
+  for (let k = 0; k < n + 4; k++) {
+    forcas.push(medir(perfil, ...trecho(cortes, lado, k)));
+    medidas.push(medida.slice());
+  }
+  const base = mediana(forcas.slice(0, n));
+  const comModelo = (borrao, tinta) => {
+    // do lado direito as cores são trocadas: a tinta que engrossa a barra ali engrossa o claro do desenho
+    const modelo = MODELOS[borrao][tinta], espelho = MODELOS[borrao][TINTAS.length - 1 - tinta];
+    const tabela = new Float64Array(n * 20), guardas = [];
+    let total = 0;
+    for (let k = 0; k < n + 4; k++) {
+      medida.set(medidas[k]);
+      let menor = Infinity;
+      if (k >= n) menor = guardas[k - n] = Math.min(TETO, (forcas[k] - semelhanca(modelo.guardas[k - n], 0, 1) ** 2) / base);
+      for (let d = 0; d < 20 && k < n; d++) {
+        const s = k < lado ? semelhanca(modelo.digitos, d * FATIAS, 1) : semelhanca(espelho.digitos, d * FATIAS, -1);
+        tabela[k * 20 + d] = Math.min(TETO, (forcas[k] - s * s) / base);
+        menor = Math.min(menor, tabela[k * 20 + d]);
+      }
+      total += menor;
+    }
+    return { total, tabela, guardas, modelo, borrao };
+  };
+  const melhorDe = (lista) => lista.reduce((a, b) => (b.total < a.total ? b : a));
+  const { borrao } = melhorDe(BORROES.map((_, b) => comModelo(b, NORMAL)));
+  const porTinta = TINTAS.map((_, t) => comModelo(borrao, t)), melhor = melhorDe(porTinta), t = porTinta.indexOf(melhor);
+  // cada dígito pode ter um tico mais ou menos de tinta: o que só essa diferença separa (o 1 do 7, o 2 do 8) não tem folga
+  const perto = porTinta.slice(Math.max(0, t - 1), t + 2).map((x) => x.tabela);
+  return { ...melhor, tabela: melhor.tabela.map((_, i) => Math.min(...perto.map((x) => x[i]))) };
+}
+
