@@ -944,8 +944,11 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   // ---------- repetir uma compra (chat do que mudou) ----------
 
   function repetirCompra(c) {
-    s.texto = c.pedido; s.itens = c.itens.map((i) => ({ ...i, quantidade: c.linhas.find((l) => l.id === i.id)?.qtd ?? i.quantidade }));
-    s.pedido = { resumo: c.titulo, itens: s.itens, perguntas: [], respondido: true };
+    s.texto = c.pedido;
+    s.itens = c.itens.map((i) => ({
+      ...i, quantidade: c.linhas.find((l) => l.id === i.id)?.qtd ?? i.quantidade,
+    }));
+    s.pedido = { modo: SO_A_CONTAGEM.test(c.titulo) ? 'simples' : 'ia', resumo: c.titulo, itens: s.itens, perguntas: [], respondido: true };
     s.origem = c; s.compraId = null; s.montados = new Set();
     s.anteriores = c.linhas.map((l) => ({ id: l.id, fonte: l.fonte, item: l.item, preco: l.preco, nome: l.nome, qtd: l.qtd }));
     montar({ modo: c.modo || 'qualquer', mercado: c.mercado || null }, true);
