@@ -293,6 +293,16 @@ test('a pomada que outra farmácia guarda em "bebê": o nome igual vem antes, e 
   assert.equal(montar(ind, it, { modo: 'mercado', mercado: 'drogariasp' }).confira, 'forma');
 });
 
+test('a pomada que está em outro setor vem antes do aerossol da mesma marca, mesmo mais cara', async () => {
+  const DOR = 'Curativos e aparelhos > Dor muscular';
+  const ind = await indice([
+    p('rosario', 'Medicamentos > Anti-inflamatórios', 'Massageol Pomada 15G', 12.9),
+    p('nissei', DOR, 'Massageol Aerossol 120mL', 18.9),
+    p('nissei', DOR, 'Massageol 30g Pomada Dermatológica', 21.9),
+  ]);
+  assert.equal(montar(ind, daFicha(ind, 0)).nissei, 'Massageol 30g Pomada Dermatológica');
+});
+
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
   const PELE = 'Pele > Protetor solar';
   const ind = await indice([
