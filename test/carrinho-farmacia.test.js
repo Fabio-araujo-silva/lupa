@@ -400,4 +400,5 @@ test('a marca que vem depois do número também conta', async () => {
 test('protetor com cor: nem sem cor, nem de outro tom de pele', async () => {
   const c = 'Pele > Protetor Solar';
   await naoTroca(c, 'Protetor Solar Facial Ever Care FPS70 Sem Cor 40g', 'Protetor Solar Facial Ever Care FPS 70 com Cor Médio 40g');
+  await naoTroca(c, 'Protetor Solar Facial Episol FPS 50 Color Pele Morena 10g', 'Protetor Solar Facial Episol FPS 50 Color Pele Clara 10g');
 });
