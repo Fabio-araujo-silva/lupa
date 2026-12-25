@@ -1,0 +1,10 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { PERTO, distanciaTamanho, lerTamanho, tamanhoDe } from '../src/tamanho.js';
+
+const l = (preco, unit, un) => ({ preco, unit, un });
+const perto = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} x ${b}`);
+
+test('o tamanho escrito, de qualquer jeito', () => {
+  assert.deepEqual(lerTamanho('dúzia'), { v: 12, u: 'un' });
+});
