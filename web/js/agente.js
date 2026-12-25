@@ -656,6 +656,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     }
     return r;
   });
+  const diferentes = (m) => m.outroTamanho + m.outraMarca;
   /** O produto escolhido à mão não está nessa conta: ela some até o carrinho ser montado de novo. */
   const semComparar = () => { s.resp = { ...s.resp, porMercado: [] }; };
 
