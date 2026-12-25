@@ -188,8 +188,8 @@ function pilha(t) {
 }
 
 /** A cor da tintura pelo número, que cada loja escreve de um jeito: "7.1", "71"; "5.0", "50", "500". */
-function corDaTintura(t) {
-  const n = t.match(/\btintura\b/) && t.replace(/\d+(?:[.,]\d+)? ?(?:g|gr|ml|un|kg|%)(?= |$)|100%/g, ' ').match(/\b(\d{1,4})(?:[.,](\d{1,2}))?\b/);
+export function corDaTintura(t) {
+  const n = t.match(/\b(?:tintura|coloracao|tonalizante|tinta (?:de |para )?cabelos?)\b/) && t.replace(/\d+(?:[.,]\d+)? ?(?:g|gr|ml|un|kg|%)(?= |$)|100%/g, ' ').match(/\b(\d{1,4})(?:[.,](\d{1,2}))?[a-z]?\b/);
   return n ? [`${n[1]}${n[2] ?? ''}`.replace(/(?<=\d)0+$/, '')] : [];
 }
 
