@@ -122,6 +122,8 @@ terminou não é copiado de novo, e um banco com menos história nunca substitui
   Nissei têm a página da categoria e um pedido JSON só de preços, para até 180 produtos de uma vez
   (`src/mercados/vitrine.js`). Depois da primeira coleta, o preço do que já é conhecido se atualiza todo dia, e o
   catálogo é relido em rodízio, um sétimo por dia, atrás de produto novo.
+- **O código de barras da Nissei chega aos poucos.** O site só o mostra na página de cada produto, e a Lupa abre no máximo 200
+  por dia, começando pelos que as outras farmácias também parecem vender. Até lá, o produto fica fora da comparação.
 - **Quem não entrou**: Drogasil e Droga Raia recusam leitura automática; a Pague Menos pede, no `robots.txt`, que
   robôs não usem a API dela.
 
