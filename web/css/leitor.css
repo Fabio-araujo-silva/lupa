@@ -6,3 +6,33 @@
 .busca-codigo:hover { background: rgba(31, 95, 208, 0.12); }
 .busca .busca-codigo .ic { width: 20px; height: 20px; color: var(--acento); }
 
+/* ---------- a janela ---------- */
+
+.leitor {
+  width: min(460px, calc(100vw - 24px)); max-width: none; max-height: none;
+  margin: auto; padding: 0; border: 0; border-radius: 28px;
+  background: transparent; color: var(--tinta); overflow: visible;
+  opacity: 0; transform: translateY(22px);
+  transition: opacity 0.18s ease, transform 0.42s var(--mola-suave), display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+}
+.leitor[open] { opacity: 1; transform: none; }
+@starting-style { .leitor[open] { opacity: 0; transform: translateY(22px); } }
+.leitor::backdrop { background: rgba(14, 21, 38, 0.5); opacity: 0; transition: opacity 0.25s ease, display 0.25s allow-discrete, overlay 0.25s allow-discrete; }
+.leitor[open]::backdrop { opacity: 1; }
+@starting-style { .leitor[open]::backdrop { opacity: 0; } }
+
+.leitor-caixa {
+  position: relative; height: 100%; max-height: calc(100vh - 24px);
+  border-radius: inherit; overflow: hidden;
+  background: linear-gradient(180deg, #fbfcfe, #f3f6fb);
+  box-shadow: 0 22px 44px -18px rgba(14, 21, 38, 0.5);
+}
+.leitor-fechar { position: absolute; top: 12px; right: 12px; z-index: 3; background: rgba(14, 21, 38, 0.06); }
+.leitor-corpo {
+  display: flex; flex-direction: column; gap: 12px;
+  height: 100%; max-height: inherit; overflow-y: auto; overscroll-behavior: contain;
+  padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+}
+.l-titulo { font-size: 20px; line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; text-wrap: balance; }
+.l-titulo:focus { outline: none; } /* recebe o foco só para o leitor de tela dizer o que chegou */
+
