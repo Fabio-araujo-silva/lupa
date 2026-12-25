@@ -171,6 +171,7 @@ test('mercado: o molho de tomate não passa na frente do tomate', async () => {
     kg(p('savegnago', 'Hortifruti > Legumes', 'Tomate Italiano 1kg', 13.9), 13.9), kg(p('tenda', T, 'Tomate Pelado Inteiro 400g', 4.49), 11.23), kg(p('atacadao', T, 'Tomate sem Pele Olé Inteiro 240g', 5.69), 23.71), kg(p('tenda', 'Hortifruti > Legumes', 'Tomate Cereja 300g', 8.99), 29.97),
   ]), 'mercado');
   assert.deepEqual(maisBarato(ind, 'tomate').slice(0, 4), ['Tomate Italiano 1kg', 'Tomate Cereja 300g', 'Tomate Pelado Inteiro 400g', 'Tomate sem Pele Olé Inteiro 240g'], 'o fresco, depois o de lata, e só então o molho');
+  assert.equal(maisBarato(ind, 'tomate pelado')[0], 'Tomate Pelado Inteiro 400g');
   assert.match(maisBarato(ind, 'molho de tomate')[0], /^Molho de Tomate/);
 });
 
