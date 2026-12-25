@@ -228,7 +228,7 @@ export function criarColeta(db, { aCada = HORA } = {}) {
         const fim = await fazerTarefa(fonte, dia, t, prazo, recusas);
         recusas = fim === 'recusada' ? recusas + 1 : fim === 'feita' ? 0 : recusas;
         if (recusas === RECUSAS) await deixarEmPaz(fonte, dia);
-        aoAtualizar?.(fonte, 'coletando');
+        await avisar(db, fonte.id, aCada);
       }
     } finally {
       await soltar(trava, dono);
