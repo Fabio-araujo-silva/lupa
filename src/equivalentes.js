@@ -252,6 +252,7 @@ function detalhes(l) {
     luva: /^luva\b/.test(t) ? qual(LUVA, t) : [], mao: /^luva\b/.test(t) ? qual(NUMERO_DA_LUVA, t) : [],
     feijao: /^feijao\b/.test(t) ? todos(/\b(preto|carioc|branco|fradinho|vermelho|jalo|rajado|corda|verde)/g, t) : [],
     barbear: /^(?:cargas?|refil|laminas?)\b/.test(t) ? qual(BARBEAR, t) : [],
+    fermento: /\bfermento\b/.test(t) ? qual([['biologico', /\bbiologic|\binstantaneo\b|\bfresco\b|\bseco\b/], ['quimico', /\bquimic|\bpo\b|\broyal\b/]], t) : [],
     lugar: HIGIENE.test(t) && !/\b(?:absorvente|protetor diario)\b/.test(t) ? lugarDe(l, t) : [],
     publico: HIGIENE.test(t) ? [/\binfantil\b/.test(t) ? 'infantil' : 'todos'] : [],
     par: /\b(?:shampoo|condicionador)\b/.test(t) ? [PAR.test(t) && !/\b2 em 1\b/.test(t) ? 'os dois' : 'um'] : [],
