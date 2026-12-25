@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node servidor.js",
     "coletar": "node coletar.js",
+    "historico": "node --env-file-if-exists=.env.local scripts/historico.js",
     "demo": "node scripts/semear-demo.js && node servidor.js --demo",
     "test": "node --test"
   },
