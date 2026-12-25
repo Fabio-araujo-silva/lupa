@@ -1,6 +1,7 @@
 // O histórico é para sempre: nada o apaga, mudar para o formato compacto não muda o que se lê, e a gravação que só
 // trata o que mudou guarda o mesmo que a que tratava tudo.
 
+import fs from 'node:fs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { abrirBanco } from '../src/banco.js';
