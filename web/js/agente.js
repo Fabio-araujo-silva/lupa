@@ -1091,6 +1091,9 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     let linha = s.linhas.find((l) => l.escolha === chave);
     if (linha) {
       linha.qtd = Math.min(99, linha.qtd + 1);
+    } else if (s.linhas.length >= MAXIMO) {
+      aviso(CHEIO);
+      return 0;
     } else {
       const ids = idsUsados();
       let id = `p${p.item}`;
