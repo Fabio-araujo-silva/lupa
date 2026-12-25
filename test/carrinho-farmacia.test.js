@@ -366,3 +366,9 @@ test('o que a IA vetou sai da conta', async () => {
   assert.notEqual(depois.escolha.item, primeiro.item);
   assert.match(nomeDe(ind, depois.escolha), /50mg/i);
 });
+
+/** O que a Nissei tem no lugar do produto da Drogaria São Paulo escolhido na ficha. */
+const naOutra = async (categoria, meu, ...delas) => {
+  const ind = await indice([p('drogariasp', categoria, meu, 50), ...delas.map((nome, k) => p('nissei', categoria, nome, 20 + k))]);
+  return montar(ind, daFicha(ind, 0)).nissei;
+};
