@@ -212,6 +212,13 @@ test('escolhido a dedo que saiu do catálogo é procurado pelo nome inteiro, nã
   assert.equal(com('Refrigerante Cola Pepsi 350ml'), 'Refrigerante Cola Pepsi 350ml');
 });
 
+test('compra guardada antes de o escolhido ter nome: vale o nome que a compra guardou', () => {
+  const it = { id: 'a', titulo: 'Macarrão', termos: ['macarrao'], fixo: { fonte: 1, item: 999, nome: 'Macarrão' } };
+  const antes = { id: 'a', fonte: 1, item: 999, nome: 'Macarrão Espaguete Renata 500g' };
+  const nome = (a) => preparar({ tipo: 'mercado' }, [it], [a])[0].fixo.nome;
+  assert.equal(nome(antes), 'Macarrão Espaguete Renata 500g');
+});
+
 test('limpa o que chega da tela', () => {
   const r = limparItens([{ id: 'a', titulo: '  Leite ', quantidade: 500, termos: ['leite integral', ''], marca: '' }, { titulo: 'sem termos' }]);
   assert.equal(r.length, 1);
