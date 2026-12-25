@@ -123,20 +123,24 @@ export async function planejar(fonte, tentadas) {
   return fonte.primeira_coleta ? [...tarefas, { chave: 'codigos', tipo: 'codigos', nome: 'Códigos de barras', dados: null }] : tarefas;
 }
 
+/** Abre a página de um produto atrás do código de barras. `falhou`: não deu para ver, vale tentar outro dia. */
+export async function codigoNaPagina({ idExterno, link }, timeout = 20_000) {
+  try {
+    const codigo = lerCodigo((await getPagina(link, { tentativas: 1, timeout })).texto, idExterno);
+    return { codigo: codigo ?? null, falhou: codigo === undefined };
+  } catch (e) {
+    return { codigo: null, falhou: e.status !== 404 };
+  }
+}
+
 /** Abre a página de alguns produtos por dia atrás do código de barras. Se o site falhar seguido, fica para amanhã. */
 async function lerCodigos(cursor, { prazo, semCodigo, guardarCodigo }) {
   const fila = cursor?.fila ?? await semCodigo(CODIGOS_POR_DIA);
   let paginas = 0, falhas = 0;
   while (fila.length) {
-    const { id, idExterno, link } = fila.shift();
-    let codigo, falhou;
-    try {
-      codigo = lerCodigo((await getPagina(link, { tentativas: 1, timeout: 20_000 })).texto, idExterno);
-      falhou = codigo === undefined;
-    } catch (e) {
-      falhou = e.status !== 404;
-    }
-    await guardarCodigo(id, codigo ?? null, falhou);
+    const item = fila.shift();
+    const { codigo, falhou } = await codigoNaPagina(item);
+    await guardarCodigo(item.id, codigo, falhou);
     paginas++;
     falhas = falhou ? falhas + 1 : 0;
     if (falhas === 3) break;
