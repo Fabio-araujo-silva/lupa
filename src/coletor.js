@@ -90,6 +90,9 @@ export function criarColetor(db) {
     // a mesma conta de src/mercados/vtex.js: corta a fração de centavo que sobra
     precosPeloPeso: db.prepare(`UPDATE precos SET preco = floor(preco * ?1::float8 * 100 + 1e-6::float8) / 100,
       preco_de = floor(preco_de * ?1::float8 * 100 + 1e-6::float8) / 100 WHERE item_id = ?2`),
+    antigosPeloPeso: db.prepare(`UPDATE precos_antigos SET ${['preco', 'preco_de'].map((c) => `${c} = (
+      SELECT array_agg((floor(x.p / 100::float8 * ?1::float8 + 1e-6::float8) * 100)::int ORDER BY x.n) FROM unnest(${c}) WITH ORDINALITY AS x (p, n))`).join(', ')}
+      WHERE item_id = ?2`),
     embalagensPeloPeso: db.prepare("UPDATE embalagens SET gram_total = ?, gram_un = 'g' WHERE item_id = ?"),
   };
 
