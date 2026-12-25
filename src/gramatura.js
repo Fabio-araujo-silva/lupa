@@ -13,6 +13,7 @@ const MEDIDA =
 const PESO_DO_TODO = /\b(?:iogurtes?|leites? fermentados?|bombo(?:m|ns)|capsulas?)\b/;
 // e nestes, até este tamanho e esta quantidade, é o de cada um: "Sabonete Dove 8 Unidades 90g", "Cerveja Império 350ml com 15"
 const PESO_DE_UM = [
+  [/\bpet com \d{1,2}$/, 3000, 12], // "Guaraná Antarctica 1L Pet com 2": são duas garrafas de um litro
   [/^(?:kit |pack )?(?:sabonetes?|creme dental|gel dental|desodorantes?|hamburguer|sabao)\b(?!.*\blencos?\b)/, 200, 60],
   [/^(?:kit |pack )?(?:refrigerantes?|cervejas?|energeticos?|lava loucas liquido)\b/, 600, 60],
   [/^(?:kit |pack )?(?:limpador|tira manchas?|difusor|odorizador|desodorizador|shampoo|condicionador|hidratante|locao|amaciante|repelente)\b/, 3000, 6],
