@@ -216,6 +216,7 @@ function detalhes(l) {
     tom: /\btintura\b/.test(t) ? todos(/\b(louro|castanho|preto|ruivo|vermelho|marsala|chocolate|cinza)\b/g, t) : [],
     calcado: /^sandalia\b/.test(t) ? todos(/\b(\d{2}) \d{2}\b/g, t) : [],
     genero: todos(/\b(masculin|men\b|feminin|women\b)/g, t).map((x) => (/^m/.test(x) ? 'm' : 'f')),
+    vinho: /^(?:vinho|espumante|frisante)\b/.test(t) ? todos(/\b(tinto|branco|rose)\b/g, t) : [],
   });
 }
 
