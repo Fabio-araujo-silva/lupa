@@ -223,6 +223,8 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
 
   const linhas = itens.map((it, k) => {
     const c = cands[k];
+    // de outro tamanho que o pedido; ou a miniatura do mercado que só tem ela
+    const foraDoTamanho = (l, mapa = c) => Number(deOutroTamanho[k](l) || mapa.serve?.(l) === false);
     let escolha = null;
     if (daVez) escolha = c.get(daVez)?.[0] || null;
     else {
