@@ -131,6 +131,7 @@ test('palavra parecida não vira outra: "comprar" não é Copra, e "queijo minas
   const i = await indice([...LINHAS, ...outras]);
   for (const frase of ['comprar proteína barata', 'o que comer com mais proteína']) assert.equal(nomes(pelaFrase(frase, i).grupos[0])[0], 'Feijão Preto Vasconcelos 1kg', frase);
   assert.deepEqual(pelaFrase('proteína do queijo minas', i).grupos.flatMap(nomes), ['Queijo Minas Frescal Ipanema 500g']);
+  assert.deepEqual(pelaFrase('proteína do atum gomes da costa', i).grupos.flatMap(nomes), ['Atum Sólido Gomes da Costa Natural 120g']);
 });
 
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
