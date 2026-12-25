@@ -397,6 +397,15 @@ test('rotina do PC: espera a loja ocupada sem voltar a insistir na que deu erro'
   assert.deepEqual(r.lojas, { a: 'parcial', b: 'erro: site fora do ar', c: 'ok' });
 });
 
+test('a corrente parou no meio: a busca fica sabendo do que já foi lido', async () => {
+  const praca = await garantirPracaPadrao(db), todas = await fontesAtivas(db, praca.slug);
+  const avisos = async () => new Map((await db.prepare("SELECT chave, valor FROM meta WHERE chave LIKE 'catalogo:%'").all()).map((m) => [m.chave, m.valor]));
+  await db.prepare("DELETE FROM meta WHERE chave LIKE 'catalogo:%'").run();
+  await criarColeta(db).mostrarMetades({ savegnago: 'ok', atacadao: 'continua', tenda: 'presa', americanas: 'erro: caiu', nissei: 'ocupada', rosario: 'parcial' });
+  const avisadas = new Set([...(await avisos()).keys()].map((c) => Number(c.split(':')[1])));
+  assert.deepEqual(todas.filter((f) => avisadas.has(f.id)).map((f) => f.mercado).sort(), ['americanas', 'atacadao', 'tenda']);
+});
+
 test('loja que aceita a conexão e não responde não segura as outras', async () => {
   const tenda = MERCADOS.tenda.modulo;
   let soltar;
