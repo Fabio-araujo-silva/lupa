@@ -171,7 +171,7 @@ export function grafiaComum(indice, w) {
 /** Quem pede "cervejas" quer tanto a "Cerveja Lata" quanto o "Kit Cervejas"; e "mussarela" também se escreve "muçarela". */
 function formas(indice, x) {
   const t = tudoNoSingular(indice, x.t), outra = t.replace(/\bmu(?:c|ss)arela\b/, (w) => (w === 'mucarela' ? 'mussarela' : 'mucarela'));
-  return [...new Set([t, x.t, outra])].map((f) => (f === x.t ? x : { ...x, t: f, toks: pedacos(f) }));
+  return [...new Set([t, x.t, outra, t.split(' ').map((w) => grafiaComum(indice, w)).join(' ')])].map((f) => (f === x.t ? x : { ...x, t: f, toks: pedacos(f) }));
 }
 
 // ---------- como um produto casa com um termo ----------
