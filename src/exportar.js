@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
+import { lerMeta } from './banco.js';
 import { hojeSP } from './tempo.js';
 
 const PAGINA = 2000; // produtos de cada vez
