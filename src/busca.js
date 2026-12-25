@@ -224,6 +224,7 @@ const AINDA_E = /^(?:(leite) (?:integral|uht|longa vida|tipo [abc]|fresco|gelado
 const MIUDO = /^(?:figado|moela|coracao|orelha|pe|bucho|lingua|rabo|joelho|pate) |salgad[oa] $/;
 const nomeDaComida = (t) => `${palavrasDaComida(t).join(' ')} `;
 const NOMES = ALIMENTOS.map((a) => [nomeDaComida(a.nome), a]);
+const ehSalgado = (a) => Boolean(a) && /\bsalgad[oa]\b/.test(a.nome);
 
 /**
  * A comida que a busca diz com todas as letras, pela tabela de src/alimentos.js: "leite" é o leite, e não o doce nem o
