@@ -28,3 +28,8 @@ before(async () => {
   await gravar('atacadao', [item(1, 'Arroz Tio João 5kg', 31.9, { marca: 'Tio João' })]);
 });
 after(() => db.fechar());
+
+async function gravar(mercado, regs) {
+  await coletor.gravarLote(fontes[mercado], regs, dia);
+  await coletor.avaliarFonte(fontes[mercado], dia);
+}
