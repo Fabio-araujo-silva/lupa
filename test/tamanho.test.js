@@ -15,3 +15,9 @@ test('o tamanho escrito, de qualquer jeito', () => {
   assert.equal(lerTamanho('0 kg'), null);
   assert.equal(lerTamanho(null), null);
 });
+
+test('o tamanho do produto sai do preço por quilo, que o índice já tem', () => {
+  const t = tamanhoDe(l(25, 5, 'kg'));
+  assert.equal(t.u, 'kg');
+  perto(t.v, 5);
+});
