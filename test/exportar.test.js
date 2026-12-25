@@ -30,3 +30,6 @@ before(async () => {
 });
 after(async () => { await db.fechar(); fs.rmSync(raiz, { recursive: true }); });
 
+const pasta = (nome) => path.join(raiz, nome);
+const ler = (nome, arquivo) => gunzipSync(fs.readFileSync(path.join(pasta(nome), arquivo))).toString('utf8').trimEnd().split('\n');
+
