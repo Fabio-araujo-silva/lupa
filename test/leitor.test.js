@@ -176,3 +176,15 @@ test('outros tipos de código dão null: Code 128, ITF-14 da caixa e Code 39', (
   }
 });
 
+test('imagem lisa, chuvisco, letras e pano listrado dão null', () => {
+  const acaso = sorteio(3), listras = Array.from({ length: 130 }, () => (acaso() < 0.5 ? '10' : '1100')).join('').slice(0, 200);
+  assert.equal(ler('0'), null);
+  assert.equal(ler('0', { ruido: 60 }), null);
+  assert.equal(ler('0', { texto: 1 }), null);
+  assert.equal(ler('10'.repeat(80)), null);
+  assert.equal(ler(listras), null);
+  assert.equal(lerCodigo(new Uint8Array(30 * 20), 30, 20), null);
+});
+
+// ---------- os quadros seguidos ----------
+
