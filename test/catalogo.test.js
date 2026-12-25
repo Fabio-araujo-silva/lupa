@@ -130,6 +130,15 @@ test('a busca ao vivo traz o que já se conhecia por outro preço, ou de volta a
   assert.equal(linhaDe(await catalogo.juntar('mercado', [[id, ['1']]]), 'arroz camil 5kg').disp, 0);
   await gravar('tenda', [arroz()]);
 });
+
+test('duas buscas ao vivo ao mesmo tempo: nenhuma perde o que a outra trouxe', async () => {
+  const { id } = fontes.tenda, catalogo = criarCatalogo(db);
+  await catalogo.indice('mercado');
+  await coletor.gravarLote(fontes.tenda, [item(10, 'Canjica Yoki 500g', 5.99), item(11, 'Grão de Bico Yoki 500g', 9.99)], dia);
+  await Promise.all([catalogo.juntar('mercado', [[id, ['10']]]), catalogo.juntar('mercado', [[id, ['11']]])]);
+  const ind = await catalogo.indice('mercado');
+  assert.deepEqual([achar(ind, 'canjica'), achar(ind, 'grao de bico')], [['canjica yoki 500g'], ['grao de bico yoki 500g']]);
+});
 test('na farmácia só conta como oferta a que o histórico confirmou', async () => {
   await gravar('rosario', [item(1, 'Dipirona 500mg 10 Comprimidos', 5, { precoDe: 20, anunciada: true, categoria: 'Medicamentos > Dor' })]);
   await gravar('tenda', [item(5, 'Café Pilão 500g', 15, { precoDe: 20, anunciada: true })]);
