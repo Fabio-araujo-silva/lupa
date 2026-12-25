@@ -142,4 +142,8 @@ Em Python, o preço médio de cada mês, por loja:
   dias = p.loc[p.index.repeat((p.ate - p.desde).dt.days + 1)]
   dia = dias.desde + pd.to_timedelta(dias.groupby(level=0).cumcount(), unit='D')
   print(dias.groupby([dia.dt.to_period('M'), 'loja']).preco.mean().unstack())
+
+No Excel: extraia o arquivo (com o 7-Zip) e use Dados > De Texto/CSV, com "Não detectar tipos de dados". Depois, nas
+colunas de preço, Alterar Tipo > Usando a Localidade > Número Decimal, Inglês (Estados Unidos): em português o Excel lê
+27.9 como 279.
 `;
