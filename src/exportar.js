@@ -60,3 +60,19 @@ async function* paginas(db, { colunas, de, chave, ordem, so = 'true' }, ...args)
 }
 
 async function* emSequencia(...fontes) { for (const f of fontes) yield* f; }
+
+/** Grava em `<arquivo>.parte`. @returns {Promise<number>} quantas linhas */
+async function escrever(arquivo, colunas, partes) {
+  const gz = createGzip();
+  const fim = pipeline(gz, fs.createWriteStream(`${arquivo}.parte`));
+  let n = 0;
+  gz.write(`${Object.keys(colunas).join(',')}\n`);
+  for await (const p of partes) {
+    if (!p.n) continue;
+    n += p.n;
+    if (!gz.write(`${p.linhas}\n`)) await once(gz, 'drain');
+  }
+  gz.end();
+  await fim;
+  return n;
+}
