@@ -583,3 +583,24 @@ function concluir({ lado, tabela, guardas, linhas }) {
   } };
 }
 
+const PASSA = 3; // linhas que decidem se a mancha merece as outras
+
+/** Tenta os cortes que saem das bordas contadas de um perfil. `recusou` diz se já deu para desistir da mancha. */
+function lerPelasBordas(perfil, m, somar, recusou) {
+  let bordas = acharBordas(perfil.p), serviu = false;
+  // com pouca luz o chuvisco cria bordas; alisar as desfaz, mas só cabe onde as barras são largas
+  for (let liso = 0; liso < 2 && !serviu; liso++) {
+    const cabem = FORMATOS.filter(({ modulos }) => !liso || 2 * m.meio > 2.7 * modulos);
+    if (!cabem.length) break;
+    if (liso) bordas = acharBordas(alisar(perfil.p));
+    for (const formato of cabem) {
+      for (const cortes of cortesDasBordas(bordas, formato, perfil.p.length)) {
+        const { lido, errado, serve } = somar(perfil, formato, cortes);
+        if (lido || errado || (!serve && recusou())) return { lido, acabou: true };
+        serviu ||= serve;
+      }
+    }
+  }
+  return { bordas, serviu };
+}
+
