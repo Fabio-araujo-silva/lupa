@@ -211,6 +211,7 @@ async function trancar(pasta) {
   if (process.platform !== 'win32') return null;
   const nome = createHash('sha1').update(path.resolve(pasta).toLowerCase()).digest('hex');
   const cano = net.createServer().listen(`\\\\.\\pipe\\lupa-${nome}`).unref();
+  await once(cano, 'listening').catch(() => { throw new Error('O banco do PC está em uso por outro programa da Lupa. Feche-o e tente de novo.'); });
   return cano;
 }
 
