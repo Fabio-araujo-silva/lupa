@@ -838,7 +838,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         l.alternativas = [{ id: antes, tipo: 'mesmo' }, ...l.alternativas.filter((x) => x.id !== a.id && x.id !== antes)].filter((x) => x.id);
         fechar();
         etapaCarrinho({ empilhar: false, animar: false });
-        const el = palco.querySelector(`.ag-linha[data-id="${CSS.escape(l.id)}"]`);
+        const el = palco.querySelector(`.ag-etapa:not(.saindo) .ag-linha[data-id="${CSS.escape(l.id)}"]`);
         el?.classList.add('vira');
         atualizarTotais();
       } },
