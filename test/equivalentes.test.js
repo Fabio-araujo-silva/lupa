@@ -239,3 +239,9 @@ test('ração: a idade e o castrado', () => {
   serve('Ração para Gatos Castrados Adultos Whiskas Carne 900g', 'Ração Whiskas Gatos Adultos Castrados Peixe 1kg', { c, marca });
   serve('Ração para Cães Filhotes Pedigree Carne 1kg', 'Ração Pedigree Cães Júnior e Filhotes 900g', { c, marca: 'Pedigree' });
 });
+
+test('o número faz parte: vela de aniversário, tamanho da luva, volume da água oxigenada', () => {
+  const festa = { c: 'bazar', marca: 'Junco' };
+  naoServe('Vela Aniversário Junco Rosa Nº2 un', 'Vela Aniversário Junco Branca Número 9', festa);
+  serve('Vela Aniversário Junco Rosa Nº2 un', 'Vela Aniversário Junco Glitter Número 2', festa);
+});
