@@ -10,6 +10,9 @@ export function normalizar(s) {
     .trim();
 }
 
+/** "Mercearia > Grãos e Cereais" -> "mercearia > graos e cereais". */
+export const normalizarCategoria = (c) => String(c || '').split('>').map((x) => normalizar(x)).filter(Boolean).join(' > ');
+
 const VAZIAS = new Set([
   'de', 'da', 'do', 'das', 'dos', 'e', 'com', 'para', 'pra', 'em', 'no', 'na', 'a', 'o', 'os', 'as',
   'um', 'uma', 'tipo', 'sabor', 'c', 'p', 'ao',
