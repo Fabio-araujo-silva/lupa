@@ -100,3 +100,16 @@ export function ligarCamera(video, { aoLer, aoAbrir = () => {}, aoFalhar }) {
   return { parar };
 }
 
+/** O código de barras que aparece numa foto, ou null. */
+export async function lerFoto(arquivo) {
+  const foto = await createImageBitmap(arquivo), tela = document.createElement('canvas');
+  try {
+    for (const lado of LADOS_DA_FOTO) {
+      const achado = lerCodigo(...pontos(tela, foto, [0, 0, foto.width, foto.height], lado), { aFundo: true });
+      if (achado) return achado.codigo;
+    }
+    return null;
+  } finally {
+    foto.close();
+  }
+}
