@@ -5,7 +5,7 @@
 // farmácia, já agrupados nos setores da Lupa.
 
 import { NOME_SETOR, normalizar } from '../texto.js';
-import { executarCatalogo, mapearProduto, paginarBusca, regiaoDoVendedor } from './vtex.js';
+import { executarCatalogo, mapearProduto, paginarBusca, regiaoDoVendedor, peloCodigo } from './vtex.js';
 import { porQuantidade } from './promocao.js';
 
 export const info = { slug: 'drogariasp', nome: 'Drogaria São Paulo', base: 'https://www.drogariasaopaulo.com.br' };
@@ -83,3 +83,6 @@ export async function buscarAoVivo(fonte, termo) {
   }
   return out;
 }
+
+/** O produto de um código de barras, se a loja o vende. */
+export const buscarPorCodigo = (fonte, codigo) => buscarAoVivo(fonte, peloCodigo(codigo));
