@@ -201,6 +201,15 @@ test('farmácia: marca com dose procura a mesma dose da mesma substância', asyn
   assert.deepEqual(achar(ind, 'novalgna'), achar(ind, 'novalgina'), 'erro de digitação ainda é a marca');
 });
 
+test('farmácia: o plural vale para o produto, e não para o nome do remédio', async () => {
+  const ind = await indice(guardar([
+    ...['30', '50', '70'].map((x) => p('drogariasp', 'Pele > Protetor Solar', `Protetor Solar Anasol FPS ${x} 120g`, 39.9, 'Anasol')),
+    ros('Doss 7000Ui 4Capsulas', 25.9, 'Doss'), dsp('Colecalciferol', 'Doss Colecalciferol 10.000UI 4 Cápsulas', 29.9, 'Doss'), dsp('Colecalciferol', 'Addera Colecalciferol 7.000UI 4 Cápsulas', 39.9, 'Addera'),
+    ...['Creme dos Pés 50g', 'Lixa dos Pés', 'Talco dos Pés 100g'].map((nome) => nis(nome, 9.9)),
+  ]), 'farmacia');
+  assert.equal(achar(ind, 'protetores solares').length, 3);
+});
+
 test('farmácia: "30Comprimidos" colado é achado por "30 comprimidos"', async () => {
   const ind = await indice(analgesicos(), 'farmacia');
   assert.deepEqual(achar(ind, 'sinvastatina 20mg 30 comprimidos'), ['Sinvastatina 20Mg 30Comprimidos']);
