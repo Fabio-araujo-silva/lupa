@@ -99,7 +99,14 @@ export async function exportar(db, pasta, { hoje = hojeSP() } = {}) {
     novos[nome] = { linhas: await escrever(onde(nome), PRECOS.colunas, emSequencia(...partes)), em: hoje };
   }
 
+  // a história só cresce: se encolheu, este não é o banco de sempre, e a cópia boa fica
   const depois = { ...velhos, ...novos };
+  const soma = (r, prefixo) => Object.entries(r).reduce((s, [nome, a]) => s + (nome.startsWith(prefixo) ? a.linhas : 0), 0);
+  for (const parte of ['precos-', 'produtos']) {
+    if (soma(depois, parte) >= soma(antes, parte)) continue;
+    for (const nome of Object.keys(novos)) fs.rmSync(`${onde(nome)}.parte`);
+    throw new Error(`Este banco tem menos história que a cópia de ${pasta} (${soma(depois, parte)} linhas de ${parte.replace('-', '')}, eram ${soma(antes, parte)}). Não troquei nada.`);
+  }
   for (const nome of Object.keys(novos)) fs.renameSync(`${onde(nome)}.parte`, onde(nome));
   fs.writeFileSync(indice, `${JSON.stringify(depois, null, 2)}\n`);
   return depois;
