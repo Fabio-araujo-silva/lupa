@@ -194,6 +194,13 @@ setores.addEventListener('click', (ev) => {
 
 function buscar(texto) {
   const q = String(texto || '').trim().slice(0, 120);
+  const codigo = codigoDe(q);
+  if (codigo) { // digitado, colado ou vindo de um leitor ligado ao computador
+    campo.value = st.q;
+    sincronizarControles();
+    leitor.comCodigo(codigo);
+    return;
+  }
   if (q === st.q && !st.falhou) return;
   Object.assign(st, { q, dita: null, busca: null, toda: false, nova: true });
   campo.value = q;
