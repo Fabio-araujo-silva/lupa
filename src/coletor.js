@@ -158,8 +158,8 @@ export function criarColetor(db) {
 
     if (l.total != null) {
       const e = await q.ultimaEmbalagem.get(id);
-      if (!e || e.gram_un !== gramUn || Math.abs(e.gram_total - gramTotal) > gramTotal * 0.005) {
-        await q.novaEmbalagem.run(id, dia, r.nome, gramTotal, gramUn);
+      if (!e || e.gram_un !== l.un || Math.abs(e.gram_total - l.total) > l.total * 0.005) {
+        await q.novaEmbalagem.run(id, dia, l.nome, l.total, l.un);
       }
     }
     return { id, gram: { gram_total: gramTotal, gram_un: gramUn } };
