@@ -15,6 +15,7 @@ const PESO_DO_TODO = /\b(?:iogurtes?|leites? fermentados?|bombo(?:m|ns)|capsulas
 const PESO_DE_UM = [
   [/^(?:kit |pack )?(?:sabonetes?|creme dental|gel dental|desodorantes?|hamburguer|sabao)\b(?!.*\blencos?\b)/, 200, 60],
   [/^(?:kit |pack )?(?:refrigerantes?|cervejas?|energeticos?|lava loucas liquido)\b/, 600, 60],
+  [/^(?:kit |pack )?(?:limpador|tira manchas?|difusor|odorizador|desodorizador|shampoo|condicionador|hidratante|locao|amaciante|repelente)\b/, 3000, 6],
 ];
 
 function numeroBr(s) {
