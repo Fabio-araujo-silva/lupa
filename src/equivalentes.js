@@ -48,3 +48,6 @@ const SINONIMOS = [
 
 const FALTA = 'acucar|lactose|alcool|sal|gas|gluten';
 const SEM_X = new RegExp(`\\b(?:sem|zero|livre de|s)(?: adicao)?(?: de)? (${FALTA})(?:es)?\\b`, 'g');
+/** "zero" sozinho é sem álcool na cerveja, sem lactose no leite (não no fermentado) e sem açúcar no resto. */
+const zeroDeQue = (n) => (/\b(?:cerveja|chopp?|sidra|espumante|vinho|enxaguante|antisseptico)\b/.test(n) ? 'semalcool' : /^(?:leite(?! fermentado)|requeijao|queijo|creme de leite)\b/.test(n) ? 'semlactose' : 'semacucar');
+
