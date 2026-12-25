@@ -4,8 +4,8 @@
 
 import { ALIMENTOS, ehComida } from './alimentos.js';
 import { lerComidas, naPrateleira, palavrasDaComida } from './criterio.js';
-import { normalizar, tokens, palavras, distancia, contemFrase, contemPrefixo, setorDe } from './texto.js';
-import { MERCADOS, doTipo } from './mercados/index.js';
+import { normalizar, normalizarCategoria, tokens, palavras, distancia, contemFrase, contemPrefixo, setorDe } from './texto.js';
+import { MERCADOS } from './mercados/index.js';
 import { alimentoDaLinha } from './nutrientes.js';
 import { comoTermo, criarPrincipios } from './principios.js';
 import { lerRemedio, separarDose } from './remedio.js';
