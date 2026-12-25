@@ -87,8 +87,10 @@ function combina(indice, ref, l) {
   if (ref.pedido && r.total && (d == null || d > TRES_VEZES)) return false;
   const { de, marcaDe, rotuloDe } = principiosDe(indice);
   if (!estrito(l)) {
-    // "Vitamina C" não é o creme facial com vitamina C; já a pomada Hipoglós pode estar em "bebê" numa delas
-    if (ref.estrito && !(ref.comercial && marcaDe(l) === ref.comercial)) return false;
+    // "Vitamina C" não é o creme facial com vitamina C; já a pomada Hipoglós pode estar em "bebê" numa delas. Mas a
+    // mesma marca vende o comprimido e o antisséptico: o que se conta não troca com o que vem em ml ou g
+    const cabe = ref.tamanho && r.total ? distancia(tamanhoDe(r), ref.tamanho) != null : naForma(r, ref.forma);
+    if (ref.estrito && !(ref.comercial && marcaDe(l) === ref.comercial && cabe)) return false;
     if (!ref.estrito && ref.forma && formaDe(r) !== ref.forma) return false;
     return !ref.doses?.length || !r.doses.length || iguais(ref.doses, r.doses);
   }
