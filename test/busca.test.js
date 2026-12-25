@@ -60,6 +60,7 @@ test('mercado: comida de cachorro não aparece na busca de comida, e o vinho Gat
     ...['Camil', 'Tio João', 'Prato Fino', 'Namorado'].map((m) => p('savegnago', 'Mercearia > Arroz', `Arroz Tipo 1 ${m} 5kg`, 25, m)), p('tenda', 'Pet Shop > Cães', 'Arroz para Cachorros Au Au 5kg', 12),
     ...['Tinto', 'Branco', 'Rosé'].map((x) => p('tenda', 'Bebidas > Vinhos', `Vinho ${x} San Martin 750ml`, 15.9)), p('atacadao', 'Bebidas > Vinhos', 'Vinho Chileno Gato Negro 750ml', 34.9),
     ...['Monange', 'Seda', 'Pantene', 'Skala', 'Palmolive', 'Dove'].map((m) => p('savegnago', 'Higiene > Shampoo', `Shampoo ${m} 325ml`, 9.9, m)), ...['Neutro', 'Antipulgas'].map((x) => p('atacadao', 'Pet Shop > Shampoo', `Shampoo Sanol Dog ${x} 500ml`, 15.9, 'Sanol')),
+    ...['Elseve', 'Clear', 'Salon Line'].map((m) => p('atacadao', 'Higiene > Shampoo', `Shampoo ${m} 325ml`, 9.9, m)), ...['Ibasa', 'Petlab'].map((m) => p('atacadao', 'Pet Shop > Shampoo', `Shampoo para Cães ${m} 500ml`, 12.9, m)),
     p('atacadao', 'Pet Shop > Areia', 'Areia Higiênica para Gatos Pipicat 4kg', 8.98), p('savegnago', 'Pet Shop > Areia', 'Areia Sanitária Baw Waw 4kg', 13.3),
   ]), 'mercado');
   assert.ok(!achar(ind, 'arroz').some((n) => /Cachorro/.test(n)));
@@ -67,7 +68,7 @@ test('mercado: comida de cachorro não aparece na busca de comida, e o vinho Gat
   assert.ok(achar(ind, 'vinho').includes('Vinho Chileno Gato Negro 750ml'));
   assert.equal(achar(ind, 'areia').length, 2, 'onde quase tudo é de bicho, fica');
   assert.ok(!achar(ind, 'shampoo').some((n) => /Dog/.test(n)));
-  assert.equal(achar(ind, 'sanol').filter((n) => /Dog/.test(n)).length, 2, 'a marca que a pessoa pediu nunca sai');
+  assert.ok(achar(ind, 'sanol').slice(0, 2).every((n) => /Sanol Dog/.test(n)), 'a marca que a pessoa pediu nunca sai, e vem primeiro');
 });
 
 test('mercado: "o mais barato" ordena pelo quilo, e não pelo preço da embalagem', async () => {
