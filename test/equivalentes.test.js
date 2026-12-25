@@ -39,5 +39,6 @@ test('o ingrediente não é o produto, nem o sabor é o tipo', () => {
   naoServe('Pão de Mel Bolamel 75g', 'Mel Silvestre Nosso Mel 220g');
   naoServe('Polvilho Doce Siamar 500g', 'Biscoito de Polvilho Cassini 200g');
   naoServe('Chocolate Bel Moranguete 450g', 'Biscoito Bauducco Chocolate 335g');
+  naoServe('Molho para Hambúrguer Big Bob 200g', 'Hambúrguer Misto Sabor Picanha 180g');
 });
 
