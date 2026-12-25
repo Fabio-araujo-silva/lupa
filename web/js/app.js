@@ -561,9 +561,12 @@ const ficha = criarFicha({
     fechando = true;
     history.go(-Math.min(n, history.length - 1)); // todas as fichas empilhadas, de uma vez
   },
-  aoTrocar: (fonte, item) => {
-    history.replaceState(history.state?.p ? { p: `${fonte}-${item}` } : null, '', endereco({ p: `${fonte}-${item}` }));
-    ficha.abrir(fonte, item, null);
+  aoTrocar: (fonte, item) => abrirProduto(`${fonte}-${item}`, { noLugar: true }),
+  aoAbrir: (c, em) => abrirProduto(`${c.fonte}-${c.item}`, { em, previa: c.visto ? c : null }),
+  aoVoltar: () => {
+    if (!history.state?.volta) return false;
+    history.back();
+    return true;
   },
 });
 
