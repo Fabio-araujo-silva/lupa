@@ -10,3 +10,7 @@ import { promisify } from 'node:util';
 import { gunzip, gzip } from 'node:zlib';
 import { doTipo, tipoDe } from './mercados/index.js';
 import { pracaAtual } from './pracas.js';
+
+const FORMATO = 1; // sobe quando as colunas mudam: o que ficou no cofre do outro jeito não serve mais
+export const HORA = 60 * 60_000;
+const [apertar, abrir] = [promisify(gzip), promisify(gunzip)];
