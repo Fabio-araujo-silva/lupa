@@ -91,7 +91,7 @@ function filtroDe(indice, comidas) {
     if (tira.some((t) => t.every((w) => temPalavra(l.n, w) || temPalavra(a.busca, w)))) return false;
     if (!dentro.length) return true;
     return dentro.some((c) => {
-      if (c.classes) return naPrateleira(c, a);
+      if (c.classes) return naPrateleira(c, a) && (c.com ?? []).every((w) => temPalavra(l.n, w) || temPalavra(a.busca, w));
       if (c.marca && !temMarca(l, c.marca)) return false;
       if (c.evitar.some((e) => contemFrase(l.n, e))) return false;
       return !c.termos.length || c.termos.some((t) => ehOTermo(l, a, t));
