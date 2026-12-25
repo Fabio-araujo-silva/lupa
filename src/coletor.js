@@ -75,9 +75,10 @@ export function criarColetor(db) {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`),
     atualizaItem: db.prepare(`UPDATE itens SET produto_id = ?, nome = ?, nome_norm = ?, marca = ?, marca_norm = ?, categoria = ?, cat_norm = ?,
         setor = ?, link = ?, imagem = ?, gram_total = ?, gram_un = ?, familia = ?, visto_ultimo = ? WHERE id = ?`),
-    // o nome de antes, e até quando valeu: daqui a anos, é ele que diz o que custava aquilo
-    nomeAntigo: db.prepare(`INSERT INTO nomes (item_id, nome, ate) VALUES (?, ?, ?)
-      ON CONFLICT (item_id, nome) DO UPDATE SET ate = excluded.ate`),
+    // o que o item era, e até quando: daqui a anos, é isto que diz de que produto era aquele preço. Cem vezes bastam:
+    // a loja que alternasse entre dois nomes todo dia encheria o banco
+    comoEra: db.prepare(`INSERT INTO nomes (item_id, ate, nome, ean) SELECT ?1::int, ?2::text, ?3::text, ?4::text
+      WHERE (SELECT COUNT(*) FROM nomes WHERE item_id = ?1) < 100 ON CONFLICT DO NOTHING`),
     ultimaEmbalagem: db.prepare('SELECT gram_total, gram_un FROM embalagens WHERE item_id = ? ORDER BY dia DESC LIMIT 1'),
     novaEmbalagem: db.prepare(`INSERT INTO embalagens (item_id, dia, nome, gram_total, gram_un) VALUES (?, ?, ?, ?, ?)
       ON CONFLICT (item_id, dia) DO UPDATE SET nome = excluded.nome, gram_total = excluded.gram_total, gram_un = excluded.gram_un`),
@@ -195,7 +196,8 @@ export function criarColetor(db) {
     let id;
     if (existente) {
       id = existente.id;
-      if (existente.nome && existente.nome !== l.nome) await q.nomeAntigo.run(id, existente.nome, existente.visto_ultimo ?? dia);
+      const { nome, ean } = existente;
+      if ((nome && nome !== l.nome) || (ean && l.ean && ean !== l.ean)) await q.comoEra.run(id, existente.visto_ultimo ?? dia, nome, ean);
       await q.atualizaItem.run(produtoId, ...campos, dia, id);
     } else {
       id = (await q.novoItem.get(produtoId, mercado, l.externo, ...campos, dia, dia)).id;
