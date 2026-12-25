@@ -389,7 +389,7 @@ test('água oxigenada: a de 10 volumes limpa machucado, a de 40 descolore o cabe
 test('a marca que vem depois do número também conta', async () => {
   const c = 'Pele > Protetor Solar', meu = 'Protetor Solar Facial com Cor 01 FPS 60 Bioderma Photoderm XDefense 40ml';
   const ind = await indice([
-    p('drogariasp', c, meu, 102.99, { m: 'bioderma' }), p('nissei', c, 'Protetor Solar Facial com Cor FPS 60 Darrow Actine 40g', 59.95), p('rosario', c, 'Protetor Solar Facial Bioderma Photoderm com Cor 1 FPS60 40ml', 99.9, { m: 'bioderma' }),
+    p('drogariasp', c, meu, 102.99, { marca: 'bioderma' }), p('nissei', c, 'Protetor Solar Facial com Cor FPS 60 Darrow Actine 40g', 59.95), p('rosario', c, 'Protetor Solar Facial Bioderma Photoderm com Cor 1 FPS60 40ml', 99.9, { marca: 'bioderma' }),
   ]);
   const r = montar(ind, daFicha(ind, 0));
   assert.deepEqual([r.nissei, r.rosario], [null, 'Protetor Solar Facial Bioderma Photoderm com Cor 1 FPS60 40ml']);
