@@ -158,6 +158,26 @@ function enxugar(c, serve, sobra) {
   return palavras.length ? { ...c, texto, palavras } : null;
 }
 
+/**
+ * A lista de um pedido como a pessoa escreveu, que pode trazer o que não é comida ("pra levar na viagem") ou um preço
+ * em que nada cabe. Em vez de lista vazia, vem a que dá, e o que ficou de fora.
+ * @param pedido de lerCriterio
+ * @returns {{ grupos: Array, sobra: string[], semTeto: boolean }} `sobra` = palavras que ficaram de fora da conta;
+ *   `semTeto` = nada custa até o que ela disse, e a lista é a de qualquer preço
+ */
+export function pesquisar(indice, { comidas = [], ate = null, ...pedido }) {
+  const conhece = (w) => certa(indice, w) !== null;
+  const nomeia = (w) => { const c = certa(indice, w); return c !== null && (ehComida(c) || indice.marcas.has(c)); };
+  const leituras = [conhece, nomeia].map((serve) => { const sobra = []; return { comidas: comidas.map((c) => enxugar(c, serve, sobra)).filter(Boolean), sobra }; });
+  for (const l of leituras) {
+    for (const teto of ate ? [ate, null] : [null]) {
+      const grupos = rankear(indice, { ...pedido, comidas: l.comidas, ate: teto });
+      if (grupos.length) return { grupos, sobra: l.sobra, semTeto: teto !== ate };
+    }
+  }
+  return { grupos: [], sobra: leituras[0].sobra, semTeto: false };
+}
+
 /** O índice não tem acento; para mostrar, cada palavra volta a ser escrita como nos produtos. */
 const escrever = (indice, t) => t.split(' ').map((w) => certa(indice, w) ?? w).map((w) => indice.escrita?.palavras.get(w) || w).join(' ');
 
