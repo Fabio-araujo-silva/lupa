@@ -13,6 +13,9 @@ import { lerRemedio, separarDose } from './remedio.js';
 const MAX_POR_GRUPO = 96;
 // a Rosário cola o número na palavra: "30Comprimidos"
 const COLADO = /(\d)(?=(?:comprimidos?|capsulas?|drageas?|saches?|unidades?|pastilhas?|ampolas?|gomas?|envelopes?|frascos?|doses|tabletes?|supositorios?|ovulos?|adesivos?)\b)/g;
+// "FPS70", "FPS 70" e "PFS70": metade dos protetores está de um jeito e metade do outro
+const FATOR = /\b(?:fps|pfs) ?(?=\d)/g;
+const separarFator = (n) => n.replace(FATOR, 'fps ');
 
 // Chave fonética bem simples do português: aproxima "nescal" de "nescau", "toddy" de "todi".
 export function fonetica(s) {
