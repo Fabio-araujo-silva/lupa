@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lerComidas, lerCriterio, palavrasDaComida, pedeCarrinho, umaPergunta } from '../src/criterio.js';
+import { lerComidas, lerCriterio, palavrasDaComida, pedeCarrinho, soOProduto, umaPergunta } from '../src/criterio.js';
 
 /** Como o critério fica por dentro, em uma linha: "proteina: frango | ovo @tenda até 10". */
 function resumo(frase, tipo) {
