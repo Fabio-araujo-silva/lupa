@@ -65,6 +65,7 @@ test('o nome sem classe, dose e forma', () => {
   // o pacote não é o nome: "kit 2" e "leve 6 pague 5" saem, e o "leve" do fluxo fica
   assert.equal(nomeCurto('Kit 2 Hipoglós Amêndoas 120g'), 'hipoglos amendoas');
   assert.equal(nomeCurto('Kit com 2 unidades Sabonete Granado Glicerina 90g'), 'sabonete granado glicerina');
+  assert.equal(nomeCurto('Sabonete Dove Original 90g Leve 6 Pague 5'), 'sabonete dove original');
 });
 
 test('a dose é comparada como número, não como texto', async () => {
