@@ -186,6 +186,22 @@ test('"pode ser outra marca" tira a marca pedida; "prefere o desnatado" não', a
   assert.equal(r.perguntas[4].sim.marca, 'Italac');
 });
 
+test('"não" ao pacote de 5 kg: o tamanho que veio nos termos passa a ser o do item', async () => {
+  const { criarIA } = await import('../src/ia.js');
+  const nada = { acao: 'manter', marca: null, termos: [], evitar: [] };
+  const com = (...termos) => ({ ...nada, acao: 'ajustar', termos });
+  responder = () => mensagem({
+    resumo: 'ok', itens: [{ id: 'arroz', titulo: 'Arroz', emoji: '🍚', quantidade: 1, tamanho: '5kg', marca: null, termos: ['arroz'], evitar: [], parecidos: [] }],
+    perguntas: [
+      { id: 'p1', item: 'arroz', texto: 'Prefere o pacote de 5kg?', sim: nada, nao: com('arroz branco 1kg', 'arroz tipo 1 1kg') },
+      { id: 'p2', item: 'arroz', texto: 'Qual o tamanho?', sim: com('arroz 1kg', 'arroz 2 kg'), nao: com('arroz', 'arroz 2 kg') },
+      { id: 'p3', item: 'arroz', texto: 'Tipo 1?', sim: com('arroz tipo 1'), nao: com('arroz 1,5 L') },
+    ],
+  });
+  const r = await criarIA(await bancoVazio(), { modelo: 'claude-opus-5-5' }).entenderPedido('arroz de 5 kg');
+  assert.deepEqual(r.perguntas.map((p) => [p.sim.tamanho, p.nao.tamanho]), [[undefined, '1kg'], [undefined, undefined], [undefined, '1,5 l']]);
+});
+
 test('recusa da IA ou resposta vazia: devolve null (a busca cai no modo simples)', async () => {
   const { criarIA } = await import('../src/ia.js');
   const db = await bancoVazio();
