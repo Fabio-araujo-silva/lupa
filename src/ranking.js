@@ -65,6 +65,8 @@ function certa(indice, w) {
   return c !== w && (ehComida(c) || (indice.marcas.has(c) && distancia(c, w, 1) <= 1)) ? c : null;
 }
 
+const nosDoisGeneros = (w) => w.replace(COMO_VEM, '$1');
+
 /** Os grupos que a IA devolve, no formato das condições de lerComidas. */
 export const comidasDaIA = (grupos) => grupos.map((g) => ({
   rotulo: g.titulo, marca: normalizar(g.marca || ''), termos: g.termos.map(palavrasDaComida).filter((t) => t.length), evitar: g.evitar.map(normalizar).filter(Boolean),
