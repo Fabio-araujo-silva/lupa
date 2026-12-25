@@ -146,10 +146,11 @@ function abreCom(item) {
   return (l) => pedidas.has(abertura(l.n));
 }
 
-/** Com marca pedida, só disputa quem a tem: o Toddy barato da loja sem Nescau não vence o Nescau das outras. */
-function daMarcaPedida(primeiros, faixa) {
-  const melhor = Math.min(...primeiros.map((l) => faixa?.get(l) ?? 0));
-  return primeiros.filter((l) => (faixa?.get(l) ?? 0) === melhor);
+/** (linha) => é de outra marca, havendo na cidade a que foi pedida? O Toddy da loja sem Nescau não é o Nescau das outras. */
+function conferirMarca(porMercado) {
+  const faixa = (l) => porMercado.faixa?.get(l) ?? 0;
+  const melhor = Math.min(...[...porMercado.values()].filter((ls) => ls.length).map(([l]) => faixa(l)));
+  return (l) => faixa(l) > melhor;
 }
 
 /**
@@ -204,7 +205,7 @@ const qtdDe = (item) => Math.max(1, Math.min(99, Math.round(Number(item.quantida
 export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = null, mercados = [], veto = null, vetoParecidos = veto } = {}) {
   if (!itens.every((it) => it.ref)) itens = preparar(indice, itens, [], veto);
   const cands = itens.map((it) => candidatos(indice, it, vetoDe(veto, it)));
-  const deOutroTamanho = itens.map((it) => conferirTamanho(indice, it));
+  const deOutroTamanho = itens.map((it) => conferirTamanho(indice, it)), deOutraMarca = cands.map(conferirMarca);
 
   // quanto sairia cada mercado sozinho; com `precos`, a tela refaz a conta quando a quantidade muda ou um item sai
   const porMercado = mercados.map((m) => {
@@ -240,7 +241,7 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
       // escolhido a dedo: fica ele, mesmo que outro mercado tenha um parecido mais barato; se acabou, o mesmo em outro
       escolha = fixa && (primeiros.find((l) => l === fixa) ?? primeiros.filter((l) => fixa.p && l.p === fixa.p).sort((a, b) => a.preco - b.preco)[0]);
       if (!escolha) {
-        const disputa = indice.tipo === 'farmacia' ? disputam(it, primeiros) : doMesmoNome(it, daMarcaPedida(primeiros, c.faixa), c.nivel);
+        const disputa = indice.tipo === 'farmacia' ? disputam(it, primeiros) : doMesmoNome(it, primeiros.filter((l) => !deOutraMarca[k](l)), c.nivel);
         escolha = [...disputa].sort((a, b) => foraDoTamanho(a) - foraDoTamanho(b) || a.preco - b.preco)[0] ?? null;
       }
     }
