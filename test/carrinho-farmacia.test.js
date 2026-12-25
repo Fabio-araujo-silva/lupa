@@ -273,6 +273,9 @@ test('creme, pomada e gel do mesmo remédio são compras diferentes', async () =
     const r = montar(ind, it);
     assert.deepEqual([r.nissei, r.rosario, r.confira], ['Candicort Creme 30g', null, null], it.titulo);
   }
+  // pediu o gel e só há creme e pomada na cidade: vai um deles, e a tela pede para conferir
+  const gel = montar(ind, pedir('Candicort gel'));
+  assert.ok(gel.escolha);
 });
 
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
