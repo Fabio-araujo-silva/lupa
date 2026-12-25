@@ -3,11 +3,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { criarIndice } from '../src/busca.js';
+import { montarIndice } from '../src/busca.js';
 import { emPartes, limparItens, montarCarrinho, preparar } from '../src/carrinho.js';
 import { extrairGramatura, precoUnitario } from '../src/gramatura.js';
 import { pedidoSimples } from '../src/pedido-simples.js';
-import { normalizar } from '../src/texto.js';
 
 const FONTE = { savegnago: 1, atacadao: 2, tenda: 3, americanas: 4 };
 const LOJAS = Object.keys(FONTE);
@@ -21,7 +20,7 @@ const p = (mercado, categoria, nome, preco, marca = null) => {
     c: categoria.split(' > ').map(normalizar).join(' > '), preco, unit: u?.valor ?? null, un: u?.un ?? null, ordem: 0, oferta: 0, disp: 1, p: item,
   };
 };
-const indice = (linhas) => criarIndice({ prepare: () => ({ all: async () => linhas }) }, 'sao-carlos', 'mercado');
+const indice = (linhas) => montarIndice(linhas, 'mercado');
 
 /** Como o pedido é lido: "2x leite [1 L]". */
 const lido = (texto) => pedidoSimples(texto).itens.map((i) => `${i.quantidade}x ${i.titulo}${i.tamanho ? ` [${i.tamanho}]` : ''}`);
