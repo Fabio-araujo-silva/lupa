@@ -410,6 +410,8 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, escolher = fa
   const pedida = indice.tipo !== 'farmacia' ? null
     : grupo.substancia || termos.map(({ t }) => (principiosDe(indice).conhece(t) ? principiosDe(indice).doNome(t)?.chave : null)).find(Boolean) || null;
   const pureza = (l) => (pedida && setorDaLinha(l) === 'medicamentos' ? (principiosDe(indice).de(l) === pedida ? 1 : 0.6) : null);
+  // dito só o nome da substância, tanto faz como a caixa o escreve: "cefadroxila" é também o Cefadroxil
+  const soEla = pedida !== null && termos.some(({ t }) => principiosDe(indice).conhece(t));
 
   const comecos = termos.map(({ t }) => t.split(' ')[0]);
   const comeca = (l) => comecos.some((w) => l.n.startsWith(w));
