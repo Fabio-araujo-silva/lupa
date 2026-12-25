@@ -22,3 +22,13 @@ export function paraCinza(rgba, largura, altura) {
   return cinza;
 }
 
+// ---------- o desenho dos dígitos ----------
+
+// larguras de claro, escuro, claro, escuro de cada dígito do lado esquerdo; o G é o mesmo de trás para a frente, e o
+// lado direito é o L com as cores trocadas
+const LARGURAS = ['3211', '2221', '2122', '1411', '1132', '1231', '1114', '1312', '1213', '3112'];
+// quais dos seis da esquerda são G conta qual é o primeiro dígito, que não tem barras
+const PARIDADES = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+// `lado`: dígitos de cada lado; `claro`: a menor margem aceita, em módulos (um pedaço de EAN-13 não pode virar EAN-8)
+const FORMATOS = [{ lado: 6, modulos: 95, bordas: 60, claro: 3 }, { lado: 4, modulos: 67, bordas: 44, claro: 5 }];
+
