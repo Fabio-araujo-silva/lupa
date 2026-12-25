@@ -231,3 +231,8 @@ test('no carrinho: a cortesia não faz lista, e quem quer o carrinho pronto não
 });
 
 test('nenhuma destas buscas precisou perguntar às lojas ao vivo', () => assert.deepEqual(tentouRede, []));
+
+test('tamanho que ninguém vende: mostra os outros, e diz', async () => {
+  const r = await buscar('arroz camil 700g');
+  assert.match(r.entendi, /^Não achei “700g”: estes são os outros tamanhos\.$/);
+});
