@@ -63,5 +63,6 @@ test('palavra que não diz nada sozinha pede a seguinte', () => {
   serve('Papel Chamex A4 Laser 75g 500 folhas', 'Papel Sulfite Report A4 75g 500 folhas', { c, marca: 'Chamex' });
   naoServe('Creme Io-Iô Mix Duo 41,9g', 'Creme Crocante Ovomaltine 100g');
   naoServe('Mousse Nestlé Suflair 500g', 'Mousse de Maracujá Batavo 400g', { marca: 'Nestlé' });
+  naoServe('Suplemento Alimentar Max Creatina 150g', 'Suplemento Alimentar Nutren Senior 370g', { marca: 'Max' });
 });
 
