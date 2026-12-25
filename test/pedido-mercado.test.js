@@ -98,6 +98,7 @@ test('um mercado escreve "Ovo Branco", e o outro, "Ovos Grandes": disputam o mes
     p('americanas', 'Higiene > Bebês', 'Fraldas Huggies Rápida Absorção Mega M com 42 unidades', 53.99),
   ]);
   assert.deepEqual(pedir(ind, '30 ovos, uma dúzia de ovos, fraldas'), ['Ovo Branco Mantiqueira Com 30 Médio PVC', 'Ovos Grandes Branco 12 Unidades', 'Fralda Descartável Capricho Evolution G 30 un']);
+  assert.deepEqual(pedir(ind, 'ovo, fralda'), ['Ovos Grandes Branco 12 Unidades', 'Fralda Descartável Capricho Evolution G 30 un'], 'no singular dá no mesmo');
 });
 
 test('sem dizer mais nada, é o comum: café de coar, sal refinado, ração seca, achocolatado em pó', async () => {
