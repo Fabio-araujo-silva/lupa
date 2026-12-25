@@ -677,3 +677,14 @@ function lerFoto(imagem) {
   return lido && { codigo: lido.codigo, x0: 2 * lido.x0, y0: 2 * lido.y0, x1: 2 * lido.x1, y1: 2 * lido.y1 };
 }
 
+/** O código de barras que está na imagem (um byte por ponto), e as pontas da linha em que ele foi lido; ou null. */
+export function lerCodigo(cinza, largura, altura, { aFundo = false } = {}) {
+  const imagem = { cinza, largura, altura };
+  if (aFundo) return lerFoto(imagem);
+  for (const [i, m] of acharManchas(imagem, 5).entries()) {
+    const lido = lerMancha(imagem, m, { passos: 120 / (i + 1) }, i < 2 ? 9 : 5);
+    if (lido) return lido;
+  }
+  return null;
+}
+
