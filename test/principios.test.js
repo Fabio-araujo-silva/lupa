@@ -64,6 +64,7 @@ test('o nome sem classe, dose e forma', () => {
   assert.equal(nomeCurto('Vitamina C 1g 30 Comprimidos'), 'vitaminac');
   // o pacote não é o nome: "kit 2" e "leve 6 pague 5" saem, e o "leve" do fluxo fica
   assert.equal(nomeCurto('Kit 2 Hipoglós Amêndoas 120g'), 'hipoglos amendoas');
+  assert.equal(nomeCurto('Kit com 2 unidades Sabonete Granado Glicerina 90g'), 'sabonete granado glicerina');
 });
 
 test('a dose é comparada como número, não como texto', async () => {
