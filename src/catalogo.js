@@ -14,7 +14,7 @@ import { pracaAtual } from './pracas.js';
 
 const FORMATO = 1; // sobe quando as colunas mudam: o que ficou no cofre do outro jeito não serve mais
 export const HORA = 60 * 60_000;
-const PRESSA = 1500; // ms: o cofre que demora mais que isto não ajuda, porque o banco responde antes
+const PRESSA = 3000; // ms que a busca espera pelo cofre: ele poupa o banco, mas não pode segurá-la
 const [apertar, abrir] = [promisify(gzip), promisify(gunzip)];
 
 /**
