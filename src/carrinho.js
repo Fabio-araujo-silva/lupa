@@ -37,6 +37,10 @@ export function candidatos(indice, item, veto = null) {
   return porMercado;
 }
 
+/** A compra guardada quando o nome inteiro ainda não ia junto: se levou o mesmo produto, vale o nome dele. */
+const comONome = (it, a) => (it.fixo && a?.fonte === it.fixo.fonte && a.item === it.fixo.item && a.nome?.length > it.fixo.nome.length
+  ? { ...it, fixo: { ...it.fixo, nome: a.nome } } : it);
+
 /**
  * O que não pode mudar em cada item é decidido uma vez, antes de perguntar à IA e de montar. Só existe na farmácia.
  * @param anteriores a compra que está sendo repetida: a referência passa a ser o que a pessoa levou
