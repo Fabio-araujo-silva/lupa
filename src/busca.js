@@ -277,6 +277,7 @@ const peca = (l) => FEIRA.get(l.n.split(' ')[0]);
 const INCOMUM = new Map([
   ['cafe', /\b(?:soluvel|instantaneo|capsulas?|cappuccino|gelado|com leite|drip|sach[ea]s?)\b/],
   ['sal', /\b(?:grosso|rosa|light|marinho|temperado|himalaia|defumado|negro|parrill\w+|amoniaco|frutas?)\b/],
+  ['achocolatado', /\d ?(?:ml|l)\b|\b(?:pronto|liquido)\b/], ['racao', /\b(?:umid[oa]s?|sach[ea]s?|pates?|latas?|molho|petiscos?)\b/], ['cha', /\d ?(?:ml|l)\b|\b(?:gelado|mate|matte)\b/],
 ]);
 
 /** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
