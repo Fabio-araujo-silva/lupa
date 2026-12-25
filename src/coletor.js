@@ -94,7 +94,7 @@ export function criarColetor(db) {
       WHERE fonte_id = ? AND item_id = ? AND desde = ?`),
     novoPeriodo: db.prepare(`INSERT INTO precos (fonte_id, item_id, desde, ate, preco, preco_de, anunciada, selo, preco_atacado, qtd_atacado, disponivel, obs, origem)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`),
-    peso: db.prepare('SELECT kg FROM pesos WHERE item_id = ? ORDER BY desde DESC LIMIT 1'),
+    peso: db.prepare('SELECT desde, kg FROM pesos WHERE item_id = ? ORDER BY desde DESC LIMIT 1'),
     guardaPeso: db.prepare(`INSERT INTO pesos (item_id, desde, kg) VALUES (?, ?, ?)
       ON CONFLICT (item_id, desde) DO UPDATE SET kg = excluded.kg`),
     // a mesma conta de src/mercados/vtex.js: corta a fração de centavo que sobra
