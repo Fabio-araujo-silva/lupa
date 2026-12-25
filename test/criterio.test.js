@@ -37,6 +37,7 @@ test('o quilo, os 100 g e o real da proteína', () => {
 test('"protenia" é proteína; proteção, protetor e prótese não são', () => {
   confere({
     'protenia barata': 'proteina:', 'porteina mais barata': 'proteina:', 'proteinha mais barata': 'proteina:', 'portenia mais barata': 'proteina:', 'proteinas mais baratas': 'proteina:', 'protenas do ovo': 'proteina: ovo', 'proteína mais baratinha': 'proteina:', 'proteina mas barata': 'proteina:',
+    'protetor solar mais barato': 'unidade: protetor solar', 'prolina mais barata': 'unidade: prolina', 'ponteira mais barata': 'unidade: ponteira', 'proteção': null, 'protese': null, 'creme proteção': null, 'protegida': null, 'pratinho': null,
   });
 });
 
