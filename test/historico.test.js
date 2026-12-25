@@ -199,6 +199,10 @@ test('em cada dia, como o produto se chamava e que código de barras tinha', asy
   for (const [dia] of vidas) { const e = await era.get(id, dia); ao.push([e.nome === a ? 'a' : 'b', e.ean]); }
   assert.deepEqual(ao.map((x) => x.join(' ').replace('78910000000', '')), ['a 11', 'a 11', 'b 11', 'a 11', 'a 28', 'b 28', 'a 28'],
     'o código que só apareceu depois já era o dele; o que o site deixou de dizer continua valendo');
+
+  // a loja que alterna entre dois nomes não enche o banco
+  for (let k = 0; k < 120; k++) await coletor.gravarLote(f, [item(34, k % 2 ? a : b, 30)], somaDias('2026-01-01', k));
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM nomes WHERE item_id = ?').get(await idDe(34))).n, 100);
 });
 
 test('a peça que muda de peso leva junto o preço que já estava guardado', async () => {
