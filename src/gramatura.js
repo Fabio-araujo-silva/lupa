@@ -54,7 +54,7 @@ export function extrairGramatura(nome) {
   PACK.lastIndex = 0;
   while ((m = PACK.exec(texto)) !== null) {
     const n = parseInt(m[1], 10);
-    if (n >= 2 && n <= 144) qtd = n;
+    if (n >= 2 && n <= 144 && !/^(?:%| ?em 1\b)/.test(texto.slice(PACK.lastIndex))) qtd = n; // "com 50% de desconto" não são cinquenta
   }
 
   const cands = [];
