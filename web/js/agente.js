@@ -121,7 +121,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     }
     if (velha?.dataset.etapa === 'achados') s.rolagem = velha.scrollTop;
     if (velha) {
-      if (empilhar && velha.dataset.etapa && !/lendo|caixa/.test(velha.dataset.etapa)) pilha.push(velha.dataset.etapa);
+      if (empilhar && velha.dataset.etapa && !/lendo|caixa|chat/.test(velha.dataset.etapa)) pilha.push(velha.dataset.etapa);
       velha.classList.add('saindo');
       velha.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' })
         .onfinish = () => velha.remove();
