@@ -68,7 +68,7 @@ function daFarmacia(partes) {
     const m = p.match(QUANTIDADE);
     const conta = m && !/^\d+\s*(?:comp|c[aá]ps|dr[aá]g|un\b|unid|ml\b|g\b|mg\b|mcg\b|ui\b)/i.test(p);
     const x = separarTamanho((conta ? m[2] : p).replace(VASILHA, ''));
-    const nome = x.nome.replace(/^de\s+/i, '').slice(0, 60).trim();
+    const nome = x.nome.replace(/^de\s+|\s+(?:com|de)\s*$/gi, '').slice(0, 60).trim();
     const tamanho = x.total ? rotuloGramatura(x.total, x.un) : null;
     if (/\p{L}/u.test(separarDose(nome).nome)) { itens.push(itemDe(nome, conta ? Number(m[1]) : 1, tamanho)); continue; }
     const ultimo = itens.at(-1);
