@@ -298,8 +298,9 @@ export function criarGrafico(dados) {
     mira.style.height = `${y1 - y0}px`;
 
     const observados = principal.periodos.reduce((n, p) => n + Math.max(0, p.b - Math.max(p.a, ini)), 0);
-    nota.hidden = observados >= 3;
-    if (observados < 3) nota.textContent = `Só ${plural(observados, 'dia', 'dias')} de preço neste período: a linha vai se formando a cada coleta diária.`;
+    nota.hidden = observados >= 3 && !resumido;
+    if (resumido) nota.textContent = 'Preço médio de cada mês.';
+    else if (observados < 3) nota.textContent = `Só ${plural(observados, 'dia', 'dias')} de preço neste período: a linha vai se formando a cada coleta diária.`;
     if (diaAtivo != null) mostrar(diaAtivo, false);
   }
 
