@@ -161,6 +161,7 @@ Em Python, o preço médio de cada mês, por loja:
   import glob, pandas as pd
   precos = pd.concat([pd.read_csv(f, parse_dates=['desde', 'ate']) for f in glob.glob('precos-*.csv.gz')], ignore_index=True)
   kg = precos.sort_values('ate').groupby('item').kg.transform('last')
+  precos['preco'] *= (kg / precos.kg).fillna(1)  # o que se vende por peso, todo no peso de hoje
   produtos = pd.read_csv('produtos.csv.gz', dtype={'codigo_de_barras': str})
   quais = produtos[produtos.nome.str.contains('arroz.*camil.*5 ?kg', case=False, na=False)]
   p = precos[precos.item.isin(quais.item) & (precos.disponivel == 1)]
