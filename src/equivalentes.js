@@ -36,5 +36,6 @@ const SINONIMOS = [
   [/\bbebida (?:com|mista de|mista|a base de) suco\b/g, 'suco'],
   [/\bcafe em capsulas?\b|\bcapsulas? (?:de |com )?(?=cafe\b)/g, 'cafe capsula '],
   [/\bchocolate para cobertura\b/g, 'cobertura chocolate'], [/\bchocolate (?:em )?po\b/g, 'chocopo'], [/\bcacau (?:em )?po\b/g, 'cacaupo'], [/\bdrops\b/g, 'bala'],
+  [/^creme (?:de )?chantilly\b/g, 'chantilly'], [/\bcereais\b/g, 'cereal'], [/\bbarr(?:a|inha)s? (?:de )?(?:cereal|nuts)\b|\bcereal (?:em )?barra\b/g, 'barracereal'],
 ];
 
