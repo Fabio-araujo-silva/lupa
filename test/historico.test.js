@@ -131,6 +131,18 @@ test('se guardar estragasse qualquer coisa, a conferência perceberia e ficaria 
   } finally { await outro.fechar(); }
 });
 
+test('peso digitado em gramas não derruba o lote nem estraga o que já foi guardado', async () => {
+  const f = fontes.atacadao, nome = 'Contra Filé Bovino Peça';
+  const peca = (kg, quilo = 64.9) => [item(50, nome, Math.floor(quilo * kg * 100 + 1e-6) / 100, { peso: kg }), item(51, 'Sal Refinado Cisne 1kg', 3.5)];
+  await coletor.gravarLote(f, peca(3.5), '2026-01-10');
+  await guardarAntigos(db, f.id, '2026-12-01');
+  await coletor.gravarLote(f, peca(3500), '2026-12-01');
+  assert.equal((await coletor.gravarLote(f, peca(3500), '2026-12-02')).length, 0);
+  await coletor.gravarLote(f, peca(3.5), '2026-12-03');
+  const ids = [await idDe(50, 'atacadao'), await idDe(51, 'atacadao')];
+  assert.deepEqual((await lerTudo(f.id)).filter((l) => ids.includes(l.item_id) && l.desde < '2026-12-01').map((l) => l.preco), [227.15, 3.5]);
+});
+
 test('a oferta é julgada igual, esteja o passado onde estiver; e a ficha mostra a vida toda do produto', async () => {
   const f = fontes.tenda, hoje = '2026-12-24';
   const dias = [['2024-05-01', 20], ['2025-03-10', 22], ['2026-01-05', 24], ['2026-06-20', 26], ['2026-11-01', 26]];
