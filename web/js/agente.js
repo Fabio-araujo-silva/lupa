@@ -304,7 +304,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   }
 
   /** Os produtos que a pessoa pôs um a um (na ficha, na busca): um pedido novo não os tira do carrinho. */
-  const escolhidosADedo = () => itensDoCarrinho().filter((i) => i.fixo);
+  const foiADedo = (i) => Boolean(i.fixo) && !i.trocado;
+  const escolhidosADedo = () => itensDoCarrinho().filter(foiADedo);
 
   // ---------- lendo (a IA entende o pedido) ----------
 
