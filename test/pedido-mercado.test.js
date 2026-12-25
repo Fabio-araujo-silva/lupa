@@ -16,8 +16,7 @@ const p = (mercado, categoria, nome, preco, marca = null) => {
   const u = precoUnitario(preco, extrairGramatura(nome));
   nomes.set(item + 1, nome);
   return {
-    fonte: FONTE[mercado], item: ++item, mercado, nome, marca, categoria, n: normalizar(nome), m: normalizar(marca || ''),
-    c: categoria.split(' > ').map(normalizar).join(' > '), preco, unit: u?.valor ?? null, un: u?.un ?? null, ordem: 0, oferta: 0, disp: 1, p: item,
+    fonte: FONTE[mercado], item: ++item, mercado, nome, marca, categoria, preco, unit: u?.valor ?? null, un: u?.un ?? null, ordem: 0, oferta: 0, disp: 1, p: item,
   };
 };
 const indice = (linhas) => montarIndice(linhas, 'mercado');
