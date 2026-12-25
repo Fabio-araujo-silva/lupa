@@ -254,6 +254,7 @@ export function lerVariantes(nome) {
     liquido: todos(/\b(gotas?|xarope)\b/g).map((w) => w.replace(/^gotas$/, 'gota')),
     tam: VESTE.test(t) ? todos(TAMANHOS) : [],
     fps: todos(FPS),
+    volumes: todos(VOLUMES),
     ...formulaInfantil(t),
   };
 }
