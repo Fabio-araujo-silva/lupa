@@ -207,7 +207,7 @@ test('em cada dia, como o produto se chamava e que código de barras tinha', asy
 
 test('a peça que muda de peso leva junto o preço que já estava guardado', async () => {
   const f = fontes.savegnago;
-  const reg = (kg, extra) => [item(40, 'Queijo Prato Peça', Math.floor(40 * kg * 100) / 100, { peso: kg, ...extra })];
+  const reg = (kg, extra) => [item(40, 'Queijo Prato Peça', Math.floor(40 * kg * 100) / 100, { peso: kg, ...extra }), item(41, 'Queijo Ralado 50g', 5, { precoDe: 6 })];
   await coletor.gravarLote(f, reg(2, { precoDe: 100, anunciada: true }), '2026-01-10');
   await coletor.gravarLote(f, reg(2), '2026-05-10');
   await coletor.gravarLote(f, reg(2), '2026-12-20');
