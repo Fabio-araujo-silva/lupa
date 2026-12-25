@@ -238,7 +238,10 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
       }
     }
     // similares para troca: os outros candidatos do item e depois os substitutos que a IA sugeriu ("parecidos")
-    const doMercado = (mapa) => (daVez ? (mapa.get(daVez) || []) : [...mapa.values()].flat().sort((a, b) => a.preco - b.preco));
+    // de todos os mercados, primeiro o que é mesmo o pedido e tem o tamanho dele; e então o mais barato
+    const doMercado = (mapa) => (daVez ? (mapa.get(daVez) || []) : [...mapa.values()].flat()
+      .map((l) => ({ l, nivel: mapa.nivel?.get(l) ?? 0, fora: foraDoTamanho(l, mapa) }))
+      .sort((a, b) => a.nivel - b.nivel || a.fora - b.fora || a.l.preco - b.l.preco).map(({ l }) => l));
     const pool = doMercado(c).filter((l) => l !== escolha).slice(0, ALTERNATIVAS);
     const vistos = new Set([escolha, ...pool]);
     // substituto fica no setor do item (carne troca por carne, nunca por produto de limpeza)
