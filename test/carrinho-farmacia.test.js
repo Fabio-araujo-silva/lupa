@@ -421,3 +421,9 @@ test('a medida: seringa em ml, meia de compressão pelo tamanho, chupeta pelos m
   await naoTroca(m, 'Meia Calça Média Compressão 18-21 Natural M Ativa', 'Meia Calça Média Compressão 18-21 Natural G Ativa');
   await naoTroca('Mãe e Bebê > Chupetas', 'Chupeta NUK Genius 0-6 meses', 'Chupeta NUK Genius 6-18 meses');
 });
+
+test('o kit não é o produto sozinho; o "+" colado no nome não faz dele um kit', async () => {
+  const c = 'Cabelos > Shampoo e Condicionador';
+  await naoTroca(c, 'Kit Seda Ceramidas Shampoo 325ml + Condicionador 325ml', 'Shampoo Seda Ceramidas 325ml');
+  await troca(c, 'Kit Seda Ceramidas Shampoo 325ml + Condicionador 325ml', 'Seda Ceramidas Shampoo 325ml + Condicionador 325ml');
+});
