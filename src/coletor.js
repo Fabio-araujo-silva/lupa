@@ -22,6 +22,7 @@ const SEM_CODIGO = 60; // dias até reabrir a página que não trazia o código 
 const DE_NOVO = 3; // e a que falhou
 const MESMO = 0.00005; // preços iguais até a quarta casa: o que se vende por peso tem fração de centavo
 const MESMO_PESO = 0.0005; // em quilos
+const SEM_PESO = '2026-12-24'; // até este dia o preço do quilo era guardado como se fosse o da unidade
 
 function arrumarMarca(m) {
   if (!m) return null;
