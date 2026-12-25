@@ -280,7 +280,8 @@ export function criarColetor(db) {
    * @returns {Promise<number[]>} os itens que são novos ou disseram alguma coisa diferente
    */
   async function gravarLote(fonte, regs, dia) {
-    const lidos = regs.filter((r) => r?.idExterno && r.preco > 0);
+    // o mesmo código duas vezes na página: vale o último, senão o preço alternaria a cada dia
+    const lidos = [...new Map(regs.filter((r) => r?.idExterno && r.preco > 0).map((r) => [String(r.idExterno), r])).values()];
     if (!lidos.length) return [];
     const mudaram = new Set();
     await transacao(db, async () => {
