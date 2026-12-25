@@ -92,7 +92,9 @@ export const executar = (fonte, tarefa, cursor, o) =>
 
 // A busca nova responde só um redirecionamento para muitos termos ("shampoo", "chocolate" levam à página
 // da categoria, sem produto); a antiga, do catálogo, sempre traz os produtos.
-export async function buscarAoVivo(fonte, termo) {
-  const d = await getJson(`${BASE}/api/catalog_system/pub/products/search`, { params: { ft: termo, _from: 0, _to: 49 } });
+async function procurar(params) {
+  const d = await getJson(`${BASE}/api/catalog_system/pub/products/search`, { params });
   return (Array.isArray(d) ? d : []).map(mapear).filter((r) => r && r.disponivel);
 }
+
+export const buscarAoVivo = (fonte, termo) => procurar({ ft: termo, _from: 0, _to: 49 });
