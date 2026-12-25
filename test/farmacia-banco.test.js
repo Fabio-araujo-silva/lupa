@@ -154,3 +154,8 @@ test('os produtos já conhecidos, para perguntar só o preço de hoje', async ()
   assert.equal((await coletor.conhecidos(fontes.drogariasp, DIA, r[1].id, 50)).length, 2, 'continua de onde parou');
   assert.equal((await coletor.conhecidos(fontes.drogariasp, '2027-01-10', 0, 50)).length, 0, 'o que sumiu há muito tempo não é mais acompanhado');
 });
+
+test('menor preço por unidade: no mercado o quilo vem antes, e na farmácia, o comprimido', async () => {
+  const nomes = async (tipo) => (await consultas.ofertas({ praca: praca.slug, tipo, ordem: 'unidade' })).itens.map((c) => c.nome);
+  assert.deepEqual(await nomes('mercado'), ['Creme de Leite Nestlé 200g', 'Fralda Pampers XG 58 Unidades'], 'R$ 1,38 por fralda não disputa com R$ 20 por quilo');
+});
