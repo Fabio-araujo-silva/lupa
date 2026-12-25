@@ -122,6 +122,14 @@ const segMercado = segmentado($('#seg-mercado'), (v) => {
   aplicarFiltros();
 });
 
+/** Na tela estreita os filtros rolam de lado: traz para a vista a loja que está valendo. */
+function mostrarLoja() {
+  const rolo = $('.filtros-rolo'), b = $('#seg-mercado [aria-checked="true"]');
+  if (!b || rolo.scrollWidth <= rolo.clientWidth) return;
+  const r = rolo.getBoundingClientRect(), x = b.getBoundingClientRect();
+  if (x.left < r.left || x.right > r.right) rolo.scrollBy({ left: x.left - r.left - (r.width - x.width) / 2, behavior: 'smooth' });
+}
+
 function sincronizarControles() {
   // duas lojas na frase ("no Tenda e no Savegnago") não cabem no filtro: nenhum botão fica marcado
   segMercado.escolher(Array.isArray(st.dita) ? null : st.dita ?? st.mercado, { animar: false });
