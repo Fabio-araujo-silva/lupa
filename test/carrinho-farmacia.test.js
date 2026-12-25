@@ -372,3 +372,6 @@ const naOutra = async (categoria, meu, ...delas) => {
   const ind = await indice([p('drogariasp', categoria, meu, 50), ...delas.map((nome, k) => p('nissei', categoria, nome, 20 + k))]);
   return montar(ind, daFicha(ind, 0)).nissei;
 };
+const troca = async (categoria, meu, dela) => assert.equal(await naOutra(categoria, meu, dela), dela, `${dela} serve no lugar de ${meu}`);
+const naoTroca = async (categoria, meu, dela) => assert.equal(await naOutra(categoria, meu, dela), null, `${dela} não serve no lugar de ${meu}`);
+
