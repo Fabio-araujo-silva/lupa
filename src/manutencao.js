@@ -20,6 +20,14 @@ const ler = (mercado, nome, kg) => {
 const mesma = (a, b) => (a.total == null && b.total == null)
   || (a.total != null && b.total != null && a.un === b.un && Math.abs(a.total - b.total) <= Math.max(a.total, b.total) * 0.005);
 
+/** Roda `sql` com as linhas em colunas (`unnest`), mil por vez: uma instrução por linha deixaria o site minutos parado. */
+async function emPacotes(db, sql, linhas) {
+  for (let i = 0; i < linhas.length; i += 1000) {
+    const parte = linhas.slice(i, i + 1000);
+    await db.prepare(sql).run(...parte[0].map((_, k) => parte.map((l) => l[k])));
+  }
+}
+
 /**
  * Relê o tamanho de todos os produtos com o leitor atual.
  *
