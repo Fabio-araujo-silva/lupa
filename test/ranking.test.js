@@ -214,4 +214,5 @@ test('o jeito que a comida vem: em lata, congelada, de segunda, defumada', async
   assert.ok(de('proteína de carne de segunda').includes('Acém Bovino em Pedaços 1kg'));
   assert.deepEqual(pelaFrase('proteína de carne de segunda', i).sobra, ['segunda']);
   assert.ok(de('proteína de porco defumado').includes('Lombo Suíno 1kg'));
+  assert.ok(de('proteína congelada').includes('Filé de Tilápia Congelado Copacol 400g') && !de('proteína congelada').includes('Atum Sólido em Óleo Gomes da Costa Lata 170g'));
 });
