@@ -105,8 +105,11 @@ test('para trocar, primeiro o que tem o tamanho pedido; a amostra e a embalagem 
   const C = 'Mercearia > Cafés', ind = await indice([
     p('savegnago', 'Hortifruti > Ovos', 'Ovo Branco Mantiqueira Com 30 Médio PVC', 15.55), p('savegnago', 'Hortifruti > Ovos', 'Ovo Branco Mantiqueira Extra Com 10 Unidades', 7.95),
     p('tenda', 'Hortifruti > Ovos', 'Ovos Grandes Branco 30 Unidades', 17.99), p('tenda', 'Hortifruti > Ovos', 'Ovos Grandes Branco 12 Unidades', 8.49),
+    p('savegnago', C, 'Café 3 Corações Portinari 40g', 4.99), p('tenda', C, 'Café Torrado e Moído Extra Forte Jaraguá 250g', 10.89),
+    p('tenda', C, 'Café a Vácuo Tradicional 3 Corações 250g', 11.49), p('savegnago', C, 'Café Caboclo Tradicional a Vácuo 250g', 12.95), p('atacadao', C, 'Café Pilão Tradicional 500g', 27.9),
   ]);
   assert.deepEqual(trocas(ind, '30 ovos'), ['Ovos Grandes Branco 30 Unidades', 'Ovo Branco Mantiqueira Extra Com 10 Unidades', 'Ovos Grandes Branco 12 Unidades']);
+  assert.deepEqual(trocas(ind, 'café'), ['Café a Vácuo Tradicional 3 Corações 250g', 'Café Caboclo Tradicional a Vácuo 250g', 'Café Pilão Tradicional 500g', 'Café 3 Corações Portinari 40g']);
 });
 
 test('sem dizer mais nada, é o comum: café de coar, sal refinado, ração seca, achocolatado em pó', async () => {
