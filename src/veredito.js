@@ -323,7 +323,7 @@ export function substituicoes(irmaos, hoje, inicioDaColeta) {
   for (const novo of irmaos) {
     if (!novo.total || !(novo.preco > 0)) continue;
     const n0 = diaNum(novo.primeiro);
-    if (n0 <= base + 2) continue; // já estava lá quando começamos
+    if (n0 <= base + 2 || H - n0 > TROCA) continue; // já estava lá quando começamos, ou chegou faz tempo
     if (H - diaNum(novo.ultimo) > 3) continue; // o novo precisa estar à venda
     let melhor = null;
     for (const velho of irmaos) {
