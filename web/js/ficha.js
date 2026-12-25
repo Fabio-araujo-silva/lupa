@@ -190,19 +190,82 @@ export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAd
         h('span', { class: 'valor' }, brl(t.preco))))));
   }
 
-  function montar(p) {
+  // ---------- na loja, com o produto na mão ----------
+
+  function topoNaLoja(p) {
+    // só se diz que a loja não o tem depois de ver em quais ele está
+    const semEla = em !== OUTRA && p.mercados && !p.mercados.some((m) => m.mercado === em);
+    const onde = p.mercado === em ? 'no site' : noMercado(p.mercado);
+    return h('header', { class: 'n-topo' },
+      h('div', { class: 'n-onde' }, icone('pino'), ondeEsta(em), h('button', { type: 'button', onclick: () => aoTrocarLoja(p) }, 'trocar')),
+      h('div', { class: 'n-produto' }, foto(p.img, 54, 'n-foto'), h('div', null,
+        h('h2', { id: 'ficha-nome' }, p.nome),
+        h('div', { class: 'n-precos' }, precoEl(p.preco), h('span', null, `${onde}, ${p.disponivel ? quando(p.visto, estado().hoje) : 'sem estoque'}`), carimbo(p)))),
+      semEla ? h('p', { class: 'n-aviso' }, `Não achei este produto no site ${doMercado(em)}. O preço acima é ${doMercado(p.mercado)}.`) : null);
+  }
+
+  function pintarSimilares(secao, r) {
+    const linha = (c) => h('button', { type: 'button', class: 'comparar-linha n-similar', onclick: () => aoAbrir(c, em) },
+      foto(c.img, 38, 'n-foto'),
+      h('span', { class: 'quem' }, h('span', { class: 'nome' }, c.nome), h('small', null, [c.mercado === em ? null : nomeMercado(c.mercado), unidade(c.unit)].filter(Boolean).join(' · '))),
+      h('span', { class: 'valor' }, brl(c.preco), h('small', null, `${pctDesconto(c.economia)}${c.unit ? ` por ${c.unit.un}` : ''}`)));
+    const grupo = (texto, itens) => (itens.length ? [texto && h('p', { class: 'n-grupo' }, texto), h('div', { class: 'comparar' }, itens.map(linha))] : null);
+    por(secao, h('h3', null, 'Similares mais baratos'),
+      !r ? h('p', { class: 'pop-nota' }, 'Não deu para procurar os similares agora.')
+        : !r.aqui.length && !r.fora.length ? h('p', { class: 'pop-nota' }, 'Não achei um similar mais barato.')
+          : [
+            r.remedio ? h('p', { class: 'pop-nota' }, 'Mesma substância, dose e forma. Confirme a troca com o farmacêutico.') : null,
+            grupo(em === OUTRA ? '' : maiuscula(noMercado(em)), r.aqui),
+            grupo(em === OUTRA ? '' : r.aqui.length ? 'Ainda mais baratos, em outras lojas' : `Nenhum ${noMercado(em)}. Em outras lojas:`, r.fora),
+          ]);
+  }
+
+  /** O que fica à mão embaixo: ler o próximo produto e pôr este no carrinho (o do modo em que a tela está). */
+  function pintarBarra(p) {
+    barra.hidden = !em;
+    por(barra, em ? [
+      h('button', { type: 'button', class: 'botao', onclick: aoEscanear }, icone('codigo'), 'Escanear outro'),
+      p?.disponivel && rotulos.tipos[p.mercado] === tipoAtual() ? comprar(p, { curto: true }) : null,
+    ] : null);
+  }
+
+  /** @returns {(r:object|null) => void} recebe os similares, que chegam depois */
+  function montarNaLoja(p) {
+    const tipo = rotulos.tipos[p.mercado];
+    // mercado com mercado e farmácia com farmácia: as cores das sete lojas juntas se confundiriam
+    linhaDoTempo(p, p.mercados.filter((m) => m.comparavel !== false && rotulos.tipos[m.mercado] === tipo), 'Histórico de preços');
+    const similares = h('div', { class: 'f-secao' }, h('h3', null, 'Similares mais baratos'), h('div', { class: 'esqueleto n-espera' }));
+    por(corpo,
+      topoNaLoja(p),
+      grafico.el,
+      p.resumo ? h('p', { class: 'n-resumo' }, p.resumo) : null,
+      similares,
+      outrasLojas(p),
+      h('button', { type: 'button', class: 'n-tudo', onclick: () => aoAbrir(p) }, 'Ver tudo sobre este produto'));
+    pintarBarra(p);
+    corpo.classList.remove('trocando');
+    corpo.scrollTop = 0;
+    return (r) => pintarSimilares(similares, r);
+  }
+
+  // ---------- a ficha comum ----------
+
+  function linhaDoTempo(p, mercados, titulo) {
     grafico?.destruir();
-    // no gráfico entram só as lojas que vendem a mesma embalagem (uma caixa fechada achataria a escala)
-    const mercados = p.mercados.filter((m) => m.comparavel !== false);
-    // ele vai até o último dia em que alguma delas foi coletada
+    // vai até o último dia em que alguma das lojas foi coletada
     let ultimo = p.dia;
     for (const m of mercados) for (const q of m.periodos) if (q.ate > ultimo) ultimo = q.ate;
     grafico = criarGrafico({
-      mercados, hoje: ultimo, hojeReal: estado().hoje, ref: p.ref, preco: p.preco, precoDe: p.precoDe,
+      titulo, mercados, hoje: ultimo, hojeReal: estado().hoje, ref: p.ref, preco: p.preco, precoDe: p.precoDe,
       emOferta: p.emOferta, diasHist: p.diasHist, demo: estado().demo,
       marcos: p.reduflacao?.dia ? [{ dia: p.reduflacao.dia, texto: p.reduflacao.tipo === 'substituto' ? 'embalagem trocada' : `encolheu ${pct(p.reduflacao.variacao)}` }] : [],
     });
-    por(corpo, 
+  }
+
+  function montar(p) {
+    // no gráfico entram só as lojas que vendem a mesma embalagem (uma caixa fechada achataria a escala)
+    linhaDoTempo(p, p.mercados.filter((m) => m.comparavel !== false));
+    por(corpo,
       topo(p, true),
       reduflacao(p.reduflacao),
       grafico.el,
