@@ -9,3 +9,9 @@ import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
 import { hojeSP } from './tempo.js';
+
+const PAGINA = 2000; // produtos de cada vez
+
+const valor = (c) => `COALESCE((${c})::text, '')`;
+const texto = (c) => `COALESCE('"' || replace(${c}, '"', '""') || '"', '')`;
+const numero = (c) => valor(`trim_scale(round((${c})::numeric, 4))`);
