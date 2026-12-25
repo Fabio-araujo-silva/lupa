@@ -527,7 +527,10 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const agora = new Map(s.itens.map((i) => [i.id, i]));
     const doPedido = new Set(s.pedido.itens.map((i) => i.id));
     s.itens = [
-      ...s.pedido.itens.filter((i) => !tirado(i.id)).map((i) => ({ ...i, quantidade: agora.get(i.id)?.quantidade ?? i.quantidade })),
+      ...s.pedido.itens.filter((i) => !tirado(i.id)).map((i) => {
+        const { quantidade = i.quantidade, fixo = i.fixo, trocado } = agora.get(i.id) ?? {};
+        return { ...i, quantidade, fixo, trocado };
+      }),
       ...s.itens.filter((i) => !doPedido.has(i.id)),
     ];
     s.pedido.respondido = false;
