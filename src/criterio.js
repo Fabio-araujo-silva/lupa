@@ -126,7 +126,7 @@ const singular = (w) => (w.length < 4 ? w : w.replace(/oes$|aes$/, 'ao').replace
 const LIGACAO = new Set(['de', 'da', 'do', 'das', 'dos', 'em', 'com', 'para', 'pra', 'a', 'o', 'ao', 'no', 'na', 'tipo', 'sabor']);
 
 /** As palavras de um pedaço do pedido, prontas para achar no nome da comida. */
-export const palavrasDaComida = (t) => normalizar(t).replace(/\bwhey proteins?\b/g, 'whey').split(/[ ,]+/).filter((w) => w && !LIGACAO.has(w))
+export const palavrasDaComida = (t) => normalizar(t).replace(/\bwhey proteins?\b/g, 'whey').replace(/\bbarrinhas?\b/g, 'barra').split(/[ ,]+/).filter((w) => w && !LIGACAO.has(w))
   .map((w) => (/^prot(?:e|ei|i)n/.test(w) || /^proteic/.test(w) ? 'prote' : singular(w)));
 
 function lerPedaco(t, aparar) {
