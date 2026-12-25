@@ -62,6 +62,7 @@ test('caixa de sachês, com cem ou mais', () => {
 test('sabonete, cerveja e hambúrguer: o peso é o de cada um, e o pacote traz vários', () => {
   assert.deepEqual(g('Sabonete em Barra Karité Dove 90g 8 Unidades'), [720, 'g']);
   assert.deepEqual(g('Kit Sabonete em Barra Hidratante Dove 3 Unidades 90g'), [270, 'g']);
+  assert.deepEqual(g('Cerveja Império 350ml Lata Com 15 Unidades'), [5250, 'ml']);
 });
 
 test('"Ovo Caipira c/10" são dez ovos', () => {
