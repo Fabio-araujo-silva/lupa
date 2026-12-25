@@ -604,3 +604,24 @@ function lerPelasBordas(perfil, m, somar, recusou) {
   return { bordas, serviu };
 }
 
+/** Segue o desenho a partir dos melhores pares de pontas, enquanto houver fôlego. */
+function lerPelasPontas(pares, perfis, somar, folego) {
+  // o mesmo começo errado aparece em todas as linhas: se já falhou em duas com um módulo parecido, a vez é de outro
+  const falhas = [], igual = (a, b) => a.formato === b.formato && Math.abs(a.x0 - b.x0) < 0.02 * (a.x1 - a.x0) && parecido(a.x1 - a.x0, b.x1 - b.x0, 1.12);
+  pares.sort((a, b) => a.ordem - b.ordem);
+  let mostrou = false;
+  while (pares.length && folego.passos > 0) {
+    const par = pares.shift();
+    if (falhas.filter((o) => igual(par, o)).length > 1) continue;
+    const cortes = seguir(par, folego), { serve, boa, de, ate, lido, errado } = cortes ? somar(par.perfil, par.formato, cortes) : {};
+    if (lido || errado) return lido;
+    if (!serve) falhas.push(par);
+    if (!boa || mostrou) continue;
+    // achou onde o código começa e acaba: as outras linhas vão direto ao lugar
+    mostrou = true;
+    folego.passos += 100;
+    pares.unshift(...perfis.filter((p) => p !== par.perfil).map((perfil) => ({ perfil, formato: par.formato, x0: de - perfil.de, x1: ate - perfil.de })));
+  }
+  return null;
+}
+
