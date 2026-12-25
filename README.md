@@ -76,6 +76,7 @@ apagado, para que dê para comparar o preço de hoje com o de daqui a dez anos.
 - O próprio banco recusa apagar essas tabelas: nem um erro no código nem um `DELETE` digitado sem querer passam.
 - Nome, tamanho e peso antigos também ficam (`nomes`, `embalagens`, `pesos`): o preço de 2026 só diz alguma coisa se
   der para saber de que produto era.
+- Na ficha do produto, "Tudo" vai até o primeiro dia; com mais de três anos, mostra o preço médio de cada mês.
 
 ## Modo farmácia
 
