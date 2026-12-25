@@ -93,6 +93,7 @@ export function criarCatalogo(db, cofre = null) {
    */
   async function juntar(tipo, achados) {
     const atual = await indice(tipo);
+    // o preço também: a busca ao vivo pode trazer o que já se conhecia mais barato, em oferta ou de volta ao estoque
     const conhece = new Set(atual.linhas.map((l) => `${l.fonte}-${l.item}-${l.preco}-${l.disp + 2 * l.anuncia}`));
     for (const [id, externos] of achados) {
       const linhas = await ler(db, id, externos);
