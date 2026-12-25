@@ -138,8 +138,11 @@ export async function executar(fonte, tarefa, cursor, { prazo, aoLote, acompanha
         if (reg) await aoLote([reg]);
         recusas = 0;
       } catch (e) {
-        if (e.status !== 404 && e.status !== 400) { erros++; detalhe = e.message; }
         recusas = recusou(e) ? recusas + 1 : 0;
+        const sumiu = e.status === 404 || e.status === 400; // o site não tem mais o produto
+        if (!sumiu) detalhe = e.message;
+        // a recusa não é falha da coleta: os preços vêm das listas, que já foram lidas inteiras
+        if (!sumiu && !recusas) erros++;
       }
       i++;
       if (Date.now() >= prazo && i < lista.length) return { cursor: { lista, i }, paginas: i - (cursor?.i ?? 0), erros, detalhe };
