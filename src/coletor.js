@@ -263,8 +263,9 @@ export function criarColetor(db) {
    * @returns {Promise<number[]>} os itens que são novos ou disseram alguma coisa diferente
    */
   async function gravarLote(fonte, regs, dia) {
-    const desde = somaDias(dia, -HISTORICO);
-    const itens = [];
+    const lidos = regs.filter((r) => r?.idExterno && r.preco > 0);
+    if (!lidos.length) return [];
+    const mudaram = new Set();
     await transacao(db, async () => {
       const vereditos = [];
       for (const r of regs) {
