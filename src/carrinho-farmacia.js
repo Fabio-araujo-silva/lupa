@@ -55,6 +55,7 @@ const variantesDe = (l) => (l.v ??= {
   abas: /\babsorventes?\b/.test(l.n) ? (/\bsem abas?\b/.test(l.n) ? ['sem'] : /\babas?\b/.test(l.n) ? ['com'] : []) : [],
   // a de insulina se mede em unidades (100 UI = 1 ml)
   seringa: !/^seringas?\b/.test(l.n) ? [] : /\binsulina\b|\d ?ui\b/.test(l.n) ? ['insulina'] : achados(l.n, /\b(\d+(?:[.,]\d)?) ?ml\b/g),
+  preservativo: /\b(?:preservativos?|camisinhas?)\b/.test(l.n) ? [/\b(?:xl|large|extra ?large|extra grande|magnum)\b/.test(l.n) ? 'grande' : 'comum'] : [],
 });
 
 
