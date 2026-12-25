@@ -93,3 +93,8 @@ test('o que nunca foi visto à venda não tem preço para mostrar, mas o que o s
   const guardado = await db.prepare('SELECT COUNT(*) AS n, SUM(obs) AS dias FROM precos p JOIN itens i ON i.id = p.item_id WHERE i.nome = ?').get(NUNCA);
   assert.deepEqual([guardado.n, guardado.dias], [1, 20]);
 });
+
+test('no Tenda, o preço do que está em falta é o dele mesmo', async () => {
+  const c = await cartao('tenda', PAO);
+  assert.deepEqual(c.mercados.find((m) => m.atual).periodos.map((x) => x.preco), [12, 11, 12]);
+});
