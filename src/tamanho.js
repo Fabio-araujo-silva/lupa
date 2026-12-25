@@ -56,4 +56,7 @@ export function outraConta(a, b) {
   const [x, y] = [a, b].map(quantasVem);
   if (x.exata && y.exata) return Math.abs(Math.log(x.n / y.n)) > PERTO;
   if (![a, b].every((l) => l.un === 'kg' || l.un === 'L')) return false;
+  // o peso já pode ser o de todas ("Pit Stop 137g 6 Unidades"): só vale quando não entrou na conta e o preço confirma
+  const [menos, mais] = [{ ...x, l: a }, { ...y, l: b }].sort((p, q) => p.n - q.n);
+  return mais.n > menos.n && !mais.somada && mais.l.preco >= 1.5 * menos.l.preco;
 }
