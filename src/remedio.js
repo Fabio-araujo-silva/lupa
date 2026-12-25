@@ -220,7 +220,10 @@ function acaoDaInsulina(t) {
   return /\b(?:n|nph|isofana)\b/.test(t) ? ['nph'] : /\b(?:r|regular)\b/.test(t) ? ['regular'] : /\bfiasp\b/.test(t) ? ['ultrarrapida'] : [];
 }
 
-/** O que separa dois produtos de nome parecido: o sal do remédio, a ação da insulina, o tamanho da fralda, o FPS do protetor. */
+/**
+ * O que separa dois produtos de nome parecido: o sal do remédio, a ação da insulina, gotas ou xarope, o tamanho da
+ * fralda, o FPS do protetor, a fase e a linha da fórmula infantil.
+ */
 export function lerVariantes(nome) {
   const t = limpar(nome);
   const todos = (r) => [...new Set([...t.matchAll(r)].map((m) => m[1] ?? m[0]))];
