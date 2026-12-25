@@ -6,6 +6,7 @@ import { criarApp, lerCorpo, responderJson } from '../src/app.js';
 import { chamarColeta } from '../src/nuvem.js';
 
 let pronto = null;
+const cache = getCache({ namespace: 'lupa' });
 const app = () => (pronto ??= criarApp({
   publico: true,
   // a coleta roda na função dela (com 5 minutos de vida); aqui só se dá o sinal
