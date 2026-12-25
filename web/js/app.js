@@ -51,7 +51,9 @@ function lerEndereco(partida = false) {
   const limpo = !NO_ENDERECO.some((k) => p.has(k));
   const visita = performance.getEntriesByType('navigation')[0]?.type === 'navigate'; // recarregar fica onde estava
   definirTipo(partida && limpo && visita ? tipoLembrado() : p.get('modo'));
-  st.q = (p.get('q') || '').trim().slice(0, 120);
+  const q = (p.get('q') || '').trim().slice(0, 120);
+  if (q !== st.q || p.get('mercado')) st.dita = null;
+  st.q = q;
   st.toda = p.get('mercado') === TODA;
   st.mercado = st.toda ? '' : p.get('mercado') || '';
   st.grupo = GRUPOS.includes(p.get('grupo')) ? p.get('grupo') : '';
