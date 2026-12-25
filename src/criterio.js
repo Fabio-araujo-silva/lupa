@@ -92,6 +92,9 @@ const PESO = 'kgs?|kilos?|quilos?|gramas?|g|r|reais|real';
 const MEDIDA_SOLTA = `(?:(?:(?:1|100|1000|mil|um) ?)?(?:${PESO})|\\d+(?! ?(?:${PESO})\\b))`;
 const SO_MEDIDA = new RegExp(`^${MEDIDA_SOLTA}(?: ${MEDIDA_SOLTA})*$`);
 
+// "vitamina e", "leite tipo a": aqui a letra é o nome, e não uma palavra de ligação
+const TEM_LETRA = /^(?:vitaminas?|vit|tipo|hepatite)$/;
+
 /** Tira das pontas as palavras de moldura: "do peito de frango" -> "peito de frango". */
 export function semMoldura(t, moldura = MOLDURA) {
   const ws = t.split(' ').filter(Boolean);
