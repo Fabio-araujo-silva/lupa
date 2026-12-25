@@ -214,6 +214,7 @@ function detalhes(l) {
     volts: /\bbivolt\b/.test(t) ? [] : todos(/\b(110|127|220) ?v(?:olts)?\b/g, t).map((v) => (v === '127' ? '110' : v)),
     jeito: jeitos(l, t), pilha: pilha(t), cor: corDaTintura(t),
     tom: /\btintura\b/.test(t) ? todos(/\b(louro|castanho|preto|ruivo|vermelho|marsala|chocolate|cinza)\b/g, t) : [],
+    calcado: /^sandalia\b/.test(t) ? todos(/\b(\d{2}) \d{2}\b/g, t) : [],
   });
 }
 
