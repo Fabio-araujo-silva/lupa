@@ -64,7 +64,7 @@ export function criarCatalogo(db, cofre = null) {
 
   async function lerLoja({ id, versao }) {
     const chave = `catalogo:${FORMATO}:${id}:${versao}`;
-    const guardado = await cofre?.ler(chave).then(async (v) => v && JSON.parse(await abrir(Buffer.from(v, 'base64')))).catch(() => null);
+    const guardado = cofre && await semEsperar(cofre.ler(chave).then(async (v) => v && JSON.parse(await abrir(Buffer.from(v, 'base64')))));
     if (guardado) return guardado;
     const linhas = await ler(db, id);
     cofre?.guardar(chave, apertar(JSON.stringify(linhas)).then((v) => v.toString('base64')));
