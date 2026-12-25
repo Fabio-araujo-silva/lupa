@@ -3,10 +3,9 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { criarIndice } from '../src/busca.js';
+import { montarIndice } from '../src/busca.js';
 import { limparItens, montarCarrinho } from '../src/carrinho.js';
 import { pedidoSimples } from '../src/pedido-simples.js';
-import { normalizar } from '../src/texto.js';
 
 const FONTE = { drogariasp: 5, rosario: 6, nissei: 7 };
 const LOJAS = Object.keys(FONTE);
@@ -18,7 +17,7 @@ const p = (mercado, categoria, nome, preco, extra = {}) => ({
 const dsp = (folha, nome, preco, extra) => p('drogariasp', `Medicamentos > ${folha}`, nome, preco, extra);
 const ros = (nome, preco, extra) => p('rosario', 'Medicamentos > Outros medicamentos', nome, preco, extra);
 const nis = (nome, preco, extra) => p('nissei', 'Medicamentos', nome, preco, extra);
-const indice = (linhas) => criarIndice({ prepare: () => ({ all: async () => linhas }) }, 'sao-carlos', 'farmacia');
+const indice = (linhas) => montarIndice(linhas, 'farmacia');
 
 /** O que o carrinho põe em cada item do pedido: [{ titulo, nome, confira }]. */
 function pedir(ind, texto) {
