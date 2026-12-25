@@ -124,7 +124,7 @@ function candidatosMercado(indice, item, veto) {
 /** A embalagem não é a do tamanho procurado (nem perto), ou o nome não diz. */
 const outroTamanho = (l, alvo) => (distanciaTamanho(l, alvo) ?? Infinity) > PERTO;
 
-/** (linha) => a embalagem é de outro tamanho que o pedido, ou que o do produto escolhido a dedo? */
+/** (linha) => a embalagem é de outro tamanho que o pedido ou, contando as unidades, que o do produto escolhido a dedo? */
 function conferirTamanho(indice, item) {
   if (indice.tipo === 'farmacia') return (l) => outraCaixa(item, l);
   const fixa = escolhido(indice, item);
