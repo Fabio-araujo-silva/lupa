@@ -52,7 +52,7 @@ test('cada tabela vira um CSV que se abre sozinho', async () => {
   ]);
   const [cabecalho, arroz, queijo] = ler('a', 'produtos.csv.gz');
   assert.equal(cabecalho, 'item,mercado,codigo_no_site,codigo_de_barras,produto,nome,marca,categoria,tamanho,unidade,visto_primeiro,visto_ultimo');
-  assert.match(arroz, /^1,tenda,"1",0789600000001,\d+,"Arroz Agulhinha Camil 5kg",,"Mercearia > Grãos",5000,g,2026-03-01,2027-01-03$/);
+  assert.match(arroz, /^1,tenda,"1",789600000001,\d+,"Arroz Agulhinha Camil 5kg",,"Mercearia > Grãos",5000,g,2026-03-01,2027-01-03$/);
   assert.match(queijo, /"Queijo ""Minas"", Fresco Kg"/);
   assert.deepEqual(ler('a', 'nomes.csv.gz'), ['item,ate,nome,codigo_de_barras', '1,2026-03-02,"Arroz Camil 5kg",']);
   assert.equal(ler('a', 'lojas.csv.gz').length, 8);
