@@ -75,3 +75,5 @@ const PRATO = /^(?:molho|biscoito|pao|doce|bebida|licor|suco|refrigerante|cervej
 const INGREDIENTE = /^(?:leite|chocolate|mel|polvilho|coco|amendoim|castanha|gergelim|acai|soja|milho|aveia|arroz|trigo|queijo|manteiga|cafe|cacau|canela|gengibre|banana|morango|uva|laranja|limao|maca|manga|pessego|goiaba|maracuja|ameixa|abobora|tomate|pimenta|batata|cebola|alho|azeitona|carne|frango|calabresa|presunto|picanha|sal|ovo|hamburguer|pizza|salada|lasanha|macarrao|churrasco)$/;
 // não é tipo de nada: "Bombom Recheado" não é "Biscoito Recheado"
 const QUALIDADE = /^(?:super|natal|rechead[ao]|tradicional|original|torrado|integral|cremos[ao])$/;
+// sozinhas não dizem que produto é: "Papel Chamex A4" não é papel higiênico, e "Creme Io-Iô" não é desodorante
+const VAGA = /^(?:creme|oleo|gel|pasta|po|papel|saco|pano|toalha|agua|massa|mix|mistura|caixa|conjunto|escova|mousse|cera|palito|fio|filme|fita|suporte|porta|cabo|jogo|suplemento)$/;
