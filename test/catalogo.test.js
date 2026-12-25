@@ -82,6 +82,12 @@ test('sem o cofre, ou com lixo nele, vale o banco', async () => {
   assert.deepEqual((await lendo(() => criarCatalogo(db, { ...cofre(), ler: async () => 'lixo' }).indice('mercado')))[1], MERCADOS);
 });
 
+test('cofre que não responde não segura a busca: vale o banco, e a seguinte nem espera', { timeout: 15_000 }, async () => {
+  const catalogo = criarCatalogo(db, { ler: () => new Promise(() => {}), guardar: () => {} });
+  assert.deepEqual((await lendo(() => catalogo.indice('mercado')))[1], MERCADOS);
+  assert.deepEqual((await lendo(() => catalogo.indice('mercado')))[1], []);
+});
+
 test('o banco falhou uma vez: a busca seguinte tenta de novo', async () => {
   let falha = true;
   const banco = { ...db, prepare: (sql) => (falha && /array_agg/.test(sql) ? { all: async () => { throw new Error('caiu'); } } : db.prepare(sql)) };
