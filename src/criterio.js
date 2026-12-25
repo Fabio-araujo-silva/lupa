@@ -219,7 +219,8 @@ export const COMO_VEM = /^(congelad|resfriad|refrigerad|defumad|temperad|empanad
 
 // "sabonete proteína do leite" e "ração com proteína de frango" são produtos: quem pergunta da comida começa por ela
 const PARTE = /^(?:claras?|gemas?|file|filezinho|bife|posta|peca|pedaco|fatia)$/;
-const falaDaComida = (palavras) => (ehComida(palavras[0]) || PARTE.test(palavras[0])) && !palavras.some((w) => /^\d/.test(w));
+const falaDaComida = ({ palavras, texto, prateleira, resto }) => !palavras.some((w) => /^\d/.test(w))
+  && (ehComida(palavras[0]) || PARTE.test(palavras[0]) || palavras.every((w) => COMO_VEM.test(w)) || Boolean(prateleira && !texto.startsWith(resto.split(' ')[0]))); // "porco defumado"
 
 /** Separa do pedido as palavras de critério, de loja e de cortesia. `t` é o que sobra. */
 function separar(consulta, tipo) {
@@ -283,7 +284,7 @@ export function lerCriterio(consulta, tipo = 'mercado') {
     // só "proteína", ou "proteína do leite em pó": sem mais nada, é a lista que se quer. "Fibra" sozinha pode ser a de
     // limpeza, e "barra com 20 g de proteína" é um produto
     const sozinha = nutriente === 'proteina' && (!produto || comidas.some((c) => c.po))
-      && comidas.every((c) => !c.palavras || falaDaComida(c.palavras));
+      && comidas.every((c) => !c.palavras || falaDaComida(c));
     if (!pede && !sozinha) break;
     return { ...pedido, ordenar: 'nutriente', nutriente, comidas };
   }
