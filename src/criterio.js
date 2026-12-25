@@ -48,7 +48,7 @@ const LOJA = {
 };
 
 // "alimentos ricos em proteína", "com mais proteína": quer as fontes, e não um produto com esse nome
-const RICO = '(?:ric[oa]s? em|(?:melhor(?:es)? )?fontes? de|com (?:mais|muit[oa]|bastante)|(?:com )?alto teor de|muit[oa]|bastante|mais) ';
+const RICO = '(?:ric[oa]s? em|chei[oa]s? de|(?:melhor(?:es)? |boas? )?fontes? de|(?:com )?(?:alt[oa]|maior|muit[oa]|boa) (?:teor|quantidade) de|com (?:mais|muit[oa]|bastante)|muit[oa]|bastante|mais) ';
 // "sem fibra", "baixo carboidrato": aí o nutriente não é o critério
 const SEM = '(?:sem|zero|baix[oa]s?(?: em| teor de)?|pouc[oa]s?|menos|low|reduzid[oa]s?(?: em)?|livre de) ';
 
