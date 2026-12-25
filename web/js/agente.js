@@ -368,14 +368,15 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const n = c.nutri;
     const porUnidade = !n && criterio?.ordenar === 'unidade' && c.unit;
     const menos = h('button', { type: 'button', 'aria-label': `Menos um: ${c.nome}`, onclick: () => tirarProduto(c.id) }, '−');
-    const qtd = h('span');
-    const mais = h('button', { type: 'button', 'aria-label': `Pôr no carrinho: ${c.nome}`, onclick: () => adicionarProduto(c) }, '+');
+    const qtd = h('span', { 'aria-live': 'polite' });
+    const mais = h('button', { type: 'button', onclick: () => adicionarProduto(c) }, '+');
     const passo = h('div', { class: 'ag-qtd' }, menos, qtd, mais);
     const pintar = () => {
       const x = quantos(c.id);
       if (!x && document.activeElement === menos) mais.focus({ preventScroll: true });
       menos.hidden = qtd.hidden = !x;
       qtd.textContent = x;
+      mais.setAttribute('aria-label', `${x ? 'Mais um' : 'Pôr no carrinho'}: ${c.nome}`);
     };
     pintar();
     const el = h('div', { class: 'ag-linha ag-achado', style: { '--i': i } },
