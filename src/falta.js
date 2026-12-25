@@ -9,3 +9,13 @@
 import { MERCADOS } from './mercados/index.js';
 
 const emFalta = (p) => p.disponivel === 0 || p.disponivel === false;
+
+/** Os períodos para mostrar: em falta, vale o último preço de quando havia (e, se nunca houve, nenhum). */
+export function semPrecoInventado(mercado, periodos) {
+  if (!MERCADOS[mercado]?.semPrecoNaFalta) return periodos;
+  let havia = null;
+  return periodos.flatMap((p) => {
+    if (!emFalta(p)) { havia = p; return [p]; }
+    return havia ? [{ ...havia, desde: p.desde, ate: p.ate, disponivel: p.disponivel }] : [];
+  });
+}
