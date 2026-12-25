@@ -174,6 +174,8 @@ export const leitorDe = (tipo) => (tipo === 'farmacia'
   ? { tamanho: tamanhoFarmacia, precoUnitario: precoUnitarioFarmacia, familia: familiaFarmacia }
   : { tamanho: extrairGramatura, precoUnitario, familia: chaveFamilia });
 
+const FOLGA = 2.2; // de meio quilo a um quilo ainda é a mesma compra
+
 /**
  * Sem tamanho pedido, vale o perto do mais comum: nem a miniatura nem a embalagem gigante.
  * @param tamanhos [{ v, u } | null] o de cada candidato
