@@ -459,7 +459,7 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, escolher = fa
 
 // como se fala, e o catálogo não escreve
 const FALADO = [
-  [/\bbolachas?\b/g, 'biscoito'], [/\bmiojos?\b/g, 'macarrao instantaneo'], [/\bpastas? de dentes?\b/g, 'creme dental'], [/\bcandida\b/g, 'agua sanitaria'],
+  [FATOR, 'fps '], [/\bbolachas?\b/g, 'biscoito'], [/\bmiojos?\b/g, 'macarrao instantaneo'], [/\bpastas? de dentes?\b/g, 'creme dental'], [/\bcandida\b/g, 'agua sanitaria'],
   [/\bpingas?\b/g, 'cachaca'], [/\brefris?\b/g, 'refrigerante'], [/\b(?:cervas?|brejas?)\b/g, 'cerveja'], [/\bxampus?\b/g, 'shampoo'], [/\bcatchups?\b/g, 'ketchup'],
   [/\basinhas?\b/g, 'asa'], [/\bsalsinhas?\b/g, 'salsa'], [/\bmacaxeiras?\b|^aipi[mn]s?\b/g, 'mandioca'], [/\bleites? (?:de|em) caix(?:inh)?as?\b/g, 'leite longa vida'],
   [/^(?:queijos? )?(?:mussarelas?|mucarelas?|mozz?arell?as?)\b/g, 'queijo mucarela'],
