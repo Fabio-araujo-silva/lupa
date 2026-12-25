@@ -139,3 +139,10 @@ test('código que ninguém tem: a resposta é vazia, e os sites só são incomod
   assert.deepEqual((await pedir(`/api/codigo?ean=${SUMIDO}`)).produtos, []);
   assert.deepEqual(perguntas, []);
 });
+
+test('a ficha compara com as lojas do mesmo tipo; na loja, com todas', async () => {
+  const [{ fonte, item }] = (await pedir(`/api/codigo?ean=${LEITE}`)).produtos;
+  const comparadas = async (extra) => (await pedir(`/api/produto?fonte=${fonte}&item=${item}${extra}`)).mercados.map((m) => m.mercado);
+  assert.deepEqual(await comparadas(''), ['savegnago', 'atacadao', 'tenda', 'americanas']);
+  assert.deepEqual(await comparadas('&todas=1'), ['savegnago', 'atacadao', 'tenda', 'americanas', 'drogariasp']);
+});
