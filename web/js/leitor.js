@@ -313,3 +313,31 @@ function cortesBons(cortes, lado, antes, depois) {
   return true;
 }
 
+/** O trecho de 7 módulos que o pedaço k ocupa: os dígitos em ordem e, depois deles, as quatro guardas. */
+function trecho(cortes, lado, k) {
+  if (k < 2 * lado) return k < lado ? [cortes[k + 1], cortes[k + 2]] : [cortes[k + 2], cortes[k + 3]];
+  const guarda = k - 2 * lado, [a, b] = trecho(cortes, lado, [0, lado - 1, lado, 2 * lado - 1][guarda]), m = (b - a) / 7;
+  return guarda % 2 ? [b - m, b + 6 * m] : [a - 6 * m, a + m];
+}
+
+/** Pares de bordas que podem ser o começo e o fim de um código em que não dá para contar todas as barras. */
+function pontas(perfil, { xs, sinais, extremos }, formato) {
+  const { modulos, bordas, claro } = formato, achadas = [];
+  for (let i = 0; i < xs.length; i++) {
+    if (sinais[i] > 0) continue;
+    const antes = xs[i] - (i ? xs[i - 1] : 0);
+    let vao = 0; // o maior claro lá dentro: num código passa pouco de 4 módulos, a não ser que o reflexo tenha coberto barras
+    for (let j = i + 1; j < xs.length && j < i + bordas + 12; j += 2) {
+      const m = (xs[j] - xs[i]) / modulos, depois = (xs[j + 1] ?? perfil.p.length) - xs[j], maior = vao;
+      vao = Math.max(vao, depois);
+      if (antes < claro * m) break;
+      if (j < i + bordas / 2 || m < 1.2 || depois < claro * m) continue;
+      const x0 = beira(perfil.p, ...extremos[i]), x1 = beira(perfil.p, extremos[j][1], extremos[j][0]);
+      let cara = caraDeGuarda(perfil, x0 - 3 * m, m, 0);
+      if (cara < 0.6) cara += caraDeGuarda(perfil, x1 - 4 * m, m, 3);
+      if (cara < 0.8) achadas.push({ perfil, formato, x0, x1, ordem: cara + Math.min(0.5, 0.1 * Math.max(0, maior / m - 5)) });
+    }
+  }
+  return achadas;
+}
+
