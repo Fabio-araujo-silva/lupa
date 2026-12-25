@@ -59,6 +59,10 @@ test('caixa de sachês, com cem ou mais', () => {
   assert.deepEqual(g('Adoçante Stevia Lowçucar 40g 50 Sachês'), [40, 'g']);
 });
 
+test('"Ovo Caipira c/10" são dez ovos', () => {
+  assert.deepEqual(precoUnitario(12.9, extrairGramatura('Ovo Caipira Coag c/10')), { valor: 1.29, un: 'un' });
+});
+
 test('sem medida no nome: confiança baixa e sem preço por quilo', () => {
   const r = extrairGramatura('Abacaxi Pérola');
   assert.equal(r.confianca, 'baixa');
