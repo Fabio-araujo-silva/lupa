@@ -648,3 +648,32 @@ function lerMancha(imagem, m, folego, linhas) {
   return lerPelasPontas(pares, perfis, somar, folego);
 }
 
+/** A mesma mancha, atravessada um pouco de viés: com perspectiva forte, ou letras em volta, a direção sai torta. */
+function girar(m, angulo) {
+  const v = m.altura(0.5), x = m.u * m.dx - v * m.dy, y = m.u * m.dy + v * m.dx;
+  const c = Math.cos(angulo), s = Math.sin(angulo), dx = m.dx * c - m.dy * s, dy = m.dx * s + m.dy * c;
+  return { ...m, dx, dy, u: x * dx + y * dy, altura: (parte) => m.altura(parte) - v + y * dx - x * dy };
+}
+
+/** A imagem pela metade: junta a luz de quatro pontos, que é menos chuvisco e menos desfoque por ponto. */
+function reduzir({ cinza, largura, altura }) {
+  const l = largura >> 1, a = altura >> 1, menor = new Uint8Array(l * a);
+  for (let y = 0, j = 0; y < a; y++) {
+    for (let x = 0, i = 2 * y * largura; x < l; x++, i += 2) menor[j++] = (cinza[i] + cinza[i + 1] + cinza[i + largura] + cinza[i + largura + 1] + 2) >> 2;
+  }
+  return { cinza: menor, largura: l, altura: a };
+}
+
+/** Uma foto só, sem próximo quadro para tentar de novo: mais manchas, mais direções e a imagem também pela metade. */
+function lerFoto(imagem) {
+  for (const giro of [0, 0.05, -0.05]) {
+    for (const m of acharManchas(imagem, giro ? 4 : 12)) {
+      const lido = lerMancha(imagem, girar(m, giro), { passos: 400 }, 15);
+      if (lido) return lido;
+    }
+  }
+  if (Math.min(imagem.largura, imagem.altura) < 400) return null;
+  const lido = lerFoto(reduzir(imagem));
+  return lido && { codigo: lido.codigo, x0: 2 * lido.x0, y0: 2 * lido.y0, x1: 2 * lido.x1, y1: 2 * lido.y1 };
+}
+
