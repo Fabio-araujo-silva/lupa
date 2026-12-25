@@ -35,6 +35,8 @@ const POR = /\b(?:(?:por|pelo|a cada) (?:cada )?|(?:quanto (?:custa|sai|esta|ta)
 const POR_CAPSULA = /\b(?:por|pela|a cada) (?:cada )?(?=capsulas?\b)/g;
 // "comida para gato": tirada a moldura, sobraria o gato, e com ele a areia
 const DO_BICHO = /\b(?:comidas?|alimentos?|alimentacao) (?:de|para|pra|pro|p) (?:[oa]s? |meus? )?(?=(?:gat[oa]s?|gatinh[oa]s?|cachorr[oa]s?|cachorrinh[oa]s?|caes|cao|pets?|dogs?|cats?|filhotes?)\b)/g;
+// "isca para baratas" e "mata barata": aqui a barata é o bicho, e só "mais barata" fala do preço
+const INSETO = /\b(?:para|pra|contra|de|mata|anti) baratas?\b|\b(?:formigas?|moscas?|mosquitos?|insetos?|ratos?|cupins?|aranhas?) (?:e|ou|,) baratas?\b|\bbaratas?(?= (?:e|ou|,) (?:formigas?|moscas?|mosquitos?|insetos?|ratos?|cupins?|aranhas?)\b)/g;
 // "por grama de proteína", "1 kg de proteína", "R$/kg de proteína": o que se quer medir está dito com todas as letras.
 // Já "20 g de proteína" é o que a barra tem
 const MEDIDA = '(?<!\\d )(?:(?:1|100|1000) ?|mil |um |cada )?(?:kgs?|kilos?|quilos?|gramas?|g)(?: d[aeo])?';
