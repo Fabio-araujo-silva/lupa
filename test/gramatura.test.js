@@ -45,6 +45,7 @@ test('o peso da bandeja ou da caixa não é multiplicado pelas unidades', () => 
   assert.deepEqual(g('Garoto Chocolate Crocante com Amendoim 2x12,5g (25g)'), [25, 'g']);
   // estes são o peso de cada um
   assert.deepEqual(g('Bala Halls Menta Caixa Com 21 Unidades De 28g'), [588, 'g']);
+  assert.deepEqual(g('Cerveja Eisenbahn Lata 355ml - Pack 6 unidades'), [2130, 'ml']);
 });
 
 test('sem medida no nome: confiança baixa e sem preço por quilo', () => {
