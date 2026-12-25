@@ -50,3 +50,11 @@ const ARQUIVOS = {
   },
   pesos: { colunas: { item: valor('k.item_id'), desde: valor('k.desde'), kg: numero('k.kg') }, de: 'pesos k', chave: 'k.item_id', ordem: 'k.item_id, k.desde' },
 };
+
+/** O arquivo em páginas: { linhas, n }. */
+async function* paginas(db, { colunas, de, chave, ordem, so = 'true' }, ...args) {
+  const { ultimo } = await db.prepare('SELECT GREATEST((SELECT MAX(id) FROM itens), (SELECT MAX(id) FROM fontes)) AS ultimo').get();
+  const ler = db.prepare(`SELECT string_agg(${Object.values(colunas).join(" || ',' || ")}, chr(10) ORDER BY ${ordem}) AS linhas, COUNT(*) AS n
+    FROM ${de} WHERE ${chave} > ?1 AND ${chave} <= ?2 AND ${so}`);
+  for (let id = 0; id < ultimo; id += PAGINA) yield ler.get(id, id + PAGINA, ...args);
+}
