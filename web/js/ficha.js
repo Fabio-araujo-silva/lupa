@@ -285,8 +285,8 @@ export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAd
   }
 
   function esqueleto(previa) {
-    por(corpo, 
-      previa ? topo(previa, false) : h('div', { class: 'esqueleto', style: { height: '148px' } }),
+    por(corpo,
+      previa ? (em ? topoNaLoja(previa) : topo(previa, false)) : h('div', { class: 'esqueleto', style: { height: em ? '96px' : '148px' } }),
       h('div', { class: 'f-secao esqueleto', style: { height: '300px' } }),
       h('div', { class: 'f-secao esqueleto', style: { height: '160px' } }),
     );
