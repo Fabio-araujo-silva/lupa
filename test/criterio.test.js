@@ -163,6 +163,10 @@ test('"comida para gato" é a ração', () => {
   confere({ 'comida para gato mais barata': 'unidade: racao para gato', 'comida de cachorro mais barata': 'unidade: racao para cachorro' });
 });
 
+test('como a comida vem: em lata, congelada, defumada', () => {
+  confere({ 'proteína de peixe em lata': 'proteina: peixe+lata', 'proteína congelada mais barata': 'proteina: congelada', 'proteína de porco defumado': 'proteina: porco+defumado' });
+});
+
 test('a loja dita na busca', () => {
   confere({
     'proteina mais barata no tenda': 'proteina: @tenda', 'proteína mais barata do Atacadão': 'proteina: @atacadao', 'arroz mais barato no savegnago': 'unidade: arroz @savegnago',
