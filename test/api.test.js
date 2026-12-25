@@ -242,3 +242,9 @@ test('tamanho que ninguém vende: mostra os outros, e diz', async () => {
   const remedio = await pedir('GET', `/api/busca?tipo=farmacia&q=${encodeURIComponent('dipirona 750mg')}`);
   assert.equal(remedio.grupos.length, 0, 'na farmácia, outra dose é outro remédio');
 });
+
+test('a ordem escolhida na tela vale para a lista inteira, e não só para os 96 primeiros', async () => {
+  const nomes = async (extra) => { const r = await buscar('sabão em pó', extra); return [r.ordem, nomesDe(r.grupos[0])[0]]; };
+  assert.deepEqual(await nomes('&ordem=unidade'), ['unidade', 'Sabão em Pó Marca S200 5kg'], 'o pacote grande tem o menor preço por quilo e o maior preço');
+  assert.deepEqual(await nomes('&ordem=preco'), ['preco', 'Sabão em Pó Marca T201 100g']);
+});
