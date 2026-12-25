@@ -54,6 +54,10 @@ Ainda assim, um mesmo código de barras pode ser uma embalagem diferente: a fich
 **O que está em falta**: o site do Savegnago troca o preço do que acabou por outro (o pão de R$ 12,95 aparece a R$ 9,50).
 O que o site disse fica guardado, mas o que se julga e se mostra é o último preço de quando havia (`src/falta.js`).
 
+**O que se vende por peso** (carne, queijo, fruta): a loja anuncia o quilo, e a Lupa mostra o preço da bandeja ou da peça,
+com o peso que o carrinho da própria loja usa. Quando esse peso muda, o histórico passa inteiro para o de hoje: uma bandeja
+maior não é aumento. A tabela `pesos` diz qual era o de cada época.
+
 ## O mais barato por um critério
 
 A caixa de busca e o agente do carrinho também entendem pedidos assim. A resposta é uma lista de produtos soltos,
