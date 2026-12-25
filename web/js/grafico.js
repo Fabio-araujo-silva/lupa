@@ -44,7 +44,7 @@ function porMes(periodos, hoje) {
 }
 
 /**
- * @param dados { mercados:[{mercado, mercadoNome, atual, periodos}], hoje, ref, preco, precoDe, emOferta, diasHist, demo,
+ * @param dados { titulo, mercados:[{mercado, mercadoNome, atual, periodos}], hoje, ref, preco, precoDe, emOferta, diasHist, demo,
  *                marcos:[{dia, texto}] (acontecimentos marcados no eixo do tempo, como a embalagem que encolheu) }
  * @returns {{ el: HTMLElement, destruir: () => void }}
  */
@@ -65,7 +65,7 @@ export function criarGrafico(dados) {
   const ordem = [...series].sort((a, b) => Number(b.atual) - Number(a.atual)); // legenda e dica: o atual primeiro
   const principal = ordem[0];
 
-  const el = h('section', { class: 'f-secao' });
+  const el = h('section', { class: 'f-secao' }), titulo = h('h3', null, dados.titulo ?? 'Linha do tempo do preço');
   if (!principal) {
     el.append(h('h3', null, 'Linha do tempo do preço'), h('p', { class: 'pop-nota' }, 'Ainda não há preço registrado para este produto.'));
     return { el, destruir() {} };
