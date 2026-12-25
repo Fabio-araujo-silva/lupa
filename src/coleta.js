@@ -196,6 +196,8 @@ export function criarColeta(db, { aCada = HORA } = {}) {
     const f = await db.prepare('SELECT * FROM fontes WHERE id = ?').get(fonte.id);
     const primeira = await lerMeta(db, `primeira_completa:${fonte.id}`);
     await coletor.avaliarFonte({ ...fonte, ...f, params: fonte.params, primeira_completa_dia: primeira }, valeu ? dia : f.ultima_coleta || dia);
+    // o que não der para guardar fica onde está, e amanhã tenta de novo: a coleta do dia não depende disto
+    await guardarAntigos(db, fonte.id, dia).catch((e) => console.error(`guardar o histórico (${fonte.mercado}):`, e.message));
     const status = valeu ? (completou ? 'ok' : 'parcial') : 'falhou';
     if (col) {
       await db.prepare('UPDATE coletas SET fim = ?, status = ?, completa = ?, paginas = ?, produtos = ?, erros = ?, detalhe = ? WHERE id = ?')
