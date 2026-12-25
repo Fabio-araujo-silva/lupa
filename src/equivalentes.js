@@ -167,3 +167,9 @@ const perdeARestricao = (fixa, l) => Object.keys(RESTRICAO).some((x) => nomeDe(f
 
 const todos = (re, t) => [...new Set([...t.matchAll(re)].map((m) => m[1]))];
 
+/** Em pó, líquido, em barra, moído... O café "em pó" é o moído; o chocolate e o sabonete que não dizem são os de barra. */
+function jeitos(l, t) {
+  const xs = todos(/\b(em po|po\b|em barra|em gel|gel|liquid|aeross?ol|spray|roll on|bastao|pastilha|soluvel|moido|em graos?)/g, t).map((x) => x.replace('em ', '').replace(/^aeross?ol$/, 'spray').replace(/^graos$/, 'grao'));
+  return xs;
+}
+
