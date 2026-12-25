@@ -26,3 +26,9 @@ test('o último dígito confere os outros, em qualquer tamanho', () => {
   assert.ok(!digitoCerto('7891000100130'), 'dois dígitos trocados de lugar');
 });
 
+test('etiqueta da balança é da loja, não do produto', () => {
+  assert.ok(daPropriaLoja('2001234005997'));
+  assert.ok(!daPropriaLoja('7891000100103'));
+  assert.ok(!daPropriaLoja('27891112290970'), 'com 14 dígitos é uma caixa, que pode começar com 2');
+});
+
