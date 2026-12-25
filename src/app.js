@@ -344,6 +344,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       semOferta ? 'Nada disso em oferta hoje.' : '',
       ordem && interp.generica ? '' : interp.entendi,
       jaDisse ? '' : ordem?.frase, dita ? `Só ${nasLojas(dita)}.` : '',
+      ate ? (teto === ate ? `Só até ${redondo(ate)}.` : nadaAte(ate)) : '',
     ].filter(Boolean).join(' ');
     return responder({
       modo: interp.modo, entendi, aoVivo, recusada, grupos: saida,
