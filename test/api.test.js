@@ -54,6 +54,19 @@ test('na nuvem, a lista de lojas viaja no endereço da coleta', async (t) => {
   assert.equal(lerSo('constructor,outra'), null, 'nome desconhecido não vira filtro');
 });
 
+test('na nuvem, a chamada que se perde é repetida; a que a Vercel corta por andar em círculo, não', async (t) => {
+  const respostas = [new Error('fetch failed'), 202, 508, 202];
+  t.mock.method(globalThis, 'fetch', async () => {
+    const r = respostas.shift();
+    if (r instanceof Error) throw r;
+    return new Response('{}', { status: r });
+  });
+  await chamarColeta();
+  assert.equal(respostas.length, 2);
+  await assert.rejects(chamarColeta(), /508/);
+  assert.equal(respostas.length, 1, 'o que sobrou fica para o próximo horário');
+});
+
 const linha = async (titulo, extra = {}) => {
   const r = await pedir('POST', '/api/carrinho/montar', { tipo: 'farmacia', modo: 'qualquer', itens: [{ id: 'a', titulo, termos: [titulo], ...extra }] });
   const [l] = r.linhas;
