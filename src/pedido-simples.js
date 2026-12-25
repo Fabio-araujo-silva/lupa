@@ -1,6 +1,8 @@
 // O pedido do carrinho lido sem IA (desligada, sem login ou no limite): cada linha ou vírgula vira um item.
 
-import { comoNoCatalogo } from './busca.js';
+import { comoNoCatalogo, separarTamanhoDito } from './busca.js';
+import { MAXIMO } from './carrinho.js';
+import { soOProduto } from './criterio.js';
 import { rotuloGramatura } from './gramatura.js';
 import { separarDose, separarTamanho } from './remedio.js';
 import { normalizar } from './texto.js';
