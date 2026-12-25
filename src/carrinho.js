@@ -194,7 +194,7 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
   const cands = itens.map((it) => candidatos(indice, it, vetoDe(veto, it)));
   const deOutroTamanho = itens.map((it) => conferirTamanho(indice, it));
 
-  // quanto sairia cada mercado sozinho
+  // quanto sairia cada mercado sozinho; com `precos`, a tela refaz a conta quando a quantidade muda ou um item sai
   const porMercado = mercados.map((m) => {
     let total = 0, cobertos = 0, trocados = 0;
     const precos = {};
