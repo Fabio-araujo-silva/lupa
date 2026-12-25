@@ -252,7 +252,7 @@ export async function abrirBanco(alvo = null) {
     },
     fechar: () => motor.fechar(),
   };
-  await motor.esquema(ESQUEMA);
+  await motor.esquema(ESQUEMA + ESQUEMA_HISTORICO);
   return db;
 }
 
