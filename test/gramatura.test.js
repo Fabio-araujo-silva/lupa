@@ -54,6 +54,8 @@ test('caixa de sachês, com cem ou mais', () => {
   assert.deepEqual(g('Sal Lebre 1000x0,8g'), [800, 'g']);
   assert.deepEqual(g('Molho de Pimenta Predilecta 3ml 144 Unidades'), [432, 'ml']);
   assert.deepEqual(g('Adoçante em Pó Linea Sucralose 500 Sachês de 0,5 g'), [250, 'g']);
+  // aqui o peso já é o de tudo
+  assert.deepEqual(g('Chá de Camomila Leão 10g 10 Sachês'), [10, 'g']);
 });
 
 test('sem medida no nome: confiança baixa e sem preço por quilo', () => {
