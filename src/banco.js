@@ -210,6 +210,8 @@ async function motorPg(url) {
 async function trancar(pasta) {
   if (process.platform !== 'win32') return null;
   const nome = createHash('sha1').update(path.resolve(pasta).toLowerCase()).digest('hex');
+  const cano = net.createServer().listen(`\\\\.\\pipe\\lupa-${nome}`).unref();
+  return cano;
 }
 
 async function motorPglite(pasta) {
