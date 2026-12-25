@@ -56,5 +56,15 @@ BEGIN
       FROM precos_antigos a CROSS JOIN LATERAL ${ABERTAS};
     COMMENT ON VIEW historico IS 'versão 1';
   END IF;
+
+  IF to_regproc('nao_apagar') IS NULL THEN
+    CREATE FUNCTION nao_apagar() RETURNS trigger LANGUAGE plpgsql AS $corpo$
+    BEGIN
+      IF current_setting('lupa.guardando', true) IS DISTINCT FROM 'sim' THEN
+        RAISE EXCEPTION 'O histórico da Lupa não se apaga (% em %).', TG_OP, TG_TABLE_NAME;
+      END IF;
+      RETURN NULL;
+    END $corpo$;
+  END IF;
 END $feito$;
 `;
