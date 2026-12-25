@@ -499,6 +499,11 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       return buscar(p.get('q'), { tipo, mercado: mercado && tipoDe(mercado) === tipo ? mercado : null, daFrase, ordem: p.get('ordem'), nova: p.has('nova') }, u);
     },
     'GET /api/codigo': (p) => naLoja.peloCodigo(p.get('ean'), { em: lojaDe(p), todas: p.has('todas') }),
+    'GET /api/similares': async (p) => {
+      const r = await naLoja.parecidos(Number(p.get('fonte')), Number(p.get('item')), lojaDe(p));
+      if (!r) throw erro(404, 'Produto não encontrado.');
+      return r;
+    },
     'GET /api/produto': async (p) => {
       const r = await consultas.produto(Number(p.get('fonte')), Number(p.get('item')), (await pracaAtual(db)).slug, { todas: p.has('todas') });
       if (!r) throw erro(404, 'Produto não encontrado.');
