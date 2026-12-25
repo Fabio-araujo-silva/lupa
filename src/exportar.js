@@ -3,3 +3,9 @@
 // Serve para analisar (Python, R, Excel) e para não perder a história se um dia o banco sumir. O banco já entrega o
 // texto pronto, em páginas: linha por linha, a mesma cópia gastaria o dobro do que a Neon grátis deixa sair no mês.
 
+import { once } from 'node:events';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import { createGzip } from 'node:zlib';
+import { hojeSP } from './tempo.js';
