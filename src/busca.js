@@ -276,6 +276,7 @@ const peca = (l) => FEIRA.get(l.n.split(' ')[0]);
 // sem dizer mais nada, é o comum: "café" é o de coar, "sal", o refinado, e "ração", a seca
 const INCOMUM = new Map([
   ['cafe', /\b(?:soluvel|instantaneo|capsulas?|cappuccino|gelado|com leite|drip|sach[ea]s?)\b/],
+  ['sal', /\b(?:grosso|rosa|light|marinho|temperado|himalaia|defumado|negro|parrill\w+|amoniaco|frutas?)\b/],
 ]);
 
 /** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
