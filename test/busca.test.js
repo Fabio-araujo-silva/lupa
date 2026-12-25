@@ -187,6 +187,7 @@ test('mercado: o tamanho dito se separa do resto, e o número da marca fica', ()
   const sep = (q) => { const r = separarTamanhoDito(q); return r && [r.resto, r.tamanho]; };
   assert.deepEqual(sep('nescau 400g'), ['nescau', '400g']);
   assert.deepEqual(sep('macarrão nº 8'), ['macarrao', 'n 8']);
+  assert.deepEqual(sep('café 3 corações 1kg'), ['cafe 3 coracoes', '1kg']);
 });
 
 test('duas lojas de uma vez', async () => {
