@@ -239,3 +239,5 @@ function detalhes(l) {
 const ENFEITE = /^(?:d[aeo]s?|com|sem|em|para|por|tipo|pacote|caixa|garrafa|lata|pet|frasco|bandeja|tampa|peca|vacuo|resfriad[ao]|congelad[ao]|unidades?|longa|vida|pouch|sache|pote|squeeze|embalagem|economic[ao])$/;
 // diferença que pesa, mas não impede: sem ninguém melhor, serve
 const MUDA = /^(?:light|integral|desnatado|semidesnatado|organic[ao]|descafeinado|infantil|pants|descartavel|kit|refil)$/;
+const palavrasDe = (l) => (l.pd ??= [...new Set(nomeDe(l).split(' ').filter((w, k) => w.length > 1 && !/^\d/.test(w) && (!k || !ENFEITE.test(w))))]);
+
