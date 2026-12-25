@@ -51,6 +51,12 @@ test('o preço máximo', () => {
   });
 });
 
+test('mais de uma loja, bom e barato, e o que a pessoa quer com pouco', () => {
+  confere({
+    'proteína barata no savegnago ou no tenda': 'proteina: @savegnago,tenda', 'arroz mais barato no tenda e no atacadão': 'unidade: arroz @atacadao,tenda',
+  });
+});
+
 test('a proteína de uma comida', () => {
   confere({
     'proteina de frango mais barata': 'proteina: frango', 'proteína do peito de frango por kg': 'proteina: peito+frango',
