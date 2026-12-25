@@ -143,5 +143,6 @@ test('o tamanho pedido que ninguém vende vira várias embalagens de um', async 
   assert.deepEqual(partes('2 litros de leite'), [[2, '1 L']]);
   assert.deepEqual(partes('5kg de arroz'), [[1, '5 kg']], 'o pacote de 5 kg existe');
   assert.deepEqual(partes('3kg de arroz'), [[3, '1 kg']]);
+  assert.deepEqual(partes('30 ovos'), [[1, '30 un']], 'unidade não se reparte');
 });
 
