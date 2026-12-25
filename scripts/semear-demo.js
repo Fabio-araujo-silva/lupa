@@ -182,7 +182,7 @@ function nomeMaior(nome, fator) {
 // ---------- montagem ----------
 
 fs.rmSync(demo, { recursive: true, force: true });
-const { itens, lojas } = (await catalogoReal()) ?? catalogoInventado();
+const { itens, lojas } = (await catalogoReal().catch((e) => console.log(e.message))) ?? catalogoInventado();
 const db = await abrirBanco(demo);
 await garantirPracaPadrao(db);
 const coletor = criarColetor(db);
