@@ -145,5 +145,6 @@ test('loja que arquiva no setor errado: vale o setor da maioria', () => {
 
   const gelatinas = [['Gelatina em Pó Royal Uva 25g', 'mercearia'], ['Gelatina Dr. Oetker Limão 20g', 'mercearia'], ['Gelatina Sol Morango 20g', 'mercearia']];
   assert.deepEqual(comVizinhos(['Gelatina DaBelle Cachos 270g', { c: 'higiene', marca: 'DaBelle' }], gelatinas, [['Gelatina Qualimax Limão 300g', 'higiene']]), [], 'a de comer não vai no cabelo');
+  assert.deepEqual(comVizinhos(['Gelatina DaBelle Cachos 270g', { c: 'higiene', marca: 'DaBelle' }], gelatinas, [['Gelatina Skala Super Cachos 300g', 'higiene']]), ['Gelatina Skala Super Cachos 300g']);
 });
 
