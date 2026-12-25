@@ -81,7 +81,10 @@ export function criarConsultas(db, { foto = () => null } = {}) {
     for (const p of ps) {
       const k = `${p.fonte}-${p.item}`;
       if (!mapa.has(k)) mapa.set(k, []);
-      mapa.get(k).push(p);
+      const antes = mapa.get(k).at(-1);
+      // só mudou a etiqueta ou o preço de atacado: no desenho é o mesmo traço
+      if (antes && somaDias(antes.ate, 1) === p.desde && ['preco', 'preco_de', 'anunciada', 'disponivel'].every((c) => antes[c] === p[c])) antes.ate = p.ate;
+      else mapa.get(k).push(p);
     }
     return mapa;
   }
