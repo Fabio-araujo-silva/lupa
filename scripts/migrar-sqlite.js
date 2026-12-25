@@ -26,6 +26,9 @@ for (const tabela of TABELAS) {
   const ler = velho.prepare(`SELECT ${colunas.join(', ')} FROM ${tabela} LIMIT ? OFFSET ?`);
   let copiadas = 0;
   const t0 = Date.now();
+  // o preço antigo muda de tabela (src/historico.js): lá também conta como copiado
+  const periodo = (l) => `${l.fonte_id} ${l.item_id} ${l.desde}`;
+  const jaTem = new Set(tabela === 'precos' ? (await db.prepare('SELECT fonte_id, item_id, desde FROM historico').all()).map(periodo) : []);
   for (let offset = 0; offset < total; offset += porVez) {
     const linhas = ler.all(porVez, offset);
     const valores = [];
