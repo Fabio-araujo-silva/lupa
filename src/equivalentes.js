@@ -248,6 +248,8 @@ const DE_BICHO = /\b(?:racao|caes|cao|cachorros?(?! quente)|(?<!lingua de )gatos
 const inicios = (l) => { const [a, b] = palavrasDe(l); return b ? [`${a} ${b}`, a] : [a]; };
 const COMIDA = /^(?:hortifruti|carnes|frios|padaria|mercearia|bebidas)$/;
 const DA_CASA = /^(?:limpeza|casa)$/; // o balde está nos dois
+// arquiva de tudo em "bem estar": há água de coco junto da água oxigenada
+const ARQUIVA_MAL = new Set(['tenda']);
 /** A categoria em que a maioria das lojas guarda o que começa com as mesmas palavras. */
 function prateleiras(indice) {
   if (indice.prateleiras) return indice.prateleiras;
