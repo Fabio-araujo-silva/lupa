@@ -34,4 +34,12 @@ const ARQUIVOS = {
     },
     de: 'fontes f LEFT JOIN pracas p ON p.slug = f.praca', chave: 'f.id', ordem: 'f.id',
   },
+  produtos: {
+    colunas: {
+      item: valor('i.id'), mercado: valor('i.mercado'), codigo_no_site: texto('i.id_externo'), codigo_de_barras: valor('p.ean'), produto: valor('i.produto_id'),
+      nome: texto('i.nome'), marca: texto('i.marca'), categoria: texto('i.categoria'), tamanho: numero('i.gram_total'), unidade: valor('i.gram_un'),
+      visto_primeiro: valor('i.visto_primeiro'), visto_ultimo: valor('i.visto_ultimo'),
+    },
+    de: 'itens i LEFT JOIN produtos p ON p.id = i.produto_id', chave: 'i.id', ordem: 'i.id',
+  },
 };
