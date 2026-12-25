@@ -194,6 +194,7 @@ test('mercado: "frango" e "carne" são os cortes; o fígado, a orelha e o salgad
   assert.ok(maisBarato(ind, 'frango').includes('Fígado de Frango Congelado Perdigão 1kg'), 'não some, só não abre a lista');
   assert.ok(!/Fígado|Orelha|Salgado/.test(achar(ind, 'carne para churrasco')[0]));
   assert.equal(achar(ind, 'pernil suíno')[0], 'Pernil Suíno com Osso Resfriado 500g');
+  assert.equal(maisBarato(ind, 'fígado')[0], 'Fígado de Frango Congelado Perdigão 1kg');
 });
 
 test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
