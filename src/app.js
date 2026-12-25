@@ -333,6 +333,14 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       }
     }
 
+    // "nescau 400g", que ninguém vende: mostra os outros tamanhos, e diz isso. Na farmácia não: a dose é outro remédio
+    const dito = tipo === 'mercado' && vazio(grupos) ? separarTamanhoDito(texto) : null;
+    if (dito) {
+      const outra = interpretarSimples(ind, dito.resto);
+      const gs = resolverEm(outra);
+      if (!vazio(gs)) { grupos = gs; interp = { ...outra, generica: false, entendi: `Não achei “${dito.tamanho}”: estes são os outros tamanhos.` }; }
+    }
+
     const saida = await Promise.all(grupos.filter((g) => g.itens.length).map(async (g) => {
       const faixas = new Map(g.itens.map((x) => [`${x.fonte}-${x.item}`, x.faixa]));
       const cartoes = await consultas.cartoes(g.itens.map((x) => [x.fonte, x.item]));
