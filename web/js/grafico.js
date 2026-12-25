@@ -11,6 +11,7 @@ import { diz } from './modo.js';
 import { segmentado } from './vidro.js';
 
 const LACUNA = 15;
+const MUITOS_DIAS = 3 * 365;
 const cor = (m) => `var(--${m})`;
 const f1 = (n) => Math.round(n * 10) / 10;
 
