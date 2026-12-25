@@ -38,3 +38,9 @@ export function distanciaTamanho(l, alvo) {
   if (!alvo || !t || t.u !== alvo.u) return null;
   return Math.abs(Math.log(t.v / alvo.v));
 }
+
+// quantas o nome diz que vêm; "com 5 cereais" e "com 50% de desconto" não são cinco nem cinquenta
+const QUANTAS = [
+  /(?<![\d.,])(\d{1,3}) ?(?:unidades?|unids?|unds?|un|capsulas|barras)\b/,
+  /\b(?:com|c|leve|kit) 0?(\d{1,2})\b(?! ?(?:%|(?:g|gr|kg|ml|l|x|em|graos|cereais|camadas|laminas|folhas|fibras|vitaminas)\b))/,
+];
