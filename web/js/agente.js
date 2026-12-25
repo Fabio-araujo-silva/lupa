@@ -428,7 +428,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     mostrar([
       h('h2', { class: 'ag-h' }, umSo ? r.grupos[0].titulo : `“${r.consulta}”`),
       h('p', { class: 'ag-sub' }, entendido(r)),
-      r.recusada === 'login' ? h('p', { class: 'ag-nota' }, h('button', { class: 'lnk', type: 'button', onclick: entrar }, 'Entre com o Google'), ' para a IA entender o que você quer.') : null,
+      r.recusada === 'login' ? h('p', { class: 'ag-nota' }, h('button', { class: 'lnk', type: 'button', onclick: entrar }, 'Entre com o Google'), ' para a IA entender o que você quer.')
+        : r.recusada === 'limite' ? h('p', { class: 'ag-nota' }, 'Suas buscas com IA de hoje acabaram: procurei só pelas palavras.') : null,
       ...blocos,
       r.nota ? h('p', { class: 'ag-nota' }, r.nota) : null,
       h('div', { class: 'ag-rodape-acoes' }, h('button', { class: 'ag-secundario', type: 'button', onclick: novaPesquisa }, icone('lupa'), 'Nova pesquisa'), h('span', { class: 'espaco' }), ver),
