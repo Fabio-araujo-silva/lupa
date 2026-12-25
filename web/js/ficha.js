@@ -279,6 +279,7 @@ export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAd
         // a Lupa compara preço; não indica remédio
         /^medicamentos\b/i.test(p.categoria || '') ? ' Remédio: siga a receita e a bula.' : ''),
     );
+    pintarBarra();
     corpo.classList.remove('trocando');
     corpo.scrollTop = 0;
   }
