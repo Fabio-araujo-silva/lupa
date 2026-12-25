@@ -126,6 +126,7 @@ nada; com `DATABASE_URL`, é o Postgres dessa URL (o Neon, no site público).
   `crons`); cada chamada trabalha uns 4 minutos, guarda onde parou e chama a próxima até acabar.
 - São três horários porque a Vercel corta a função que chama a si mesma muitas vezes seguidas (erro 508), e
   uma manhã inteira não cabe numa corrente só: o segundo, uma hora depois, continua de onde o primeiro parou.
+  Quando a corrente quebra, a hora e o motivo ficam no banco (`meta.coleta_parou`).
 - Só os e-mails em `LUPA_ADMINS` trocam a loja e mandam coletar.
 - Variáveis: ver `.env.example`. Push na `main` publica.
 
