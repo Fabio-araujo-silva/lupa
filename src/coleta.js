@@ -22,6 +22,7 @@ const RECUSAS = 3;             // tarefas seguidas que o site recusou (403, 429)
 const MAX_COLETAS_DIA = 3;     // tentativas de coletar a mesma loja num dia
 const DESCANSO = 3 * 3_600_000; // a loja que veio com falhas espera isto até a Lupa pedir o que faltou
 export const HORA_MINIMA = 6;  // os sites viram os preços de madrugada; antes das 6h ainda é "ontem"
+const SEM_VALER = 5;           // dias sem uma coleta que valesse: daí em diante, o catálogo pequeno é o catálogo
 const FIM = 1_000_000;         // ordem da tarefa final (conferir os preços)
 
 const json = (s) => (s ? JSON.parse(s) : null);
