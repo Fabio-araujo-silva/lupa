@@ -110,6 +110,19 @@ const emLotes = async (regs, aoLote) => {
   for (let i = 0; i < regs.length; i += LOTE) await aoLote(regs.slice(i, i + LOTE));
 };
 
+/** Lê e grava uma página do catálogo. null = é a mesma de antes: há site que repete a última para sempre. */
+async function lerPagina(site, caminho, onde, aoLote) {
+  const { produtos, cursor } = await site.lerLista(caminho, onde);
+  const cara = produtos.length ? `${produtos[0].idExterno}:${produtos.at(-1).idExterno}:${produtos.length}` : null;
+  if (cara && cara === onde?.cara) return null;
+  for (let i = 0; i < produtos.length; i += site.porPedido) {
+    const parte = produtos.slice(i, i + site.porPedido);
+    const precos = await site.precos(parte.map((p) => p.idExterno));
+    await emLotes(parte.map((p) => juntar(p, precos.get(p.idExterno))).filter((r) => r?.disponivel), aoLote);
+  }
+  return { cursor: cursor && { ...cursor, cara } };
+}
+
 /**
  * Faz uma tarefa (ou o que der dela até o prazo), como nos outros mercados.
  * @param {object} site
