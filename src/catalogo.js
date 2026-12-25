@@ -61,4 +61,19 @@ export function criarCatalogo(db, cofre = null) {
     cofre?.guardar(chave, apertar(JSON.stringify(linhas)).then((v) => v.toString('base64')));
     return linhas;
   }
+
+  /** O índice da busca nas lojas de um tipo, em dia com a última conferência de cada uma. */
+  async function indice(tipo = 'mercado') {
+    const fontes = await db.prepare(`SELECT f.id, f.mercado, m.valor AS versao FROM fontes f LEFT JOIN meta m ON m.chave = 'catalogo:' || f.id
+      WHERE f.praca = ? AND f.ativa = 1 AND f.mercado = ANY(?::text[]) ORDER BY f.id`).all((await pracaAtual(db)).slug, doTipo(tipo));
+    const versao = fontes.map((f) => `${f.id}:${f.versao}`).join();
+    if (indices.get(tipo)?.versao === versao) return indices.get(tipo).indice;
+    const montando = Promise.all(fontes.map(async (f) => {
+      if (lojas.get(f.id)?.versao !== f.versao) lojas.set(f.id, { versao: f.versao, linhas: lerLoja(f) });
+      return produtosDe(f, await lojas.get(f.id).linhas);
+    })).then((produtos) => montarIndice(produtos.flat(), tipo));
+    indices.set(tipo, { versao, indice: montando });
+    montando.catch(() => { indices.delete(tipo); fontes.forEach((f) => lojas.delete(f.id)); }); // a próxima busca tenta de novo
+    return montando;
+  }
 }
