@@ -143,6 +143,12 @@ test('peso digitado em gramas não derruba o lote nem estraga o que já foi guar
   assert.deepEqual((await lerTudo(f.id)).filter((l) => ids.includes(l.item_id) && l.desde < '2026-12-01').map((l) => l.preco), [227.15, 3.5]);
 });
 
+test('o mesmo código duas vezes na página é um preço só, o último', async () => {
+  const f = fontes.atacadao;
+  for (const dia of ['2026-12-01', '2026-12-02', '2026-12-03']) await coletor.gravarLote(f, [item(60, 'Feijão Carioca Kicaldo 1kg', 5), item(60, 'Feijão Carioca Kicaldo 1kg', 6)], dia);
+  assert.deepEqual(await db.prepare('SELECT desde, ate, preco FROM precos WHERE item_id = ?').all(await idDe(60, 'atacadao')), [{ desde: '2026-12-01', ate: '2026-12-03', preco: 6 }]);
+});
+
 test('a oferta é julgada igual, esteja o passado onde estiver; e a ficha mostra a vida toda do produto', async () => {
   const f = fontes.tenda, hoje = '2026-12-24';
   const dias = [['2024-05-01', 20], ['2025-03-10', 22], ['2026-01-05', 24], ['2026-06-20', 26], ['2026-11-01', 26]];
