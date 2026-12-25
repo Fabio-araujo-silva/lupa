@@ -37,3 +37,11 @@ const IGUAIS = [
   [/\bcool menta\b/g, 'menta'], [/(?<=^sabao\b.*)\b(?:pedra|pedacos?)\b/g, 'barra'], [/\b(?:tablets?|tabletes?)\b/g, 'tablete'],
   [/\b(?:shortinho|calca|roupinha)\b/g, 'pants'], [/(?<=^macarrao\b.*)\bn\d+\b/g, ' '],
 ];
+/** "branca" e "branco", "carnes," e "carne": a mesma palavra. */
+const raiz = (w) => singular(w.replace(/[^a-z0-9]+/g, '')).replace(/^(.{4,})a$/, '$1o');
+const raizes = (s) => new Set(s.split(' ').map(raiz));
+
+// rótulo, embalagem e propaganda: não dizem nada do que vem dentro
+const ENFEITE = raizes('tradicional original classico classic novo nova un unid ml kg gr lt litro metro leve pague mais menos gratis lv pg preco especial oferta desconto '
+  + 'semgluten promo promocional promocao economico super vegano display multipack pack sabor sabores tp t1 tipo1 tpo qualidade brasil nacional uht '
+  + 'tetra pak caixinha vidro stand sleek vd emb brinde tamanho familia tradicao ao na no necessario vasilhame retornavel');
