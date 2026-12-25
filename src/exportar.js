@@ -131,7 +131,8 @@ precos-AAAA    quanto cada produto custou em cada loja. Uma linha é um período
 produtos       o que é cada "item", como estava na última vez em que foi visto. O mesmo produto em lojas diferentes
                tem o mesmo número em "produto". "tamanho" vem em g, ml ou un.
 lojas          o que é cada "loja"
-nomes          como o item já se chamou, e até quando
+nomes          o que o item já foi: o nome e o código de barras que tinha até o dia "ate". Num dia qualquer vale a primeira
+               linha dali em diante; se não há, o que está em produtos
 tamanhos       só de quem mudou de tamanho: cada um que o item já teve, e desde quando
 pesos          quanto pesava a unidade do que se vende por peso
 
