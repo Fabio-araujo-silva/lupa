@@ -55,7 +55,7 @@ const comONome = (it, a) => (it.fixo && a?.fonte === it.fixo.fonte && a.item ===
  */
 export function preparar(indice, itens, anteriores = [], veto = null) {
   const antes = new Map(anteriores.map((a) => [a.id, a]));
-  if (indice.tipo !== 'farmacia') return itens.map((it) => comONome(it, antes.get(it.id)));
+  if (indice.tipo !== 'farmacia') return itens.map((it) => bemEscrito(indice, comONome(it, antes.get(it.id))));
   return itens.map((it) => ({ ...it, ref: referencia(indice, { ...it, antes: antes.get(it.id) }, vetoDe(veto, it)) }));
 }
 
