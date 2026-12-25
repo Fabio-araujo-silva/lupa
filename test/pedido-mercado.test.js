@@ -159,3 +159,16 @@ test('digitado errado: a palavra é corrigida, mesmo que um cadastro tenha o mes
   assert.match(arroz, /^Arroz/);
 });
 
+test('cada um chama de um jeito: guaraná, shoyu, calabresa, colorau, filme plástico, tangerina, bolacha', async () => {
+  const ind = await indice([
+    p('atacadao', 'Bebidas > Refrigerantes', 'Refrigerante Guaraná Antarctica 2L', 8.29, 'Antarctica'), p('tenda', BEB, 'Guaraná Natural Guaraviton 500ml', 4.49),
+    p('atacadao', MERC, 'Molho Shoyu Campo Belo 150ml', 2.49), p('tenda', MERC, 'Amendoim Japonês Toque de Shoyu Yoki 120g', 1.99),
+    p('savegnago', 'Frios > Linguiças', 'Linguiça Calabresa Defumada Sadia 1kg', 24.9), p('savegnago', 'Congelados > Pizzas', 'Pizza Calabresa Sadia 460g', 12.9),
+    p('tenda', MERC, 'Colorífico Select 90g', 2.15), p('atacadao', 'Descartáveis > Embalagens', 'Filme de PVC Bulnez 28cmx15m 1 rolo', 4.98), p('tenda', 'Bazar > Fotos', 'Filme Fotográfico Kodak', 3),
+    p('savegnago', FEIRA, 'Mexerica Ponkan 1kg', 6.98), p('tenda', BEB, 'Refresco em Pó Sabor Tangerina Frisco 18g', 0.65), p('tenda', 'Mercearia > Biscoitos', 'Biscoito Recheado Trakinas 126g', 2.79),
+  ]);
+  assert.deepEqual(pedir(ind, 'shoyu, calabresa, colorau, filme plástico, tangerina, bolacha recheada'), [
+    'Molho Shoyu Campo Belo 150ml', 'Linguiça Calabresa Defumada Sadia 1kg', 'Colorífico Select 90g', 'Filme de PVC Bulnez 28cmx15m 1 rolo', 'Mexerica Ponkan 1kg', 'Biscoito Recheado Trakinas 126g',
+  ]);
+});
+
