@@ -134,17 +134,18 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
     return { mercado: m, total: r2(total), cobertos, faltam: itens.length - cobertos, outroTamanho: trocados };
   });
 
-  let escolhido = null;
-  if (modo === 'mercado' && mercados.includes(mercado)) escolhido = mercado;
+  let daVez = null; // o mercado, quando é um só
+  if (modo === 'mercado' && mercados.includes(mercado)) daVez = mercado;
   else if (modo === 'um') {
-    const melhor = [...porMercado].sort((a, b) => b.cobertos - a.cobertos || a.total - b.total)[0];
-    escolhido = melhor?.cobertos ? melhor.mercado : null;
+    // o que tem mais itens; entre esses, o que os tem no tamanho pedido; e só então o mais barato
+    const melhor = [...porMercado].sort((a, b) => b.cobertos - a.cobertos || a.outroTamanho - b.outroTamanho || a.total - b.total)[0];
+    daVez = melhor?.cobertos ? melhor.mercado : null;
   } else modo = 'qualquer';
 
   const linhas = itens.map((it, k) => {
     const c = cands[k];
     let escolha = null;
-    if (escolhido) escolha = c.get(escolhido)?.[0] || null;
+    if (daVez) escolha = c.get(daVez)?.[0] || null;
     else {
       // escolhido na ficha: fica ele, mesmo que outro mercado tenha um parecido mais barato
       escolha = (it.fixo && [...c.values()].map((x) => x[0]).find((l) => l && l.fonte === it.fixo.fonte && l.item === it.fixo.item)) || null;
@@ -154,7 +155,7 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
       }
     }
     // similares para troca: os outros candidatos do item e depois os substitutos que a IA sugeriu ("parecidos")
-    const doMercado = (mapa) => (escolhido ? (mapa.get(escolhido) || []) : [...mapa.values()].flat().sort((a, b) => a.preco - b.preco));
+    const doMercado = (mapa) => (daVez ? (mapa.get(daVez) || []) : [...mapa.values()].flat().sort((a, b) => a.preco - b.preco));
     const pool = doMercado(c).filter((l) => l !== escolha).slice(0, ALTERNATIVAS);
     const vistos = new Set([escolha, ...pool]);
     // substituto fica no setor do item (carne troca por carne, nunca por produto de limpeza)
@@ -175,7 +176,7 @@ export function montarCarrinho(indice, itens, { modo = 'qualquer', mercado = nul
     };
   });
   return {
-    modo, mercado: escolhido, linhas, porMercado,
+    modo, mercado: daVez, linhas, porMercado,
     total: r2(linhas.reduce((s, l) => s + l.subtotal, 0)),
   };
 }
