@@ -241,3 +241,5 @@ const ENFEITE = /^(?:d[aeo]s?|com|sem|em|para|por|tipo|pacote|caixa|garrafa|lata
 const MUDA = /^(?:light|integral|desnatado|semidesnatado|organic[ao]|descafeinado|infantil|pants|descartavel|kit|refil)$/;
 const palavrasDe = (l) => (l.pd ??= [...new Set(nomeDe(l).split(' ').filter((w, k) => w.length > 1 && !/^\d/.test(w) && (!k || !ENFEITE.test(w))))]);
 
+const deLitroParaQuilo = (a, b) => (a && b && /^(?:L,kg|kg,L)$/.test(`${a.u},${b.u}`) ? Math.abs(Math.log(a.v / b.v)) : 0);
+
