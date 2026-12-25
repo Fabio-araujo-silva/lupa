@@ -59,6 +59,7 @@ para você escolher o que vai para o carrinho:
 - **"proteína por kg mais barata da cidade"**: a ordem é a do preço do quilo **da proteína**, e não do quilo da
   comida. O feijão de R$ 5,99 o quilo tem 213 g de proteína, então o quilo da proteína dele sai por R$ 28. Vale
   também para fibra, carboidrato e caloria.
+- **"arroz mais barato"**, **"cerveja em promoção"**, **"café até 20 reais"**, **"leite no Tenda"**.
 
 ## Modo farmácia
 
