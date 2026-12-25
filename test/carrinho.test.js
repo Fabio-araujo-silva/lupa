@@ -209,6 +209,7 @@ test('escolhido a dedo que saiu do catálogo é procurado pelo nome inteiro, nã
   const com = (nome) => nomeDe(ind, montarCarrinho(ind, limparItens([{ ...it, fixo: { ...it.fixo, nome } }]), { modo: 'qualquer', mercados: MERCADOS }).linhas[0]);
   ind.marcas = new Map([['pepsi', 2]]);
   assert.equal(com('Refrigerante Cola Pepsi Black Sem Açúcar 350ml'), 'Refrigerante Cola Black Zero Açúcar Pepsi 350ml');
+  assert.equal(com('Refrigerante Cola Pepsi 350ml'), 'Refrigerante Cola Pepsi 350ml');
 });
 
 test('limpa o que chega da tela', () => {
