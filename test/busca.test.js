@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { criarIndice, interpretarSimples, resolver } from '../src/busca.js';
+import { comoNoCatalogo, criarIndice, interpretarSimples, resolver, separarTamanhoDito } from '../src/busca.js';
 import { normalizar } from '../src/texto.js';
 
 const FONTE = { savegnago: 1, atacadao: 2, tenda: 3, americanas: 4, drogariasp: 5, rosario: 6, nissei: 7 };
@@ -99,6 +99,12 @@ test('mercado: mussarela e muçarela são o mesmo queijo, e o nome inteiro abre 
   for (const q of ['mussarela', 'muçarela', 'queijo mussarela']) assert.equal(achar(ind, q).filter((n) => /^Queijo Mu/.test(n)).length, 3, q);
   assert.equal(achar(ind, 'Queijo Mussarela Fatiado Zero Lactose Président 130g')[0], 'Queijo Mussarela Fatiado Zero Lactose Président 130g');
   assert.equal(achar(ind, 'pizza mussarela').length, 2);
+});
+
+test('mercado: o nome que o povo usa vira o do catálogo', async () => {
+  const de = { bolachas: 'biscoito', miojo: 'macarrao instantaneo', 'Pasta de dente': 'creme dental', 'cândida': 'agua sanitaria', 'mussarela fatiada': 'queijo mucarela fatiada', 'queijo muçarela': 'queijo mucarela',
+    'pizza de mussarela': 'pizza de mussarela', aipim: 'mandioca', 'bolo de aipim': 'bolo de aipim', 'leite de caixinha': 'leite longa vida', 'asinhas de frango': 'asa de frango', leite: 'leite' };
+  for (const [dito, catalogo] of Object.entries(de)) assert.equal(comoNoCatalogo(dito), catalogo, dito);
 });
 
 test('mercado: salmão e carne seca são comida, por mais ração que haja com o nome', async () => {
