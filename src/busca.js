@@ -308,7 +308,7 @@ function comparador(ordenar, xs) {
     // o sabão em pó se compara por quilo e o líquido por litro: vêm primeiro os da medida mais comum
     const votos = Map.groupBy(xs.filter((x) => x.l.disp && !x.nivel && x.l.unit > 0), (x) => x.l.un);
     const [un, iguais = []] = [...votos].sort((a, b) => b[1].length - a[1].length)[0] ?? [];
-    // um décimo do preço dos outros é erro de cadastro: "Caixa 40x100g" vendida por pacote
+    // a um décimo do preço dos outros, a caixa é erro de cadastro; já o genérico custa mesmo um décimo da marca
     const suspeito = (iguais.map((x) => x.l.unit).sort((a, b) => a - b)[iguais.length >> 1] ?? 0) / 10;
     const conta = ({ l }) => (l.unit > suspeito ? [Number(l.un !== un), l.unit] : !l.unit && peca(l) ? [0, (l.preco / peca(l)) * 1000] : [2, 0]);
     const contas = new Map(xs.map((x) => [x, conta(x)]));
