@@ -26,6 +26,7 @@ const DESCANSO = 3 * 3_600_000; // a loja que veio com falhas espera isto até a
 export const HORA_MINIMA = 6;  // os sites viram os preços de madrugada; antes das 6h ainda é "ontem"
 const SEM_VALER = 5;           // dias sem uma coleta que valesse: daí em diante, o catálogo pequeno é o catálogo
 const FIM = 1_000_000;         // ordem da tarefa final (conferir os preços)
+const RASCUNHO = 60;           // dias que as tarefas de uma coleta ficam no banco: são o rascunho dela, não o resultado
 
 const json = (s) => (s ? JSON.parse(s) : null);
 
