@@ -1,6 +1,6 @@
 // Lupa: as duas janelinhas da barra: cidade e lojas, e a situação da coleta.
 
-import { $, h, por, num, plural, diaCurto, quando, aviso, rotulos, doMercado } from './util.js';
+import { $, h, por, num, plural, diaCurto, diaComAno, quando, aviso, rotulos, doMercado } from './util.js';
 import { api } from './api.js';
 import { diz, tipoAtual } from './modo.js';
 
