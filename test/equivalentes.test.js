@@ -279,4 +279,8 @@ test('a mesma coisa com outro nome: aparelho de barbear, semi desnatado', () => 
 
 test('nome só de números não derruba a lista, e no empate a ordem é sempre a mesma', () => {
   assert.deepEqual(noLugarDe('1001', ['Biscoito Maizena 200g']), []);
+  const iguais = ['Detergente Ypê Coco 500ml', 'Detergente Ypê Maçã 500ml', 'Detergente Ypê Clear 500ml'];
+  const [a, b] = [0, 1].map(() => noLugarDe(['Detergente Ypê Neutro 500ml', { c: 'limpeza', marca: 'Ypê' }], iguais.map((x) => [x, { c: 'limpeza', marca: 'Ypê' }])));
+  assert.deepEqual(a, b);
+  assert.equal(a.length, 3);
 });
