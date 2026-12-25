@@ -165,5 +165,6 @@ test('para onde ele vai: lábio, corpo, vaso, sala, carro', () => {
   serve('Desodorante Sanitário Glade Lavanda 25g', 'Desodorizador Sanitário Pato Lavanda 25g', { c });
   const gel = 'Odorizante Gel Luxcar New Fresh 60g';
   assert.deepEqual(noLugarDe([gel, { c: 'bazar > produtos automotivos' }], [['Odorizador de Ambiente Glade Gel 70g', { c }]]), []);
+  assert.deepEqual(noLugarDe([gel, { c: 'bazar > produtos automotivos' }], [['Odorizador Gel Nytro 60g', { c: 'bazar' }]]), ['Odorizador Gel Nytro 60g'], 'só "Bazar" não diz que não é de carro');
 });
 
