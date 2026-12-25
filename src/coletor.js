@@ -135,8 +135,8 @@ export function criarColetor(db) {
     const cat = normalizarCategoria(categoria);
 
     let produtoId = existente?.produto_id ?? null;
-    if (r.ean) {
-      const p = await q.produtoPorEan.get(r.ean);
+    if (l.ean) {
+      const p = await q.produtoPorEan.get(l.ean);
       if (p) produtoId = p.id;
       else if (!existente || (await q.eanDoProduto.get(existente.produto_id))?.ean !== r.ean) {
         produtoId = (await q.novoProdutoEan.get(r.ean, r.nome, marca, dia)).id;
