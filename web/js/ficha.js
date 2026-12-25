@@ -39,6 +39,9 @@ export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAd
   });
   fecharFora(dlg);
   $('#ficha-fechar').addEventListener('click', () => dlg.close());
+  $('#ficha-voltar').addEventListener('click', () => aoVoltar());
+  // Esc no teclado e o gesto de voltar do Android: um produto por vez
+  dlg.addEventListener('cancel', (ev) => { if (ev.target === dlg && aoVoltar()) ev.preventDefault(); });
 
   function foto(img, lado) {
     return h('div', { class: 'f-foto' }, img
