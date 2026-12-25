@@ -102,5 +102,8 @@ test('o que não cabe ou não se lê igual depois fica onde está', async () => 
   assert.deepEqual(await lerTudo(f), antes);
   assert.deepEqual((await db.prepare('SELECT item_id FROM precos WHERE fonte_id = ?').all(f)).map((l) => l.item_id), [9100]);
 
+  await inserir(9102, '2026-2-3', '2026-02-10', 5); // data que o arquivo escreveria de outro jeito
+  await assert.rejects(guardarAntigos(db, f, '2026-12-24'), /mudaria o que se lê/);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM precos WHERE fonte_id = ? AND item_id = 9102').get(f)).n, 1);
 });
 
