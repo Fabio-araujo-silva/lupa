@@ -96,8 +96,8 @@ apagado, para que dê para comparar o preço de hoje com o de daqui a dez anos.
   vai para um formato umas cinco vezes menor (`precos_antigos`). A troca só vale se o que se lia antes e o que se lê depois
   forem iguais. Quem quer o passado lê a visão `historico`, que junta os dois (`src/historico.js`).
 - O próprio banco recusa apagar essas tabelas: nem um erro no código nem um `DELETE` digitado sem querer passam.
-- Nome, tamanho e peso antigos também ficam (`nomes`, `embalagens`, `pesos`): o preço de 2026 só diz alguma coisa se
-  der para saber de que produto era.
+- Nome, código de barras, tamanho e peso antigos também ficam (`nomes`, `embalagens`, `pesos`): o preço de 2026 só diz
+  alguma coisa se der para saber de que produto era.
 - Na ficha do produto, "Tudo" vai até o primeiro dia; com mais de três anos, mostra o preço médio de cada mês.
 
 `npm run historico` copia tudo para `dados/historico` (ou para a pasta que você disser): CSV comprimido, um arquivo de
