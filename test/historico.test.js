@@ -151,3 +151,11 @@ test('a segunda leitura do dia vale mais: o período de antes volta para ontem, 
     [{ desde: '2026-12-22', ate: '2026-12-22', preco: 5, obs: 1 }, { desde: '2026-12-23', ate: '2026-12-23', preco: 4.4, obs: 1 }]);
 });
 
+test('como o produto se chamava, e até quando', async () => {
+  const f = fontes.tenda;
+  const nomes = ['Biscoito Maria 200g', 'Biscoito Maria 200g', 'Biscoito Maria Tradicional 180g', 'Biscoito Maria 180g', 'Biscoito Maria Tradicional 180g'];
+  for (const [k, nome] of nomes.entries()) await coletor.gravarLote(f, [item(32, nome, 3)], somaDias('2026-12-10', k));
+  assert.deepEqual(await db.prepare('SELECT nome, ate FROM nomes WHERE item_id = ? ORDER BY ate').all(await idDe(32)),
+    [{ nome: 'Biscoito Maria 200g', ate: '2026-12-11' }, { nome: 'Biscoito Maria Tradicional 180g', ate: '2026-12-12' }, { nome: 'Biscoito Maria 180g', ate: '2026-12-13' }]);
+});
+
