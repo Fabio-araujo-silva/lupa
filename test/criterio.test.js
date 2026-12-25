@@ -151,6 +151,7 @@ test('o limite sem dizer reais, só no fim da frase; já "ovo com 30" são trint
 
 test('por rolo, por lata, por comprimido; no mercado, a cápsula é o café', () => {
   confere({ 'papel higiênico por rolo': 'unidade: papel higienico', 'preço por lata de cerveja': 'unidade: cerveja', 'café por cápsula': 'unidade: cafe capsula' });
+  confere({ 'losartana preço por comprimido': 'unidade: losartana', 'omega 3 por cápsula': 'unidade: omega 3' }, 'farmacia');
 });
 
 test('a loja dita na busca', () => {
