@@ -154,13 +154,14 @@ export async function executar(fonte, tarefa, cursor, { prazo, aoLote, acompanha
   let erros = 0;
   for (; n <= MAX_PAGINAS; n++) {
     if (lidas > 0 && Date.now() >= prazo) return { cursor: { n, vazias, seguidos }, paginas: lidas, erros };
-    let produtos = null;
-    try { produtos = (await pagina(id, n))?.products || []; } catch { /* conta abaixo */ }
+    let produtos = null, erro;
+    try { produtos = (await pagina(id, n))?.products || []; } catch (e) { erro = e; }
     lidas++;
     if (!produtos) {
       erros++;
-      if (++seguidos >= 3) break;
-      continue;
+      if (++seguidos < 3) continue; // uma página sozinha não perde o corredor
+      if (recusou(erro)) throw erro; // três recusadas: quem decide se insiste ou para é a coleta
+      break;
     }
     seguidos = 0;
     if (!produtos.length) {
