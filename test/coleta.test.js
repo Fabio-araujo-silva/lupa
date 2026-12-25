@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { abrirBanco } from '../src/banco.js';
 import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
 import { criarColeta, ordenarTarefas } from '../src/coleta.js';
+import { criarRotina } from '../src/rotina.js';
 import { MERCADOS } from '../src/mercados/index.js';
-import { hojeSP } from '../src/tempo.js';
+import { hojeSP, somaDias } from '../src/tempo.js';
 
 let db, fonte, original;
 const lidas = []; // [tarefa, página] na ordem em que o "site" foi lido
