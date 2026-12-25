@@ -389,7 +389,8 @@ const ORDENADORES = {
 };
 
 async function carregarBusca(serie) {
-  const r = await api.busca({ tipo: tipoAtual(), q: st.q, mercado: st.mercado || (st.toda ? TODA : ''), nova: st.nova ? 1 : '' }, cancelar.signal);
+  const ordem = st.ordem === 'melhores' ? '' : st.ordem;
+  const r = await api.busca({ tipo: tipoAtual(), q: st.q, mercado: lojaPedida(), ordem, nova: st.nova ? 1 : '' }, cancelar.signal);
   if (serie !== st.serie) return;
   const antes = `${st.ordem} ${st.mercado}`;
   // "proteína mais barata" já diz a ordem: "Menor preço", escolhido na busca anterior, passaria por cima dela
