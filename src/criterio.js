@@ -33,6 +33,8 @@ const BARATO = new RegExp(`\\b(?:${[
 const POR = /\b(?:(?:por|pelo|a cada) (?:cada )?|(?:quanto (?:custa|sai|esta|ta)|precos?|valor|custo) (?:d?[oa] )?)(?:1 ?|100 ?|1000 ?|mil |um )?(?:kgs?|kilos?|quilos?|gramas?|g|litros?|l|unidades?|rolos?|latas?|comprimidos?|capsulas?|real|reais)\b/g;
 // no mercado, "café por cápsula" é o de cápsula, e não o preço de cada comprimido
 const POR_CAPSULA = /\b(?:por|pela|a cada) (?:cada )?(?=capsulas?\b)/g;
+// "comida para gato": tirada a moldura, sobraria o gato, e com ele a areia
+const DO_BICHO = /\b(?:comidas?|alimentos?|alimentacao) (?:de|para|pra|pro|p) (?:[oa]s? |meus? )?(?=(?:gat[oa]s?|gatinh[oa]s?|cachorr[oa]s?|cachorrinh[oa]s?|caes|cao|pets?|dogs?|cats?|filhotes?)\b)/g;
 // "por grama de proteína", "1 kg de proteína", "R$/kg de proteína": o que se quer medir está dito com todas as letras.
 // Já "20 g de proteína" é o que a barra tem
 const MEDIDA = '(?<!\\d )(?:(?:1|100|1000) ?|mil |um |cada )?(?:kgs?|kilos?|quilos?|gramas?|g)(?: d[aeo])?';
