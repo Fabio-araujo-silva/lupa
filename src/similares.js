@@ -231,3 +231,13 @@ const vaginal = (l, forma) => /\b(?:intra)?vagina(?:l|is)\b|\bginecologic|\bovul
 /** A cartela da pílula: a de 28 traz comprimidos de pausa, e quem toma a de 21 não troca por ela. As caixas de 63 são três de 21. */
 const cartela = (substancia, total) => (/estradiol|gestrel|drospirenona|gestodeno|noretisterona/.test(substancia) ? [28, 24, 21].find((n) => total % n === 0) ?? total : 0);
 
+// a substância às vezes vem só da prateleira da farmácia, e estas não dizem nenhuma: dois fitoterápicos de 50 mg são dois remédios
+const VAGA = /^(?:remedio|medicament)|fitoterapic|homeopatic|associac/;
+
+/** "Allestra 30 ... Etinilestradiol 20mcg": o número da marca da pílula é a dose do hormônio, e aqui um dos dois está errado. */
+function doseDesmentida(substancia, { n }, doses) {
+  const daMarca = /etinilestradiol/.test(substancia) && /^[a-z]+ ([23][05]) /.exec(n)?.[1];
+  return Boolean(daMarca) && !doses.includes(`${daMarca / 1000}mg`);
+}
+
+const salDito = (nome) => lerVariantes(nome).sal.sort().join();
