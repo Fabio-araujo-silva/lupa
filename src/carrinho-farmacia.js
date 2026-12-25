@@ -384,8 +384,9 @@ function longe(ref, l) {
   return d == null ? 3 : d < 0.02 ? 0 : d <= 0.35 ? 1 : 2;
 }
 
-/** A caixa é de outro tamanho que a pedida (ou que a do produto escolhido)? */
-export const outraCaixa = (item, l) => Boolean(item.ref?.tamanho) && longe(item.ref, l) > 1;
+/** A caixa é de outro tamanho que a pedida (ou que a do produto escolhido)? Sem o conteúdo ao todo, conta-se quantos vêm. */
+export const outraCaixa = (item, l) => (item.ref?.tamanho ? longe(item.ref, l) > 1
+  : Boolean(item.ref?.quantos) && item.ref.quantos !== quantos(l) && !(l.p && l.p === item.ref.produto));
 
 /** O que a pessoa precisa conferir no produto que ficou: o que se supôs do pedido ou o creme no lugar da pomada. */
 export const conferir = (item, l) => item.ref.confira ?? (outroJeito(item.ref, l) ? 'forma' : null);
