@@ -964,7 +964,6 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         if (el && altura !== undefined) etapaNaTela().scrollTop += el.getBoundingClientRect().top - altura; // sem as barras em cima, a linha subiria
         el?.classList.add('vira');
         $('.trocar', el)?.focus({ preventScroll: true });
-        atualizarTotais();
       } },
       a.p.img ? h('img', { src: a.p.img, alt: '', loading: 'lazy' }) : h('span'),
       h('span', null, h('div', { class: 'n' }, a.p.nome),
