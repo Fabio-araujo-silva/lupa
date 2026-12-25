@@ -247,4 +247,5 @@ test('a ordem escolhida na tela vale para a lista inteira, e não só para os 96
   const nomes = async (extra) => { const r = await buscar('sabão em pó', extra); return [r.ordem, nomesDe(r.grupos[0])[0]]; };
   assert.deepEqual(await nomes('&ordem=unidade'), ['unidade', 'Sabão em Pó Marca S200 5kg'], 'o pacote grande tem o menor preço por quilo e o maior preço');
   assert.deepEqual(await nomes('&ordem=preco'), ['preco', 'Sabão em Pó Marca T201 100g']);
+  assert.equal((await nomes('&ordem=constructor'))[0], null, 'ordem que não existe é como não dizer nada');
 });
