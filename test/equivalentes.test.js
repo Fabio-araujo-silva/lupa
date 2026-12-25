@@ -235,4 +235,6 @@ test('o que só serve num aparelho: cápsula, carga de barbear, lâmpada', () =>
 test('ração: a idade e o castrado', () => {
   const c = 'pet', marca = 'Whiskas';
   naoServe('Ração para Gatos Filhotes Whiskas Carne 900g', 'Ração para Gatos Adultos Whiskas Carne 900g', { c, marca });
+  naoServe('Ração para Gatos Castrados Adultos Whiskas Carne 900g', 'Ração para Gatos Adultos Whiskas Carne 900g', { c, marca });
+  serve('Ração para Gatos Castrados Adultos Whiskas Carne 900g', 'Ração Whiskas Gatos Adultos Castrados Peixe 1kg', { c, marca });
 });
