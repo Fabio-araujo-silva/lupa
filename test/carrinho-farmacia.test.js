@@ -381,3 +381,8 @@ test('tintura: o número e a cor são a compra', async () => {
   await naoTroca(c, 'Tintura Koleston Louro Médio', 'Tintura Koleston Castanho Médio');
   await troca(c, 'Tintura Biocolor Mini Kit 5.0 Castanho Claro', 'Tintura Biocolor Mini Kit 50 Castanho Claro');
 });
+
+test('água oxigenada: a de 10 volumes limpa machucado, a de 40 descolore o cabelo', async () => {
+  const c = 'Curativos e Aparelhos > Água Oxigenada';
+  await naoTroca(c, 'Água Oxigenada 10 Volumes Farmax 100ML', 'Água Oxigenada Cremosa Farmax 40 Volumes 90ml');
+});
