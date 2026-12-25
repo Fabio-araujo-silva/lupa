@@ -73,6 +73,12 @@ export function extrairGramatura(nome) {
   const [, leva, paga] = LEVE_PAGUE.exec(texto)?.map(Number) ?? [];
   if (leva > paga) {
     qtd = leva;
+    if (cands.every((c) => c.un === 'un')) {
+      // "Lenço com 48 unidades, leve 4 pague 3" são 192; já "leve 4 pague 3, 176 unidades" é a conta feita
+      const cada = cands.find((c) => c.valor !== leva && c.valor !== paga)?.valor ?? 1;
+      const total = cada > 100 ? cada : cada * leva;
+      return { valor: total, un: 'un', qtd: 1, total, confianca: 'media' };
+    }
   }
 
   // "Fígado Bovino Congelado Kg": sem número, o preço é o do quilo
