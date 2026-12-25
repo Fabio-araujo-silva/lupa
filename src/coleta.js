@@ -94,19 +94,30 @@ export function criarColeta(db, { aoAtualizar } = {}) {
     FROM tarefas WHERE fonte_id = ? AND (estado = 'feita' OR tentativas > 0) GROUP BY chave`).all(fonte.id))
     .map((t) => [t.chave, t.vez.endsWith('feita') ? t.vez : `${t.vez} ${Math.random().toFixed(9)}`]));
 
-  async function planejar(fonte, dia, forcar) {
+  /** A pergunta dos preços segue de onde a de ontem parou, e depois dá a volta: senão faltaria sempre o fim da lista. */
+  async function ondeParou(fonte, dia) {
+    const ultima = await db.prepare(`SELECT cursor FROM tarefas WHERE fonte_id = ? AND tipo = 'precos' AND dia < ? ORDER BY dia DESC LIMIT 1`).get(fonte.id, dia);
+    const depois = json(ultima?.cursor)?.depois;
+    return depois ? { depois, inicio: depois } : null;
+  }
+
+  async function planejar(fonte, dia, deNovo) {
     const vezes = await tentadas(fonte);
     const lista = ordenarTarefas(await MERCADOS[fonte.mercado].modulo.planejar(fonte, vezes), vezes);
     const antes = (await db.prepare('SELECT COUNT(*) AS n FROM vereditos WHERE fonte_id = ?').get(fonte.id)).n;
     await db.transacao(async () => {
-      // outra tentativa no mesmo dia: o que já foi lido hoje fica lido, e só o que faltou volta para a fila
-      await db.prepare(`DELETE FROM tarefas WHERE fonte_id = ? AND dia = ? AND (tipo = 'avaliar' OR ? = 1)`).run(fonte.id, dia, forcar ? 1 : 0);
-      await db.prepare(`UPDATE tarefas SET estado = 'pendente', tentativas = 0, detalhe = NULL
-        WHERE fonte_id = ? AND dia = ? AND estado = 'falhou'`).run(fonte.id, dia);
-      const ins = db.prepare(`INSERT INTO tarefas (fonte_id, dia, chave, ordem, tipo, nome, dados) VALUES (?, ?, ?, ?, ?, ?, ?)
+      // o que já foi lido hoje fica lido; o que faltou volta para a fila, e a tarefa que perdeu uma página recomeça do início
+      await db.prepare(`DELETE FROM tarefas WHERE fonte_id = ? AND dia = ? AND (tipo = 'avaliar' OR ? = 1)`).run(fonte.id, dia, deNovo ? 1 : 0);
+      await db.prepare(`UPDATE tarefas SET estado = 'pendente', tentativas = 0, detalhe = NULL,
+          cursor = CASE WHEN erros > 0 THEN NULL ELSE cursor END, erros = 0
+        WHERE fonte_id = ? AND dia = ? AND (estado = 'falhou' OR erros > 0)`).run(fonte.id, dia);
+      const ins = db.prepare(`INSERT INTO tarefas (fonte_id, dia, chave, ordem, tipo, nome, dados, cursor) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT (fonte_id, dia, chave) DO UPDATE SET ordem = excluded.ordem`);
-      for (const [i, t] of lista.entries()) await ins.run(fonte.id, dia, t.chave, i, t.tipo, t.nome, JSON.stringify(t.dados ?? null));
-      await ins.run(fonte.id, dia, 'avaliar', FIM, 'avaliar', 'Conferindo os preços', null);
+      for (const [i, t] of lista.entries()) {
+        const cursor = t.tipo === 'precos' ? await ondeParou(fonte, dia) : null;
+        await ins.run(fonte.id, dia, t.chave, i, t.tipo, t.nome, JSON.stringify(t.dados ?? null), cursor && JSON.stringify(cursor));
+      }
+      await ins.run(fonte.id, dia, 'avaliar', FIM, 'avaliar', 'Conferindo os preços', null, null);
       await db.prepare(`INSERT INTO coletas (fonte_id, dia, inicio, status, completa, antes) VALUES (?, ?, ?, 'coletando', 1, ?)`)
         .run(fonte.id, dia, new Date().toISOString(), antes);
     });
