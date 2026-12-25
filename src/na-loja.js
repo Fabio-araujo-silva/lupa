@@ -28,3 +28,68 @@ export function porNome(linhas, nome) {
   });
   return linhas.map((l, i) => i).filter((i) => notas[i] > 0).sort((a, b) => notas[b] - notas[a] || a - b).map((i) => linhas[i]);
 }
+
+/**
+ * @param {object} o
+ * @param {(fontes:object[], termos:string[], como:string, espera:number) => Promise<object>} o.perguntarAsLojas (src/app.js)
+ * @param {(chave:string) => boolean} o.jaTentou cada pergunta aos sites é feita uma vez por dia
+ * @param {(promessa:Promise) => void} o.depois o que acaba depois da resposta
+ */
+export function criarNaLoja({ db, consultas, coletor, catalogo, perguntarAsLojas, jaTentou, depois }) {
+  let paginas = { dia: '', abertas: 0 };
+
+  /** Abre as páginas dos produtos com nome parecido, uma a uma, e guarda todo código que vir, até achar este. */
+  async function abrirPaginas(fonte, nome, codigo) {
+    const { codigoNaPagina } = MERCADOS[fonte.mercado].modulo, dia = hojeSP();
+    if (paginas.dia !== dia) paginas = { dia, abertas: 0 };
+    if (paginas.abertas >= PAGINAS_POR_DIA) return;
+    const { linhas } = await catalogo.indice(tipoDe(fonte.mercado));
+    const itens = porNome(linhas.filter((l) => l.fonte === fonte.id), nome).slice(0, 12).map((l) => l.item);
+    for (const i of (await coletor.semCodigoEntre(itens, dia)).slice(0, PAGINAS)) {
+      paginas.abertas++;
+      const { codigo: lido, falhou } = await codigoNaPagina(i, PRESSA);
+      await coletor.guardarCodigo(fonte, i.id, lido, dia, falhou);
+      if (falhou || limparCodigo(lido) === codigo) return;
+    }
+  }
+
+  /**
+   * O produto de um código lido na loja, em cada loja que o vende (o cartão diz onde e por quanto).
+   * O que falta é perguntado na hora, uma vez por dia: à loja em que a pessoa está ou, se nenhuma o conhece, a todas.
+   * @param {{em?: string|null, todas?: boolean}} [o] em: a loja em que a pessoa está; todas: pergunta a todas as que não o têm
+   */
+  async function peloCodigo(texto, { em = null, todas = false } = {}) {
+    const codigo = limparCodigo(texto);
+    if (!codigo || !digitoCerto(codigo)) throw Object.assign(new Error('Este número não é um código de barras.'), { status: 400 });
+    if (daPropriaLoja(codigo)) return { codigo: comoImpresso(codigo), interno: true, produtos: [] };
+    const praca = await pracaAtual(db);
+    let produtos = await consultas.peloCodigo(codigo, praca.slug);
+    const tem = (m) => produtos.some((c) => c.mercado === m);
+    const faltam = config.demo ? [] : (await fontesAtivas(db, praca.slug))
+      .filter((f) => !tem(f.mercado) && (todas || !produtos.length || f.mercado === em));
+    const perguntar = (fontes) => fontes.filter((f) => !jaTentou(`${hojeSP()}|codigo|${codigo}|${f.mercado}`));
+
+    const respondem = perguntar(faltam.filter((f) => MERCADOS[f.mercado].modulo.buscarPorCodigo));
+    if (respondem.length) {
+      const achados = await perguntarAsLojas(respondem, [codigo], 'buscarPorCodigo', PRESSA);
+      const tipos = TIPOS.filter((t) => achados[t].length);
+      if (tipos.length) produtos = await consultas.peloCodigo(codigo, praca.slug);
+      // montar o índice da busca leva mais que a pergunta: a pessoa não espera por ele
+      depois(Promise.all(tipos.map((t) => catalogo.juntar(t, achados[t]))).catch(() => {}));
+    }
+
+    // sem saber o nome, não há página para abrir; e só vale o esforço se é produto de farmácia, ou se a pessoa está lá
+    const daFarmacia = produtos.some((c) => tipoDe(c.mercado) === 'farmacia');
+    const naPagina = faltam.filter((f) => MERCADOS[f.mercado].modulo.codigoNaPagina);
+    if (produtos.length && naPagina.length) {
+      for (const f of perguntar(naPagina.filter((x) => daFarmacia || x.mercado === em))) {
+        const nome = (produtos.find((c) => tipoDe(c.mercado) === tipoDe(f.mercado)) ?? produtos[0]).nome;
+        await abrirPaginas(f, nome, codigo).catch(() => {}); // site fora do ar: mostra o que se sabe
+      }
+      produtos = await consultas.peloCodigo(codigo, praca.slug);
+    }
+    return { codigo: comoImpresso(codigo), interno: false, produtos };
+  }
+
+  return { peloCodigo };
+}
