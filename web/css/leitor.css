@@ -110,3 +110,24 @@
 .l-recado p { max-width: 34ch; font-size: 15px; }
 .l-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
 
+/* ---------- a ficha de quem está na loja ---------- */
+
+.n-onde { display: flex; align-items: center; gap: 6px; min-height: 24px; padding-right: 44px; color: var(--tinta-2); font-size: 13.5px; }
+.n-onde .ic { width: 16px; height: 16px; color: var(--tinta-3); }
+.n-onde button { color: var(--acento); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.n-produto { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; margin-top: 10px; }
+.n-foto { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 0.5px rgba(14, 21, 38, 0.08); }
+.n-foto img { width: 54px; height: 54px; object-fit: contain; }
+.n-produto h2 {
+  font-size: 16px; line-height: 1.22; font-weight: 700; letter-spacing: -0.01em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.n-precos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; color: var(--tinta-2); font-size: 13px; }
+.n-precos .preco { font-size: 24px; line-height: 28px; color: var(--tinta); }
+.n-aviso { margin-top: 10px; padding: 9px 12px; border-radius: 14px; background: var(--aviso-fundo); color: var(--aviso-tinta); font-size: 13.5px; }
+.na-loja .n-topo + .f-secao { margin-top: 14px; }
+.n-resumo { margin-top: 10px; font-size: 15px; }
+
+.n-similar { grid-template-columns: 44px 1fr auto; }
+.n-similar .n-foto { width: 44px; height: 44px; border-radius: 12px; }
+.n-similar .n-foto img { width: 38px; height: 38px; }
