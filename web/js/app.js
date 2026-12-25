@@ -51,7 +51,8 @@ function lerEndereco(partida = false) {
   const visita = performance.getEntriesByType('navigation')[0]?.type === 'navigate'; // recarregar fica onde estava
   definirTipo(partida && limpo && visita ? tipoLembrado() : p.get('modo'));
   st.q = (p.get('q') || '').trim().slice(0, 120);
-  st.mercado = p.get('mercado') || '';
+  st.toda = p.get('mercado') === TODA;
+  st.mercado = st.toda ? '' : p.get('mercado') || '';
   st.grupo = GRUPOS.includes(p.get('grupo')) ? p.get('grupo') : '';
   st.setor = p.get('setor') || '';
   st.cidade = CIDADES.includes(p.get('cidade')) ? p.get('cidade') : '';
