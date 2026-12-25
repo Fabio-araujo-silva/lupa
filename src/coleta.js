@@ -74,12 +74,16 @@ export function criarColeta(db, { aoAtualizar } = {}) {
   async function situacao(fonte, dia, forcar) {
     const t = await contar(fonte, dia);
     if (t.pendentes) return 'trabalhar';
-    if (forcar) return 'planejar';
-    if (fonte.ultima_coleta === dia) return null;
-    if (!t.total) return horaSP() >= HORA_MINIMA || !fonte.ultima_coleta ? 'planejar' : null;
-    // terminou hoje sem valer (site fora, catálogo pela metade): tenta de novo, poucas vezes
-    const n = (await db.prepare('SELECT COUNT(*) AS n FROM coletas WHERE fonte_id = ? AND dia = ?').get(fonte.id, dia)).n;
-    return n < MAX_COLETAS_DIA ? 'planejar' : null;
+    if (forcar) return 'recomecar';
+    const deManha = horaSP() >= HORA_MINIMA;
+    const ultima = await db.prepare(`SELECT inicio, fim, status, COUNT(*) OVER () AS n FROM coletas
+      WHERE fonte_id = ? AND dia = ? ORDER BY id DESC LIMIT 1`).get(fonte.id, dia);
+    if (!ultima) return fonte.ultima_coleta !== dia && (deManha || !fonte.ultima_coleta) ? 'planejar' : null;
+    // lida de madrugada (o botão, uma loja nova): o site ainda podia estar com os preços de ontem
+    if (deManha && horaSP(new Date(ultima.inicio)) < HORA_MINIMA) return 'recomecar';
+    if (ultima.status === 'ok' || ultima.n >= MAX_COLETAS_DIA) return null;
+    // veio com falhas, ou nem valeu: outra tentativa, poucas vezes e sem insistir com quem acabou de responder mal
+    return ultima.status === 'parcial' && Date.now() - Date.parse(ultima.fim) < DESCANSO ? null : 'planejar';
   }
 
   /**
@@ -185,7 +189,7 @@ export function criarColeta(db, { aoAtualizar } = {}) {
     try {
       const s = await situacao(fonte, dia, forcar);
       if (!s) return 'em dia';
-      if (s === 'planejar') await planejar(fonte, dia, forcar);
+      if (s !== 'trabalhar') await planejar(fonte, dia, s === 'recomecar');
       for (let recusas = 0; ;) {
         if (Date.now() >= prazo) return 'continua';
         const t = await db.prepare(`SELECT * FROM tarefas WHERE fonte_id = ? AND dia = ? AND estado = 'pendente'
