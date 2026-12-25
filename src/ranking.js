@@ -3,8 +3,8 @@
 // (src/alimentos.js), e só entra o que está à venda hoje.
 
 import { ehComida } from './alimentos.js';
-import { corrigir, temMarca } from './busca.js';
-import { palavrasDaComida } from './criterio.js';
+import { corrigir, daLoja, temMarca } from './busca.js';
+import { naPrateleira, palavrasDaComida, semMoldura } from './criterio.js';
 import { MERCADOS } from './mercados/index.js';
 import { ehFonte, NUTRIENTES, precoDoNutriente } from './nutrientes.js';
 import { brl, contemFrase, contemPrefixo, distancia, normalizar } from './texto.js';
@@ -85,7 +85,7 @@ function filtroDe(indice, comidas) {
     if (tira.some((t) => t.every((w) => temPalavra(l.n, w) || temPalavra(a.busca, w)))) return false;
     if (!dentro.length) return true;
     return dentro.some((c) => {
-      if (c.classes) return c.classes.includes(a.classe);
+      if (c.classes) return naPrateleira(c, a);
       if (c.marca && !temMarca(l, c.marca)) return false;
       if (c.evitar.some((e) => contemFrase(l.n, e))) return false;
       return !c.termos.length || c.termos.some((t) => ehOTermo(l, a, t));
