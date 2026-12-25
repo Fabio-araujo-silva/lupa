@@ -199,6 +199,7 @@ function lerNegado(t, aparar) {
  * @returns {Array<object>} as condições. As de `classes` e `palavras` se somam (basta uma); as outras valem todas:
  *   `fora` (prateleiras que não), `tira` (comidas que não), `exige` (o que o rótulo diz não ter), `lactose` (sem),
  *   `limpa` (sem osso nem pele), `vegano`, `magra`, `carbo` (pouco carboidrato).
+ *   As de `palavras` podem trazer também a `prateleira` que o pedaço nomeia e o `resto`: "peixe em lata" -> peixe, "lata".
  *   `rotulo` ou `texto` é como a tela chama a condição; `adjetivo`, se ela vem logo depois de "Proteína"
  */
 export function lerComidas(texto, aparar = semMoldura) {
