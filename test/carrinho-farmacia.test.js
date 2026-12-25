@@ -258,6 +258,7 @@ test('gotas e xarope não se trocam, porque a dose de cada colher é outra', asy
   const igual = p('drogariasp', S, 'Maleato de Dexclorfeniramina 0,4mg/ml + Betametasona 0,05mg/ml Genérico EMS 120ml Xarope', 8.59, { p: 7001 });
   const com = async (...ls) => montar(await indice([nela, ...ls]), pedir('Dexclorfeniramina+Betametasona', { termos: ['Dexclorfeniramina+Betametasona'], fixo: { fonte: nela.fonte, item: nela.item, nome: nela.nome } })).drogariasp;
   assert.equal(await com(gotas, igual), igual.nome, 'o mesmo código de barras, com a dose escrita de outro jeito');
+  assert.equal(await com(gotas), null);
 });
 
 test('sem tamanho pedido, a embalagem de bolso não ganha da normal que custa quase o mesmo', async () => {
