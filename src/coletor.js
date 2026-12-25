@@ -28,7 +28,7 @@ function arrumarMarca(m) {
   return s.toLowerCase().replace(/(^|[\s\-/.&'])([a-zà-ú])/g, (_, a, b) => a + b.toUpperCase());
 }
 
-const perto = (a, b) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) < 0.005);
+const perto = (a, b) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) < MESMO);
 
 // Nota para a ordem "melhores primeiro": ofertas de verdade no topo, as só no cartaz por último.
 function nota(v, disponivel) {
