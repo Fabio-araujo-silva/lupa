@@ -118,5 +118,6 @@ test('o detalhe que faz dele outra compra', () => {
   serve('Tintura Koleston Louro Médio 70', 'Coloração Koleston 7.0 Louro Médio', { ...h, marca: 'Koleston' });
   naoServe('Vinho Português Periquita Rosé 750ml', 'Vinho Português Periquita Tinto 750ml', { c: 'bebidas', marca: 'Periquita' });
   naoServe('Creme Dental Infantil Condor Baby 50g', 'Creme Dental Close Up Menta 50g', h);
+  serve('Creme Dental Baby Condor 50g', 'Gel Dental Infantil Condor Barbie 50g', { ...h, marca: 'Condor' });
 });
 
