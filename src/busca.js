@@ -467,6 +467,7 @@ const FALADO = [
   [/\b(?:(?:meia|uma|\d+) )?(?:cartela|bandeja|pente|duzia)s? (?:de |com )?(?=ovos?\b)/g, ''],
   [/^calabresas?\b/g, 'linguica calabresa'], [/^(?:molhos? )?shoyus?\b/g, 'molho shoyu'], [/^colora[ul]\b/g, 'colorifico'],
   [/\b(?:filmes? plasticos?|papel filme|plasticos? filme)\b/g, 'filme pvc'], [/^(?:tangerina|bergamota|pon[ck]an|mexirica)s?$/g, 'mexerica'],
+  [/^(biscoito|queijo mucarela) (rechead|salgad|fatiad|ralad)as?\b/g, '$1 $2o'], // a bolacha era recheada; o biscoito é recheado
 ];
 /** O pedido com as palavras do catálogo: "bolacha" -> "biscoito", "pasta de dente" -> "creme dental". */
 export const comoNoCatalogo = (texto) => FALADO.reduce((t, [de, para]) => t.replace(de, para), normalizar(texto));
