@@ -251,6 +251,7 @@ const FEIRA = new Map(Object.entries({
   banana: 120, batata: 150, berinjela: 300, beterraba: 150, brocolis: 350, caqui: 150, cebola: 150, cebolinha: 100, cenoura: 120, chuchu: 300,
   coentro: 100, couve: 250, escarola: 350, espinafre: 250, gengibre: 100, goiaba: 170, hortela: 50, inhame: 200, jilo: 40, kiwi: 80, laranja: 180,
   limao: 90, maca: 140, mamao: 500, mandioca: 400, manga: 400, manjericao: 50, maracuja: 150, melancia: 8000, melao: 1500, morango: 250, nabo: 200,
+  pepino: 250, pera: 170, pessego: 120, pimentao: 180, rabanete: 150, repolho: 1200, rucula: 200, salsa: 100, salsao: 500, tangerina: 130, tomate: 130,
 }));
 const peca = (l) => FEIRA.get(l.n.split(' ')[0]);
 
