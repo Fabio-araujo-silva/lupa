@@ -186,6 +186,14 @@ test('etiqueta e preço de atacado também são história; a tela não os mostra
   assert.deepEqual(p.mercados[0].periodos.map((x) => [x.desde, x.ate]), [['2026-12-20', '2026-12-23']]);
 });
 
+test('etiqueta que muda enquanto o produto está fora da lista não encurta o histórico', async () => {
+  const f = fontes.tenda, reg = (selo) => [item(33, 'Café Torrado 3 Corações 500g', 10, { selo })];
+  for (const [dia, selo] of [['2026-12-01', 'até 05/12'], ['2026-12-05', 'até 12/12'], ['2026-12-20', 'até 26/12']]) await coletor.gravarLote(f, reg(selo), dia);
+  assert.deepEqual(await db.prepare('SELECT desde, ate, obs FROM precos WHERE item_id = ? ORDER BY desde').all(await idDe(33)), [
+    { desde: '2026-12-01', ate: '2026-12-04', obs: 1 }, { desde: '2026-12-05', ate: '2026-12-05', obs: 1 }, { desde: '2026-12-20', ate: '2026-12-20', obs: 1 },
+  ], 'até dez dias sem ver é o mesmo preço; quinze, não se sabe');
+});
+
 test('a segunda leitura do dia vale mais: o período de antes volta para ontem, e conta um dia a menos', async () => {
   const f = fontes.tenda, reg = (preco) => [item(31, 'Açúcar União 1kg', preco)];
   for (const [dia, preco] of [['2026-12-22', 5], ['2026-12-23', 5], ['2026-12-23', 4.5], ['2026-12-23', 4.4]]) await coletor.gravarLote(f, reg(preco), dia);
