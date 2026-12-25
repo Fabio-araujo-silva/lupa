@@ -207,6 +207,10 @@ async function motorPg(url) {
   };
 }
 
+/**
+ * O banco do PC é de um programa por vez: dois na mesma pasta a estragam, e só se descobre ao abrir de novo.
+ * A trava é um cano do Windows com o nome da pasta, que some sozinho quando o programa fecha ou cai.
+ */
 async function trancar(pasta) {
   if (process.platform !== 'win32') return null;
   const nome = createHash('sha1').update(path.resolve(pasta).toLowerCase()).digest('hex');
