@@ -45,7 +45,6 @@ export function montarIndice(produtos, tipo = 'mercado') {
   const marcas = new Map(); // marca -> quantos produtos
   const vocab = new Map(); // palavra -> quantas vezes aparece
   for (const l of linhas) {
-    l.c = l.c || '';
     l.k = `${l.mercado}|${l.c}`;
     // só categorias finas servem para "votar" (o Tenda só tem o departamento)
     l.fina = l.c.includes(' > ');
