@@ -52,4 +52,13 @@ function produtosDe({ id, mercado }, linhas) {
 export function criarCatalogo(db, cofre = null) {
   const lojas = new Map(); // fonte -> { versao, linhas: Promise }
   const indices = new Map(); // tipo de loja -> { versao, indice: Promise }
+
+  async function lerLoja({ id, versao }) {
+    const chave = `catalogo:${FORMATO}:${id}:${versao}`;
+    const guardado = await cofre?.ler(chave).then(async (v) => v && JSON.parse(await abrir(Buffer.from(v, 'base64')))).catch(() => null);
+    if (guardado) return guardado;
+    const linhas = await ler(db, id);
+    cofre?.guardar(chave, apertar(JSON.stringify(linhas)).then((v) => v.toString('base64')));
+    return linhas;
+  }
 }
