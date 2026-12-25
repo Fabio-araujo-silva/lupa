@@ -8,6 +8,7 @@ import { dormir } from './http.js';
 import { MERCADOS } from './mercados/index.js';
 
 const CHAMADAS = 3; // a coleta anda de uma chamada para a outra: uma que se perca não pode parar o dia
+const EM_CIRCULO = 508; // a Vercel recusou por ser a função chamando a si mesma: repetir não adianta
 
 const enderecoColeta = ({ forcar, so }) => {
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || new URL(config.origem).host;
