@@ -279,7 +279,7 @@ export function criarColetor(db) {
         await salvarPreco(fonte.id, id, r, dia);
         mudaram.add(id);
       }
-      await gravarVereditos(vereditos);
+      if (mudaram.size) await gravarVereditos(julgar(fonte, await lerPeriodos(db, fonte.id, { desde: somaDias(dia, -HISTORICO), itens: [...mudaram] }), dia));
     });
     // o preço destes produtos mudou: quem é o mais barato da cidade pode ter mudado também
     if (fonte.praca && itens.length) await cruzarMercados(db, fonte.praca, { itens });
