@@ -61,6 +61,9 @@ function lerEndereco(partida = false) {
   return p.get('p');
 }
 
+/** A loja que vai no pedido e no endereço. A da frase não vai: a própria frase a diz. */
+const lojaPedida = () => (st.dita ? '' : st.mercado || (st.toda ? TODA : ''));
+
 function endereco(extra = {}) {
   const p = new URLSearchParams();
   const campos = { modo: tipoAtual() === 'mercado' ? '' : tipoAtual(), q: st.q, mercado: st.mercado || (st.toda ? TODA : ''), grupo: st.grupo, cidade: st.cidade, setor: st.q ? '' : st.setor, ordem: st.ordem === 'melhores' ? '' : st.ordem, ...extra };
