@@ -169,6 +169,10 @@ test('como a comida vem: em lata, congelada, defumada', () => {
   assert.deepEqual([c.prateleira.length, c.resto], [1, 'lata'], 'a prateleira de peixe, e o que sobrou para procurar nela');
 });
 
+test('proteína em oferta: a promoção vai junto com o nutriente', () => {
+  assert.deepEqual([lerCriterio('proteína em promoção').nutriente, lerCriterio('proteína em promoção').promocao], ['proteina', true]);
+});
+
 test('a loja dita na busca', () => {
   confere({
     'proteina mais barata no tenda': 'proteina: @tenda', 'proteína mais barata do Atacadão': 'proteina: @atacadao', 'arroz mais barato no savegnago': 'unidade: arroz @savegnago',
