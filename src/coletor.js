@@ -18,8 +18,8 @@ const LACUNA_MAX = 10; // dias sem ver o produto em que o período ainda é emen
 export const HISTORICO = 400; // dias de histórico lidos para avaliar
 const SEM_CODIGO = 60; // dias até reabrir a página que não trazia o código de barras
 const DE_NOVO = 3; // e a que falhou
-
-const normCat = (c) => String(c || '').split('>').map((x) => normalizar(x)).filter(Boolean).join(' > ');
+const MESMO = 0.00005; // preços iguais até a quarta casa: o que se vende por peso tem fração de centavo
+const MESMO_PESO = 0.0005; // em quilos
 
 function arrumarMarca(m) {
   if (!m) return null;
