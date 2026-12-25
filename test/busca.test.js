@@ -184,6 +184,15 @@ test('mercado: preço de um décimo dos outros é caixa anunciada com o preço d
   assert.deepEqual(maisBarato(ind, 'chocolate'), ['Chocolate Meio Amargo 1kg', 'Chocolate ao Leite Garoto 80g', 'Chocolate Branco Nestlé 80g', 'Chocolate ao Leite Lacta Caixa 40x100g']);
 });
 
+test('mercado: "frango" e "carne" são os cortes; o fígado, a orelha e o salgado, só quando a pessoa diz', async () => {
+  const A = 'Açougue > Aves', P = 'Açougue > Suínos';
+  const ind = await indice(guardar([
+    kg(p('tenda', A, 'Fígado de Frango Congelado Perdigão 1kg', 4.99), 4.99), kg(p('tenda', A, 'Coxa e Sobrecoxa de Frango Resfriada 600g', 7.19), 11.99), kg(p('savegnago', A, 'Filé de Peito de Frango Seara 1kg', 19.9), 19.9),
+    kg(p('tenda', P, 'Orelha Suína Salgada 400g', 5.56), 13.89), kg(p('tenda', P, 'Pernil Suíno Salgado 400g', 5.56), 13.89), kg(p('tenda', P, 'Pernil Suíno com Osso Resfriado 500g', 7.95), 15.9),
+  ]), 'mercado');
+  assert.deepEqual(maisBarato(ind, 'frango').slice(0, 2), ['Coxa e Sobrecoxa de Frango Resfriada 600g', 'Filé de Peito de Frango Seara 1kg']);
+});
+
 test('mercado: o tamanho dito se separa do resto, e o número da marca fica', () => {
   const sep = (q) => { const r = separarTamanhoDito(q); return r && [r.resto, r.tamanho]; };
   assert.deepEqual(sep('nescau 400g'), ['nescau', '400g']);
