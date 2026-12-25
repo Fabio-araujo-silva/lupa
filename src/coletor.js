@@ -217,7 +217,14 @@ export function criarColetor(db) {
     ];
   }
 
-  /** Grava um lote de produtos lidos de uma loja. Devolve os ids dos itens gravados. */
+  /** Os vereditos dos produtos lidos por `lerPeriodos`, prontos para gravar. */
+  const julgar = (fonte, produtos, dia) => [...produtos]
+    .map(([item, { periodos, gram }]) => linhaVeredito(fonte, item, paraJulgar(fonte.mercado, periodos), dia, gram)).filter(Boolean);
+
+  /**
+   * Grava um lote de produtos lidos de uma loja. Registro sem nome é de quem só perguntou o preço (`conhecidos`).
+   * @returns {Promise<number[]>} os itens que são novos ou disseram alguma coisa diferente
+   */
   async function gravarLote(fonte, regs, dia) {
     const desde = somaDias(dia, -HISTORICO);
     const itens = [];
