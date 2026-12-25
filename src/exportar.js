@@ -85,6 +85,7 @@ async function escrever(arquivo, colunas, partes) {
   return n;
 }
 
+/** O índice da cópia que já está na pasta. Sem ele não há o que conferir, e um banco vazio trocaria uma cópia boa. */
 function lerIndice(indice, leiaMe) {
   try { return JSON.parse(fs.readFileSync(indice, 'utf8')); } catch (e) {
     if (e.code === 'ENOENT' && !fs.existsSync(leiaMe)) return {}; // pasta nova
