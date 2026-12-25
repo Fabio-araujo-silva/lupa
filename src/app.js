@@ -304,6 +304,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     // grupo vazio depois do juiz: pergunta direto aos sites, com a grafia que a IA corrigiu, e guarda o que
     // voltar (uma vez por dia para cada busca; no máximo 15 s de espera)
     let aoVivo = false; // trouxe o que a busca ainda não conhecia
+    let tarde = false; // passaram os 15 s
     const vazios = grupos.filter((g) => !g.itens.length);
     const chaveVivo = `${hojeSP()}|${tipo}|${normalizar(consulta)}|${mercado || ''}`;
     if (vazios.length && ordenar !== 'desconto' && !config.demo && !tentouAoVivo.has(chaveVivo)) {
@@ -318,15 +319,20 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
           try {
             const regs = await MERCADOS[f.mercado].modulo.buscarAoVivo(f, termo);
             await coleta.coletor.gravarLote(f, regs, dia);
-            if (regs.length) achados.push([f.id, regs.map((r) => String(r.idExterno))]);
+            if (!regs.length) continue;
+            const achado = [f.id, regs.map((r) => String(r.idExterno))];
+            if (tarde) await catalogo.juntar(tipo, [achado]); // esta busca já respondeu: fica para a próxima
+            else achados.push(achado);
           } catch { /* um site fora do ar não derruba a busca */ }
         }
       }));
-      await Promise.race([perguntar, new Promise((ok) => setTimeout(ok, 15_000))]);
-      const depois = await catalogo.juntar(tipo, achados);
-      if (depois !== ind) {
+      await Promise.race([perguntar, new Promise((ok) => setTimeout(ok, esperaAoVivo))]);
+      tarde = true;
+      depois(perguntar);
+      const novo = await catalogo.juntar(tipo, achados);
+      if (novo !== ind) {
         aoVivo = true;
-        ind = depois;
+        ind = novo;
         grupos = await peneirar(resolverEm(interp));
         if (vazio(grupos)) grupos = resolverEm(simples());
       }
