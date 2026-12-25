@@ -178,5 +178,6 @@ test('fórmula infantil: nem outra fase, nem outra linha, nem o composto lácteo
 test('o tamanho mais perto vem primeiro, e acima de três vezes não serve', () => {
   const o = { marca: 'Quero' };
   assert.deepEqual(noLugarDe(['Maionese Quero 200g', o], [['Maionese Quero 3kg', o], ['Maionese Quero 500g', o], ['Maionese Quero 250g', o]]), ['Maionese Quero 250g', 'Maionese Quero 500g']);
+  naoServe('Sorvete Nobrelli Flocos 1,3L', 'Mini Sorvete Kibon Flocos 106g', { c: 'congelados' });
 });
 
