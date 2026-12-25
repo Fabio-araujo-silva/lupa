@@ -84,3 +84,12 @@ test('o que acabou continua na busca com o último preço de verdade', async () 
   const c = await cartao('savegnago', ACABOU);
   assert.deepEqual([c.preco, c.disponivel, c.emOferta, c.visto], [7, false, false, '2026-12-20']);
 });
+
+test('o que nunca foi visto à venda não tem preço para mostrar, mas o que o site disse fica guardado', async () => {
+  assert.equal(await cartao('savegnago', NUNCA), null);
+  const ix = await criarIndice(db, praca.slug, 'mercado');
+  const nomes = resolver(ix, interpretarSimples(ix, 'pão de forma')).flatMap((g) => g.itens).map((x) => x.fonte);
+  assert.deepEqual(nomes.sort(), [fontes.savegnago.id, fontes.tenda.id].sort(), 'só o Pullman, nas duas lojas');
+  const guardado = await db.prepare('SELECT COUNT(*) AS n, SUM(obs) AS dias FROM precos p JOIN itens i ON i.id = p.item_id WHERE i.nome = ?').get(NUNCA);
+  assert.deepEqual([guardado.n, guardado.dias], [1, 20]);
+});
