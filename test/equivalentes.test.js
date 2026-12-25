@@ -175,3 +175,8 @@ test('fórmula infantil: nem outra fase, nem outra linha, nem o composto lácteo
   naoServe('Fórmula Infantil Nestogeno 1 800g', 'Composto Lácteo Mococa 800g', o);
 });
 
+test('o tamanho mais perto vem primeiro, e acima de três vezes não serve', () => {
+  const o = { marca: 'Quero' };
+  assert.deepEqual(noLugarDe(['Maionese Quero 200g', o], [['Maionese Quero 3kg', o], ['Maionese Quero 500g', o], ['Maionese Quero 250g', o]]), ['Maionese Quero 250g', 'Maionese Quero 500g']);
+});
+
