@@ -57,8 +57,8 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   const miniaturas = criarMiniaturas(db, pastaMini);
   const consultas = criarConsultas(db, { foto: miniaturas.endereco });
   const ia = criarIA(db, { modelo: config.iaModelo, desligada: config.iaDesligada });
-  const indices = new Map(); // tipo de loja -> { atual, montando, velho }
-  const coleta = criarColeta(db, { aoAtualizar: (fonte) => { doIndice(tipoDe(fonte.mercado)).velho = true; } });
+  const catalogo = criarCatalogo(db, cofre);
+  const coleta = criarColeta(db, publico ? {} : { aCada: 45_000 }); // no PC ler o catálogo de novo não custa nada
 
   // ---------- quem está pedindo ----------
 
