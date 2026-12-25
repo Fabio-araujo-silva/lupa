@@ -101,6 +101,7 @@ export async function exportar(db, pasta, { hoje = hojeSP() } = {}) {
   fs.mkdirSync(pasta, { recursive: true });
   const onde = (nome) => path.join(pasta, nome), indice = onde('resumo.json'), leiaMe = onde('LEIA-ME.txt');
   const antes = lerIndice(indice, leiaMe), banco = await lerMeta(db, 'banco');
+  if ((antes.banco ?? banco) !== banco) throw new Error(`A cópia de ${pasta} é de outro banco, onde os produtos têm outros números. Não troquei nada: copie este para outra pasta.`);
   const novos = {};
   for (const [nome, a] of Object.entries(ARQUIVOS)) novos[`${nome}.csv.gz`] = { linhas: await escrever(onde(`${nome}.csv.gz`), a.colunas, paginas(db, a)), em: hoje };
 
