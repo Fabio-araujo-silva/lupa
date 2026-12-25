@@ -25,6 +25,8 @@ const DE_CADA = /\b\d{1,3} ?un(?:id\w*)? de \d+(?:\.\d+)? ?(?:kg|g|ml|l)\b|\d ?(
 const LEVE_PAGUE = /\b(?:leve|lv|l) ?(\d{1,3}) ?(?:un\w* )?(?:e )?(?:pague|pg|p) ?(\d{1,3})(?![\d.]| ?(?:kg|g|ml|l)\b)/;
 // "Ref. 2151 un", "Vela Nº 9 un", "Pneu R14 un": é o número do produto, e não quantos vêm
 const NUMERO_DELE = /(?:\b(?:ref|n|nr|cod|mod)[ .]*|[a-wyz])$/;
+// nestes o volume é quanto cabe, e não o que vem: "Saco de Lixo 50L 30 un" se compara por unidade
+const VASILHA = /^(?:(?:kit|jogo|conjunto|mini) (?:(?:com )?\d+ )?(?:de )?)?(?:sacos?|sacolas?|copos?|canecas?|xicaras?|tacas?|jarras?|garrafas?|potes?|tigelas?|saladeiras?|travessas?|assadeiras?|formas?|bandejas?|marmitas?|mamadeiras?|baldes?|bacias?|lixeiras?|cestos?|caixas? (?:organizadoras?|termicas?|plasticas?)|organizador|porta|dispenser|bules?|chaleiras?|panelas?|regador|pulverizador|air fryer|fritadeiras?|forno|liquidificador)\b/;
 
 function numeroBr(s) {
   s = s.trim();
