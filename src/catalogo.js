@@ -26,6 +26,13 @@ export const avisar = (db, fonteId, aCada = 0) => db.prepare(`INSERT INTO meta (
   ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor WHERE meta.valor::bigint <= ?3::bigint RETURNING valor AS versao`)
   .get(fonteId, String(Date.now()), Date.now() - aCada);
 
+/** O que a promessa der; null se ela falhar ou não responder logo. */
+function semEsperar(promessa) {
+  let relogio;
+  const desistir = new Promise((ok) => { relogio = setTimeout(ok, PRESSA, null); });
+  return Promise.race([promessa.catch(() => null), desistir]).finally(() => clearTimeout(relogio));
+}
+
 /** Os produtos de uma loja, em listas. `externos`: só estes, pelo código que o site dá a eles. */
 function ler(db, fonteId, externos = null) {
   const lista = (c, apelido) => `array_agg(${c} ORDER BY v.item_id) AS ${apelido}`;
