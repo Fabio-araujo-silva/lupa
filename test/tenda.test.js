@@ -31,6 +31,8 @@ test('Tenda: uma página recusada não perde o corredor; três seguidas passam a
   };
   const uma = await ler((n) => n === 2);
   assert.deepEqual([uma.cursor, uma.erros, uma.gravados], [null, 1, '134']);
+  const fechou = await ler((n) => n > 1);
+  assert.deepEqual([fechou.status, fechou.gravados, fechou.pedidas], [403, '1', '1234'], 'o que já foi lido está gravado');
 });
 
 test('Tenda: na conferência de um em um, três recusas seguidas encerram o dia', async () => {
