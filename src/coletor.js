@@ -263,6 +263,7 @@ export function criarColetor(db) {
 
     // reduflação (a): o mesmo produto mudou de tamanho
     const marcas = []; // [json, item]
+    const recente = somaDias(dia, -TROCA);
     const emb = await db.prepare(`SELECT e.item_id, e.dia, e.gram_total AS total, e.gram_un AS un, e.nome
       FROM embalagens e JOIN itens i ON i.id = e.item_id
       WHERE i.mercado = ? AND e.item_id IN (SELECT item_id FROM embalagens GROUP BY item_id HAVING COUNT(*) > 1)
