@@ -65,6 +65,11 @@ para você escolher o que vai para o carrinho:
 TACO (Unicamp), da USDA ou do rótulo, só da parte que se come, sem osso, casca e óleo da lata (`src/alimentos.js`,
 `src/nutrientes.js`). É uma estimativa: de uma marca para outra muda um pouco.
 
+## O histórico é para sempre
+
+Cada preço que a Lupa vê fica guardado, com o "de", o selo, o preço de atacado e se havia estoque. Nada disso é
+apagado, para que dê para comparar o preço de hoje com o de daqui a dez anos.
+
 ## Modo farmácia
 
 - **"De" de remédio quase sempre é alto.** Ele costuma ser o preço máximo da tabela do governo, então "60% off" é
