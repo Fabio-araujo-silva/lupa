@@ -214,6 +214,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   }
 
   const nadaAte = (ate) => `Nada até ${redondo(ate)} hoje: a lista é sem o limite.`;
+  const nadaEmOferta = (ate = null) => `Nada disso em oferta${ate ? ` até ${redondo(ate)}` : ''} hoje.`;
   /** "no Tenda", "na Nissei e na Rosário". */
   const nasLojas = (mercado) => emLista([mercado].flat().map((m) => `${tipoDe(m) === 'farmacia' || m === 'americanas' ? 'na' : 'no'} ${MERCADOS[m].nome}`));
 
