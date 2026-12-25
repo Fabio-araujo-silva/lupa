@@ -588,6 +588,11 @@ function remedioDaMarca(indice, marca) {
 
 /** Sem IA: corrige a digitação e, se for uma marca, descobre pelos próprios dados o que ela é. */
 export function interpretarSimples(indice, consulta) {
+  const r = lerSimples(indice, consulta), evitar = contrario(consulta);
+  return evitar.length ? { ...r, grupos: r.grupos.map((g) => ({ ...g, evitar })) } : r;
+}
+
+function lerSimples(indice, consulta) {
   const dito = indice.tipo === 'farmacia' ? consulta : comoNoCatalogo(consulta); // na farmácia, "cândida" é a doença
   const toks = contam(dito).map((t) => corrigir(indice, t));
   const texto = toks.join(' ');
