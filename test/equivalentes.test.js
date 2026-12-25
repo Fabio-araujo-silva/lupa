@@ -76,3 +76,8 @@ test('de um kit, vale o que vem dentro', () => {
   serve('Shampoo 300ml + Condicionador 200ml Neutrox', 'Kit Neutrox Shampoo + Condicionador Purifica', { ...h, marca: 'Neutrox' });
 });
 
+test('cada loja chama de um jeito, e é o mesmo produto', () => {
+  const c = 'limpeza';
+  serve('Lava Roupa Líquido Urca Coco 3L', 'Sabão Líquido Tixan Ypê Coco e Baunilha 3L', { c });
+});
+
