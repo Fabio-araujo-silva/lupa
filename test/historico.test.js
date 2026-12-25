@@ -266,6 +266,19 @@ test('no mesmo preço, o veredito ganha a data de hoje; e quem tinha ficado sem 
   assert.deepEqual(await ver(), { dia: '2026-12-09', visto: '2026-12-09', preco: 7 });
 });
 
+test('a oferta que falta uns dias na lista e volta no mesmo preço é oferta de novo na hora', async () => {
+  const f = { ...fontes.tenda, primeira_coleta: '2026-10-01' }, normal = item(70, 'Arroz Tipo 1 Camil 5kg', 27.9);
+  const oferta = { ...normal, preco: 19.9, precoDe: 27.9, anunciada: true };
+  const ver = async () => db.prepare('SELECT em_oferta, dias_preco, visto FROM vereditos WHERE item_id = ?').get(await idDe(70));
+  for (let k = 0; k < 20; k++) await coletor.gravarLote(f, [normal], somaDias('2026-10-01', k));
+  for (const dia of ['2026-10-21', '2026-10-22', '2026-10-23']) await coletor.gravarLote(f, [oferta], dia);
+  await coletor.avaliarFonte(f, '2026-10-25');
+  assert.equal((await ver()).em_oferta, 0, 'dois dias sem notícia: não se sabe se ainda vale');
+  await coletor.gravarLote(f, [oferta], '2026-10-26');
+  assert.deepEqual(await ver(), { em_oferta: 1, dias_preco: 6, visto: '2026-10-26' });
+  assert.equal((await coletor.gravarLote(f, [oferta], '2026-10-27')).length, 0, 'e amanhã volta ao caminho curto');
+});
+
 test('gravar só o que mudou deixa o banco como ficaria se gravasse tudo', async () => {
   const outro = await abrirBanco(':memory:');
   try {
