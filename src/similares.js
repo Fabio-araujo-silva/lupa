@@ -265,3 +265,17 @@ function marcasNaBoca(marcaDe, iguais) {
   return (l) => !naBoca(l) && remedioDe(l).forma === 'comprimido' && marcas.has(chave(l));
 }
 
+/** O sal de um remédio. "Primogyna 1mg" não diz, mas a caixa ao lado diz "Primogyna Valerato de Estradiol". */
+function salDe(indice, l) {
+  const f = formulaDe(indice, l), { de, marcaDe, irmaos } = principiosDe(indice);
+  if (f.salCerto !== undefined) return f.salCerto;
+  const outros = f.sal || !marcaDe(l) ? [] : irmaos(l).filter((x) => de(x) === de(l) && remedioDe(x).forma === remedioDe(l).forma);
+  const ditos = new Set([f.sal, ...outros.map((x) => salDito(x.nome))].filter(Boolean));
+  return (f.salCerto = ditos.size === 1 ? [...ditos][0] : '');
+}
+
+/** "Sulfato" e "sulfato sódico" são o mesmo sal, um dito por inteiro. */
+function salBate(a, b) {
+  const [x, y] = [a.split(','), b.split(',')];
+  return x.every((s) => y.includes(s)) || y.every((s) => x.includes(s));
+}
