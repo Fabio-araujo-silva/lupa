@@ -76,6 +76,10 @@ test('"leve 12 pague 11" são doze, escrito de qualquer jeito', () => {
   assert.deepEqual(g('Lenço Umedecido Huggies com 48 unidades leve 4 pague 3'), [192, 'un']);
 });
 
+test('"leve 105 pague 90g": o peso é o que se leva, com a unidade só no fim', () => {
+  assert.deepEqual(g('Batata Palha Yoki Leve 105 Pague 90g Tradicional'), [105, 'g']);
+});
+
 test('"Ovo Caipira c/10" são dez ovos', () => {
   assert.deepEqual(precoUnitario(12.9, extrairGramatura('Ovo Caipira Coag c/10')), { valor: 1.29, un: 'un' });
   assert.deepEqual(precoUnitario(15, extrairGramatura('Ovo Branco Mantiqueira Com 30 Médio PVC')), { valor: 0.5, un: 'un' });
