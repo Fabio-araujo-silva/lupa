@@ -3,3 +3,6 @@
 
 import { normalizar } from './texto.js';
 
+/** Até ~40% de diferença ainda é "o tamanho pedido": 900 g serve para quem quer 1 kg. */
+export const PERTO = 0.35;
+
