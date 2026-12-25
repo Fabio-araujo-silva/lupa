@@ -138,6 +138,12 @@ test('o mais barato e o que está em oferta', () => {
   });
 });
 
+test('a barata também é um bicho', () => {
+  confere({
+    'isca para baratas': null, 'mata barata': null, 'veneno contra barata': null, 'inseticida moscas e baratas': null, 'spray baratas e formigas': null,
+  });
+});
+
 test('a loja dita na busca', () => {
   confere({
     'proteina mais barata no tenda': 'proteina: @tenda', 'proteína mais barata do Atacadão': 'proteina: @atacadao', 'arroz mais barato no savegnago': 'unidade: arroz @savegnago',
