@@ -75,6 +75,7 @@ test('mais de uma loja, bom e barato, e o que a pessoa quer com pouco', () => {
 
 test('uma pergunta ou uma lista? E a pergunta que quer o carrinho pronto', () => {
   for (const x of ['proteína mais barata, por favor', 'Proteína por kg mais barata da cidade!', 'proteína mais barata, sem carne', 'por favor, proteína barata', 'proteína barata, no tenda']) assert.ok(umaPergunta(x), x);
+  for (const x of ['proteína mais barata\narroz', 'arroz, feijão', 'proteína barata, leite, ovo', 'proteína barata; arroz']) assert.ok(!umaPergunta(x), x);
 });
 
 test('a proteína de uma comida', () => {
