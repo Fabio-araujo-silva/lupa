@@ -178,7 +178,7 @@ export function criarColetor(db) {
     await q.novoPeriodo.run(fonteId, itemId, dia, dia, r.preco, de, anunciada, ...extras, disp, origem);
   }
 
-  /** Lê o veredito dos períodos. Devolve a linha pronta para gravar, ou null. */
+  /** Lê o veredito dos períodos (os que valem: src/falta.js). Devolve a linha pronta para gravar, ou null. */
   function linhaVeredito(fonte, itemId, periodos, dia, g) {
     const v = avaliar(periodos, dia);
     if (!v) return null;
