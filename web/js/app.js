@@ -123,7 +123,8 @@ const segMercado = segmentado($('#seg-mercado'), (v) => {
 });
 
 function sincronizarControles() {
-  segMercado.escolher(st.mercado, { silencioso: true, animar: false });
+  // duas lojas na frase ("no Tenda e no Savegnago") não cabem no filtro: nenhum botão fica marcado
+  segMercado.escolher(Array.isArray(st.dita) ? null : st.dita ?? st.mercado, { animar: false });
   for (const b of $$('#chips-grupo .chip')) b.setAttribute('aria-pressed', String(b.dataset.grupo === st.grupo));
   for (const b of $$('#chips-cidade .chip')) b.setAttribute('aria-pressed', String(b.dataset.cidade === st.cidade));
   pintarOrdem();
