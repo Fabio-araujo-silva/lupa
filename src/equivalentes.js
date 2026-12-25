@@ -138,3 +138,11 @@ const nomeQuaseIgual = (a, b, nome) => palavrasDe(a).length > 2 && PECA.test(a.n
   && palavrasDe(a).every((w) => nome.has(w) || w === 'tempero' || FAMILIA.test(singular(w))) && ![a, b].some((l) => SOZINHA.test(l.tp?.[0]));
 /** O "Sapólio Radium" tem o tipo na própria marca. */
 const naMarca = (tipo, l) => comecaPelaMarca(l) && l.m.split(' ').includes(tipo);
+function mesmoTipo(a, b, abre) {
+  const x = tiposDe(a, abre), y = tiposDe(b, abre);
+  // "Coca-Cola Original 2L" não diz que é refrigerante: não dá para negar pelo tipo
+  if (!x.length || !y.length || naMarca(x[0], b) || naMarca(y[0], a)) return true;
+  const p = x.find((t) => PRATO.test(t)), q = y.find((t) => PRATO.test(t));
+  return x.some((t) => y.includes(t) && (Boolean(p) === Boolean(q) || !INGREDIENTE.test(t)));
+}
+
