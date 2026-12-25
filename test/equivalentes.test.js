@@ -162,5 +162,6 @@ test('para onde ele vai: lábio, corpo, vaso, sala, carro', () => {
   serve('Protetor Diário Carefree sem Perfume 40 un', 'Protetor Diário Higiene Íntima Carefree 40 Unidades', { c: 'higiene' });
   serve('Loção Hidratante Hidramais Perfume de Bebê 500ml', 'Hidratante Corporal Monange 400ml', { c: 'higiene' }); // é o cheiro, não o público
   naoServe('Desodorizador Sanitário Pato Pedra 25g', 'Odorizador de Ambiente Glade Lavanda 25g', { c });
+  serve('Desodorante Sanitário Glade Lavanda 25g', 'Desodorizador Sanitário Pato Lavanda 25g', { c });
 });
 
