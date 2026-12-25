@@ -229,8 +229,11 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     desconto: (tipo) => ({ rotulo: 'Em oferta', frase: tipo === 'farmacia' ? 'Só o que a farmácia anuncia com desconto hoje.' : 'Só o que está em oferta hoje.' }),
   };
 
-  /** `daFrase`: a loja escrita na busca ("arroz no Tenda") vale mais que a do filtro. */
-  async function buscar(q, { tipo, mercado, daFrase = !mercado }, usuario) {
+  /**
+   * `daFrase`: a loja escrita na busca ("arroz no Tenda") vale mais que a do filtro. `ordem`: a escolhida na tela; numa
+   * busca `nova`, a que a frase diz ("arroz mais barato") vem antes dela.
+   */
+  async function buscar(q, { tipo, mercado, daFrase = !mercado, ordem = null, nova = false }, usuario) {
     const praca = await pracaAtual(db);
     const consulta = String(q || '').trim().slice(0, 120);
     if (normalizar(consulta).length < 2) return { consulta, modo: 'simples', entendi: '', grupos: [], total: 0 };
@@ -270,7 +273,9 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
     }
     let ordenar = crit?.nutriente ? 'unidade' : [crit?.ordenar, interp.ordenar].find((o) => ORDENADA[o]) ?? 'relevancia';
     let teto = ate ?? Infinity;
-    const resolverEm = (i) => resolver(ind, i, { mercado, ordenar, serve: ordenar === 'desconto' || ate ? (l) => l.preco <= teto && (ordenar !== 'desconto' || l.anuncia) : null });
+    // quem ordena é o servidor: a tela só tem os primeiros, e o mais barato pode ter ficado de fora
+    const daTela = Object.hasOwn(ORDENADA, ordem) && !(nova && ordenar !== 'relevancia') ? ordem : null;
+    const resolverEm = (i) => resolver(ind, i, { mercado, ordenar: daTela ?? ordenar, serve: ordenar === 'desconto' || ate ? (l) => l.preco <= teto && (ordenar !== 'desconto' || l.anuncia) : null });
     let grupos = resolverEm(interp);
     const vazio = (gs) => gs.every((g) => !g.itens.length);
     const semOferta = ordenar === 'desconto' && vazio(grupos);
@@ -349,17 +354,17 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
       const cartoes = await consultas.cartoes(g.itens.map((x) => [x.fonte, x.item]));
       return { titulo: g.titulo, marca: g.marca, total: g.total, daMarca: g.daMarca, itens: cartoes.map((c) => ({ ...c, faixa: faixas.get(c.id) })) };
     }));
-    const ordem = ORDENADA[ordenar]?.(tipo);
+    const dela = ORDENADA[ordenar]?.(tipo);
     const jaDisse = interp.modo === 'ia' && interp.ordenar === ordenar; // foi a IA que leu o critério, e ela o explica
     const entendi = [
-      semOferta ? 'Nada disso em oferta hoje.' : '',
-      ordem && interp.generica ? '' : interp.entendi,
-      jaDisse ? '' : ordem?.frase, dita ? `Só ${nasLojas(dita)}.` : '',
+      semOferta ? nadaEmOferta() : '',
+      dela && interp.generica ? '' : interp.entendi,
+      jaDisse ? '' : dela?.frase, dita ? `Só ${nasLojas(dita)}.` : '',
       ate ? (teto === ate ? `Só até ${redondo(ate)}.` : nadaAte(ate)) : '',
     ].filter(Boolean).join(' ');
     return responder({
-      modo: interp.modo, entendi, aoVivo, recusada, grupos: saida,
-      criterio: ordem || dita ? { ordenar, nutriente: null, mercado, rotulo: ordem?.rotulo ?? null } : null,
+      modo: interp.modo, entendi, aoVivo, recusada, grupos: saida, ordem: daTela,
+      criterio: dela || dita ? { ordenar, nutriente: null, mercado, rotulo: dela?.rotulo ?? null } : null,
     });
   }
 
