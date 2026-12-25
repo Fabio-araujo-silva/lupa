@@ -147,7 +147,8 @@ test('site que recusa um pedido atrás do outro: para por hoje e guarda o que fi
     await coleta.trabalhar({ prazo: Date.now() + 120_000, so: ['rosario'], forcar: true });
     const hoje = hojeSP();
     assert.equal(recebido.get('lista:a'), `${hoje} feita`);
-    assert.equal(recebido.get('lista:b'), hoje, 'a que falhou conta como mais antiga que as lidas no mesmo dia');
+    assert.match(recebido.get('lista:b'), new RegExp(`^${hoje} 0\\.\\d+$`), 'entre as que falharam vale um sorteio');
+    assert.ok(recebido.get('lista:b') < recebido.get('lista:a'), 'e elas contam como mais antigas que as lidas no mesmo dia');
     assert.equal(recebido.has('lista:g'), false, 'e a que nem foi pedida, como nunca lida');
   } finally {
     MERCADOS.rosario.modulo = rosario;
