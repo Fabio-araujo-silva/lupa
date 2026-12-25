@@ -362,3 +362,11 @@ test('mercado: a caixa fechada com o preço de uma vai para o fim; a marca barat
   assert.deepEqual([r[0], r.at(-1)], ['Esponja Multiuso Qualitá 1 un', 'Esponja Multiuso Bettanin Caixa 40x100g']);
 });
 
+test('mercado: o que o povo fala e o catálogo escreve de outro jeito', async () => {
+  const ind = await indice(guardar([
+    p('savegnago', 'Mercearia > Biscoitos', 'Biscoito Recheado Chocolate Trakinas 126g', 3.5, 'Trakinas'), p('savegnago', 'Frios > Linguiças', 'Linguiça Calabresa Sadia 400g', 15.9, 'Sadia'),
+    p('tenda', 'Mercearia > Molhos', 'Molho Shoyu Sakura 150ml', 5.9, 'Sakura'), p('tenda', 'Hortifruti > Frutas', 'Mexerica Poncã 1kg', 6.9), p('tenda', 'Utilidades > Descartáveis', 'Filme PVC Wyda 28cm x 15m', 6.5, 'Wyda'),
+    p('savegnago', 'Bebidas > Leites', 'Leite Longa Vida Integral Italac 1L', 4.9, 'Italac'), p('savegnago', 'Higiene > Bucal', 'Creme Dental Colgate Total 90g', 7.9, 'Colgate'),
+  ]), 'mercado');
+});
+
