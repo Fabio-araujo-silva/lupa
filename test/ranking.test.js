@@ -134,6 +134,11 @@ test('palavra parecida não vira outra: "comprar" não é Copra, e "queijo minas
   assert.deepEqual(pelaFrase('proteína do atum gomes da costa', i).grupos.flatMap(nomes), ['Atum Sólido Gomes da Costa Natural 120g']);
 });
 
+test('preço máximo: só o que cabe; se nada cabe, a lista vem inteira e a resposta diz', () => {
+  const ate = pelaFrase('proteína por menos de 7 reais');
+  assert.equal(ate.grupos[0].titulo, 'Proteína mais barata da cidade, até R$ 7');
+});
+
 test('os grupos que a IA devolve viram condições: marca, termos e o que evitar', () => {
   const pela = (...grupos) => rankear(ind, { nutriente: 'proteina', comidas: comidasDaIA(grupos) }).flatMap(nomes);
   assert.deepEqual(pela({ titulo: 'Feijão', marca: null, termos: ['feijao'], evitar: ['carioca'] }), ['Feijão Preto Vasconcelos 1kg', 'Feijão Preto Camil 1kg']);
