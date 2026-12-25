@@ -73,6 +73,7 @@ test('"leve 12 pague 11" são doze, escrito de qualquer jeito', () => {
   assert.deepEqual(g('Preservativo Prudence Sensitive LEVE 8 PAGUE 6 un'), [8, 'un']);
   assert.deepEqual(g('Escova Dental Oral B Classic L3P2un'), [3, 'un']);
   assert.deepEqual(g('Creme Dental Oral-B 3D White Brilliant Fresh 70g L3P2'), [210, 'g']);
+  assert.deepEqual(g('Lenço Umedecido Huggies com 48 unidades leve 4 pague 3'), [192, 'un']);
 });
 
 test('"Ovo Caipira c/10" são dez ovos', () => {
