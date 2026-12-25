@@ -53,6 +53,8 @@ const variantesDe = (l) => (l.v ??= {
   tom: achados(l.n, /\b(?:cor|tom) (\d+(?:[.,]\d)?)(?![\d.,]| ?(?:g|gr|ml|un)\b)/g), pele: achados(l.n, /\b(?:pele|cor|tom(?: \d+)?) (clar|medi|moren|escur|beg|negr)[ao]?\b/g),
   colorido: /\bsem cor\b/.test(l.n) ? ['sem'] : /\b(?:com cor|cor (?:universal|\d|clar|medi|moren|escur|beg))/.test(l.n) ? ['com'] : [],
   abas: /\babsorventes?\b/.test(l.n) ? (/\bsem abas?\b/.test(l.n) ? ['sem'] : /\babas?\b/.test(l.n) ? ['com'] : []) : [],
+  // a de insulina se mede em unidades (100 UI = 1 ml)
+  seringa: !/^seringas?\b/.test(l.n) ? [] : /\binsulina\b|\d ?ui\b/.test(l.n) ? ['insulina'] : achados(l.n, /\b(\d+(?:[.,]\d)?) ?ml\b/g),
 });
 
 
