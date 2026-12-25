@@ -280,10 +280,14 @@ export function criarColetor(db) {
     // 10, 20 e 30: uma acabar e outra chegar não quer dizer nada.
     const inicio = fonte.primeira_completa_dia || fonte.ultima_completa || fonte.primeira_coleta;
     if (inicio && tipoDe(fonte.mercado) === 'mercado') {
-      const fam = await db.prepare(`SELECT id, nome, familia, gram_total AS total, gram_un AS un, visto_primeiro AS primeiro, visto_ultimo AS ultimo
-        FROM itens WHERE mercado = ? AND gram_total IS NOT NULL AND familia IN (
-          SELECT familia FROM itens WHERE mercado = ? AND gram_total IS NOT NULL GROUP BY familia HAVING COUNT(*) > 1)
-        ORDER BY familia`).all(fonte.mercado, fonte.mercado);
+      // só a família em que alguém chegou e alguém sumiu, com o último preço de quando cada um esteve à venda
+      const fam = await db.prepare(`SELECT i.id, i.nome, i.familia, i.gram_total AS total, i.gram_un AS un, i.visto_primeiro AS primeiro, i.visto_ultimo AS ultimo, u.preco
+        FROM itens i CROSS JOIN LATERAL (SELECT h.preco FROM historico h
+          WHERE h.fonte_id = ?1 AND h.item_id = i.id AND COALESCE(h.disponivel, 1) = 1 ORDER BY h.desde DESC LIMIT 1) u
+        WHERE i.mercado = ?2 AND i.gram_total IS NOT NULL AND i.familia IN (
+          SELECT familia FROM itens WHERE mercado = ?2 AND gram_total IS NOT NULL GROUP BY familia
+          HAVING bool_or(visto_primeiro >= ?3) AND bool_or(visto_ultimo < ?4))
+        ORDER BY i.familia, i.id`).all(fonte.id, fonte.mercado, recente > inicio ? recente : inicio, dia);
       for (let a = 0; a < fam.length;) {
         let b = a;
         while (b < fam.length && fam[b].familia === fam[a].familia) b++;
