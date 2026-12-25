@@ -163,5 +163,7 @@ test('para onde ele vai: lábio, corpo, vaso, sala, carro', () => {
   serve('Loção Hidratante Hidramais Perfume de Bebê 500ml', 'Hidratante Corporal Monange 400ml', { c: 'higiene' }); // é o cheiro, não o público
   naoServe('Desodorizador Sanitário Pato Pedra 25g', 'Odorizador de Ambiente Glade Lavanda 25g', { c });
   serve('Desodorante Sanitário Glade Lavanda 25g', 'Desodorizador Sanitário Pato Lavanda 25g', { c });
+  const gel = 'Odorizante Gel Luxcar New Fresh 60g';
+  assert.deepEqual(noLugarDe([gel, { c: 'bazar > produtos automotivos' }], [['Odorizador de Ambiente Glade Gel 70g', { c }]]), []);
 });
 
