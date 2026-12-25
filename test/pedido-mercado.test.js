@@ -54,3 +54,7 @@ test('ovos: "30 ovos" é uma cartela de 30, e "2 dúzias", duas de 12', () => {
   });
 });
 
+test('o número que é da marca não é quantidade, e a vasilha que é o produto fica', () => {
+  confere({ '3 corações': '1x 3 corações', 'café 3 corações': '1x café 3 corações', 'saco de lixo': '1x saco de lixo', 'caixa de som': '1x caixa de som', 'caixa de bombom': '1x caixa de bombom' });
+});
+
