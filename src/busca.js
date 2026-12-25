@@ -244,6 +244,13 @@ function comidasDitas(termo) {
   return comecam.length ? new Set(comecam.map(([, a]) => a)) : null;
 }
 
+// Hortifrúti: quantos gramas tem, mais ou menos, uma peça ou um maço. Só serve para pôr em ordem, numa lista por quilo, o
+// que a loja vende por unidade; o preço que a tela mostra é sempre o dela.
+const FEIRA = new Map(Object.entries({
+  abacate: 500, abacaxi: 1500, abobora: 2000, abobrinha: 250, acelga: 1000, agriao: 200, alecrim: 30, alface: 250, alho: 50, ameixa: 60,
+}));
+const peca = (l) => FEIRA.get(l.n.split(' ')[0]);
+
 /** Como comparar quem casou com o pedido, conforme o critério que a pessoa disse (src/criterio.js). */
 function comparador(ordenar, xs) {
   const preco = (a, b) => a.l.preco - b.l.preco;
