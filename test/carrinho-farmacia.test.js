@@ -404,3 +404,8 @@ test('protetor com cor: nem sem cor, nem de outro tom de pele', async () => {
   // "Sem Cor 40g" não é o tom 4, e "FPS70" é o mesmo que "FPS 70"
   await troca(c, 'Protetor Solar Facial Ever Care FPS70 Sem Cor 40g', 'Protetor Solar Facial Ever Care FPS 70 Sem Cor 50g');
 });
+
+test('absorvente com e sem abas, preservativo grande, escova de criança', async () => {
+  await naoTroca('Higiene Pessoal > Absorvente', 'Absorvente Externo Sempre Livre Adapt Sem Abas 8 Unidades', 'Absorvente Sempre Livre Adapt com Abas 8 Unidades');
+  await troca('Higiene Pessoal > Absorvente', 'Absorvente Sempre Livre Adapt com Abas 8 Unidades', 'Absorvente Externo Sempre Livre Adapt com Abas 8 Unidades');
+});
