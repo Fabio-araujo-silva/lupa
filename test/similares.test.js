@@ -233,3 +233,21 @@ test('uma substância a mais é outro remédio', () => {
     'Losartana Potássica 50mg + Hidroclorotiazida 12,5mg Genérico Medley 30 Comprimidos');
 });
 
+test('liberação prolongada não é a comum, nem o XL é o SR, nem o que se desfaz na boca é o de engolir', () => {
+  farmacia.naoTroca(remedio('Cloridrato de Metformina'), 'Glifage XR Cloridrato de Metformina 500mg 30 Comprimidos',
+    'Cloridrato de Metformina 500mg Genérico Teuto 30 Comprimidos');
+  farmacia.naoTroca(remedio('Cloridrato de Bupropiona'), 'Wellbutrin XL Cloridrato de Bupropiona 150mg 30 Comprimidos',
+    'Cloridrato de Bupropiona 150mg Genérico EMS 30 Comprimidos de Liberação Prolongada');
+  farmacia.naoTroca(remedio('Cloridrato de Ondansetrona'), 'Vonau Flash Cloridrato de Ondansetrona 8mg 10 Comprimidos',
+    'Cloridrato de Ondansetrona 8mg Genérico EMS 10 Comprimidos');
+});
+
+test('o sal que muda o remédio não se troca', () => {
+  farmacia.naoTroca(remedio('Diclofenaco'), 'Diclofenaco Potássico 50mg 20 Comprimidos', 'Diclofenaco Sódico 50mg 20 Comprimidos');
+  farmacia.naoTroca(remedio('Estradiol'), 'Natifa Estradiol 1mg 28 Comprimidos', 'Primogyna Valerato de Estradiol 1mg 28 Comprimidos');
+  const r = achar('farmacia', remedio('Estradiol'), ['Natifa 1mg 28 Comprimidos', 60], ['Primogyna 1mg 28 Comprimidos', 50],
+    ['Primogyna Valerato de Estradiol 1mg 28 Drágeas', 62], ['Natifa Estradiol 1mg 28 Comprimidos', 61]);
+  assert.deepEqual(r.aqui, [], 'a Primogyna que não diz o sal é a mesma da caixa ao lado, que diz');
+  farmacia.troca(remedio('Losartana Potássica'), 'Losartana 50mg 30 Comprimidos', 'Losartana Potássica 50mg Genérico EMS 30 Comprimidos');
+});
+
