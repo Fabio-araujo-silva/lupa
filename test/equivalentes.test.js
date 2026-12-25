@@ -257,4 +257,6 @@ test('o que limpa vidro não limpa forno, e o sabão em barra não é o líquido
   naoServe('Limpador Veja Vidrex 500ml', 'Limpador Veja Limpa Forno 500ml', { c, marca: 'Veja' });
   naoServe('Limpador Sanitário Pato Gel Marine 750ml', 'Limpador Multiuso Pato Lavanda 750ml', { c, marca: 'Pato' });
   serve('Limpador Sanitário Pato Gel Marine 750ml', 'Limpador para Vaso Sanitário Harpic Gel 750ml', { c });
+  naoServe('Sabão em Barra Ypê Neutro 800g', 'Sabão Líquido Ypê Neutro 1L', { c, marca: 'Ypê' });
+  serve('Sabão em Barra Ypê Neutro 800g', 'Sabão em Pedra Ypê Coco 900g', { c, marca: 'Ypê' });
 });
