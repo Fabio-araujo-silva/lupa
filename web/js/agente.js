@@ -332,7 +332,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       if (!r.itens?.length) { aviso(diz('nadaNoPedido')); recuar(); return; }
       const ids = new Set(r.itens.map((i) => i.id));
       const aDedo = escolhidosADedo().map((i) => { let { id } = i; while (ids.has(id)) id += 'x'; ids.add(id); return { ...i, id }; });
-      s.pedido = { ...r, itens: [...aDedo, ...r.itens] };
+      s.pedido = { ...r, itens: [...aDedo, ...r.itens].slice(0, MAXIMO) };
       s.itens = s.pedido.itens.map((i) => ({ ...i }));
       s.montados = new Set();
       s.anteriores = null; s.origem = null; s.compraId = null;
