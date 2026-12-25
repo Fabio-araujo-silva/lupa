@@ -152,7 +152,7 @@ export function criarColetor(db) {
       id = existente.id;
       await q.atualizaItem.run(produtoId, ...campos, dia, id);
     } else {
-      id = (await q.novoItem.get(produtoId, mercado, r.idExterno, ...campos, dia, dia)).id;
+      id = (await q.novoItem.get(produtoId, mercado, l.externo, ...campos, dia, dia)).id;
     }
     if (r.peso) await acertarPeso(id, r.peso, dia, gramTotal);
 
