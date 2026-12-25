@@ -255,4 +255,6 @@ test('o número faz parte: vela de aniversário, tamanho da luva, volume da águ
 test('o que limpa vidro não limpa forno, e o sabão em barra não é o líquido', () => {
   const c = 'limpeza';
   naoServe('Limpador Veja Vidrex 500ml', 'Limpador Veja Limpa Forno 500ml', { c, marca: 'Veja' });
+  naoServe('Limpador Sanitário Pato Gel Marine 750ml', 'Limpador Multiuso Pato Lavanda 750ml', { c, marca: 'Pato' });
+  serve('Limpador Sanitário Pato Gel Marine 750ml', 'Limpador para Vaso Sanitário Harpic Gel 750ml', { c });
 });
