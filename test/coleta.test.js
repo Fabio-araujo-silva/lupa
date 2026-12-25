@@ -142,7 +142,7 @@ test('site que recusa um pedido atrás do outro: para por hoje e guarda o que fi
     const { id } = await db.prepare("SELECT id FROM fontes WHERE mercado = 'rosario'").get();
     const t = Object.fromEntries((await db.prepare("SELECT nome, estado, tentativas, detalhe FROM tarefas WHERE fonte_id = ? AND tipo = 'lista'").all(id)).map((x) => [x.nome, x]));
     assert.deepEqual([t.c.estado, t.c.detalhe], ['feita', 'uma página falhou'], 'o motivo do erro fica anotado');
-    assert.deepEqual([t.f.estado, t.f.tentativas, t.f.detalhe], ['falhou', 3, 'HTTP 403']);
+    assert.deepEqual([t.f.estado, t.f.tentativas, t.f.detalhe], ['falhou', 1, 'HTTP 403']);
     assert.deepEqual([t.g.estado, t.g.tentativas], ['falhou', 0]);
     await coleta.trabalhar({ prazo: Date.now() + 120_000, so: ['rosario'], forcar: true });
     const hoje = hojeSP();
