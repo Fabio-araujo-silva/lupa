@@ -26,6 +26,7 @@ const porPeso = (id, nome, quilo, peso, extra = {}) => ({
 });
 const idDe = async (externo) => (await db.prepare("SELECT id FROM itens WHERE mercado = 'savegnago' AND id_externo = ?").get(String(externo))).id;
 const precos = async (externo) => (await db.prepare('SELECT desde, ate, preco, preco_de AS precoDe FROM precos WHERE item_id = ? ORDER BY desde').all(await idDe(externo)));
+const historia = async (externo) => (await db.prepare('SELECT desde, preco FROM historico WHERE item_id = ? ORDER BY desde').all(await idDe(externo))).map((p) => [p.desde, p.preco]);
 const veredito = async (externo) => db.prepare('SELECT preco, unit, unit_un AS un, codigo, em_oferta AS emOferta, reduflacao FROM vereditos WHERE item_id = ?').get(await idDe(externo));
 
 before(async () => {
