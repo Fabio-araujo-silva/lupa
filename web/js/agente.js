@@ -637,9 +637,12 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     s.compraId ??= `c${Date.now().toString(36)}`; // carrinho montado pela ficha ainda não tem
     guardarCompra({
       id: s.compraId, tipo: s.tipo, quando: new Date().toISOString(), pedido: s.texto, titulo: tituloDaCompra(),
-      modo: s.modo, mercado: s.mercado, itens: s.itens, linhas, total: c.total,
+      modo: s.modo, mercado: s.mercado, itens: itensDoCarrinho(), linhas, total: c.total,
     });
   }
+  /** O pedido que o carrinho na tela é agora: a quantidade mudada continua, e o que saiu não volta. */
+  const itensDoCarrinho = () => s.linhas.map((l) => ({ ...l.it, quantidade: l.qtd }));
+
   /** O pedido numa frase. Sem a IA ela é só a contagem, que muda quando a pessoa tira ou põe um item. */
   const resumoDoPedido = (n) => (s.pedido?.modo === 'simples' ? `${n} ${n === 1 ? 'item' : 'itens'} da sua lista.` : s.pedido?.resumo || '');
   const tituloDaCompra = () => (resumoDoPedido(s.linhas.length) || s.texto || 'Compra').split(':')[0].replace(/\.$/, '').slice(0, 60);
