@@ -114,6 +114,10 @@ test('duas chamadas ao mesmo tempo: só uma lê o site', async () => {
   const resultados = [r1.lojas.savegnago, r2.lojas.savegnago].sort();
   assert.deepEqual(resultados, ['ocupada', 'ok']);
   assert.equal(lidas.length - antes, 6, 'o catálogo foi lido uma vez só');
+  // na nuvem, dois pedidos podem cair na mesma instância, e aí o motor é um só
+  const juntos = await Promise.all([1, 2].map(() => c1.trabalhar({ prazo: Date.now() + 120_000, so: ['savegnago'], forcar: true })));
+  assert.deepEqual(juntos.map((r) => r.lojas.savegnago).sort(), ['ocupada', 'ok']);
+  assert.equal(lidas.length - antes, 12);
 });
 
 test('site que recusa um pedido atrás do outro: para por hoje e guarda o que ficou sem vez', async () => {
