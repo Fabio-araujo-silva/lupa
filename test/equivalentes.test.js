@@ -187,5 +187,6 @@ test('o mesmo código de barras vale com outro nome; sem nada em comum no nome, 
   const p = 77;
   assert.deepEqual(noLugarDe(['Bisc. Rech. Trakinas Mor. 126g', { p }], [['Biscoito Recheado Trakinas Morango', { p }]]), ['Biscoito Recheado Trakinas Morango']);
   assert.deepEqual(noLugarDe(['Cachaça 51 com casco 965ml', { p }], [['Aguardente 51 Pirassununga 965ml', { p }]]), ['Aguardente 51 Pirassununga 965ml']);
+  assert.deepEqual(noLugarDe(['Tempero Ajinomoto 100g', { p }], [['AJI-NO-MOTO Frasco 100g', { p }]]), ['AJI-NO-MOTO Frasco 100g']);
 });
 
