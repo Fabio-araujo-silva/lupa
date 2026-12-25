@@ -127,6 +127,7 @@ export async function exportar(db, pasta, { hoje = hojeSP() } = {}) {
   for (const nome of Object.keys(novos)) fs.renameSync(`${onde(nome)}.parte`, onde(nome));
   fs.writeFileSync(`${indice}.parte`, `${JSON.stringify({ banco, ...depois }, null, 2)}\n`, { flush: true });
   fs.renameSync(`${indice}.parte`, indice);
+  fs.writeFileSync(leiaMe, LEIA_ME); // por último: onde ele está, o índice já esteve
   return depois;
 }
 
