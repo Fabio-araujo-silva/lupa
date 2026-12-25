@@ -287,3 +287,16 @@ test('a marca que tem o sublingual e não diz qual é este fica sem troca', () =
   assert.deepEqual(r.aqui, []);
 });
 
+test('sem saber a dose, a conta ou a substância, a lista fica vazia', () => {
+  farmacia.naoTroca(remedio('Losartana Potássica'), 'Losartana Potássica 30 Comprimidos', 'Losartana Potássica 50mg 30 Comprimidos');
+  farmacia.naoTroca(remedio('Cloridrato de Metformina'), 'Glifage XR Cloridrato de Metformina 500mg 30 Comprimidos',
+    'Kit Glifage XR Cloridrato de Metformina 500mg 30 Comprimidos 3 Unidades');
+  farmacia.naoTroca(remedio('Clormadinona Etinilestradiol'), 'Amora Clormadinona 2mg + Etinilestradiol 0,02mg 28 Comprimidos',
+    'Belarina Clormadinona 2mg + Etinilestradiol 0,02mg 24 + 4 Comprimidos');
+  const kit = 'Lansoprazol 30mg + Claritromicina 500mg + Amoxicilina 500mg';
+  farmacia.naoTroca(remedio('Lansoprazol Claritromicina Amoxicilina'), `Pyloripac IBP ${kit} 28 Cápsulas`, `Pyloripac ${kit} 42 Cápsulas + 14 Comprimidos`);
+  farmacia.naoTroca(remedio('Etinilestradiol Gestodeno'), 'Allestra 30 Gestodeno 75mcg + Etinilestradiol 20mcg 63 Comprimidos', // é a de 30, com a dose digitada errado
+    'Tamisa 20 Gestodeno 75mcg + Etinilestradiol 20mcg 63 Comprimidos');
+  farmacia.naoTroca(remedio('Fitoterápicos'), 'Calmante Pasalix 50mg 30 Comprimidos', 'Laxante Tamarine 50mg 30 Comprimidos');
+});
+
