@@ -902,7 +902,8 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
       return h('button', { class: 'ag-similar', type: 'button', style: { '--i': i }, onclick: () => {
         const antes = l.escolha;
         l.escolha = a.id;
-        s.alterado = true;
+        l.confira = null; // a pessoa acabou de olhar as opções e escolheu
+        fixar(l, a.p);
         // o produto que saiu vira uma alternativa (dá para voltar)
         l.alternativas = [{ id: antes, tipo: 'mesmo' }, ...l.alternativas.filter((x) => x.id !== a.id && x.id !== antes)].filter((x) => x.id);
         fechar();
