@@ -199,7 +199,7 @@ function pontosDoTermo(l, termo, toks, tipo) {
     if (soNaMarca(l, termo) && !(tipo === 'farmacia' && setorDe(l.c, tipo) === 'medicamentos')) return 0;
     return l.n.startsWith(termo) ? 1 : 0.9;
   }
-  if (toks.length > 1 && toks.every((t) => temPedaco(l.n, t))) return 0.7;
+  if (toks.length > 1 && toks.every((t) => temPedaco(l.n, t))) return toks.some((t) => /^[a-z]{2,3}$/.test(t) && !contemFrase(l.n, t)) ? COMECO : 0.7;
   return 0;
 }
 // "protetor solar com cor" acha também o corporal, mas depois: de palavra tão curta, o começo diz pouco
