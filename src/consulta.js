@@ -191,7 +191,7 @@ export function criarConsultas(db, { foto = () => null } = {}) {
     if (!l) return null;
     const qPeriodos = db.prepare(`SELECT desde, ate, preco, preco_de AS precoDe, anunciada, disponivel, origem
       FROM precos WHERE fonte_id = ? AND item_id = ? ORDER BY desde`);
-    const limpa = (p) => ({ desde: p.desde, ate: p.ate, preco: r2(p.preco), precoDe: r2(p.precoDe), anunciada: Boolean(p.anunciada), disponivel: p.disponivel !== 0, antigo: p.origem === 'otimizador' });
+    const limpar = (mercado, ps) => semPrecoInventado(mercado, ps).map((p) => ({ desde: p.desde, ate: p.ate, preco: r2(p.preco), precoDe: r2(p.precoDe), anunciada: Boolean(p.anunciada), disponivel: p.disponivel !== 0, antigo: p.origem === 'otimizador' }));
     const [periodos, embalagens, irmaos, tamanhosL] = await Promise.all([
       qPeriodos.all(fonteId, itemId),
       db.prepare('SELECT dia, nome, gram_total AS total, gram_un AS un FROM embalagens WHERE item_id = ? ORDER BY dia').all(itemId),
@@ -212,7 +212,7 @@ export function criarConsultas(db, { foto = () => null } = {}) {
       preco: r2(m.preco), precoDe: r2(m.precoDe), codigo: m.codigo, grupo: m.grupo, rotulo: ROTULOS[m.codigo], emOferta: Boolean(m.emOferta),
       disponivel: Boolean(m.disponivel), visto: m.visto, link: m.link, selo: m.selo,
       unit: m.unit ? { valor: r2(m.unit), un: m.unitUn } : null,
-      periodos: (m.atual ? periodos : periodosIrmaos[k - 1]).map(limpa),
+      periodos: limpar(m.mercado, m.atual ? periodos : periodosIrmaos[k - 1]),
     })).sort((a, b) => ORDEM.indexOf(a.mercado) - ORDEM.indexOf(b.mercado));
 
     const tamanhos = tamanhosL.map((t) => ({ fonte: t.fonte, item: t.item, nome: t.nome, preco: r2(t.preco), unit: t.unit ? { valor: r2(t.unit), un: t.unitUn } : null, emOferta: Boolean(t.emOferta) }));
