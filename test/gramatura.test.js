@@ -87,6 +87,13 @@ test('desconto não é quantidade', () => {
   assert.deepEqual(g('Limpador Tira Limo Veja X14 para Banheiro 500ml 2 unidades com 50% de desconto na 2ª'), [1000, 'ml']);
 });
 
+test('o número da referência, do aro e da vela não é quantos vêm', () => {
+  for (const nome of ['Escova de Cabelo Corpus Sírius ABS Ref.014 un', 'Coleira para Cães Furacão Couro N°6 un', 'Pneu Dunlop Touring 175/65 R14 un', 'Pneu Westlake 175/75 R13 Z108 Un', 'Mamadeira Azul Neopan 250ml Ref.2151 un', 'Mamadeira Neopan Azul 240ml 2451 un']) {
+    const r = extrairGramatura(nome);
+    assert.deepEqual([r.total, r.un, r.confianca], [1, 'un', 'baixa'], nome);
+  }
+});
+
 test('"Ovo Caipira c/10" são dez ovos', () => {
   assert.deepEqual(precoUnitario(12.9, extrairGramatura('Ovo Caipira Coag c/10')), { valor: 1.29, un: 'un' });
   assert.deepEqual(precoUnitario(15, extrairGramatura('Ovo Branco Mantiqueira Com 30 Médio PVC')), { valor: 0.5, un: 'un' });
