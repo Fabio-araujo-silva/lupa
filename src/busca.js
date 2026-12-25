@@ -28,16 +28,12 @@ export function fonetica(s) {
     .replace(/\bh/g, '');
 }
 
-/** Índice da busca de uma praça (só das lojas de um tipo): uma leitura só do banco, o resto em memória. */
-export async function criarIndice(db, praca, tipo = 'mercado') {
-  // farmácia anuncia "de/por" em quase metade do catálogo: ali só conta a oferta que o histórico confirmou
-  const oferta = tipo === 'farmacia' ? "(v.em_oferta = 1 AND v.grupo = 'real')::int" : 'v.em_oferta';
-  const todas = await db.prepare(`SELECT v.fonte_id AS fonte, v.item_id AS item, f.mercado, i.nome_norm AS n, i.marca_norm AS m, i.cat_norm AS c,
-      v.preco, v.unit, v.unit_un AS un, v.ordem, ${oferta} AS oferta, v.em_oferta AS anuncia, v.disponivel AS disp, i.produto_id AS p,
-      i.nome, i.marca, i.categoria
-    FROM vereditos v JOIN fontes f ON f.id = v.fonte_id JOIN itens i ON i.id = v.item_id
-    WHERE f.praca = ? AND f.ativa = 1 AND f.mercado = ANY(?::text[])`).all(praca, doTipo(tipo));
-  const escrita = criarEscrita(todas);
+/** Índice da busca, dos produtos à venda nas lojas de um tipo (quem os lê e guarda é src/catalogo.js). */
+export function montarIndice(produtos, tipo = 'mercado') {
+  const prateleiras = new Map(); // a mesma categoria vem em centenas de produtos: normaliza uma vez só
+  for (const { categoria } of produtos) if (!prateleiras.has(categoria)) prateleiras.set(categoria, normalizarCategoria(categoria));
+  const lidos = produtos.map((l) => ({ ...l, m: normalizar(l.marca), c: prateleiras.get(l.categoria) }));
+  const escrita = criarEscrita(lidos);
   // o índice fica só com o que a busca usa (os textos originais já viraram a "escrita"); na farmácia o nome
   // fica inteiro, porque é dele que saem a dose e a forma
   const linhas = todas.map(({ nome, marca, categoria, ...l }) => (tipo === 'farmacia' ? { ...l, n: separarFator(l.n).replace(COLADO, '$1 '), nome } : { ...l, n: separarFator(l.n) }));
