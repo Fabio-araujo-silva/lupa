@@ -65,6 +65,7 @@ test('modo "qualquer": a marca pedida vem de quem a tem, mesmo com outra mais ba
 test('com marca pedida, a troca ainda mostra quanto se economiza com outra', () => {
   const ind = indice([
     ...Array.from({ length: 12 }, (_, k) => linha('savegnago', `Leite Condensado Moça Edição ${k} 395g`, 8 + k / 10, { marca: 'Moça' })),
+    linha('savegnago', 'Leite Condensado Marca3 395g', 9, { marca: 'Marca3' }), linha('savegnago', 'Leite Condensado Marca4 395g', 7, { marca: 'Marca4' }),
     ...[6.5, 5.9, 6.2].map((preco, k) => linha('tenda', `Leite Condensado Marca${k} 395g`, preco, { marca: `Marca${k}` })),
   ]);
   const [l] = montarCarrinho(ind, [{ id: 'a', titulo: 'Leite Moça', quantidade: 1, termos: ['leite condensado'], marca: 'Moça' }], { modo: 'qualquer', mercados: MERCADOS }).linhas;
