@@ -112,3 +112,11 @@ test('o que a busca ao vivo trouxe entra no índice sem reler a loja', async () 
   assert.deepEqual(await lendo(() => catalogo.indice('mercado')), [ind, []]);
 });
 
+test('na farmácia só conta como oferta a que o histórico confirmou', async () => {
+  await gravar('rosario', [item(1, 'Dipirona 500mg 10 Comprimidos', 5, { precoDe: 20, anunciada: true, categoria: 'Medicamentos > Dor' })]);
+  await gravar('tenda', [item(5, 'Café Pilão 500g', 15, { precoDe: 20, anunciada: true })]);
+  const catalogo = criarCatalogo(db);
+  const de = async (tipo, nome) => (({ oferta, anuncia, disp }) => ({ oferta, anuncia, disp }))((await catalogo.indice(tipo)).linhas.find((l) => l.n.startsWith(nome)));
+  assert.deepEqual(await de('farmacia', 'dipirona'), { oferta: 0, anuncia: 1, disp: 1 });
+  assert.deepEqual(await de('mercado', 'cafe'), { oferta: 1, anuncia: 1, disp: 1 });
+});
