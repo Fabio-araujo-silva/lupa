@@ -234,6 +234,7 @@ test('repetir num mercado só: o que está à venda em outro não "sumiu"', () =
 test('pedido sem IA: a quantidade sai da frase e o nome do povo vira o do catálogo', () => {
   const [bolacha, leite] = pedidoSimples('2 bolachas, leite').itens;
   assert.deepEqual([bolacha.titulo, bolacha.quantidade, bolacha.termos], ['bolachas', 2, ['biscoito']]);
+  assert.deepEqual([leite.quantidade, leite.termos], [1, ['leite']]);
 });
 
 test('limpa o que chega da tela', () => {
