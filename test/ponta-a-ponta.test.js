@@ -172,7 +172,7 @@ test('busca simples: "bombril" entende que é lã de aço e traz as outras marca
 });
 
 test('busca simples corrige a digitação e separa marca de tipo', async () => {
-  const indice = await criarIndice(db, praca.slug);
+  const indice = await criarCatalogo(db).indice();
   const a = interpretarSimples(indice, 'achocolatdo');
   assert.deepEqual(a.grupos[0].termos, ['achocolatado']);
   assert.match(a.entendi, /achocolatado/);
