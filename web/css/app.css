@@ -289,7 +289,7 @@ html[data-vidro="leve"] .cartao:hover {
 .onde {
   position: absolute; left: 8px; bottom: 7px;
   display: inline-flex; align-items: center; gap: 5px;
-  font-size: 11.5px; font-weight: 600; color: var(--tinta-3);
+  font-size: 11.5px; line-height: 1.2; font-weight: 600; color: var(--tinta-3);
 }
 
 /* pôr no carrinho sem abrir a ficha: fica por cima do link que cobre o cartão */
