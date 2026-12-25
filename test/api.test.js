@@ -237,4 +237,6 @@ test('tamanho que ninguém vende: mostra os outros, e diz', async () => {
   assert.match(r.entendi, /^Não achei “700g”: estes são os outros tamanhos\.$/);
   assert.ok(nomesDe(r.grupos[0]).includes('Arroz Tipo 1 Camil 1kg'));
   assert.ok(tentouRede.length, 'antes disso, perguntou às lojas');
+  const remedio = await pedir('GET', `/api/busca?tipo=farmacia&q=${encodeURIComponent('dipirona 750mg')}`);
+  assert.equal(remedio.grupos.length, 0, 'na farmácia, outra dose é outro remédio');
 });
