@@ -153,6 +153,8 @@ export function criarPaineis({ estado, aoMudar }) {
       })),
       h('p', { class: 'pop-nota', style: { 'margin-top': '10px' } },
         `${num(r.produtos)} produtos acompanhados · ${plural(r.diasDeHistorico, 'dia', 'dias')} de histórico${r.inicio ? ` (desde ${r.inicio.slice(0, 4) === est.hoje.slice(0, 4) ? diaCurto(r.inicio) : diaComAno(r.inicio)})` : ''}.`),
+      est.conta?.bancoCheio ? h('p', { class: 'pop-nota' }, h('b', null, `O banco está ${Math.round(est.conta.bancoCheio * 100)}% cheio.`),
+        ' Quando encher, a Lupa para de guardar preços: é hora de um plano maior.') : null,
       est.demo || soOlhar(est) ? null : botao,
     );
   }
