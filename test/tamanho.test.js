@@ -23,3 +23,8 @@ test('o tamanho do produto sai do preço por quilo, que o índice já tem', () =
   assert.equal(tamanhoDe(l(25, null, null)), null);
   assert.equal(tamanhoDe(l(25, 0, 'kg')), null);
 });
+
+test('900 g serve para quem quer 1 kg; meio quilo não; litro e quilo não se comparam', () => {
+  const alvo = { v: 1, u: 'kg' };
+  assert.equal(distanciaTamanho(l(10, 10, 'kg'), alvo), 0);
+});
