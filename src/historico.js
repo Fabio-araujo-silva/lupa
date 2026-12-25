@@ -107,3 +107,9 @@ export async function lerPeriodos(db, fonteId, { desde, visto = desde, itens = n
 
 /** Deixa a transação em curso apagar do histórico. Só para quem põe a mesma coisa em outro lugar. */
 export const guardando = (db) => db.prepare("SELECT set_config('lupa.guardando', 'sim', true)").get();
+
+// o que não pode mudar: quantos períodos se leem, e a soma do que há em cada um
+const LEITURA = `SELECT COUNT(*) AS n, COALESCE(SUM(hashtextextended(ROW(h.item_id, h.desde, h.ate, round(h.preco::numeric, 4),
+    round(h.preco_de::numeric, 4), COALESCE(h.anunciada, 0), h.selo, round(h.preco_atacado::numeric, 4), h.qtd_atacado,
+    COALESCE(h.disponivel, 1), COALESCE(h.obs, 1), h.origem)::text, 0)::numeric), 0)::text AS soma
+  FROM historico h WHERE h.fonte_id = ?1 AND h.item_id = ANY(?2::int[]) AND h.ate < ?3 AND h.ano >= ?4`;
