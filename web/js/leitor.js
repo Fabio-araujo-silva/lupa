@@ -688,3 +688,16 @@ export function lerCodigo(cinza, largura, altura, { aFundo = false } = {}) {
   return null;
 }
 
+/** Junta os quadros da câmera: ver() devolve o código quando `precisa` quadros a mais disseram ele do que qualquer outra coisa. */
+export function criarLeitura({ precisa = 2 } = {}) {
+  let vistos = [];
+  return {
+    ver(resultado) {
+      // o quadro em que nada se leu só empurra os antigos para fora: em uns 12 quadros a pessoa já pode ter trocado de produto
+      vistos = [...vistos, resultado?.codigo ?? null].slice(-6 * precisa);
+      const codigo = vistos.at(-1), saldo = vistos.reduce((n, c) => n + (c === null ? 0 : c === codigo ? 1 : -1), 0);
+      return codigo !== null && saldo >= precisa ? codigo : null;
+    },
+    limpar() { vistos = []; },
+  };
+}
