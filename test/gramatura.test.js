@@ -106,6 +106,12 @@ test('saco, copo e pote se comparam por unidade: o volume é quanto cabe neles',
   assert.deepEqual(['Leite Integral Italac 1L', 'Saco para Presente'].map(cabe), [null, null]);
 });
 
+test('o tamanho de sempre: da medida mais comum, sem a miniatura', () => {
+  const kg = (v) => ({ v, u: 'kg' }), cafes = [kg(0.5), kg(0.5), kg(0.25), kg(0.5), kg(1), { v: 10, u: 'un' }];
+  const comum = faixaComum(cafes);
+  assert.deepEqual([kg(0.25), kg(0.5), kg(1), kg(3)].map(comum), [true, true, true, false]);
+});
+
 test('"Ovo Caipira c/10" são dez ovos', () => {
   assert.deepEqual(precoUnitario(12.9, extrairGramatura('Ovo Caipira Coag c/10')), { valor: 1.29, un: 'un' });
   assert.deepEqual(precoUnitario(15, extrairGramatura('Ovo Branco Mantiqueira Com 30 Médio PVC')), { valor: 0.5, un: 'un' });
