@@ -182,17 +182,32 @@ function daPrateleira(indice, c, sobra) {
  * @returns {{ grupos: Array, sobra: string[], semTeto: boolean }} `sobra` = palavras que ficaram de fora da conta;
  *   `semTeto` = nada custa até o que ela disse, e a lista é a de qualquer preço
  */
-export function pesquisar(indice, { comidas = [], ate = null, ...pedido }) {
+export function pesquisar(indice, { comidas = [], ate = null, promocao = false, ...pedido }) {
   const conhece = (w) => certa(indice, w) !== null;
   const nomeia = (w) => { const c = certa(indice, w); return c !== null && (ehComida(c) || indice.marcas.has(c)); };
-  const leituras = [conhece, nomeia].map((serve) => { const sobra = []; return { comidas: comidas.map((c) => enxugar(c, serve, sobra)).filter(Boolean), sobra }; });
-  for (const l of leituras) {
-    for (const teto of ate ? [ate, null] : [null]) {
-      const grupos = rankear(indice, { ...pedido, comidas: l.comidas, ate: teto });
-      if (grupos.length) return { grupos, sobra: l.sobra, semTeto: teto !== ate };
+  const enxuta = (serve) => (c, sobra) => enxugar(c, serve, sobra) ?? [];
+  // da leitura mais fiel à mais frouxa: "carne de segunda", que nenhum nome diz, acaba na prateleira de carne
+  const leituras = [enxuta(conhece), enxuta(nomeia)];
+  if (comidas.some(soPrateleira)) {
+    leituras.unshift((c, sobra) => (soPrateleira(c) ? daPrateleira(indice, c, sobra) : enxuta(conhece)(c, sobra)));
+    leituras.splice(2, 0, (c, sobra) => {
+      if (!soPrateleira(c)) return enxuta(nomeia)(c, sobra);
+      sobra.push(c.resto);
+      return c.prateleira;
+    });
+  }
+  const limites = [ate, null].flatMap((teto) => [promocao, false].map((oferta) => ({ ate: teto, promocao: oferta })))
+    .filter((x, i, xs) => xs.findIndex((y) => y.ate === x.ate && y.promocao === x.promocao) === i);
+  let faltou = null;
+  for (const ler of leituras) {
+    const sobra = [], quais = comidas.flatMap((c) => ler(c, sobra));
+    faltou ??= sobra;
+    for (const limite of limites) {
+      const grupos = rankear(indice, { ...pedido, ...limite, comidas: quais });
+      if (grupos.length) return { grupos, sobra, semTeto: limite.ate !== ate, semOferta: limite.promocao !== promocao };
     }
   }
-  return { grupos: [], sobra: leituras[0].sobra, semTeto: false };
+  return { grupos: [], sobra: faltou, semTeto: false, semOferta: false };
 }
 
 /** O índice não tem acento; para mostrar, cada palavra volta a ser escrita como nos produtos. */
