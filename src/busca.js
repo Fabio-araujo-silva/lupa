@@ -63,7 +63,7 @@ export function montarIndice(produtos, tipo = 'mercado') {
     const k = fonetica(w);
     if (!vocabFon.has(k) || vocab.get(vocabFon.get(k)) < n) vocabFon.set(k, w);
   }
-  return { linhas, porCategoria, marcas, marcasFon, vocab, vocabFon, escrita, praca, tipo, feitoEm: Date.now() };
+  return { linhas, porCategoria, marcas, marcasFon, vocab, vocabFon, escrita, tipo };
 }
 
 /**
