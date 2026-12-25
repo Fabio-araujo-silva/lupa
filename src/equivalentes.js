@@ -38,5 +38,6 @@ const SINONIMOS = [
   [/\bchocolate para cobertura\b/g, 'cobertura chocolate'], [/\bchocolate (?:em )?po\b/g, 'chocopo'], [/\bcacau (?:em )?po\b/g, 'cacaupo'], [/\bdrops\b/g, 'bala'],
   [/^creme (?:de )?chantilly\b/g, 'chantilly'], [/\bcereais\b/g, 'cereal'], [/\bbarr(?:a|inha)s? (?:de )?(?:cereal|nuts)\b|\bcereal (?:em )?barra\b/g, 'barracereal'],
   [/\bpe (?:de )?moleque\b/g, 'pedemoleque'], [/^alimento a base (?:de )?soja\b/g, 'bebida soja'], [/^alimento a base (?:de )?/g, ''], [/^lasanha (?=.*\b(?:ovos|semola|grano duro)\b)/g, 'massa lasanha '],
+  [/^multi inseticida\b/g, 'inseticida multi'], [/\bla (?:de )?aco\b/g, 'esponja aco'], [/\bassadeiras?\b/g, 'forma'], [/\bchinelos?\b/g, 'sandalia'],
 ];
 
