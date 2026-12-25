@@ -243,6 +243,17 @@ test('a segunda leitura do dia vale mais: o período de antes volta para ontem, 
     [{ desde: '2026-12-22', ate: '2026-12-22', preco: 5, obs: 1 }, { desde: '2026-12-23', ate: '2026-12-23', preco: 4.4, obs: 1 }]);
 });
 
+test('a coleta de ontem que passa da meia-noite não mexe no que uma busca já leu hoje', async () => {
+  const f = fontes.tenda, nome = 'Achocolatado Toddy 370g';
+  const ver = async () => [await lerTudo(f.id), await db.prepare("SELECT nome, visto_ultimo FROM itens WHERE mercado = 'tenda' ORDER BY id").all(), await db.prepare('SELECT * FROM nomes ORDER BY item_id, ate').all()];
+  for (const [dia, preco] of [['2026-12-08', 10], ['2026-12-10', 10]]) await coletor.gravarLote(f, [item(36, nome, preco), item(37, nome, dia.endsWith('08') ? 9 : preco)], dia);
+  const antes = await ver();
+  for (const reg of [item(36, nome, 12), item(36, nome, 10, { selo: 'até 12/12' }), item(36, 'Achocolatado Toddy Original 370g', 10), item(37, nome, 12)]) {
+    await coletor.gravarLote(f, [reg], '2026-12-09');
+    assert.deepEqual(await ver(), antes);
+  }
+});
+
 test('em cada dia, como o produto se chamava e que código de barras tinha', async () => {
   const f = fontes.tenda, [a, b] = ['Panetone Bauducco 400g', 'Panetone Bauducco Edição de Natal 400g'];
   const vidas = [['2024-01-10', a, null], ['2024-06-01', a, '7891000000011'], ['2024-11-01', b, '7891000000011'], ['2025-01-10', a, '7891000000011'],
