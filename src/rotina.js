@@ -18,12 +18,16 @@ export function criarRotina(db, { coleta = null, aoAtualizar, ocupada = 30_000 }
     if (rodando) return rodando;
     rodando = (async () => {
       let r = await coleta.trabalhar({ prazo: Date.now() + PEDACO, forcar, so });
+      const lojas = { ...r.lojas };
       while (r.falta) {
+        // só com quem tem o que fazer: a loja que deu erro ou não valeu espera o próximo tique
+        const faltam = Object.keys(r.lojas).filter((m) => r.lojas[m] === 'continua' || r.lojas[m] === 'ocupada');
         // outra janela (o coletar.js, por exemplo) está com a loja: espera em vez de insistir
-        if (Object.values(r.lojas).every((s) => s === 'ocupada' || s === 'em dia')) await dormir(30_000);
-        r = await coleta.trabalhar({ prazo: Date.now() + PEDACO, so });
+        if (!faltam.some((m) => r.lojas[m] === 'continua')) await dormir(ocupada);
+        r = await coleta.trabalhar({ prazo: Date.now() + PEDACO, so: faltam });
+        Object.assign(lojas, r.lojas);
       }
-      return r;
+      return { ...r, lojas };
     })().finally(() => { rodando = null; });
     return rodando;
   }
