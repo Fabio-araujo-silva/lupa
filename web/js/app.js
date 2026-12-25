@@ -83,14 +83,15 @@ const gravarEndereco = () => history.replaceState(null, '', endereco());
 
 // ---------- controles ----------
 
-const segModo = segmentado($('#seg-modo'), (tipo) => {
+function mudarModo(tipo) {
   definirTipo(tipo);
   lembrarTipo(tipo);
   // o que foi digitado e o veredito valem nos dois modos; a loja e o corredor são só de um
   Object.assign(st, { q: campo.value.trim().slice(0, 120), mercado: '', dita: null, setor: '', busca: null, toda: false, nova: false });
   aplicarModo();
   aplicarFiltros();
-});
+}
+const segModo = segmentado($('#seg-modo'), mudarModo);
 
 // em tela estreita a barra não tem espaço para ele: vai para o começo da faixa dos filtros
 const estreita = window.matchMedia('(max-width: 900px)');
