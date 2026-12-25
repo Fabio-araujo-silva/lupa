@@ -1,4 +1,5 @@
 // Lupa: a ficha de um produto (linha do tempo, por que o veredito, o mesmo produto nas outras lojas).
+// Para quem está na loja com o produto na mão ela vem em outra ordem: o histórico, os similares mais baratos, as outras lojas.
 
 import { $, h, por, icone, brl, pct, pctDesconto, plural, diaNum, diaCurto, diaComAno, quando, nomeMercado, noMercado, doMercado, oMercado, fecharFora, SEGURA } from './util.js';
 import { api } from './api.js';
@@ -6,7 +7,15 @@ import { diz } from './modo.js';
 import { carimbo, mercadoEl, precoEl, unidade, fraseCidade, precoNutri, detalheNutri, contaNutri } from './cartao.js';
 import { criarGrafico } from './grafico.js';
 
-export function criarFicha({ aoFechar, aoTrocar, estado, aoAdicionar, noCarrinho, aoVerCarrinho }) {
+/**
+ * @param {object} o
+ * @param {(fonte:number, item:number) => void} o.aoTrocar outro produto no lugar deste
+ * @param {(c:{fonte:number, item:number}, em?:string) => void} o.aoAbrir outro produto por cima deste: voltar traz este de volta
+ * @param {() => boolean} o.aoVoltar volta ao produto de baixo, se há um
+ * @param {(p:object) => void} o.aoTrocarLoja a pessoa quer dizer de novo em que loja está
+ * @param {() => void} o.aoEscanear ler o código de outro produto
+ */
+export function criarFicha({ aoFechar, aoTrocar, aoAbrir, aoVoltar, estado, aoAdicionar, noCarrinho, aoVerCarrinho, aoTrocarLoja, aoEscanear }) {
   const dlg = $('#ficha');
   const corpo = $('#ficha-corpo');
   let grafico = null;
