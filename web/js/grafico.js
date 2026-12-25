@@ -148,6 +148,9 @@ export function criarGrafico(dados) {
     if (visivel !== Infinity) ini = Math.max(ini, visivel);
     ini = Math.min(ini, fim - 7);
     const X = (d) => x0 + ((d - ini) / (fim - ini)) * (x1 - x0);
+    const resumido = fim - ini > MUITOS_DIAS;
+    const degraus = (sr) => (resumido ? (sr.meses ??= porMes(sr.periodos, hoje)) : sr.periodos);
+    for (const d of detalhes) d.hidden = resumido;
 
     // eixo do preço: um só, com folga; não começa no zero (é linha, não barra), mas nunca estica centavos
     let lo = Infinity, hi = -Infinity;
