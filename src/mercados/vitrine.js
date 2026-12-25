@@ -138,11 +138,18 @@ export async function executarVitrine(site, tarefa, cursor, { prazo, aoLote, con
     return { cursor: onde, paginas, erros: 0 };
   };
   if (tarefa.tipo === 'precos') {
-    let depois = cursor?.depois ?? 0;
+    // `inicio`: por onde a volta começou. Depois do fim da lista vêm os que estavam antes dele
+    let { depois = 0, inicio = 0 } = cursor ?? {};
     for (;;) {
-      const itens = await conhecidos(depois, site.porPedido);
-      if (!itens.length) return { cursor: null, paginas, erros: 0 };
-      const precos = await site.precos(itens.map((i) => i.idExterno));
+      const volta = depois < inicio;
+      const itens = (await conhecidos(depois, site.porPedido)).filter((i) => !volta || i.id <= inicio);
+      if (!itens.length) {
+        if (volta || !inicio) return { cursor: null, paginas, erros: 0 };
+        depois = 0;
+        continue;
+      }
+      let precos;
+      try { precos = await site.precos(itens.map((i) => i.idExterno)); } catch (e) { return parar(e, { depois, inicio }); }
       const regs = [];
       for (const { id, disponivel, ...produto } of itens) {
         const r = juntar(produto, precos.get(produto.idExterno));
@@ -152,7 +159,8 @@ export async function executarVitrine(site, tarefa, cursor, { prazo, aoLote, con
       await emLotes(regs, aoLote);
       paginas++;
       depois = itens[itens.length - 1].id;
-      if (Date.now() >= prazo) return { cursor: { depois }, paginas, erros: 0 };
+      if (volta && depois === inicio) return { cursor: null, paginas, erros: 0 };
+      if (Date.now() >= prazo) return { cursor: { depois, inicio }, paginas, erros: 0 };
     }
   }
 
