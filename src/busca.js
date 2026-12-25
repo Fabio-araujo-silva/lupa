@@ -441,7 +441,8 @@ export function casarGrupo(indice, grupo, { mercado, serve = null, escolher = fa
     const forca = (direto ? puro ?? direto * (dominantes.size && l.fina && !dominantes.has(l.k) ? 0.8 : 1) : 0.5) * (doFabricante ? 0.7 : 1) * (outra ? 0.9 : 1);
     // com critério ("o mais barato"), coincidência de nome não pode ir para o topo: "Biscoito de Arroz" não é arroz
     const eOQueSeBuscou = comeca(l) || (dominantes.has(l.k) && !temQuemComeca) || setorDaLinha(l) === 'medicamentos';
-    const nivel = (dita ? 0 : (direto ? Number(!eOQueSeBuscou) : 2) + Number(ditas !== null) + (outra ? 0.5 : 0)) + Number(doFabricante);
+    const nivel = (dita || (soEla && puro === 1) ? Number(foraDoComum(l)) / 2 : (direto ? Number(!eOQueSeBuscou) : 2) + Number(ditas !== null) + (outra ? 0.5 : 0))
+      + Number(doFabricante) + Number(direto === COMECO) + Number(marca === '' && puro === 0.6); // e quem pede paracetamol não quer a associação com relaxante
     saida.push({ l, faixa, forca, nivel });
   }
   const comparar = comparador(ordenar, saida);
