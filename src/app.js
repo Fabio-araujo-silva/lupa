@@ -454,7 +454,7 @@ export async function criarApp({ publico = config.nuvem, disparar = () => {}, co
   };
 
   const rotas = {
-    // para o monitor da vitrine: o banco responde e diz quando foi a última coleta de cada mercado
+    // para o monitor da vitrine: o banco responde, diz quando foi a última coleta de cada mercado e quanto já ocupa (em bytes)
     'GET /api/saude': async () => {
       const [fontes, banco] = await Promise.all([fontesAtivas(db, (await pracaAtual(db)).slug), espaco(db)]);
       return { ok: true, hoje: hojeSP(), coletas: Object.fromEntries(fontes.map((f) => [f.mercado, f.ultima_coleta ?? null])), banco };
