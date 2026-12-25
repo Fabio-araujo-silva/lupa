@@ -51,6 +51,15 @@ for menor que 3 vezes e, quando as duas embalagens têm peso no nome, se o peso 
 farmácia o limite é de 6 vezes, com o tamanho igual nos dois nomes: genérico varia muito de uma para a outra.
 Ainda assim, um mesmo código de barras pode ser uma embalagem diferente: a ficha mostra o nome de cada uma.
 
+## O mais barato por um critério
+
+A caixa de busca e o agente do carrinho também entendem pedidos assim. A resposta é uma lista de produtos soltos,
+para você escolher o que vai para o carrinho:
+
+- **"proteína por kg mais barata da cidade"**: a ordem é a do preço do quilo **da proteína**, e não do quilo da
+  comida. O feijão de R$ 5,99 o quilo tem 213 g de proteína, então o quilo da proteína dele sai por R$ 28. Vale
+  também para fibra, carboidrato e caloria.
+
 ## Modo farmácia
 
 - **"De" de remédio quase sempre é alto.** Ele costuma ser o preço máximo da tabela do governo, então "60% off" é
