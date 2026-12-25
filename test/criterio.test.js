@@ -145,6 +145,10 @@ test('a barata também é um bicho', () => {
   });
 });
 
+test('o limite sem dizer reais, só no fim da frase; já "ovo com 30" são trinta ovos', () => {
+  confere({ 'arroz até 20': 'relevancia: arroz até 20', 'arroz mais barato até 20': 'unidade: arroz até 20', 'proteína por menos de 15': 'proteina: até 15', 'ovo com 30': null, 'papel higienico com 12': null });
+});
+
 test('a loja dita na busca', () => {
   confere({
     'proteina mais barata no tenda': 'proteina: @tenda', 'proteína mais barata do Atacadão': 'proteina: @atacadao', 'arroz mais barato no savegnago': 'unidade: arroz @savegnago',
