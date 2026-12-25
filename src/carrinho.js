@@ -57,27 +57,29 @@ export function substituto(item) {
 
 function candidatosMercado(indice, item, veto) {
   const porChave = chaves(indice);
-  const r = casarGrupo(indice, { marca: item.marca, termos: item.termos, evitar: item.evitar });
   const alvo = lerTamanho(item.tamanho);
+  // com tamanho pedido, quem o tem pode estar longe do topo da busca
+  const r = casarGrupo(indice, { marca: item.marca, termos: item.termos, evitar: item.evitar }, alvo ? { limite: Infinity } : {});
   const termos = (item.termos || []).map(normalizar).filter(Boolean);
   const comeca = (l) => termos.some((t) => l.n.startsWith(`${t} `) || l.n === t);
+  const noTamanho = (l) => Boolean(alvo) && !outroTamanho(l, alvo);
   const porMercado = new Map();
   for (const x of r.itens) {
     const l = porChave.get(`${x.fonte}-${x.item}`);
     if (!l || !l.disp || veto?.has(l.item) || soComoIngrediente(l.n, termos)) continue;
-    const lista = porMercado.get(l.mercado) || [];
-    if (lista.length < OLHAR) lista.push({ l, faixa: x.faixa });
-    porMercado.set(l.mercado, lista);
+    if (!porMercado.has(l.mercado)) porMercado.set(l.mercado, []);
+    porMercado.get(l.mercado).push({ l, faixa: x.faixa });
   }
-  for (const [m, lista] of porMercado) {
+  for (const [m, todos] of porMercado) {
+    // os primeiros da busca; com tamanho pedido, os primeiros que o têm
+    const lista = [...todos.filter((c) => noTamanho(c.l)), ...todos.filter((c) => !noTamanho(c.l))].slice(0, OLHAR);
     // só a melhor faixa conta (com marca pedida: a marca; sem: o tipo do produto)
     const melhor = Math.min(...lista.map((c) => c.faixa));
     const bons = lista.filter((c) => c.faixa === melhor);
     let ordenada;
     if (alvo) {
-      // primeiro quem tem o tamanho pedido (até ~40% de diferença), depois o mais barato
-      ordenada = bons.map((c) => ({ ...c, d: distanciaTamanho(c.l, alvo) }))
-        .sort((a, b) => comeca(b.l) - comeca(a.l) || ((a.d ?? 1) > 0.35) - ((b.d ?? 1) > 0.35) || a.l.preco - b.l.preco);
+      // primeiro quem tem o tamanho pedido, depois o mais barato
+      ordenada = [...bons].sort((a, b) => comeca(b.l) - comeca(a.l) || noTamanho(b.l) - noTamanho(a.l) || a.l.preco - b.l.preco);
     } else {
       // sem tamanho pedido: evita a embalagem gigante e a miniatura, ficando perto do tamanho mais comum
       const comum = faixaComum(bons.map((c) => tamanhoDe(c.l)));
@@ -87,6 +89,17 @@ function candidatosMercado(indice, item, veto) {
     porMercado.set(m, ordenada.map((c) => c.l));
   }
   return porMercado;
+}
+
+/** A embalagem não é a do tamanho procurado (nem perto), ou o nome não diz. */
+const outroTamanho = (l, alvo) => (distanciaTamanho(l, alvo) ?? Infinity) > PERTO;
+
+/** (linha) => a embalagem é de outro tamanho que o pedido, ou que o do produto escolhido a dedo? */
+function conferirTamanho(indice, item) {
+  if (indice.tipo === 'farmacia') return (l) => outraCaixa(item, l);
+  const fixa = escolhido(indice, item);
+  const alvo = fixa ? tamanhoDe(fixa) : lerTamanho(item.tamanho);
+  return (l) => Boolean(alvo) && l !== fixa && outroTamanho(l, alvo);
 }
 
 const r2 = (v) => Math.round(v * 100) / 100;
