@@ -155,5 +155,7 @@ test('digitado errado: a palavra é corrigida, mesmo que um cadastro tenha o mes
   ]);
   const [macarrao, nescau, arroz] = pedir(ind, 'macarao, nescal, arros');
   assert.match(macarrao, /^Macarrão/);
+  assert.match(nescau, /Nescau/);
+  assert.match(arroz, /^Arroz/);
 });
 
