@@ -49,5 +49,6 @@ test('o nome que começa pela marca diz o tipo depois dela', () => {
   const abrem = 'abcdefgh'.split('').map((x) => [`Chocolate ${x}${x}${x} 90g`, { mercado: 'savegnago' }]);
   const cafe = ['Neugebauer Barra de Chocolate 1891 Café 90g', { marca: 'Neugebauer' }];
   assert.deepEqual(noLugarDe('Café Caboclo Tradicional 250g', [...abrem, cafe]), []);
+  assert.deepEqual(noLugarDe(['Chocolate Arcor ao Leite 80g', { marca: 'Arcor' }], [...abrem, cafe]), [cafe[0]]);
 });
 
