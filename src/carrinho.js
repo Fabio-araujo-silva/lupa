@@ -42,7 +42,8 @@ const comONome = (it, a) => (it.fixo && a?.fonte === it.fixo.fonte && a.item ===
   ? { ...it, fixo: { ...it.fixo, nome: a.nome } } : it);
 
 /**
- * O que não pode mudar em cada item é decidido uma vez, antes de perguntar à IA e de montar. Só existe na farmácia.
+ * O que não pode mudar em cada item é decidido uma vez, antes de perguntar à IA e de montar. A referência só existe na
+ * farmácia; no mercado, completa-se o nome do que foi escolhido a dedo.
  * @param anteriores a compra que está sendo repetida: a referência passa a ser o que a pessoa levou
  */
 export function preparar(indice, itens, anteriores = [], veto = null) {
