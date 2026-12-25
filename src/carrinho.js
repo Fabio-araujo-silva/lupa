@@ -129,7 +129,7 @@ function conferirTamanho(indice, item) {
   if (indice.tipo === 'farmacia') return (l) => outraCaixa(item, l);
   const fixa = escolhido(indice, item);
   const alvo = fixa ? tamanhoDe(fixa) : lerTamanho(item.tamanho);
-  return (l) => Boolean(alvo) && l !== fixa && outroTamanho(l, alvo);
+  return (l) => l !== fixa && ((Boolean(alvo) && outroTamanho(l, alvo)) || Boolean(fixa && outraConta(fixa, l)));
 }
 
 const r2 = (v) => Math.round(v * 100) / 100;
