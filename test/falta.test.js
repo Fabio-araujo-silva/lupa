@@ -6,7 +6,8 @@ import { abrirBanco } from '../src/banco.js';
 import { garantirPracaPadrao, fontesAtivas } from '../src/pracas.js';
 import { criarColetor } from '../src/coletor.js';
 import { criarConsultas } from '../src/consulta.js';
-import { criarIndice, interpretarSimples, resolver } from '../src/busca.js';
+import { interpretarSimples, resolver } from '../src/busca.js';
+import { criarCatalogo } from '../src/catalogo.js';
 import { paraJulgar, semPrecoInventado } from '../src/falta.js';
 
 const p = (desde, ate, preco, disponivel = 1, extra = {}) => ({ desde, ate, preco, precoDe: null, anunciada: 0, disponivel, ...extra });
