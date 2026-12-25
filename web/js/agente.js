@@ -708,11 +708,13 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
   }
 
   let refs = null; // elementos do carrinho que mudam sem refazer tudo
+  const resumoDoTotal = (c) => `Carrinho: ${s.linhas.length} ${s.linhas.length === 1 ? 'item' : 'itens'}, ${brl(c.total)}`;
 
   function atualizarTotais() {
     if (!refs) return;
     const c = contas();
     contar(refs.total, c.total, brl, 500);
+    refs.caixaTotal.setAttribute('aria-label', resumoDoTotal(c));
     refs.eco.hidden = !c.economia;
     refs.ecoTxt.textContent = `Economia de ${brl(c.economia)} contra ${diz('maisCaro')}`;
     for (const [m, el] of refs.subs) el.textContent = brl(c.porMercado[m] || 0);
@@ -732,7 +734,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
     const ecoTxt = h('span');
     const eco = h('div', { class: 'eco', hidden: !c.economia }, '💸', ecoTxt);
     const modoTxt = s.modo === 'mercado' ? `Tudo ${noMercado(s.mercado)}` : s.modo === 'um' && s.resp?.mercado ? `Tudo ${noMercado(s.resp.mercado)}` : 'Cada item onde está mais barato';
-    const caixaTotal = h('div', { class: 'ag-total-caixa' },
+    const caixaTotal = h('div', { class: 'ag-total-caixa', role: 'group', 'aria-label': resumoDoTotal(c) },
       h('div', null, h('div', { class: 'rot' }, `${s.linhas.length} ${s.linhas.length === 1 ? 'item' : 'itens'}`), total),
       h('div', { class: 'modo' }, modoTxt), eco);
 
@@ -847,7 +849,7 @@ export function criarAgente({ estado, abrirProduto, entrar, aoMudar }) {
         h('button', { class: 'ag-secundario', type: 'button', onclick: novoPedido }, 'Novo pedido'),
         h('span', { class: 'espaco' }), copiar, zap),
     ], { empilhar, nome: 'carrinho' });
-    refs = { total, eco, ecoTxt, subs, etapa };
+    refs = { total, caixaTotal, eco, ecoTxt, subs, etapa };
     repintar = () => etapaCarrinho({ empilhar: false, animar: false });
     ecoTxt.textContent = `Economia de ${brl(c.economia)} contra ${diz('maisCaro')}`;
     if (animar) {
