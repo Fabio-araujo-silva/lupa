@@ -6,7 +6,7 @@ import { normalizar } from './texto.js';
 import { familiaFarmacia, precoUnitarioFarmacia, tamanhoFarmacia } from './remedio.js';
 
 const PACK =
-  /(?:\bc\/\s*|\bcom\s+|\bpack\s+(?:c\/\s*)?|\bfardo\s*(?:com\s*)?|\bcaixa\s*(?:com\s*)?|\bcx\s*(?:com\s*)?|\bleve\s+|\bkit\s*(?:com\s*)?)(\d{1,3})\b(?!\s*(?:g|gr|kg|ml|l|lt)\b)/gi;
+  /(?:\bc\/?\s*|\bcom\s+|\bpack\s+(?:c\/\s*)?|\bfardo\s*(?:com\s*)?|\bcaixa\s*(?:com\s*)?|\bcx\s*(?:com\s*)?|\bleve\s+|\bkit\s*(?:com\s*)?)(\d{1,3})\b(?!\s*(?:g|gr|kg|ml|l|lt)\b)/gi;
 const MEDIDA =
   /(\d+(?:[.,]\d+)?)\s*(kg|kilo|quilo|kgs|g|gr|grs|gramas?|mg|l|lt|lts|litros?|ml|un|und|unid|unidades?|caps?|capsulas?|comp|comprimidos?|rolos?|folhas?|saches?)\b/gi;
 // nestes o peso do nome já é o da bandeja ou da caixa: "Activia 450g pack com 6 unidades"
