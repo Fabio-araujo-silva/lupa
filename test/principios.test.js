@@ -66,6 +66,7 @@ test('o nome sem classe, dose e forma', () => {
   assert.equal(nomeCurto('Kit 2 Hipoglós Amêndoas 120g'), 'hipoglos amendoas');
   assert.equal(nomeCurto('Kit com 2 unidades Sabonete Granado Glicerina 90g'), 'sabonete granado glicerina');
   assert.equal(nomeCurto('Sabonete Dove Original 90g Leve 6 Pague 5'), 'sabonete dove original');
+  assert.equal(nomeCurto('Absorvente Intimus Fluxo Leve 8 Unidades'), 'absorvente intimus fluxo leve');
 });
 
 test('a dose é comparada como número, não como texto', async () => {
