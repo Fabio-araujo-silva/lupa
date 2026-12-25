@@ -51,3 +51,12 @@ const SEM_X = new RegExp(`\\b(?:sem|zero|livre de|s)(?: adicao)?(?: de)? (${FALT
 /** "zero" sozinho é sem álcool na cerveja, sem lactose no leite (não no fermentado) e sem açúcar no resto. */
 const zeroDeQue = (n) => (/\b(?:cerveja|chopp?|sidra|espumante|vinho|enxaguante|antisseptico)\b/.test(n) ? 'semalcool' : /^(?:leite(?! fermentado)|requeijao|queijo|creme de leite)\b/.test(n) ? 'semlactose' : 'semacucar');
 
+/** O nome com as mesmas palavras em qualquer loja: "Lava Roupas Líquido s/ Perfume" -> "sabao liquido s perfume". */
+function nomeDe(l) {
+  if (l.nd !== undefined) return l.nd;
+  let n = l.n;
+  for (const [de, para] of SINONIMOS) n = n.replace(de, para);
+  n = n.replace(/\bacucares\b/g, 'acucar').replace(/\b0[.,]0 ?%?/g, 'zero ').replace(SEM_X, 'sem$1').replace(/\b(?:diet|sugar free|pepsi black)\b/g, '$& semacucar').replace(/\bzero\b/g, () => zeroDeQue(l.n));
+  return (l.nd = n.replace(/\s+/g, ' ').trim());
+}
+
