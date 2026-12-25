@@ -275,3 +275,4 @@ function prateleiraDe(indice, l) {
   const p = prateleiras(indice);
   return p.get(inicios(l).find((x) => p.has(x))) ?? { categoria: '', certeza: 0 };
 }
+const DE_CORPO = /\b(?:corp(?:o|oral)|cabelos?|capilar|cach(?:os|ead\w*)|fios|volume|definicao|pentea\w+|modelador\w*|pele|pes|banho|massagem|fixacao|antisseptico)\b/;
